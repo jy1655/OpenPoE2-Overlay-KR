@@ -244,13 +244,15 @@ func (s *AppService) boxWindows() []application.Window {
 	return out
 }
 
-// boxesOutOfRead keeps the boxes and their grips shown over the game out of
-// a read of screen area r (the whole screen when r is empty), which would
-// take them for part of the game, and returns what puts them back once the
-// read is made. They stay on the screen: Windows leaves them out of the
-// read. Where it cannot (before Windows 10 2004) those over r are hidden
-// for the read and shown again afterwards, as their settings say. Windows
-// not showing are left alone.
+// boxesOutOfRead keeps the boxes and their grips shown over screen area r
+// (the whole screen when r is empty) out of a read of it, which would take
+// them for part of the game, and returns what puts them back once the read
+// is made. They stay on the screen: Windows leaves them out of the read.
+// Leaving a window out applies to every capture of the screen at that
+// moment, screen recorders included, so only windows over r are touched;
+// the rest stay in recordings. Where Windows cannot (before Windows 10
+// 2004) those over r are hidden for the read and shown again afterwards,
+// as their settings say. Windows not showing are left alone.
 func (s *AppService) boxesOutOfRead(r image.Rectangle) (back func()) {
 	var out []uintptr
 	hidden := false
@@ -263,9 +265,12 @@ func (s *AppService) boxesOutOfRead(r image.Rectangle) (back func()) {
 			continue
 		}
 		hwnd := uintptr(w.NativeWindow())
+		if !over(hwnd) {
+			continue
+		}
 		if overlay.ExcludeFromCapture(hwnd, true) {
 			out = append(out, hwnd)
-		} else if over(hwnd) {
+		} else {
 			w.Hide()
 			hidden = true
 		}
@@ -279,9 +284,12 @@ func (s *AppService) boxesOutOfRead(r image.Rectangle) (back func()) {
 			continue
 		}
 		hwnd := uintptr(g.NativeWindow())
+		if !over(hwnd) {
+			continue
+		}
 		if overlay.ExcludeFromCapture(hwnd, true) {
 			out = append(out, hwnd)
-		} else if over(hwnd) {
+		} else {
 			s.putGripAway(box)
 			hidden = true
 		}
