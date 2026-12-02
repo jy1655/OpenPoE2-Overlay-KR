@@ -1453,7 +1453,11 @@ window.addEventListener('message',event => {
   } else if (event.data?.type === 'craft-import' && event.data.item && typeof event.data.item.raw === 'string') {
     if (ready) void importCopied(event.data.item);
   } else if (event.data?.type === 'craft-lang' && typeof event.data.lang === 'string') {
+    // The opening status line was written before the language arrived.
+    const shown = $('status').textContent;
+    const opening = ['ready', 'restored'].find(key => shown === t(key));
     setLang(event.data.lang); applyStatic(); render();
+    if (opening) status(t(opening));
   } else if (event.data?.type === 'craft-library') {
     if (event.data.error) status(t('lib.loadFailed', event.data.error), 'error');
     else { library = parseLibrary(event.data.data); libraryLoaded = true; renderLibrary(); }

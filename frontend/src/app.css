@@ -28,7 +28,9 @@
   --radius: 3px;
   --radius-sm: 2px;
   /* Cinzel and Inter carry no CJK glyphs, so the Chinese interface falls
-     through to the system's Traditional Chinese faces. */
+     through to the system's Traditional Chinese faces. Cinzel has no Cyrillic
+     either: Russian headings take Georgia, a serif every Windows ships with
+     Cyrillic, while the English game terms in them keep Cinzel. */
   --cjk: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', 'Microsoft YaHei';
   --serif: 'Cinzel', Georgia, var(--cjk), serif;
   /* Tahoma ships with Windows and has none of the geometric evenness that

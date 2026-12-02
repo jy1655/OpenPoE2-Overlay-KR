@@ -19,6 +19,7 @@ test('every craft language has the same keys', () => {
   const keys = allKeys();
   assert.deepEqual([...keys.tr].sort(), [...keys.en].sort());
   assert.deepEqual([...keys.zh].sort(), [...keys.en].sort());
+  assert.deepEqual([...keys.ru].sort(), [...keys.en].sort());
   setLang('zh-Hant'); assert.equal(t('err.needIlvl', 40), '需要 Item Level 40。');
   setLang('en'); assert.equal(t('err.needIlvl', 40), 'Requires Item Level 40.');
 });

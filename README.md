@@ -13,7 +13,7 @@ Price check, trade, live search, a crafting sim, Expedition prices, map loot tra
   <a href="https://microsoftedge.microsoft.com/addons/detail/djfodaadmhknalfdphcadiojbfabedlc"><img src="https://img.shields.io/badge/Edge_Add--ons-approved-0078D7?logo=microsoftedge&logoColor=white" alt="Edge Add-ons"></a>
   <a href="https://addons.mozilla.org/firefox/addon/mrw-overlay-for-poe-2-bridge/"><img src="https://img.shields.io/badge/Firefox_Add--ons-approved-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons"></a>
   <a href="https://discord.gg/835k5r4k8k"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
-  <img src="https://img.shields.io/badge/languages-EN%20%7C%20TR%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-555" alt="English, Turkish, Traditional Chinese">
+  <img src="https://img.shields.io/badge/languages-EN%20%7C%20TR%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20RU-555" alt="English, Turkish, Traditional Chinese, Russian">
   <img src="https://img.shields.io/badge/game_languages-9-555" alt="Works with the game in 9 languages">
 </p>
 
@@ -121,7 +121,7 @@ The app's own look is up to you: pick MrW Default, Dark or Light, or copy one an
 
 ### And the small things
 - **Game hotkeys:** F5 /hideout, F6 /dnd, F7 invites your last whisperer, F8 sends a canned reply. All editable.
-- **App in three languages, game in nine:** the app itself speaks English, Türkçe and 繁體中文. The price check, trade and Expedition labels follow your game instead: English, German, French, Spanish, Portuguese, Russian, Japanese, Korean or Traditional Chinese. Item names inside the loot filter stay in English, because that is what the game's filter matches in every language.
+- **App in four languages, game in nine:** the app itself speaks English, Türkçe, 繁體中文 and Русский. The price check, trade and Expedition labels follow your game instead: English, German, French, Spanish, Portuguese, Russian, Japanese, Korean or Traditional Chinese. Item names inside the loot filter stay in English, because that is what the game's filter matches in every language.
 - **Profiles as files:** export a profile and hand it to a friend, or export just the finished filter.
 
 ## Built to do it right

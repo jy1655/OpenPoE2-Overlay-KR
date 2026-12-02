@@ -10,13 +10,15 @@ const keys = (file) =>
 
 const en = keys('en.ts')
 const enSet = new Set(en)
+// Plural forms ("<key>.one", "<key>.few", "<key>.many") belong to a key English has.
+const plural = /\.(one|few|many)$/
 let bad = false
 
-for (const file of ['tr.ts', 'zh.ts']) {
+for (const file of ['tr.ts', 'zh.ts', 'ru.ts']) {
   const own = new Set(keys(file))
   // "<key>.one" is the English singular; languages without one leave it out.
   const missing = en.filter((k) => !own.has(k) && !k.endsWith('.one'))
-  const unknown = [...own].filter((k) => !enSet.has(k))
+  const unknown = [...own].filter((k) => !enSet.has(k) && !(plural.test(k) && enSet.has(k.replace(plural, ''))))
   if (missing.length) {
     console.error(`${file}: missing ${missing.length} key(s): ${missing.join(', ')}`)
     bad = true
