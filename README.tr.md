@@ -13,6 +13,7 @@ Fiyat sorgulama, trade, canlı arama, craft simülatörü, Expedition fiyatları
   <a href="https://microsoftedge.microsoft.com/addons/detail/djfodaadmhknalfdphcadiojbfabedlc"><img src="https://img.shields.io/badge/Edge_Add--ons-onayl%C4%B1-0078D7?logo=microsoftedge&logoColor=white" alt="Edge Add-ons"></a>
   <a href="https://addons.mozilla.org/firefox/addon/mrw-overlay-for-poe-2-bridge/"><img src="https://img.shields.io/badge/Firefox_Add--ons-onayl%C4%B1-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons"></a>
   <a href="https://discord.gg/835k5r4k8k"><img src="https://img.shields.io/badge/Discord-kat%C4%B1l-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://www.youtube.com/@MrWOverlay"><img src="https://img.shields.io/badge/YouTube-izle-FF0000?logo=youtube&logoColor=white" alt="YouTube"></a>
   <img src="https://img.shields.io/badge/diller-EN%20%7C%20TR%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20RU-555" alt="İngilizce, Türkçe, Geleneksel Çince, Rusça">
   <img src="https://img.shields.io/badge/oyun_dili-9-555" alt="Oyunla 9 dilde çalışır">
 </p>
@@ -28,6 +29,13 @@ Fiyat sorgulama, trade, canlı arama, craft simülatörü, Expedition fiyatları
 - **Oyunun hangi dildeyse o dilde.** English, Deutsch, Français, Español, Português, Русский, 日本語, 한국어 ya da 繁體中文: fiyat sorgusu, trade ve Expedition fiyatları eşyayı oyunun yazdığı gibi okur, o dilde gösterir, ilanları da o dilde getirir. Oyunun sunduğu dillerin hepsi çalışıyor; yalnız Tayca desteklenmiyor.
 - **Çıktığı her platformda onaylı.** Microsoft Store, Chrome Web Store, Edge Add-ons ve Firefox Add-ons inceleyip onayladı.
 - **Ücretsiz.** Ücretli sürüm ya da "premium" özellik yok, herkes aynı uygulamayı kullanır.
+
+## Tanıtım videosu
+
+<p align="center"><a href="https://youtu.be/h7H9hItF6ug"><img src="docs/video-tour-tr.jpg" alt="Dört dakikalık tanıtım videosunu YouTube'da izle" width="800"></a></p>
+
+<p align="center">Baştan sona dört dakika: loot filtresi, fiyat sorgulama, trade, craft, Expedition fiyatları ve map takibi, hepsi oyunun içinde.<br>
+Tek tek özellikleri gösteren kısa videolar <a href="https://www.youtube.com/@MrWOverlay">YouTube kanalında</a>.</p>
 
 ## Özellikler
 

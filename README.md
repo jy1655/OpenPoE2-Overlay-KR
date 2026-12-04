@@ -13,6 +13,7 @@ Price check, trade, live search, a crafting sim, Expedition prices, map loot tra
   <a href="https://microsoftedge.microsoft.com/addons/detail/djfodaadmhknalfdphcadiojbfabedlc"><img src="https://img.shields.io/badge/Edge_Add--ons-approved-0078D7?logo=microsoftedge&logoColor=white" alt="Edge Add-ons"></a>
   <a href="https://addons.mozilla.org/firefox/addon/mrw-overlay-for-poe-2-bridge/"><img src="https://img.shields.io/badge/Firefox_Add--ons-approved-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons"></a>
   <a href="https://discord.gg/835k5r4k8k"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://www.youtube.com/@MrWOverlay"><img src="https://img.shields.io/badge/YouTube-watch-FF0000?logo=youtube&logoColor=white" alt="YouTube"></a>
   <img src="https://img.shields.io/badge/languages-EN%20%7C%20TR%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20RU-555" alt="English, Turkish, Traditional Chinese, Russian">
   <img src="https://img.shields.io/badge/game_languages-9-555" alt="Works with the game in 9 languages">
 </p>
@@ -28,6 +29,13 @@ Price check, trade, live search, a crafting sim, Expedition prices, map loot tra
 - **Plays in your game's language.** English, Deutsch, Français, Español, Português, Русский, 日本語, 한국어 or 繁體中文: the price check, trade and Expedition prices read items the way your game writes them, show them in that language, and bring listings back in it. Every language the game offers works except Thai, which is not supported.
 - **Approved everywhere it ships.** Microsoft Store, Chrome Web Store, Edge Add-ons and Firefox Add-ons have all reviewed and approved it.
 - **Free.** No paywall, no "premium" features. Everyone gets the same app.
+
+## Watch the tour
+
+<p align="center"><a href="https://youtu.be/h7H9hItF6ug"><img src="docs/video-tour.jpg" alt="Watch the four-minute tour on YouTube" width="800"></a></p>
+
+<p align="center">Four minutes, start to finish: the loot filter, price check, trade, crafting, Expedition prices and map tracking, all in the game.<br>
+Shorter clips of single features are on the <a href="https://www.youtube.com/@MrWOverlay">YouTube channel</a>.</p>
 
 ## Features
 
