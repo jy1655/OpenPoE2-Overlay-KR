@@ -34,7 +34,8 @@
   // event keeps them in step.
   let { win = 'panel' }: { win?: 'panel' | 'settings' } = $props()
 
-  type Section = 'rules' | 'lists' | 'groups' | 'look' | 'priceCheck' | 'account' | 'profiles' | 'updates' | 'trade' | 'commands' | 'general'
+  type OverlayPage = 'priceCheck' | 'craft' | 'expedition' | 'tracker' | 'campaign'
+  type Section = 'rules' | 'groups' | 'look' | OverlayPage | 'account' | 'profiles' | 'updates' | 'trade' | 'commands' | 'general'
   const sections: { head: string; items: { id: Section; label: string }[] }[] = $derived([
     {
       head: t('nav.filter'),
@@ -42,14 +43,16 @@
         { id: 'rules', label: t('nav.rules') },
         { id: 'groups', label: t('groups.title') },
         { id: 'look', label: t('nav.look') },
-        { id: 'lists', label: t('lists.title') },
       ],
     },
     {
       head: t('nav.overlay'),
       items: [
-        { id: 'priceCheck', label: t('nav.priceCheck') },
-        { id: 'account', label: t('nav.account') },
+        { id: 'priceCheck', label: t('hk.price') },
+        { id: 'craft', label: t('hk.craftNav') },
+        { id: 'expedition', label: t('hk.expedition') },
+        { id: 'tracker', label: t('hk.tracker') },
+        { id: 'campaign', label: t('hk.campaign') },
       ],
     },
     {
@@ -60,15 +63,19 @@
         { id: 'trade', label: t('trade.title') },
         { id: 'commands', label: t('chat.title') },
         { id: 'general', label: t('general.title') },
+        { id: 'account', label: t('nav.account') },
       ],
     },
   ])
   const sectionDesc: Record<Section, string> = {
     rules: 'page.rules',
-    lists: 'page.lists',
     groups: 'groups.desc',
     look: 'look.desc',
     priceCheck: 'page.priceCheck',
+    craft: 'page.craft',
+    expedition: 'page.expedition',
+    tracker: 'page.tracker',
+    campaign: 'page.campaign',
     account: 'page.account',
     profiles: 'page.profiles',
     updates: 'page.updates',
@@ -216,7 +223,12 @@
     const offConfig = Events.On('config', (ev) => adoptConfig(ev.data as Config))
     const offProfiles = Events.On('profiles', (ev) => (profiles = (ev.data as ProfileInfo[]) ?? profiles))
     const offSection = Events.On('settings-section', (ev) => {
-      if (win === 'settings') section = ev.data as Section
+      if (win !== 'settings') return
+      // The lists moved into My groups, at its top.
+      if (ev.data === 'lists') {
+        section = 'groups'
+        groupSel = -3
+      } else section = ev.data as Section
     })
     const tick = setInterval(() => (now = Date.now()), 1000)
     window.addEventListener('focus', refresh)
@@ -333,7 +345,7 @@
   const activeProfile = $derived(profiles.find((p) => p.active)?.name ?? '')
   // A followed profile's filter settings come from its author.
   const followedActive = $derived(profiles.find((p) => p.active)?.follow ?? null)
-  const filterSections: Section[] = ['rules', 'groups', 'look', 'lists']
+  const filterSections: Section[] = ['rules', 'groups', 'look']
 
   // Applying a profile can change the league and the filter name, so say what
   // moved instead of letting the user discover it in game.
@@ -385,6 +397,20 @@
     }
   }
 
+  // A new profile at the default settings, under the typed name.
+  async function createProfile() {
+    const name = newProfile.trim()
+    if (!name) return
+    profileMsg = profileErr = ''
+    const before = cfg ? ({ ...$state.snapshot(cfg) } as Config) : null
+    try {
+      await afterProfileChange(await AppService.NewProfile(name), before, t('profile.created', name))
+      newProfile = ''
+    } catch (e) {
+      profileErr = String(e)
+    }
+  }
+
   async function renameProfile() {
     const name = newProfile.trim()
     if (!name || !activeProfile) return
@@ -396,6 +422,76 @@
     } catch (e) {
       profileErr = String(e)
     }
+  }
+
+  // "Back to defaults" for the active profile: two clicks, like deleting.
+  let confirmProfileReset = $state(false)
+  async function resetProfile() {
+    profileMsg = profileErr = ''
+    confirmProfileReset = false
+    const before = cfg ? ({ ...$state.snapshot(cfg) } as Config) : null
+    try {
+      await afterProfileChange(await AppService.ResetProfile(), before, t('profile.resetDone'))
+    } catch (e) {
+      profileErr = String(e)
+    }
+  }
+
+  // Each overlay feature has its own page: what it does, pictures, buttons
+  // that open its window, and its shortcuts.
+  type HotkeyField =
+    | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
+    | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'inventory_scan_hotkey'
+  const overlayPages: Record<OverlayPage, { points: string[]; images: string[]; open: { label: string; run: () => unknown }[] }> = {
+    priceCheck: {
+      points: ['ovp.price.1', 'ovp.price.2', 'ovp.price.3', 'ovp.price.4', 'ovp.price.5'],
+      images: ['/hotkeys/price.jpg', '/hotkeys/market.jpg', '/hotkeys/hide.jpg'],
+      open: [
+        { label: 'overlay.openMarket', run: () => AppService.ShowMarket() },
+        { label: 'overlay.preview', run: () => AppService.PreviewOverlay() },
+      ],
+    },
+    craft: {
+      points: ['ovp.craft.1', 'ovp.craft.2', 'ovp.craft.3'],
+      images: ['/hotkeys/craft.jpg'],
+      open: [{ label: 'ov.openCraft', run: () => AppService.ShowCraft() }],
+    },
+    expedition: {
+      points: ['ovp.expedition.1', 'ovp.expedition.2', 'ovp.expedition.3', 'ovp.expedition.4'],
+      images: ['/hotkeys/expedition.jpg', '/hotkeys/well.jpg'],
+      open: [{ label: 'ov.openTracker', run: () => AppService.ShowTracker() }],
+    },
+    tracker: {
+      points: ['ovp.tracker.1', 'ovp.tracker.2', 'ovp.tracker.3'],
+      images: ['/hotkeys/tracker.jpg', '/hotkeys/loot.jpg'],
+      open: [{ label: 'ov.openTracker', run: () => AppService.ShowTracker() }],
+    },
+    campaign: {
+      points: ['ovp.campaign.1', 'ovp.campaign.2', 'ovp.campaign.3'],
+      images: ['/hotkeys/campaign-box.jpg', '/hotkeys/campaign.jpg'],
+      open: [{ label: 'ov.openTracker', run: () => AppService.ShowTracker() }],
+    },
+  }
+  const isOverlayPage = (id: Section): id is OverlayPage => id in overlayPages
+
+  // The Rules page's cards put their own settings back at the defaults, on
+  // a second click.
+  const cardDefaults: Record<'gear' | 'rules', (keyof Config)[]> = {
+    gear: ['include_gear', 't5_rare_tier', 'rare_jewel_tier', 'quality_threshold', 'show_low_level_exceptional'],
+    rules: ['waystone_tier', 'uncut_gem_level', 'uncut_support_level', 'boss_keys_and_tablets', 'hide_exalt', 'hide_gold'],
+  }
+  let confirmCardReset = $state<'' | 'gear' | 'rules'>('')
+  async function resetCard(card: 'gear' | 'rules') {
+    if (confirmCardReset !== card) {
+      confirmCardReset = card
+      return
+    }
+    confirmCardReset = ''
+    if (!cfg) return
+    const defaults = await AppService.DefaultConfig()
+    const target = cfg as unknown as Record<string, unknown>
+    for (const key of cardDefaults[card]) target[key] = defaults[key]
+    queueSave()
   }
 
   async function deleteProfile() {
@@ -522,8 +618,9 @@
   const chaosEx = $derived(last?.chaosEx ?? 0)
 
   // Live conversion of the threshold, shown under the input.
+  // 0 while the threshold is off, as the filter takes it.
   const thresholdEx = $derived.by(() => {
-    if (!cfg) return 0
+    if (!cfg || cfg.threshold_off) return 0
     if (cfg.min_value_unit === 'divine') return cfg.min_value * divineEx
     if (cfg.min_value_unit === 'chaos') return cfg.min_value * chaosEx
     return cfg.min_value
@@ -921,8 +1018,18 @@
   <section class="card">
     <div class="card-title">
       <h2>{t('threshold.title')}</h2>
-      {#if divineEx && c.min_value_unit !== 'exalted'}<span class="aside num">≈ {money(thresholdEx, 0)}</span>{/if}
+      {#if divineEx && c.min_value_unit !== 'exalted' && !c.threshold_off}<span class="aside num">≈ {money(thresholdEx, 0)}</span>{/if}
     </div>
+    <Toggle
+      checked={!c.threshold_off}
+      label={t('threshold.use')}
+      hint={c.threshold_off ? t('threshold.offHint') : ''}
+      onchange={(v) => {
+        c.threshold_off = !v
+        queueSave()
+      }}
+    />
+    <div class="threshold-body" class:off={c.threshold_off} inert={c.threshold_off}>
     <p class="desc">
       {t(c.filter_mode === 'dim' ? 'threshold.dim' : c.filter_mode === 'show_only' ? 'threshold.show' : 'threshold.hide')}
     </p>
@@ -951,6 +1058,8 @@
         <button class:on={c.min_value === v} onclick={() => { c.min_value = v; queueSave() }}>{v}</button>
       {/each}
     </div>
+    </div>
+    {@render modeBlock(c)}
   </section>
 {/snippet}
 
@@ -971,8 +1080,57 @@
       style="--p: {(c.strictness / 6) * 100}%"
     />
     <div class="scale"><span>{t('base.soft')}</span><span>{t('base.strict')}</span><span>{t('base.uber')}</span></div>
+  </section>
+{/snippet}
 
-    <h2 class="sub-title">{t('mode.title')}</h2>
+<!-- One shortcut on the Hotkeys page: what it does, and its key. -->
+{#snippet hkRow(key: HotkeyField, label: string, hint: string)}
+  <div class="hk-row">
+    <div class="hk-text">
+      <strong>{t(label)}</strong>
+      <span class="desc hint">{t(hint)}</span>
+    </div>
+    <div class="hk-input">
+      <HotkeyInput
+        compact
+        label={t(label)}
+        bind:value={() => overlaySettings?.[key] ?? '', (v) => { if (overlaySettings) overlaySettings[key] = v }}
+        onchange={queueOverlaySave}
+      />
+    </div>
+  </div>
+{/snippet}
+
+<!-- A list kept on the My groups page like a group: fixed, never deleted. -->
+{#snippet fixedList(sel: number, name: string, items: string[] | null | undefined)}
+  <div class="ld-item fixed" class:on={groupSel === sel} role="listitem">
+    <span class="grip lock" title={t('hidden.locked')} aria-label={t('hidden.locked')}>
+      <svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" /></svg>
+    </span>
+    <button type="button" class="ld-pick" onclick={() => (groupSel = sel)}>
+      <span class="mode-badge show">{t('groups.modeShow')}</span>
+      <span class="ld-text">
+        <span class="ld-name">{name}</span>
+        <small class="num">{t('hidden.count', (items ?? []).length)}</small>
+      </span>
+    </button>
+  </div>
+{/snippet}
+
+{#snippet cardReset(card: 'gear' | 'rules')}
+  <button
+    type="button"
+    class="card-reset"
+    class:confirm={confirmCardReset === card}
+    onclick={() => resetCard(card)}
+    onblur={() => confirmCardReset === card && (confirmCardReset = '')}
+  >{confirmCardReset === card ? t('rules.resetConfirm') : t('rules.reset')}</button>
+{/snippet}
+
+<!-- What happens below the threshold, at the threshold card's foot. -->
+{#snippet modeBlock(c: Config)}
+  <h2 class="sub-title">{t('mode.title')}</h2>
+  <div class="threshold-body" class:off={c.threshold_off} inert={c.threshold_off}>
     <Segmented
       bind:value={c.filter_mode}
       onchange={() => queueSave()}
@@ -982,7 +1140,8 @@
         { value: 'show_only', label: t('mode.show') },
       ]}
     />
-  </section>
+  </div>
+  {#if c.threshold_off}<p class="desc hint">{t('mode.offHint')}</p>{/if}
 {/snippet}
 
 {#snippet statusHead()}
@@ -1059,8 +1218,8 @@
           {#if actionError}<p class="error">{actionError}</p>{/if}
         </section>
 
-        {@render thresholdCard(cfg)}
         {@render baseCard(cfg)}
+        {@render thresholdCard(cfg)}
         </div>
         <div class="panel-column">
 
@@ -1236,7 +1395,10 @@
           {#if section === 'groups'}
             <div class="ld">
               <div class="ld-list" role="list">
-                <!-- Built-in groups: always present, never deleted. -->
+                <!-- Built-in groups: always present, never deleted. The two lists
+                     come first (they used to be a page of their own). -->
+                {@render fixedList(-3, t('lists.showTop'), cfg.whitelist)}
+                {@render fixedList(-4, t('lists.chance'), cfg.chance_bases)}
                 <div class="ld-item fixed exotic" class:on={groupSel === -2} role="listitem">
                   <span class="grip lock" title={t('hidden.locked')} aria-label={t('hidden.locked')}>
                     <svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" /></svg>
@@ -1315,7 +1477,22 @@
               </div>
 
               <div class="ld-detail page">
-                {#if groupSel === -2}
+                {#if groupSel === -3}
+                  <div class="group-head">
+                    <h2 class="hidden-title">{t('lists.showTop')} <span class="h3-note">{t('lists.showTopNote')}</span></h2>
+                  </div>
+                  <section class="card">
+                    <p class="desc">{t('lists.showTopDesc')}</p>
+                    <ListEditor bind:items={cfg.whitelist} uniqueVariants placeholder={t('lists.searchItem')} onchange={() => queueSave()} />
+                  </section>
+                {:else if groupSel === -4}
+                  <div class="group-head">
+                    <h2 class="hidden-title">{t('lists.chance')} <span class="h3-note">{t('lists.chanceNote')}</span></h2>
+                  </div>
+                  <section class="card">
+                    <ListEditor bind:items={cfg.chance_bases} placeholder={t('lists.searchBase')} onchange={() => queueSave()} />
+                  </section>
+                {:else if groupSel === -2}
                   <div class="group-head">
                     <h2 class="hidden-title">{t('exotic.name')}</h2>
                   </div>
@@ -1573,14 +1750,17 @@
           {:else}
             <div class="page">
               {#if section === 'rules'}
-                <div class="cols">
+                <div class="cols rules-cols">
                   <div class="col">
-                    {@render thresholdCard(cfg)}
                     {@render baseCard(cfg)}
+                    {@render thresholdCard(cfg)}
                   </div>
                   <div class="col">
                     <section class="card">
-                      <h2>{t('gear.title')}</h2>
+                      <div class="card-title">
+                        <h2>{t('gear.title')}</h2>
+                        {@render cardReset('gear')}
+                      </div>
                       <Toggle bind:checked={cfg.include_gear} label={t('gear.strict')} hint={t('gear.strictHint')} onchange={() => queueSave()} />
                       <TierSlider
                         bind:value={cfg.t5_rare_tier}
@@ -1619,7 +1799,10 @@
                   </div>
                   <div class="col">
                     <section class="card">
-                      <h2>{t('rules.title')}</h2>
+                      <div class="card-title">
+                        <h2>{t('rules.title')}</h2>
+                        {@render cardReset('rules')}
+                      </div>
                       <TierSlider
                         bind:value={cfg.waystone_tier}
                         min={1}
@@ -1651,57 +1834,56 @@
                     </section>
                   </div>
                 </div>
-              {:else if section === 'lists'}
-                <div class="cols">
-                  <section class="card">
-                    <h2>{t('lists.showTop')} <span class="h3-note">{t('lists.showTopNote')}</span></h2>
-                    <p class="desc">{t('lists.showTopDesc')}</p>
-                    <ListEditor bind:items={cfg.whitelist} uniqueVariants placeholder={t('lists.searchItem')} onchange={() => queueSave()} />
-                  </section>
-                  <section class="card">
-                    <h2>{t('lists.chance')} <span class="h3-note">{t('lists.chanceNote')}</span></h2>
-                    <ListEditor bind:items={cfg.chance_bases} placeholder={t('lists.searchBase')} onchange={() => queueSave()} />
-                  </section>
-                </div>
-              {:else if section === 'priceCheck'}
+              {:else if isOverlayPage(section)}
                 {#if overlaySettings}
-                  <div class="cols">
-                    <div class="col">
-                      <section class="card overlay-settings-card">
-                        <div class="card-title">
-                          <h2>{t('overlay.title')}</h2>
-                          <span class="aside save {overlaySaveState}">
-                            {overlaySaveState === 'saving' ? t('save.saving') : overlaySaveState === 'saved' ? t('save.saved') : ''}
-                          </span>
+                  {@const pg = overlayPages[section]}
+                  <div class="narrow ov-page">
+                    <section class="card">
+                      <div class="card-title">
+                        <h2>{t('hk.title')}</h2>
+                        <span class="aside save {overlaySaveState}">
+                          {overlaySaveState === 'saving' ? t('save.saving') : overlaySaveState === 'saved' ? t('save.saved') : ''}
+                        </span>
+                      </div>
+                      <Toggle bind:checked={overlaySettings.enabled} label={t('overlay.enable')} hint={t('overlay.enableHint')} onchange={queueOverlaySave} />
+                    </section>
+                    <section class="card">
+                      <div class="hk-body">
+                        <div class="hk-main">
+                          <ul class="ov-points">
+                            {#each pg.points as key (key)}<li>{t(key)}</li>{/each}
+                          </ul>
+                          <div class="presets">
+                            {#each pg.open as o (o.label)}<button type="button" onclick={o.run}>{t(o.label)}</button>{/each}
+                          </div>
                         </div>
-                        <p class="desc">{t('overlay.desc')}</p>
-                        <Toggle bind:checked={overlaySettings.enabled} label={t('overlay.enable')} hint={t('overlay.enableHint')} onchange={queueOverlaySave} />
-                        <label class="field stack">
-                          <span>{t('overlay.hotkey')}</span>
-                          <HotkeyInput label={t('overlay.hotkey')} bind:value={overlaySettings.hotkey} onchange={queueOverlaySave} />
-                        </label>
-                        <p class="desc hint">{t('overlay.hotkeyHint')}</p>
-                        <label class="field stack">
-                          <span>{t('overlay.marketHotkey')}</span>
-                          <HotkeyInput label={t('overlay.marketHotkey')} bind:value={overlaySettings.market_hotkey} onchange={queueOverlaySave} />
-                        </label>
-                        <p class="desc hint">{t('overlay.marketHotkeyHint')}</p>
-                        <label class="field stack"><span>{t('craft.hotkey')}</span><HotkeyInput label={t('craft.hotkey')} bind:value={overlaySettings.craft_hotkey} onchange={queueOverlaySave} /></label>
-                        <p class="desc hint">{t('craft.hotkeyHint')}</p>
-                        <label class="field stack"><span>{t('hidden.hotkey')}</span><HotkeyInput label={t('hidden.hotkey')} bind:value={overlaySettings.hide_hotkey} onchange={queueOverlaySave} /></label>
-                        <p class="desc hint">{t('hidden.hotkeyHint')}</p>
-                        <label class="field stack"><span>{t('expedition.hotkey')}</span><HotkeyInput label={t('expedition.hotkey')} bind:value={overlaySettings.expedition_hotkey} onchange={queueOverlaySave} /></label>
-                        <p class="desc hint">{t('expedition.hotkeyHint')}</p>
-                        <label class="field stack"><span>{t('expedition.undoHotkey')}</span><HotkeyInput label={t('expedition.undoHotkey')} bind:value={overlaySettings.expedition_undo_hotkey} onchange={queueOverlaySave} /></label>
-                        <p class="desc hint">{t('expedition.undoHotkeyHint')}</p>
-                        <label class="field stack"><span>{t('expedition.resetHotkey')}</span><HotkeyInput label={t('expedition.resetHotkey')} bind:value={overlaySettings.expedition_reset_hotkey} onchange={queueOverlaySave} /></label>
-                        <p class="desc hint">{t('expedition.resetHotkeyHint')}</p>
-                        <label class="field stack"><span>{t('tracker.hotkey')}</span><HotkeyInput label={t('tracker.hotkey')} bind:value={overlaySettings.tracker_hotkey} onchange={queueOverlaySave} /></label>
-                        <p class="desc hint">{t('tracker.hotkeyHint')}</p>
-                        <label class="field stack"><span>{t('speedrun.hotkey')}</span><HotkeyInput label={t('speedrun.hotkey')} bind:value={overlaySettings.speedrun_hotkey} onchange={queueOverlaySave} /></label>
-                        <p class="desc hint">{t('speedrun.hotkeyHint')}</p>
+                        <div class="hk-shots">
+                          {#each pg.images as src (src)}<img {src} alt="" loading="lazy" />{/each}
+                        </div>
+                      </div>
+                    </section>
+                    <section class="card">
+                      <h2>{t('hk.keys')}</h2>
+                      {#if section === 'priceCheck'}
+                        {@render hkRow('hotkey', 'hk.check', 'hk.checkHint')}
+                        {@render hkRow('market_hotkey', 'hk.market', 'hk.marketHint')}
+                        {@render hkRow('hide_hotkey', 'hk.hide', 'hk.hideHint')}
+                      {:else if section === 'craft'}
+                        {@render hkRow('craft_hotkey', 'hk.craftKey', 'hk.craftKeyHint')}
+                      {:else if section === 'expedition'}
+                        {@render hkRow('expedition_hotkey', 'hk.read', 'hk.readHint')}
+                        {@render hkRow('expedition_undo_hotkey', 'hk.undo', 'expedition.undoHotkeyHint')}
+                        {@render hkRow('expedition_reset_hotkey', 'hk.reset', 'expedition.resetHotkeyHint')}
+                      {:else if section === 'tracker'}
+                        {@render hkRow('tracker_hotkey', 'hk.trackerKey', 'tracker.hotkeyHint')}
+                      {:else}
+                        {@render hkRow('speedrun_hotkey', 'hk.speedrunKey', 'speedrun.hotkeyHint')}
+                      {/if}
+                    </section>
+                    {#if section === 'tracker'}
+                      <section class="card">
+                        <h2>{t('invscan.mode')}</h2>
                         <div class="field stack">
-                          <span>{t('invscan.mode')}</span>
                           <Segmented
                             small
                             value={overlaySettings.inventory_scan || 'off'}
@@ -1719,42 +1901,13 @@
                         <p class="desc hint">{t('invscan.modeHint')}</p>
                         {#if overlaySettings.inventory_scan === 'auto'}<p class="desc hint">{t('invscan.autoHint')}</p><p class="desc warn">{t('invscan.autoWarn')}</p>{/if}
                         {#if overlaySettings.inventory_scan && overlaySettings.inventory_scan !== 'off'}
-                          <label class="field stack"><span>{t('invscan.hotkey')}</span><HotkeyInput label={t('invscan.hotkey')} bind:value={overlaySettings.inventory_scan_hotkey} onchange={queueOverlaySave} /></label>
-                          <p class="desc hint">{t('invscan.hotkeyHint')}</p>
+                          {@render hkRow('inventory_scan_hotkey', 'invscan.hotkey', 'invscan.hotkeyHint')}
                           <Toggle bind:checked={overlaySettings.loot_exp} label={t('invscan.readExp')} hint={t('invscan.readExpHint')} onchange={queueOverlaySave} />
                           <Toggle bind:checked={overlaySettings.loot_gold} label={t('invscan.readGold')} hint={t('invscan.readGoldHint')} onchange={queueOverlaySave} />
                         {/if}
                       </section>
-                    </div>
-                    <div class="col">
-                      <section class="card overlay-settings-card">
-                        <h2>{t('overlay.size')}</h2>
-                        <Toggle bind:checked={overlaySettings.auto_scale} label={t('overlay.autoScale')} hint={t('overlay.autoScaleHint')} onchange={queueOverlaySave} />
-                        <Segmented
-                          small
-                          bind:value={overlaySettings.ui_scale}
-                          onchange={queueOverlaySave}
-                          options={[75, 100, 125, 150, 175].map((v) => ({ value: v, label: `%${v}` }))}
-                        />
-                        <p class="desc hint">{t('overlay.scaleHint')}</p>
-                      </section>
-
-                      <section class="card overlay-settings-card">
-                        <h2>{t('overlay.catalog')}</h2>
-                        <p class="desc">{t('overlay.catalogDesc')}</p>
-                        <div class="catalog-summary">
-                          <div><strong class="num">{catalogStats || '—'}</strong><span>{t('overlay.affixes')}</span></div>
-                          <div><strong class="num">{catalogItems || '—'}</strong><span>{t('overlay.items')}</span></div>
-                        </div>
-                        {#if catalogUpdatedAt}<p class="desc hint">{t('overlay.catalogUpdated', relative(catalogUpdatedAt, now))}</p>{/if}
-                        <div class="presets">
-                          <button type="button" onclick={refreshCatalog}>{t('overlay.refreshCatalog')}</button>
-                          <button type="button" onclick={() => AppService.PreviewOverlay()}>{t('overlay.preview')}</button>
-                          <button type="button" onclick={() => AppService.ShowMarket()}>{t('overlay.openMarket')}</button>
-                        </div>
-                        {#if overlayError}<p class="error">{overlayError}</p>{/if}
-                      </section>
-                    </div>
+                    {/if}
+                    {#if overlayError}<p class="error">{overlayError}</p>{/if}
                   </div>
                 {/if}
               {:else if section === 'account'}
@@ -1780,6 +1933,9 @@
                         onkeydown={(e) => e.key === 'Enter' && saveProfileAs()}
                         spellcheck="false"
                       />
+                      <button type="button" class="group-del" title={t('profile.newHint')} onclick={createProfile} disabled={!newProfile.trim()}>
+                        {t('profile.new')}
+                      </button>
                       <button type="button" class="group-del" onclick={saveProfileAs} disabled={!newProfile.trim()}>
                         {t('profile.saveAs')}
                       </button>
@@ -1792,6 +1948,14 @@
                       <button type="button" onclick={importProfile}>{t('profile.import')}</button>
                       <button
                         type="button"
+                        class:confirm={confirmProfileReset}
+                        onclick={() => (confirmProfileReset ? resetProfile() : (confirmProfileReset = true))}
+                        onblur={() => (confirmProfileReset = false)}
+                      >
+                        {confirmProfileReset ? t('profile.resetConfirm') : t('profile.reset')}
+                      </button>
+                      <button
+                        type="button"
                         class:confirm={confirmProfileDelete}
                         disabled={profiles.length < 2}
                         onclick={() => (confirmProfileDelete ? deleteProfile() : (confirmProfileDelete = true))}
@@ -1800,6 +1964,7 @@
                         {confirmProfileDelete ? t('profile.deleteConfirm') : t('profile.delete')}
                       </button>
                     </div>
+                    {#if confirmProfileReset}<p class="desc warn">{t('profile.resetHint')}</p>{/if}
                     <p class="desc hint">{t('profile.everything')}</p>
                     {#if profileMsg}<p class="desc warn">{profileMsg}</p>{/if}
                     {#if profileErr}<p class="error">{profileErr}</p>{/if}
@@ -1981,6 +2146,34 @@
                       <input bind:value={cfg.custom_base_filter} onchange={() => queueSave()} placeholder={t('general.customBasePlaceholder')} spellcheck="false" />
                     </label>
                   </section>
+                  {#if overlaySettings}
+                  <section class="card overlay-settings-card">
+                    <h2>{t('overlay.size')}</h2>
+                    <Toggle bind:checked={overlaySettings.auto_scale} label={t('overlay.autoScale')} hint={t('overlay.autoScaleHint')} onchange={queueOverlaySave} />
+                    <Segmented
+                      small
+                      bind:value={overlaySettings.ui_scale}
+                      onchange={queueOverlaySave}
+                      options={[75, 100, 125, 150, 175].map((v) => ({ value: v, label: `%${v}` }))}
+                    />
+                    <p class="desc hint">{t('overlay.scaleHint')}</p>
+                  </section>
+                  {/if}
+                  <section class="card overlay-settings-card">
+                    <h2>{t('overlay.catalog')}</h2>
+                    <p class="desc">{t('overlay.catalogDesc')}</p>
+                    <div class="catalog-summary">
+                      <div><strong class="num">{catalogStats || '—'}</strong><span>{t('overlay.affixes')}</span></div>
+                      <div><strong class="num">{catalogItems || '—'}</strong><span>{t('overlay.items')}</span></div>
+                    </div>
+                    {#if catalogUpdatedAt}<p class="desc hint">{t('overlay.catalogUpdated', relative(catalogUpdatedAt, now))}</p>{/if}
+                    <div class="presets">
+                      <button type="button" onclick={refreshCatalog}>{t('overlay.refreshCatalog')}</button>
+                      <button type="button" onclick={() => AppService.PreviewOverlay()}>{t('overlay.preview')}</button>
+                      <button type="button" onclick={() => AppService.ShowMarket()}>{t('overlay.openMarket')}</button>
+                    </div>
+                    {#if overlayError}<p class="error">{overlayError}</p>{/if}
+                  </section>
                   <section class="actions">
                     <button onclick={() => AppService.OpenGameFolder()}>{t('actions.filterFolder')}</button>
                     <button onclick={() => AppService.OpenDataFolder()}>{t('actions.dataFolder')}</button>
@@ -2158,7 +2351,6 @@
     border: 0;
     background: none;
   }
-  .overlay-settings-card .field.stack { margin-top: 7px; }
   .catalog-summary { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
   .catalog-summary div { padding:10px; text-align:center; border:1px solid var(--line); background:var(--sunk); }
   .catalog-summary strong,.catalog-summary span { display:block; }
@@ -2251,9 +2443,88 @@
     white-space: nowrap;
   }
   .group-del.confirm,
-  .presets button.confirm {
+  .presets button.confirm,
+  .card-reset.confirm {
     color: var(--bad);
     border-color: var(--bad);
+  }
+  /* Overlay feature pages: description and pictures, then shortcuts. */
+  .narrow.ov-page {
+    max-width: 860px;
+  }
+  .ov-points {
+    margin: 0 0 12px;
+    padding-left: 18px;
+  }
+  .ov-points li {
+    margin: 0 0 8px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .hk-body {
+    display: flex;
+    gap: 16px;
+  }
+  .hk-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .hk-shots {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 8px;
+    width: 190px;
+  }
+  .hk-shots img {
+    width: 100%;
+    max-height: 170px;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .hk-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+  }
+  h2 + .hk-row {
+    border-top: 0;
+  }
+  .hk-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .hk-input {
+    flex: none;
+    width: 170px;
+  }
+  @media (max-width: 760px) {
+    .hk-shots {
+      display: none;
+    }
+  }
+  /* "Reset all" in a card's title band. */
+  .card-reset {
+    align-self: center;
+    padding: 3px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-2);
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .card-reset:hover {
+    color: var(--gold-bright);
+    border-color: var(--gold-dim);
   }
   .sound-row {
     display: flex;
@@ -2432,6 +2703,9 @@
   }
 
   /* Threshold */
+  .threshold-body.off {
+    opacity: 0.45;
+  }
   .threshold {
     display: flex;
     gap: 8px;
@@ -2873,6 +3147,18 @@
     grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
     gap: 12px;
     align-items: start;
+  }
+  /* The Rules page's columns differ in height a lot; a grid row would take
+     the tallest one's height and leave a hole under the shorter ones. As
+     newspaper columns each one fills on its own: three, two or one wide. */
+  .cols.rules-cols {
+    display: block;
+    columns: 3 290px;
+    column-gap: 12px;
+  }
+  .rules-cols > .col {
+    break-inside: avoid;
+    margin-bottom: 12px;
   }
   .col,
   .narrow {

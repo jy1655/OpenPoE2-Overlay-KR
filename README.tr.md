@@ -52,7 +52,7 @@ Tek tek özellikleri gösteren kısa videolar <a href="https://www.youtube.com/@
 ### Map kazancı, Alt+I
 Her map'in gerçekte ne getirdiğini gör. Uygulama envanterindeki currency'yi map'ten önce ve sonra ekrandan okur; envanterin artışı, loot filtresinin fiyatlarıyla, o map'in kazancıdır. Takip penceresindeki Map kazancı sekmesi bunu oyunun logundaki sürelerle birlikte toplar: oturum süresi, map'te ve hideout'ta geçen süre, map başına ve saatte kazanç, ortalama ve son map süresi, en iyi map ve en çok gelenler. Oyunun üstündeki küçük kutu, map'te de, seçtiğin değerleri gösterir; **Yeni oturum başlat** ile hiçbir şeyi silmeden bir farmı diğeriyle karşılaştırabilirsin. İki anahtar daha her map'in XP'sini ve gold'unu ekler; map başına ve saatte XP ile sonraki level için tahmini map sayısı da gelir.
 
-Nasıl okuyacağını **Ayarlar → Price check → Envanter taraması**'ndan seçersin. Sen seçene kadar **Kapalı** kalır:
+Nasıl okuyacağını **Ayarlar → Takip ve map kazancı → Envanter taraması**'ndan seçersin. Sen seçene kadar **Kapalı** kalır:
 
 - **Otomatik:** hideout ya da kasabada envanter her açık olduğunda uygulama onu saniyede bir kadar okur. Map'te hiçbir şey okunmaz. Atlas'tan map'e girerken envanter zaten açılır (waystone cihaza oradan gider), bu yüzden çıkmadan önceki son okuma map'in başlangıcı olur; kutu saatiyle birlikte **Taban alındı** yazar. Dönünce stash'e bir şey koymadan önce envanteri aç: açık kaldığı ilk saniyeler map'in ne getirdiğini söyler, okurken kutu geri sayar. Sonrasında stash'e atmak hiçbir şeyi değiştirmez.
 - **Manuel:** hiçbir şey kendiliğinden okunmaz. Map'ten önce hideout'ta envanter açıkken **Alt+I**'ye bas, dönünce de stash'e bir şey koymadan önce yine bas. Alt+I iki kuralda da envanterinin o anki değerini gösterir.
