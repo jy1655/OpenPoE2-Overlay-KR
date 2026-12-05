@@ -220,5 +220,6 @@ func (s *AppService) craftItemUnderCursor() (overlay.Item, bool) {
 	if err != nil || !craftClasses[item.Class] {
 		return overlay.Item{}, false
 	}
+	s.rememberItem(&item)
 	return item, true
 }

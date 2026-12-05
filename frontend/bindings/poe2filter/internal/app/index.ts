@@ -40,5 +40,6 @@ export type {
     StartupStatus,
     StyleOptions,
     TradeHistoryView,
-    TradeSale
+    TradeSale,
+    WellLabel
 } from "./models.js";

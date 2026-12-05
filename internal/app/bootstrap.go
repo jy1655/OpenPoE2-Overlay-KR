@@ -92,6 +92,7 @@ func Run(opt Options) {
 		GameDir:  filter.GetPoE2GameDir(),
 		TestMode: opt.OutPath != "",
 	})
+	svc.frontendFS = opt.Frontend
 	notifier := notifications.New()
 	svc.updater = appupdate.New(appupdate.Options{
 		CurrentVersion: opt.Version,

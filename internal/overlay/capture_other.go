@@ -30,8 +30,8 @@ func recognizeRGBA(*image.RGBA) ([]OcrLine, error) {
 	return nil, errors.New("screen text reading is only supported on Windows")
 }
 func PasteChatLine() {}
-func ReadRunePanel([]string) ([]RuneRow, image.Rectangle, error) {
-	return nil, image.Rectangle{}, errors.New("screen text reading is only supported on Windows")
+func ReadGamePanels([]string) (GamePanels, image.Rectangle, error) {
+	return GamePanels{}, image.Rectangle{}, errors.New("screen text reading is only supported on Windows")
 }
 func ClickOrEscape() bool { return false }
 

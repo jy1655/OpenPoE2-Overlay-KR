@@ -63,12 +63,19 @@ type ExpeditionPrice struct {
 // ends on the right (physical pixels of the game's client area) and the
 // Divine rate for the amounts. Message is "notFound" when no panel was read,
 // "error" when the screen could not be read. Seq changes with every read.
+//
+// The same read may find the Well of Souls window instead: Well are then its
+// tier labels, PanelRight where its options' panel ends, WellSpan set when a
+// tier depends on an item kind not known, and Message "wellReveal" before the
+// options are revealed.
 type ExpeditionView struct {
 	Rows       []ExpeditionPrice `json:"rows"`
 	PanelRight float64           `json:"panelRight"`
 	DivineEx   float64           `json:"divineEx"`
 	Message    string            `json:"message"`
 	Seq        int               `json:"seq"`
+	Well       []WellLabel       `json:"well"`
+	WellSpan   bool              `json:"wellSpan"`
 }
 
 type expeditionState struct {
@@ -113,8 +120,9 @@ func (s *AppService) expeditionShowing() bool {
 	return up && s.expeditionWindow != nil && s.expeditionWindow.IsVisible()
 }
 
-// captureExpedition reads the Runeshape panel once and lays the prices over
-// the game; pressed again while they show, it hides them.
+// captureExpedition reads the Runeshape panel, or the Well of Souls window,
+// once and lays the prices or tiers over the game; pressed again while they
+// show, it hides them.
 func (s *AppService) captureExpedition() {
 	s.overlayMu.RLock()
 	enabled := s.overlaySettings.Enabled
@@ -239,7 +247,11 @@ func (s *AppService) readExpedition() (view ExpeditionView, client image.Rectang
 		// Local names, and the English ones the game shows while Alt is held.
 		names = append(loc.NamesFor(names), names...)
 	}
-	rows, client, err := overlay.ReadRunePanel(names)
+	panels, client, err := overlay.ReadGamePanels(names)
+	if err == nil && panels.IsWell {
+		return s.wellView(panels.Well), client, nil
+	}
+	rows := panels.Runes
 	// Prices and recipes go by the English names; the label keeps the
 	// name the game shows.
 	display := make([]string, len(rows))

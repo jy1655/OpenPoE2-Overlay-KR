@@ -5,7 +5,7 @@
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
   import { AppService } from '../bindings/poe2filter/internal/app'
-  import type { ExpeditionPrice, ExpeditionView } from '../bindings/poe2filter/internal/app/models'
+  import type { ExpeditionPrice, ExpeditionView, WellLabel } from '../bindings/poe2filter/internal/app/models'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
   import { money } from './lib/format'
@@ -62,6 +62,31 @@
     if (SHOW_READ_NAME) text += ` · ${row.name && row.countKnown && row.count > 1 ? `${row.count}× ` : ''}${row.display || row.name || row.text}`
     return text
   }
+
+  const messages: Record<string, string> = {
+    notFound: 'expedition.notFound',
+    wellReveal: 'expedition.wellReveal',
+    wellEmpty: 'expedition.wellEmpty',
+  }
+
+  // A Well of Souls option's tier as the craft window numbers it, with the
+  // tier's range: "T3 · 41–53", "T8" for a fixed value, a span when the
+  // item's kind is not known ("T2–T6"), or the Abyss lord of a lord modifier.
+  function tier(o: WellLabel) {
+    if (!o.found) return '?'
+    if (!o.tierHi) return `? · ${t('expedition.wellNoTier')}`
+    const range = o.max && o.max !== o.min ? ` · ${o.min}–${o.max}` : ''
+    if (o.lord) return `${o.lord}${range}`
+    return `${o.tierLo === o.tierHi ? `T${o.tierLo}` : `T${o.tierLo}–T${o.tierHi}`}${range}`
+  }
+  // Colour by how good the tier is: the best, the top third of the group's
+  // tiers, the rest (ofLo is the number of the group's lowest tier).
+  function grade(o: WellLabel) {
+    if (o.lord) return 'lord'
+    if (!o.tierHi) return 'unknown'
+    if (o.tierHi === 1) return 'best'
+    return o.tierHi <= Math.ceil(o.ofLo / 3) ? 'good' : 'low'
+  }
 </script>
 
 {#if view}
@@ -78,8 +103,29 @@
       style:border-color={row.border || undefined}
     >{price(row)}</div>
   {/each}
+  <!-- One column just right of the options' panel, each label level with
+       its option. Sized by one line, so a wrapped option's is not larger:
+       the line read is as tall as the game's capitals, and the label's
+       capitals are about 0.73 of its font size, so 1.3 lines match them. -->
+  {#each view.well ?? [] as option}
+    <div
+      class="label well {grade(option)}"
+      style:left="{(view.panelRight + option.lineH * 0.4) / dpr}px"
+      style:top="{(option.y + option.h / 2) / dpr}px"
+      style:font-size="{Math.max(12, (option.lineH / dpr) * 1.3)}px"
+    >{tier(option)}</div>
+  {/each}
+  {#if view.wellSpan && view.well?.length}
+    {@const last = view.well[view.well.length - 1]}
+    <div
+      class="label hint"
+      style:left="{(view.panelRight + last.lineH * 0.4) / dpr}px"
+      style:top="{(last.y + last.h / 2 + last.lineH * 1.6) / dpr}px"
+      style:font-size="{Math.max(12, (last.lineH / dpr) * 0.8)}px"
+    >{t('expedition.wellSpan')}</div>
+  {/if}
   {#if view.message}
-    <div class="label message">{t(view.message === 'notFound' ? 'expedition.notFound' : 'expedition.error')}</div>
+    <div class="label message">{t(messages[view.message] ?? 'expedition.error')}</div>
   {/if}
 {/if}
 
@@ -97,6 +143,17 @@
     white-space: nowrap;
   }
   .below { opacity: 0.5; }
+  .well.best { color: #f2d46b; border-color: #b8963a; }
+  .well.good { color: #cfe7a8; }
+  .well.low { color: var(--ui-muted, #9a9484); }
+  .well.lord { color: #9fe07a; border-color: #4f8a35; }
+  .well.unknown { color: var(--ui-muted, #9a9484); }
+  .hint {
+    font-weight: 500;
+    color: var(--ui-muted, #9a9484);
+    white-space: normal;
+    max-width: 22em;
+  }
   .unknown { color: var(--ui-muted, #9a9484); }
   .message {
     left: 2vw;

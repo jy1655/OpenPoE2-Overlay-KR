@@ -517,18 +517,19 @@ func lineBox(line *comObject) (x, y, w, h, textRight float64) {
 // read and their rows merged (two were not always enough for Japanese).
 var runePanelWidths = []float64{0.5, 0.6, 0.7}
 
-// ReadRunePanel captures the left of the game window once and returns the
-// rows of Expedition's Runeshape Combinations panel, in pixels of the game's
-// client area, with that area's place on the screen. No panel on screen is
-// no error: the rows come back empty.
-func ReadRunePanel(currencyNames []string) ([]RuneRow, image.Rectangle, error) {
+// ReadGamePanels captures the left of the game window once and reads it for
+// the Well of Souls window, which stays within that part even centred, and
+// failing that for Expedition's Runeshape Combinations panel. It returns the
+// client area's place on the screen. No panel on screen is no error: the
+// result comes back empty.
+func ReadGamePanels(currencyNames []string) (GamePanels, image.Rectangle, error) {
 	hwnd := gameWindow()
 	if hwnd == 0 {
-		return nil, image.Rectangle{}, errors.New("game window not found")
+		return GamePanels{}, image.Rectangle{}, errors.New("game window not found")
 	}
 	area, ok := clientRect(hwnd)
 	if !ok || area.width() <= 0 || area.height() <= 0 {
-		return nil, image.Rectangle{}, errors.New("game window has no area")
+		return GamePanels{}, image.Rectangle{}, errors.New("game window has no area")
 	}
 	client := image.Rect(int(area.Left), int(area.Top), int(area.Right), int(area.Bottom))
 	w, h := int(area.width()), int(area.height())
@@ -537,22 +538,43 @@ func ReadRunePanel(currencyNames []string) ([]RuneRow, image.Rectangle, error) {
 	shot.Right = shot.Left + int32(captured)
 	pixels, err := captureScreen(shot)
 	if err != nil {
-		return nil, client, err
+		return GamePanels{}, client, err
 	}
-	rows, err := readRunePanel(pixels, captured, w, h, currencyNames)
-	return rows, client, err
+	panels, err := readGamePanels(pixels, captured, w, h, currencyNames)
+	return panels, client, err
+}
+
+func readGamePanels(pixels []byte, captured, w, h int, currencyNames []string) (GamePanels, error) {
+	widest, err := recognizeLines(pixels, captured, h)
+	if err != nil {
+		return GamePanels{}, err
+	}
+	if well, ok := FindWellOfSouls(widest, float64(w)); ok {
+		return GamePanels{Well: well, IsWell: true}, nil
+	}
+	rows, err := readRunePanelWith(pixels, captured, w, h, currencyNames, widest)
+	return GamePanels{Runes: rows}, err
 }
 
 // readRunePanel reads the panel off the captured left part of the game
 // (captured pixels wide; w×h is the whole client area).
 func readRunePanel(pixels []byte, captured, w, h int, currencyNames []string) ([]RuneRow, error) {
+	return readRunePanelWith(pixels, captured, w, h, currencyNames, nil)
+}
+
+// readRunePanelWith is readRunePanel with the lines of the whole captured
+// part already read (nil when not).
+func readRunePanelWith(pixels []byte, captured, w, h int, currencyNames []string, widest []OcrLine) ([]RuneRow, error) {
 	names := nameKeys(currencyNames)
 	var rows []RuneRow
 	for _, share := range runePanelWidths {
 		width := min(captured, int(float64(w)*share))
-		lines, err := recognizeLines(cropPixels(pixels, captured, 0, 0, width, h), width, h)
-		if err != nil {
-			return nil, err
+		lines := widest
+		if width != captured || widest == nil {
+			var err error
+			if lines, err = recognizeLines(cropPixels(pixels, captured, 0, 0, width, h), width, h); err != nil {
+				return nil, err
+			}
 		}
 		if found, ok := FindRunePanel(lines, currencyNames); ok {
 			rows = mergeRunePanels(rows, found)

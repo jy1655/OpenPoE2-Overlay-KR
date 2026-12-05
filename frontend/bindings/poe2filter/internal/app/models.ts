@@ -260,6 +260,11 @@ export interface ExpeditionPrice {
  * ends on the right (physical pixels of the game's client area) and the
  * Divine rate for the amounts. Message is "notFound" when no panel was read,
  * "error" when the screen could not be read. Seq changes with every read.
+ * 
+ * The same read may find the Well of Souls window instead: Well are then its
+ * tier labels, PanelRight where its options' panel ends, WellSpan set when a
+ * tier depends on an item kind not known, and Message "wellReveal" before the
+ * options are revealed.
  */
 export interface ExpeditionView {
     "rows": ExpeditionPrice[] | null;
@@ -267,6 +272,8 @@ export interface ExpeditionView {
     "divineEx": number;
     "message": string;
     "seq": number;
+    "well": WellLabel[] | null;
+    "wellSpan": boolean;
 }
 
 /**
@@ -747,4 +754,26 @@ export interface TradeSale {
      * ValueEx is 0 when the currency has no rate.
      */
     "valueEx": number;
+}
+
+/**
+ * WellLabel is the label of one modifier the Well of Souls offers (see
+ * wellofsouls.Option), with the modifier's box on the screen and the height
+ * of one of its lines: physical pixels of the game's client area.
+ */
+export interface WellLabel {
+    "text": string;
+    "found": boolean;
+    "lord": string;
+    "tierLo": number;
+    "tierHi": number;
+    "ofLo": number;
+    "ofHi": number;
+    "min": number;
+    "max": number;
+    "x": number;
+    "y": number;
+    "w": number;
+    "h": number;
+    "lineH": number;
 }

@@ -612,6 +612,7 @@ func itemFromScreen(catalog overlay.Catalog) (text, shown string, ok bool) {
 }
 
 func (s *AppService) setOverlaySnapshot(snap overlay.Snapshot) {
+	s.rememberItem(snap.Item)
 	overlay.MarkPriced(snap.Item, s.eng.Prices())
 	s.overlayMu.Lock()
 	s.overlaySnapshot = snap

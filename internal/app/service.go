@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"log"
 	"os"
 	"os/exec"
@@ -149,6 +150,12 @@ type AppService struct {
 	// Runeshape Combinations panel (Alt+Q); expedition holds what it shows.
 	expeditionWindow application.Window
 	expedition       expeditionState
+	// The same shortcut reads the Well of Souls window: its tier labels come
+	// from the craft page's tables in the embedded frontend (frontendFS),
+	// and the item's kind from the last item copied (lastItem).
+	frontendFS fs.FS
+	well       wellState
+	lastItem   copiedItem
 
 	// The tracker window (kept open beside the game) and the earnings
 	// overlay; history is the trade history they show.
