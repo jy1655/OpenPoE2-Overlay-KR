@@ -75,6 +75,7 @@ func blockContaining(t *testing.T, out string, needles ...string) int {
 func TestRuleOrderAndSafety(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.MinValue, cfg.MinValueUnit = 10, "exalted"
+	cfg.T5RareTier, cfg.UncutGemLevel, cfg.IncludeGear = MaxRareTier, MaxUncutGemLevel, true
 	cfg.ItemGroups = []ItemGroup{{ID: "g1", Name: "Hide", Items: []string{"Mirror of Kalandra"}, Hide: true}}
 	out, st := GenerateDynamicFilterBlock(cfg, testSnapshot(), testBases, nil)
 
@@ -285,7 +286,7 @@ func TestLegacyConfigMigration(t *testing.T) {
 	if !c.HideExalt || len(c.ItemGroups) != 1 || len(c.ItemGroups[0].Items) != 2 || c.AutoUpdateEnabled {
 		t.Errorf("user choices not kept: %+v", c)
 	}
-	if c.AutoUpdateHours != 1 || c.T5RareTier != MaxRareTier || !c.ExceptionalScan || !c.ReloadInGame {
+	if c.AutoUpdateHours != 1 || c.T5RareTier != TierOff || !c.ExceptionalScan || !c.ReloadInGame {
 		t.Errorf("new defaults: hours=%d t5=%d scan=%v reload=%v", c.AutoUpdateHours, c.T5RareTier, c.ExceptionalScan, c.ReloadInGame)
 	}
 	if err := c.Save(p); err != nil {
@@ -400,6 +401,7 @@ func TestMediumWhitelistOrder(t *testing.T) {
 
 func TestGroupSounds(t *testing.T) {
 	cfg := DefaultConfig()
+	cfg.T5RareTier = MaxRareTier
 	cfg.Sounds = map[string]string{
 		GroupDivine: "1", GroupUnique: SoundNone, GroupT5Rare: SoundFilePrefix + "nebu.mp3",
 		GroupChance: "99", "bogus": "2",
@@ -681,6 +683,7 @@ func TestNeverSinkAndCustomThemes(t *testing.T) {
 	ns := map[string]Theme{"apex_stier": {Full: true, BgColor: "255 255 255 255", TextColor: "255 0 0 255",
 		Border: "255 0 0 255", Beam: "Red", Icon: "Red", Shape: "Star"}}
 	cfg := DefaultConfig()
+	cfg.T5RareTier, cfg.IncludeGear = MaxRareTier, true
 	cfg.Styles = map[string]string{GroupT5Rare: "ns:apex_stier", GroupExceptionalUnknown: CustomThemeID, GroupUnique: CustomThemeID}
 	cfg.CustomStyles = map[string]CustomStyle{
 		GroupExceptionalUnknown: {Bg: "#102030", Text: "#ffffff", Border: "#ff0000", Icon: "Green", Shape: "Hexagon"},
@@ -974,6 +977,7 @@ func TestOldSpotlightLookIsResetOnce(t *testing.T) {
 // instead of being shown as "not priced yet".
 func TestExceptionalPricesPerItemLevelRange(t *testing.T) {
 	cfg := DefaultConfig()
+	cfg.IncludeGear = true
 	snap := testSnapshot()
 	snap.Exceptional = []prices.ExceptionalPrice{
 		{Base: "Knight Armour", Kind: prices.KindQuality, Min: 21, MinIlvl: 82, ValueEx: 300, Listings: 40, Samples: 8},
@@ -1316,6 +1320,7 @@ func TestUncutGemsJoinTheirValueTierByLevel(t *testing.T) {
 // that would catch them, and behind the player's own lists.
 func TestLowLevelExceptionalHidden(t *testing.T) {
 	cfg := DefaultConfig()
+	cfg.IncludeGear = true
 	cfg.LowLevelExceptional = []string{"Stocky Mitts", "Moulded Mitts"}
 	cfg.ItemGroups = []ItemGroup{{ID: "g1", Name: "Mine", Items: []string{"Moulded Mitts"}}}
 	out, _ := GenerateDynamicFilterBlock(cfg, testSnapshot(), testBases, nil)

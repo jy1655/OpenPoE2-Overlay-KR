@@ -155,6 +155,13 @@ export function DefaultChatCommands(): $CancellablePromise<overlay$0.ChatCommand
 }
 
 /**
+ * DefaultConfig is a fresh install's settings, for the pages' reset buttons.
+ */
+export function DefaultConfig(): $CancellablePromise<filter$0.Config> {
+    return $Call.ByID(2004697416);
+}
+
+/**
  * DeleteExpeditionChoice forgets one choice, named by when it was made
  * (RFC 3339 as the history shows it).
  */
@@ -624,6 +631,15 @@ export function NeverSinkThemes(): $CancellablePromise<filter$0.Theme[] | null> 
 }
 
 /**
+ * NewProfile starts a profile with the default filter settings, the app's own
+ * settings kept (see filter.ResetRules), and switches to it; the profile left
+ * keeps its settings.
+ */
+export function NewProfile(name: string): $CancellablePromise<filter$0.Config> {
+    return $Call.ByID(871060290, name);
+}
+
+/**
  * OpenAppUpdatePage opens the trusted GitHub release page in the default
  * browser. Only URLs originating from the fixed GitHub API are accepted.
  */
@@ -881,6 +897,14 @@ export function ReportProfile(id: string, reason: string, note: string): $Cancel
  */
 export function ResetExpeditionMap(): $CancellablePromise<$models.ExpeditionHistoryView> {
     return $Call.ByID(2766594263);
+}
+
+/**
+ * ResetProfile puts the active profile's filter settings back at their
+ * defaults (see filter.ResetRules) and rewrites the filter.
+ */
+export function ResetProfile(): $CancellablePromise<filter$0.Config> {
+    return $Call.ByID(1202324965);
 }
 
 /**

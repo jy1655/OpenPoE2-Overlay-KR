@@ -446,6 +446,46 @@ func (s *AppService) SwitchProfile(name string) (filter.Config, error) {
 	return saved, nil
 }
 
+// ResetProfile puts the active profile's filter settings back at their
+// defaults (see filter.ResetRules) and rewrites the filter.
+func (s *AppService) ResetProfile() (filter.Config, error) {
+	before := i18n.Current()
+	saved, err := s.eng.SetConfig(filter.ResetRules(s.eng.Config()))
+	if err != nil {
+		return saved, err
+	}
+	s.applyLanguage(saved, before)
+	s.configChanged(saved)
+	_ = s.eng.UpdateNow()
+	return saved, nil
+}
+
+// NewProfile starts a profile with the default filter settings, the app's own
+// settings kept (see filter.ResetRules), and switches to it; the profile left
+// keeps its settings.
+func (s *AppService) NewProfile(name string) (filter.Config, error) {
+	before := i18n.Current()
+	fresh := filter.ResetRules(s.eng.Config())
+	if err := s.eng.NewProfile(name, fresh); err != nil {
+		return s.eng.Config(), err
+	}
+	saved, err := s.eng.SetConfig(fresh)
+	if err != nil {
+		return saved, err
+	}
+	s.applyLanguage(saved, before)
+	s.configChanged(saved)
+	_ = s.eng.UpdateNow()
+	return saved, nil
+}
+
+// DefaultConfig is a fresh install's settings, for the pages' reset buttons.
+func (s *AppService) DefaultConfig() filter.Config {
+	c := filter.DefaultConfig()
+	c.Normalize()
+	return c
+}
+
 // DeleteProfile removes a profile and switches away from it when it was
 // active. A followed profile stops being followed; a published one is taken
 // off the server (its followers keep their last copy).

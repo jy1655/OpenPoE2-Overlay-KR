@@ -127,6 +127,7 @@ var en = map[string]string{
 	// Comments in the generated filter
 	"filter.header":          "[[DYNAMIC LOOT FILTER]] - poe2-filter (poe.ninja, poe2scout, trade exceptional scan)",
 	"filter.threshold":       "Threshold: %.2f %s (= %.1f Exalted)",
+	"filter.thresholdOff":    "Threshold: off (only the value groups go by price)",
 	"filter.rate":            "Exchange Rate: 1 Divine = %.1f Exalted",
 	"filter.pricesAt":        "Prices generated: %s",
 	"filter.writtenAt":       "Filter written:   %s",

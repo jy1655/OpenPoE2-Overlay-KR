@@ -114,6 +114,7 @@ var zh = map[string]string{
 
 	"filter.header":          "[[DYNAMIC LOOT FILTER]] - poe2-filter（poe.ninja、poe2scout、trade exceptional 掃描）",
 	"filter.threshold":       "門檻：%.2f %s（= %.1f Exalted）",
+	"filter.thresholdOff":    "門檻：關閉（只有價值群組依價格判斷）",
 	"filter.rate":            "匯率：1 Divine = %.1f Exalted",
 	"filter.pricesAt":        "價格時間：%s",
 	"filter.writtenAt":       "寫入時間：%s",

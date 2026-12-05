@@ -126,6 +126,10 @@ type Config struct {
 	// Value threshold: items worth less are hidden (or dimmed).
 	MinValue     float64 `json:"min_value"`
 	MinValueUnit string  `json:"min_value_unit"` // "exalted", "chaos", "divine"
+	// ThresholdOff switches the threshold off, keeping its value: no item is
+	// highlighted as valuable or hidden as cheap for its price, the value
+	// groups aside; NeverSink decides the rest.
+	ThresholdOff bool `json:"threshold_off"`
 
 	FilterMode  string `json:"filter_mode"` // "hide", "dim", "show_only"
 	IncludeGear bool   `json:"include_gear"`
@@ -220,20 +224,22 @@ var DefaultLeagues = []string{"Forbidden Rites", "HC Forbidden Rites", "Standard
 // DefaultConfig returns the recommended out-of-the-box settings.
 func DefaultConfig() Config {
 	return Config{
-		MinValue:          10,
-		MinValueUnit:      "exalted",
-		FilterMode:        "hide",
-		IncludeGear:       true,
-		T5RareTier:        MaxRareTier,
-		RareJewelTier:     MaxRareTier,
+		MinValue:     10,
+		MinValueUnit: "exalted",
+		FilterMode:   "hide",
+		// The equipment filter and the sliders start off ("None"): NeverSink
+		// decides until the player picks a rule, tier or level.
+		IncludeGear:       false,
+		T5RareTier:        TierOff,
+		RareJewelTier:     TierOff,
 		DivineTheme:       "neon_cyan",
 		FilterName:        "auto_updated",
 		Whitelist:         []string{"Mirror of Kalandra", "Albino Rhoa Feather"},
 		ChanceBases:       []string{"Heavy Belt", "Utility Belt"},
 		WaystoneTier:      TierOff,
 		ShowExotics:       true,
-		UncutGemLevel:     MaxUncutGemLevel,
-		UncutSupportLevel: TierHide,
+		UncutGemLevel:     TierOff,
+		UncutSupportLevel: TierOff,
 		PinnacleKeys:      true,
 		LeagueName:        DefaultLeagues[0],
 		LeagueAuto:        true,
@@ -412,8 +418,12 @@ func (c Config) FilterKey() string {
 	return hex.EncodeToString(sum[:])
 }
 
-// ThresholdEx converts the configured threshold into Exalted Orbs.
+// ThresholdEx converts the configured threshold into Exalted Orbs; 0 while
+// the threshold is off.
 func (c Config) ThresholdEx(r prices.Rates) float64 {
+	if c.ThresholdOff {
+		return 0
+	}
 	return valueToEx(c.MinValue, c.MinValueUnit, r)
 }
 

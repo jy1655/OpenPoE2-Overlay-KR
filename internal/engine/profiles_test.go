@@ -58,6 +58,48 @@ func TestProfilesKeepTheirOwnSettings(t *testing.T) {
 	}
 }
 
+// A new profile starts from the settings it is given; the profile left keeps
+// its own, and a name in use is refused rather than overwritten.
+func TestNewProfile(t *testing.T) {
+	e := newTestEngine(t)
+	base := e.Profiles()[0].Name
+	cfg := e.Config()
+	cfg.MinValue, cfg.Strictness = 50, 6
+	if _, err := e.SetConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+	fresh := filter.ResetRules(e.Config())
+	if err := e.NewProfile("Fresh", fresh); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.SetConfig(fresh); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.Profiles(); len(got) != 2 || !got[1].Active || got[1].Name != "Fresh" {
+		t.Fatalf("profiles: %+v", got)
+	}
+	if err := e.NewProfile(strings.ToUpper(base), fresh); err == nil {
+		t.Fatal("a taken name was accepted")
+	}
+	back, err := e.SwitchProfile(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if back.MinValue != 50 || back.Strictness != 6 {
+		t.Errorf("the profile left lost its settings: %.0f / %d", back.MinValue, back.Strictness)
+	}
+	if _, err := e.SetConfig(back); err != nil {
+		t.Fatal(err)
+	}
+	again, err := e.SwitchProfile("Fresh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.MinValue != fresh.MinValue || again.Strictness != fresh.Strictness {
+		t.Errorf("the new profile is not at the defaults: %.0f / %d", again.MinValue, again.Strictness)
+	}
+}
+
 func TestProfileExportImport(t *testing.T) {
 	giver := newTestEngine(t)
 	cfg := giver.Config()

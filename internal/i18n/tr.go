@@ -111,6 +111,7 @@ var tr = map[string]string{
 
 	"filter.header":          "[[DYNAMIC LOOT FILTER]] - poe2-filter (poe.ninja, poe2scout, trade exceptional taraması)",
 	"filter.threshold":       "Eşik: %.2f %s (= %.1f Exalted)",
+	"filter.thresholdOff":    "Eşik: kapalı (fiyata yalnız değer grupları bakar)",
 	"filter.rate":            "Kur: 1 Divine = %.1f Exalted",
 	"filter.pricesAt":        "Fiyat tarihi:     %s",
 	"filter.writtenAt":       "Filtre yazıldı:   %s",

@@ -88,6 +88,17 @@ func TestApplyReadsLegacyWaystoneDefaultAsNone(t *testing.T) {
 	}
 }
 
+// A shared document comes with its threshold, so applying it switches a
+// follower's threshold back on.
+func TestApplySwitchesTheThresholdOn(t *testing.T) {
+	doc, _ := FromConfig(authorConfig())
+	local := filter.DefaultConfig()
+	local.ThresholdOff = true
+	if c := doc.Apply(local); c.ThresholdOff || c.MinValue != 7 {
+		t.Fatalf("applied: off=%v min=%v", c.ThresholdOff, c.MinValue)
+	}
+}
+
 func encodeRaw(t *testing.T, change func(f map[string]any, top map[string]any)) []byte {
 	t.Helper()
 	doc, _ := FromConfig(authorConfig())

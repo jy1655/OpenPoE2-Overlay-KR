@@ -194,6 +194,9 @@ func itemClass(name string) (string, bool) {
 func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases map[string]string, ns map[string]Theme) (string, Stats) {
 	st := Stats{ThresholdEx: cfg.ThresholdEx(snap.Rates)}
 	thr := st.ThresholdEx
+	// With the threshold off no price makes an item valuable or cheap: only
+	// the value groups go by price (thr is then 0).
+	off := cfg.ThresholdOff
 	divEx := snap.Rates.DivineEx
 	canon := func(name string) (string, bool) {
 		c, ok := validBases[strings.ToLower(strings.TrimSpace(name))]
@@ -244,6 +247,11 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 		}
 		return nil
 	}
+	// valuable tells a worth the filter shows as valuable: a value group's,
+	// or the threshold's while it is on.
+	valuable := func(valueEx float64) bool {
+		return tierFor(valueEx) != nil || !off && valueEx >= thr
+	}
 
 	var valuableCur, cheapCur []cur
 	for _, c := range snap.Currency {
@@ -275,13 +283,17 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 		if name == "Chaos Orb" && snap.Rates.ChaosEx > 0 {
 			value = snap.Rates.ChaosEx
 		}
-		if value >= thr {
-			if tier := tierFor(value); tier != nil {
-				tier.currency = append(tier.currency, name)
-			} else if name != "Divine Orb" {
-				valuableCur = append(valuableCur, cur{name, c.Category, c.ValueEx})
-			}
-		} else if name != "Divine Orb" {
+		// A value group's thresholds lie above the threshold, so a drop in
+		// one is worth the threshold too. With the threshold off, the rest
+		// is kept only for stacks that reach a value group.
+		switch tier := tierFor(value); {
+		case tier != nil:
+			tier.currency = append(tier.currency, name)
+		case name == "Divine Orb":
+			// It has its own rule below (the divine spotlight).
+		case !off && value >= thr:
+			valuableCur = append(valuableCur, cur{name, c.Category, c.ValueEx})
+		default:
 			cheapCur = append(cheapCur, cur{name, c.Category, c.ValueEx})
 		}
 	}
@@ -296,12 +308,15 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 		for _, u := range ub.Uniques {
 			uniqueToBase[strings.ToLower(u.Name)] = name
 		}
+		if tier := tierFor(ub.MaxEx); tier != nil {
+			tier.uniques = append(tier.uniques, name)
+			continue
+		}
+		if off {
+			continue
+		}
 		if ub.MaxEx >= thr {
-			if tier := tierFor(ub.MaxEx); tier != nil {
-				tier.uniques = append(tier.uniques, name)
-			} else {
-				valuableUniqueBases = append(valuableUniqueBases, name)
-			}
+			valuableUniqueBases = append(valuableUniqueBases, name)
 			continue
 		}
 		// Hide only when every unique on the base has enough listings to trust.
@@ -337,12 +352,13 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 			bucketFloor = e.MinIlvl
 		}
 		switch {
+		case e.Samples > 0 && tierFor(e.ValueEx) != nil:
+			tier := tierFor(e.ValueEx)
+			tier.exceptional[g] = append(tier.exceptional[g], name)
+			st.ValuableExcept++
+		case off:
 		case e.Samples > 0 && e.ValueEx >= thr:
-			if tier := tierFor(e.ValueEx); tier != nil {
-				tier.exceptional[g] = append(tier.exceptional[g], name)
-			} else {
-				valuableEx[g] = append(valuableEx[g], name)
-			}
+			valuableEx[g] = append(valuableEx[g], name)
 			st.ValuableExcept++
 		case e.Listings >= minExceptionalListingsToHide && e.Samples >= minExceptionalSamplesToHide &&
 			!e.ScannedAt.IsZero() && time.Since(e.ScannedAt) <= maxExceptionalAgeToHide:
@@ -391,9 +407,13 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 	}
 
 	// ---- header -----------------------------------------------------------
+	thresholdLine := fmt.Sprintf(i18n.T("filter.threshold"), cfg.MinValue, cfg.MinValueUnit, thr)
+	if off {
+		thresholdLine = i18n.T("filter.thresholdOff")
+	}
 	b.add("#==============================================================================",
 		"# "+i18n.T("filter.header"),
-		"# "+fmt.Sprintf(i18n.T("filter.threshold"), cfg.MinValue, cfg.MinValueUnit, thr),
+		"# "+thresholdLine,
 		"# "+fmt.Sprintf(i18n.T("filter.rate"), divEx),
 		"# "+fmt.Sprintf(i18n.T("filter.pricesAt"), snap.GeneratedAt.Local().Format("2006-01-02 15:04")),
 		"# "+fmt.Sprintf(i18n.T("filter.writtenAt"), time.Now().Format("2006-01-02 15:04")),
@@ -434,7 +454,7 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 			if base, ok := uniqueToBase[strings.ToLower(name)]; ok {
 				// Never hide a base because of one junk unique if another
 				// unique on the same base is valuable.
-				if ub := snap.UniqueBases[base]; ub.MaxEx >= thr && !strings.EqualFold(ub.TopName, name) {
+				if ub := snap.UniqueBases[base]; valuable(ub.MaxEx) && !strings.EqualFold(ub.TopName, name) {
 					st.Warnings = append(st.Warnings, fmt.Sprintf(
 						i18n.T("warn.blacklistSkipped"), raw, base, ub.TopName))
 					continue
@@ -454,7 +474,7 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 		// A plain base means every rarity, uniques included; say so when that
 		// hides a valuable unique ("Utility Belt" hides Mageblood).
 		for _, base := range l.all {
-			if ub, ok := snap.UniqueBases[base]; ok && ub.MaxEx >= thr {
+			if ub, ok := snap.UniqueBases[base]; ok && valuable(ub.MaxEx) {
 				st.Warnings = append(st.Warnings, fmt.Sprintf(i18n.T("warn.hideHidesUnique"), g.Name, base, ub.TopName))
 			}
 		}
@@ -580,9 +600,14 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 		stackStyles["high:"+cat] = high
 		return "high:" + cat, high
 	}
-	breakpoints := []float64{thr}
-	if divEx > thr {
-		breakpoints = append(breakpoints, divEx)
+	// With the threshold off only a value group's worth makes a stack
+	// valuable.
+	var breakpoints []float64
+	if !off {
+		breakpoints = append(breakpoints, thr)
+		if divEx > thr {
+			breakpoints = append(breakpoints, divEx)
+		}
 	}
 	for _, t := range tiers {
 		breakpoints = append(breakpoints, t.thresholdEx)
@@ -829,7 +854,7 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 	}
 
 	// ---- 9. below-threshold items ------------------------------------------
-	if cfg.FilterMode == "hide" || cfg.FilterMode == "dim" {
+	if !off && (cfg.FilterMode == "hide" || cfg.FilterMode == "dim") {
 		action, dim := "Hide", (*style)(nil)
 		if cfg.FilterMode == "dim" {
 			action, dim = "Show", styleDim

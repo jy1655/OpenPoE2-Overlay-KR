@@ -125,6 +125,7 @@ var ru = map[string]string{
 	// Comments in the generated filter
 	"filter.header":          "[[DYNAMIC LOOT FILTER]] - poe2-filter (poe.ninja, poe2scout, скан exceptional через трейд)",
 	"filter.threshold":       "Порог: %.2f %s (= %.1f Exalted)",
+	"filter.thresholdOff":    "Порог: выключен (по цене работают только группы ценности)",
 	"filter.rate":            "Курс: 1 Divine = %.1f Exalted",
 	"filter.pricesAt":        "Цены получены:  %s",
 	"filter.writtenAt":       "Фильтр записан: %s",

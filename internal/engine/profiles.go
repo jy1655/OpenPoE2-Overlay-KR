@@ -148,6 +148,31 @@ func (e *Engine) SaveProfileAs(name string) error {
 	return e.saveProfiles(st)
 }
 
+// NewProfile adds a profile holding cfg under a name not taken yet and makes
+// it active, keeping the profile it leaves current; the caller then applies
+// cfg (SetConfig).
+func (e *Engine) NewProfile(name string, cfg filter.Config) error {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return errors.New(i18n.T("err.profileName"))
+	}
+	e.profileMu.Lock()
+	defer e.profileMu.Unlock()
+	st := e.loadProfiles()
+	if st.indexOf(name) >= 0 {
+		return fmt.Errorf(i18n.T("err.profileExists"), name)
+	}
+	if len(st.Profiles) >= MaxProfiles {
+		return fmt.Errorf(i18n.T("err.profileLimit"), MaxProfiles)
+	}
+	if i := st.indexOf(st.Active); i >= 0 {
+		st.Profiles[i].Config = e.Config() // keep the one we are leaving current
+	}
+	st.Profiles = append(st.Profiles, Profile{Name: name, Config: cfg})
+	st.Active = name
+	return e.saveProfiles(st)
+}
+
 // RenameProfile changes only the profile's display name. Its settings and
 // position stay intact, and renaming the active profile keeps it active.
 func (e *Engine) RenameProfile(oldName, newName string) error {

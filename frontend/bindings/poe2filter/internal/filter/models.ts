@@ -41,6 +41,13 @@ export interface Config {
     "min_value_unit": string;
 
     /**
+     * ThresholdOff switches the threshold off, keeping its value: no item is
+     * highlighted as valuable or hidden as cheap for its price, the value
+     * groups aside; NeverSink decides the rest.
+     */
+    "threshold_off": boolean;
+
+    /**
      * "hide", "dim", "show_only"
      */
     "filter_mode": string;
