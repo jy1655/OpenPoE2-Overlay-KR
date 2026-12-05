@@ -47,9 +47,17 @@ func keyEvent(vk uintptr, up bool) {
 // synthesize it when the user released the key before the callback ran.
 // refocused means the game only just got focus: it never saw the user press
 // Alt, so the key is announced again.
-func CopyAdvancedItem(refocused bool) error {
+func CopyAdvancedItem(refocused bool) error { return copyAdvancedItem(vkE, refocused) }
+
+// CopyAdvancedItemFor is CopyAdvancedItem for another shortcut: it waits for
+// that shortcut's key, not E, to come up first.
+func CopyAdvancedItemFor(hotkey string, refocused bool) error {
+	return copyAdvancedItem(ShortcutKey(hotkey), refocused)
+}
+
+func copyAdvancedItem(held uintptr, refocused bool) error {
 	deadline := time.Now().Add(220 * time.Millisecond)
-	for keyDown(vkE) && time.Now().Before(deadline) {
+	for held != 0 && keyDown(held) && time.Now().Before(deadline) {
 		time.Sleep(8 * time.Millisecond)
 	}
 	pressedAlt := !keyDown(vkMenu)

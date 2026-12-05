@@ -10,6 +10,9 @@ import (
 func CopyAdvancedItem(bool) error {
 	return errors.New("advanced item copy is only supported on Windows")
 }
+func CopyAdvancedItemFor(string, bool) error {
+	return errors.New("advanced item copy is only supported on Windows")
+}
 func CursorPosition() (int, int, bool) { return 0, 0, false }
 func CaptureGameClient() (*image.RGBA, image.Rectangle, error) {
 	return nil, image.Rectangle{}, errors.New("screen reading is only supported on Windows")

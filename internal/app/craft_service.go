@@ -2,6 +2,8 @@ package app
 
 import (
 	"errors"
+	"log"
+	"strings"
 	"time"
 
 	"poe2filter/internal/overlay"
@@ -141,10 +143,13 @@ func (s *AppService) ShowCraftFromOverlay() {
 	item := s.overlaySnapshot.Item
 	s.overlayMu.RUnlock()
 	if item != nil && s.craftWindow != nil {
-		s.craftWindow.EmitEvent("craft-import", CraftImport{Raw: item.Raw, Class: item.Class,
-			Rarity: item.Rarity, BaseType: item.BaseType, ItemLevel: item.ItemLevel})
+		s.craftWindow.EmitEvent("craft-import", craftImportOf(*item))
 	}
 	s.ShowCraft()
+}
+
+func craftImportOf(item overlay.Item) CraftImport {
+	return CraftImport{Raw: item.Raw, Class: item.Class, Rarity: item.Rarity, BaseType: item.BaseType, ItemLevel: item.ItemLevel}
 }
 
 func (s *AppService) HideCraft() {
@@ -161,5 +166,59 @@ func (s *AppService) toggleCraftFromHotkey() {
 		s.HideCraft()
 		return
 	}
+	// Over an item in the game the craft takes that item; anywhere else it
+	// opens as it was left.
+	if item, ok := s.craftItemUnderCursor(); ok {
+		s.craftWindow.EmitEvent("craft-import", craftImportOf(item))
+	}
 	s.ShowCraft()
+}
+
+// craftCopyWait is how long the craft key waits for the game to copy the
+// hovered item. The game answers within a frame or two when there is an
+// item; with none it never does, and the window opens after this wait.
+const craftCopyWait = 600 * time.Millisecond
+
+// craftItemUnderCursor copies the item under the cursor once, as the price
+// check does, and keeps it when the craft can take its class. No price is
+// asked for, and the clipboard gets back what it held before.
+func (s *AppService) craftItemUnderCursor() (overlay.Item, bool) {
+	// Only the game takes the copy keys; over one of our windows the cursor
+	// is on no game item.
+	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
+		return overlay.Item{}, false
+	}
+	s.overlayMu.RLock()
+	hotkey := s.overlaySettings.CraftHotkey
+	s.overlayMu.RUnlock()
+	before, _ := s.app.Clipboard.Text()
+	const sentinel = "__MRW_POE2_CRAFT_CAPTURE__"
+	s.app.Clipboard.SetText(sentinel)
+	raw := ""
+	if overlay.CopyAdvancedItemFor(hotkey, false) == nil {
+		deadline := time.Now().Add(craftCopyWait)
+		for time.Now().Before(deadline) {
+			time.Sleep(35 * time.Millisecond)
+			if text, ok := s.app.Clipboard.Text(); ok && text != "" && text != sentinel {
+				raw = text
+				if (strings.Contains(text, "Rarity:") && strings.Contains(text, "Item Class:")) || overlay.DetectLocale(text) != nil {
+					break
+				}
+			}
+		}
+	}
+	s.app.Clipboard.SetText(before)
+	if raw == "" {
+		return overlay.Item{}, false
+	}
+	catalog, err := s.GetTradeCatalog()
+	if err != nil {
+		log.Printf("craft: catalog: %v", err)
+		return overlay.Item{}, false
+	}
+	item, err := overlay.ParseItemWith(raw, catalog, overlay.ParseOptions{SignedIn: s.overlayClient.SignedIn()})
+	if err != nil || !craftClasses[item.Class] {
+		return overlay.Item{}, false
+	}
+	return item, true
 }
