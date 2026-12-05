@@ -691,6 +691,11 @@
     if (groupId === 'trade_filters' && status !== 'securable') n++
     return n
   }
+  // Every chosen filter across the groups, shown on the filters button so a
+  // hidden panel still says that the search is narrowed.
+  const activeFilterTotal = $derived(activeCount('stats') +
+    Object.values(filters).filter((v) => v.min !== undefined || v.max !== undefined || !!v.option || !!v.input).length +
+    (status !== 'securable' ? 1 : 0))
   function isOpen(groupId: string) {
     return groupOpen[groupId] ?? (groupId === 'stats' || groupId === 'type_filters' || activeCount(groupId) > 0)
   }
@@ -905,7 +910,6 @@
     <img class="mark" src="/emblem.png" alt="" /><strong>MrW Overlay · Market</strong>
     <span class="league">{currentLabel() || t('mk.advancedSearch')}</span>
     <QuotaBadge />
-    <button title={t('mk.toggleFilters')} onclick={() => (showAdvanced = !showAdvanced)}>⌁</button>
     <button title={t('window.close')} onclick={() => AppService.HideMarket()}>×</button>
   </header>
   <div class="workspace" class:no-advanced={!showAdvanced || mode === 'live'} class:saved-collapsed={savedCollapsed}>
@@ -1003,6 +1007,7 @@
       </div>
       <div class="search-actions">
         <button class="search-button" disabled={!canSearch || !!searchingTab} onclick={() => search(true)}>{loading ? t('ov.searching') : t('ov.search')}</button>
+        <button class="filters-toggle" class:on={showAdvanced} title={t('mk.toggleFilters')} aria-pressed={showAdvanced} onclick={() => (showAdvanced = !showAdvanced)}>⌁ {t('mk.filters')}{#if activeFilterTotal}<small>{activeFilterTotal}</small>{/if}</button>
         <MarketRegexCopy all={regexAll} any={regexAny} />
       </div>
       <TradeResults {result} {loading} {error} {searched} expanded {sort} {sortOptions} onsort={setSort} onfilter={filterByListing} />
@@ -1128,6 +1133,9 @@
 <style>
   .search-actions{display:flex;gap:5px;position:sticky;bottom:0;margin-top:7px;z-index:25}
   .search-actions .search-button{position:static;margin-top:0;flex:1;min-width:0}
+  .filters-toggle{display:flex;align-items:center;gap:5px;padding:0 10px;border:1px solid var(--ui-line-strong,#8c7b50);background:var(--ui-surface,#171917);color:var(--gold-bright);font-family:var(--serif);font-size:10px;font-weight:700;white-space:nowrap}
+  .filters-toggle:hover,.filters-toggle.on{background:var(--ui-hover,#25261f)}
+  .filters-toggle small{min-width:16px;padding:0 4px;border-radius:8px;background:var(--gold-bright);color:var(--ui-bg,#101210);font-family:var(--sans,inherit);font-size:10px;line-height:16px;text-align:center}
   .market-shell{height:100%;display:flex;flex-direction:column;border:1px solid var(--line-strong);background:var(--grain),var(--ui-bg,#101210)}
   header{height:36px;flex:0 0 36px;display:flex;align-items:center;gap:7px;padding:0 8px;border-bottom:1px solid var(--ui-line-strong,#4b4a3e);background:var(--ui-surface-3,#151715);--wails-draggable:drag;font-size:11px}header .mark{width:20px;height:20px}header strong{font-family:var(--serif);color:var(--gold-bright)}header .league{flex:1;overflow:hidden;text-overflow:ellipsis;color:var(--muted);white-space:nowrap}header button{--wails-draggable:no-drag;border:0;background:none;color:var(--ui-text-2,#aaa);font-size:17px}
   .workspace{min-height:0;flex:1;display:grid;grid-template-columns:176px minmax(245px,.9fr) minmax(280px,1.1fr);overflow:hidden}.workspace.saved-collapsed{grid-template-columns:28px minmax(245px,.9fr) minmax(280px,1.1fr)}.workspace.no-advanced{grid-template-columns:176px 1fr}.workspace.no-advanced.saved-collapsed{grid-template-columns:28px 1fr}

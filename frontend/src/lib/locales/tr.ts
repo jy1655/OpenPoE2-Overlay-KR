@@ -720,6 +720,7 @@ export const tr: Record<string, string> = {
   'ov.q.s': '{0} sn',
   'mk.advancedSearch': 'Gelişmiş arama',
   'mk.toggleFilters': 'Filtreleri göster/gizle',
+  'mk.filters': 'Filtreler',
   'mk.openSaved': 'Kayıtlı aramaları aç',
   'mk.closeSaved': 'Kayıtlı aramaları kapat',
   'mk.explorer': 'Kayıtlar',

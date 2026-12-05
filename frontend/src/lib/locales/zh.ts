@@ -707,6 +707,7 @@ export const zh: Record<string, string> = {
   'ov.q.s': '{0} 秒',
   'mk.advancedSearch': '進階搜尋',
   'mk.toggleFilters': '顯示或隱藏篩選',
+  'mk.filters': '篩選',
   'mk.openSaved': '開啟已儲存的搜尋',
   'mk.closeSaved': '關閉已儲存的搜尋',
   'mk.explorer': '已儲存',

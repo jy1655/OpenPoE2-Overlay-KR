@@ -744,6 +744,7 @@ export const ru: Record<string, string> = {
   'ov.q.s': '{0} сек',
   'mk.advancedSearch': 'Расширенный поиск',
   'mk.toggleFilters': 'Показать или скрыть фильтры',
+  'mk.filters': 'Фильтры',
   'mk.openSaved': 'Открыть сохранённые поиски',
   'mk.closeSaved': 'Закрыть сохранённые поиски',
   'mk.explorer': 'Сохранённые',

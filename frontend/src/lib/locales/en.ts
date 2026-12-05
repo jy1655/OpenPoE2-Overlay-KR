@@ -746,6 +746,7 @@ export const en: Record<string, string> = {
   'ov.q.s': '{0} s',
   'mk.advancedSearch': 'Advanced search',
   'mk.toggleFilters': 'Show or hide the filters',
+  'mk.filters': 'Filters',
   'mk.openSaved': 'Open saved searches',
   'mk.closeSaved': 'Close saved searches',
   'mk.explorer': 'Saved',
