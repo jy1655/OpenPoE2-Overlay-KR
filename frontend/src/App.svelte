@@ -11,6 +11,7 @@
   import AccountBadge from './lib/AccountBadge.svelte'
   import LeagueMenu from './lib/LeagueMenu.svelte'
   import Segmented from './lib/Segmented.svelte'
+  import ConfirmDialog from './lib/ConfirmDialog.svelte'
   import ListEditor from './lib/ListEditor.svelte'
   import ExoticGroup from './lib/ExoticGroup.svelte'
   import StylePreview from './lib/StylePreview.svelte'
@@ -127,6 +128,11 @@
   let dragOver = $state<number | null>(null)
   let appUpdate = $state<AppUpdateState | null>(null)
   let overlaySettings = $state<OverlaySettings | null>(null)
+  // The Automatic inventory scan is turned on only after its warning is
+  // accepted: scanAutoAsk shows the question, and scanModeAsked draws the
+  // mode buttons anew so the one pressed does not stay lit meanwhile.
+  let scanAutoAsk = $state(false)
+  let scanModeAsked = $state(0)
   // Community buttons that have an address (Go owns the URLs).
   let community = $state<string[]>([])
   let overlaySaveState = $state<'idle' | 'saving' | 'saved' | 'error'>('idle')
@@ -147,6 +153,9 @@
   let catalogItems = $state(0)
   let catalogUpdatedAt = $state(0)
   let overlaySaveTimer: ReturnType<typeof setTimeout> | undefined
+  // Counts the edits of the overlay settings made here and their saves: a
+  // reload asked for before one of them must not replace what it left.
+  let overlayEdit = 0
 
   // "auto" resolves to whatever the first entry (the system language) reports.
   function languageOf(setting: string | undefined): string {
@@ -172,7 +181,12 @@
     st = await AppService.GetState()
     leagues = (await AppService.Leagues()) ?? leagues
     profiles = (await AppService.Profiles()) ?? profiles
-    overlaySettings = (await AppService.GetOverlaySettings()) ?? overlaySettings
+    // An edit made here meanwhile, or still on its way to be saved, wins over
+    // what was stored when this was asked (the window takes the focus back
+    // when a confirm dialog closes, right as the edit is made).
+    const edit = overlayEdit
+    const stored = await AppService.GetOverlaySettings()
+    if (stored && edit === overlayEdit && overlaySaveState !== 'saving') overlaySettings = stored
   }
 
   // Settings saved by the other window (or by this one, echoed back). While
@@ -284,12 +298,14 @@
 
   function queueOverlaySave() {
     if (!overlaySettings) return
+    overlayEdit++
     overlaySaveState = 'saving'
     overlayError = ''
     clearTimeout(overlaySaveTimer)
     overlaySaveTimer = setTimeout(async () => {
       try {
         overlaySettings = await AppService.SaveOverlaySettings($state.snapshot(overlaySettings!) as OverlaySettings)
+        overlayEdit++
         overlaySaveState = 'saved'
         setTimeout(() => overlaySaveState === 'saved' && (overlaySaveState = 'idle'), 1500)
       } catch (e) {
@@ -1884,19 +1900,29 @@
                       <section class="card">
                         <h2>{t('invscan.mode')}</h2>
                         <div class="field stack">
-                          <Segmented
-                            small
-                            value={overlaySettings.inventory_scan || 'off'}
-                            onchange={(v) => {
-                              if (overlaySettings) overlaySettings.inventory_scan = v
-                              queueOverlaySave()
-                            }}
-                            options={[
-                              { value: 'off', label: t('invscan.mode.off') },
-                              { value: 'manual', label: t('invscan.mode.manual') },
-                              { value: 'auto', label: t('invscan.mode.auto') },
-                            ]}
-                          />
+                          {#key scanModeAsked}
+                            <Segmented
+                              small
+                              value={overlaySettings.inventory_scan || 'off'}
+                              onchange={(v) => {
+                                if (!overlaySettings) return
+                                // Automatic reads the screen without a key press:
+                                // it is turned on only after its warning is accepted.
+                                if (v === 'auto' && overlaySettings.inventory_scan !== 'auto') {
+                                  scanAutoAsk = true
+                                  scanModeAsked++
+                                  return
+                                }
+                                overlaySettings.inventory_scan = v
+                                queueOverlaySave()
+                              }}
+                              options={[
+                                { value: 'off', label: t('invscan.mode.off') },
+                                { value: 'manual', label: t('invscan.mode.manual') },
+                                { value: 'auto', label: t('invscan.mode.auto') },
+                              ]}
+                            />
+                          {/key}
                         </div>
                         <p class="desc hint">{t('invscan.modeHint')}</p>
                         {#if overlaySettings.inventory_scan === 'auto'}<p class="desc hint">{t('invscan.autoHint')}</p><p class="desc warn">{t('invscan.autoWarn')}</p>{/if}
@@ -2188,6 +2214,22 @@
       </div>
     {/if}
   </main>
+  {#if scanAutoAsk}
+    <ConfirmDialog
+      warn
+      title={t('invscan.autoConfirm')}
+      message={t('invscan.autoWarn')}
+      confirmLabel={t('overlayOff.enable')}
+      cancelLabel={t('account.cancel')}
+      onconfirm={() => {
+        scanAutoAsk = false
+        if (!overlaySettings) return
+        overlaySettings.inventory_scan = 'auto'
+        queueOverlaySave()
+      }}
+      oncancel={() => (scanAutoAsk = false)}
+    />
+  {/if}
 {/if}
 
 <style>
