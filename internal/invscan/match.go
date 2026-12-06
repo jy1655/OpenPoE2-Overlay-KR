@@ -36,12 +36,22 @@ type Result struct {
 	Score, Color, Margin float64
 	// Second is the runner-up icon (-1 when there is none).
 	Second int
+	// Around is how much of the cell around the icon's outline is the plain
+	// blue ground (1 = all of it): an item of another outline shows there.
+	Around float64
 }
 
-// Thresholds measured on a 4K inventory (2026-10-18): listed items scored
-// 0.82–0.98, others (tablets, rings, waystones) 0.39 at most.
+// Thresholds measured on inventories from 1080p to 4K: listed items scored
+// 0.82–0.98, others (tablets, rings, waystones) 0.56 at most but for
+// jewels, which come to 0.6 against a round dark icon with a blue glow.
 const (
-	minScore = 0.6
+	minScore = 0.72
+	// minAround is how much of the cell around the picked icon's outline
+	// must be plain ground. Shape and colour are compared only where the
+	// icon is, so an item with the icon's look in the middle and more
+	// around it (a Sapphire against Emergent Protection: 0.33–0.38) would
+	// pass on them alone; listed items measured 0.79–0.96.
+	minAround = 0.6
 	// colorWeight adds the colour signature to the shape score: essences
 	// and liquids of one shape differ mainly in colour.
 	colorWeight = 0.5
@@ -112,12 +122,18 @@ func fit(src Img, n int) Img {
 func maskCorners(mask []float32, n int) {
 	for y := 0; y < n; y++ {
 		for x := 0; x < n; x++ {
-			fy, fx := float64(y)/float64(n), float64(x)/float64(n)
-			if (fy < 0.30 && fx < 0.45) || (fy >= 0.72 && fx >= 0.62) {
+			if numberCorner(x, y, n) {
 				mask[y*n+x] = 0
 			}
 		}
 	}
+}
+
+// numberCorner tells whether (x, y) of an n×n cell lies where the game
+// writes numbers: top left, bottom right.
+func numberCorner(x, y, n int) bool {
+	fy, fx := float64(y)/float64(n), float64(x)/float64(n)
+	return (fy < 0.30 && fx < 0.45) || (fy >= 0.72 && fx >= 0.62)
 }
 
 func (m *Matcher) fineTemplate(i, n int) Img {
@@ -163,8 +179,8 @@ func (m *Matcher) Classify(cell Img) Result {
 	rough = rough[:min(coarseKeep, len(rough))]
 
 	type scored struct {
-		i                   int
-		shape, color, total float64
+		i                           int
+		shape, color, total, around float64
 	}
 	half := float64(m.coarse[0].W) / 2
 	var all []scored
@@ -184,6 +200,7 @@ func (m *Matcher) Classify(cell Img) Result {
 				win := cell.crop(image.Rect(at.X, at.Y, at.X+n, at.Y+n))
 				best.shape = s
 				best.color = dot(hueHist(win, t.Mask), hueHist(t, t.Mask))
+				best.around = around(win, t)
 			}
 		}
 		best.total = best.shape + colorWeight*best.color
@@ -191,15 +208,38 @@ func (m *Matcher) Classify(cell Img) Result {
 	}
 	sort.Slice(all, func(a, b int) bool { return all[a].total > all[b].total })
 	top := all[0]
-	res := Result{Icon: top.i, Entries: m.icons[top.i].Entries, Score: top.shape, Color: top.color, Second: -1}
+	res := Result{Icon: top.i, Entries: m.icons[top.i].Entries, Score: top.shape, Color: top.color, Second: -1, Around: top.around}
 	if len(all) > 1 {
 		res.Margin = top.total - all[1].total
 		res.Second = all[1].i
 	}
-	if top.shape < minScore {
+	if top.shape < minScore || top.around < minAround {
 		res.Icon, res.Entries = -1, nil
 	}
 	return res
+}
+
+// around is the share of win outside the icon t's outline (and outside the
+// corners the game writes numbers in) that shows the plain blue ground.
+func around(win, t Img) float64 {
+	n := t.W
+	k, all := 0, 0
+	for y := 0; y < t.H && y < win.H; y++ {
+		for x := 0; x < n && x < win.W; x++ {
+			if t.Mask[y*n+x] > 0.02 || numberCorner(x, y, n) {
+				continue
+			}
+			i := (y*win.W + x) * 3
+			all++
+			if ground(win.Pix[i], win.Pix[i+1], win.Pix[i+2]) {
+				k++
+			}
+		}
+	}
+	if all == 0 {
+		return 1
+	}
+	return float64(k) / float64(all)
 }
 
 // ClassifyAll runs Classify on the cells in parallel, in order.

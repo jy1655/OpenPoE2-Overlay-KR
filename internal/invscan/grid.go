@@ -64,66 +64,96 @@ func ExpRect(w, h int) image.Rectangle {
 	return image.Rect(w/2-int(0.3*H), h-int(0.065*H), w/2+int(0.75*H), h)
 }
 
-// Align finds the grid near guess in pic: the lines between cells are
-// darker than the cells, so it looks for the cell size and offset (within a
-// few percent and a quarter cell of the guess) whose lines are darkest on
-// average, across and down separately.
+// Align finds the grid near guess in pic by the thin lines the panel draws
+// between cells, across and down separately: the cell size and offset
+// (within a few percent and a quarter cell of the guess) on whose lines
+// the picture differs most from what lies to both sides of them. The line
+// is brighter than empty cells and darker than items, so the picture is
+// taken in strips, each judged on its own.
 func Align(pic Img, guess Grid) Grid {
 	g := guess
-	g.Cell, g.X = alignAxis(pic, guess, true)
+	cellX, x := alignAxis(pic, guess, true)
 	cellY, y := alignAxis(pic, guess, false)
-	g.Y = y
-	g.Cell = (g.Cell + cellY) / 2
+	g.X, g.Y = x, y
+	// Each axis weighs as the lines it was measured on.
+	nx, ny := float64(g.Cols-1), float64(g.Rows-1)
+	g.Cell = (cellX*nx + cellY*ny) / (nx + ny)
 	return g
 }
 
+// lineCap bounds what one strip adds at one place: an item's outline is a
+// far stronger edge than the panel's line, but lies elsewhere in each cell.
+const lineCap = 40
+
 func alignAxis(pic Img, g Grid, across bool) (cell, start float64) {
 	lines, start0 := g.Cols+1, g.X
+	n, far0, span := pic.W, g.Y, float64(g.Rows)*g.Cell
 	if !across {
 		lines, start0 = g.Rows+1, g.Y
+		n, far0, span = pic.H, g.X, float64(g.Cols)*g.Cell
 	}
-	// Brightness profile along the axis, over the grid's span on the other.
-	var prof []float64
-	if across {
-		y0, y1 := clamp(int(g.Y), pic.H-1), clamp(int(g.Y+float64(g.Rows)*g.Cell), pic.H)
-		prof = make([]float64, pic.W)
-		for x := 0; x < pic.W; x++ {
-			var s float64
-			for y := y0; y < y1; y++ {
-				i := (y*pic.W + x) * 3
-				s += float64(pic.Pix[i] + pic.Pix[i+1] + pic.Pix[i+2])
-			}
-			prof[x] = s / float64(max(1, y1-y0))
+	at := func(p, q int) float64 { // p along the axis, q across it
+		if !across {
+			p, q = q, p
 		}
-	} else {
-		x0, x1 := clamp(int(g.X), pic.W-1), clamp(int(g.X+float64(g.Cols)*g.Cell), pic.W)
-		prof = make([]float64, pic.H)
-		for y := 0; y < pic.H; y++ {
+		i := (q*pic.W + p) * 3
+		return float64(pic.Pix[i]+pic.Pix[i+1]+pic.Pix[i+2]) / 3
+	}
+	far := pic.H
+	if !across {
+		far = pic.W
+	}
+	// How much each place stands out, the same way, from the places k to
+	// either side of it (a line does, the edge of an item or of a cell's
+	// ground does not), in strips half a cell thick along the other axis.
+	k := max(2, int(g.Cell*0.06+0.5))
+	strip := max(4, int(g.Cell/2))
+	edge := make([]float64, n)
+	prof := make([]float64, n)
+	for q0 := clamp(int(far0), far); float64(q0) < far0+span && q0 < far; q0 += strip {
+		q1 := min(q0+strip, far, int(far0+span))
+		if q1 <= q0 {
+			break
+		}
+		for p := 0; p < n; p++ {
 			var s float64
-			for x := x0; x < x1; x++ {
-				i := (y*pic.W + x) * 3
-				s += float64(pic.Pix[i] + pic.Pix[i+1] + pic.Pix[i+2])
+			for q := q0; q < q1; q++ {
+				s += at(p, q)
 			}
-			prof[y] = s / float64(max(1, x1-x0))
+			prof[p] = s / float64(q1-q0)
+		}
+		for p := k; p < n-k; p++ {
+			before, after := prof[p]-prof[p-k], prof[p]-prof[p+k]
+			if (before > 0) == (after > 0) {
+				edge[p] += math.Min(math.Min(math.Abs(before), math.Abs(after)), lineCap)
+			}
 		}
 	}
-	// Smooth over the gap's width so a line's darkest point is its middle.
-	prof = boxBlur(prof, max(1, int(g.Cell*0.04)))
-	best := math.Inf(1)
+	// Peaked around each line, so that the nearer a candidate's lines lie
+	// to the real ones, the more it gathers.
+	edge = boxBlur(boxBlur(edge, 1), 1)
+	best := math.Inf(-1)
 	cell, start = g.Cell, start0
 	for c := g.Cell * 0.96; c <= g.Cell*1.04; c += 0.05 {
 		for s := start0 - gridSlop*g.Cell; s <= start0+gridSlop*g.Cell; s += 0.5 {
 			var sum float64
 			ok := true
-			for k := 0; k < lines; k++ {
-				p := int(math.Round(s + float64(k)*c))
-				if p < 0 || p >= len(prof) {
+			for i := 0; i < lines; i++ {
+				at := s + float64(i)*c
+				p := int(math.Floor(at))
+				if p < 0 || p+1 >= n {
 					ok = false
 					break
 				}
-				sum += prof[p]
+				// The lines around the grid lie against the panel's
+				// frame, which draws them otherwise: only those between
+				// cells are counted.
+				if i > 0 && i < lines-1 {
+					f := at - float64(p)
+					sum += edge[p]*(1-f) + edge[p+1]*f
+				}
 			}
-			if ok && sum < best {
+			if ok && sum > best {
 				best, cell, start = sum, c, s
 			}
 		}
@@ -176,9 +206,10 @@ func Empty(cell Img) bool {
 // Shown tells whether g lies on an item grid at all (the inventory may be
 // closed, the game world behind): nearly every cell is either empty or
 // holds an item on the game's blue ground, seen in the corners the numbers
-// leave free (top right, bottom left). Empty cells are nearly black, as is
-// the screen while the game fades between areas, so where two empty cells
-// meet most must show the bright line the panel draws between them.
+// leave free (top right, bottom left) or, under a picture that covers both
+// (a jewel's ring), around it. Empty cells are nearly black, as is the
+// screen while the game fades between areas, so where two empty cells meet
+// most must show the bright line the panel draws between them.
 func Shown(pic Img, g Grid) bool {
 	ok, n := 0, 0
 	empty := make([]bool, g.Rows*g.Cols)
@@ -194,7 +225,7 @@ func Shown(pic Img, g Grid) bool {
 			s := max(2, cell.Dx()*12/100)
 			tr := image.Rect(cell.Max.X-2*s, cell.Min.Y+s/2, cell.Max.X-s/2, cell.Min.Y+2*s)
 			bl := image.Rect(cell.Min.X+s/2, cell.Max.Y-2*s, cell.Min.X+2*s, cell.Max.Y-s/2)
-			if blueGround(pic, tr) || blueGround(pic, bl) {
+			if blueGround(pic, tr) || blueGround(pic, bl) || groundShare(pic, cell) >= minGroundShare {
 				ok++
 			}
 		}
@@ -255,14 +286,42 @@ func Bare(pic Img, cell image.Rectangle) bool {
 	for y := r.Min.Y; y < r.Max.Y; y++ {
 		for x := r.Min.X; x < r.Max.X; x++ {
 			i := (y*pic.W + x) * 3
-			red, green, blue := pic.Pix[i], pic.Pix[i+1], pic.Pix[i+2]
 			n++
-			if !(blue-red > 8 && max(red, green, blue) < 70 && red < 40) {
+			if !ground(pic.Pix[i], pic.Pix[i+1], pic.Pix[i+2]) {
 				art++
 			}
 		}
 	}
 	return n > 0 && float64(art) < 0.12*float64(n)
+}
+
+// ground tells a pixel of the dark blue an item's cell is drawn on.
+func ground(red, green, blue float32) bool {
+	return blue-red > 8 && max(red, green, blue) < 70 && red < 40
+}
+
+// minGroundShare is how much of a filled cell shows the blue ground at the
+// least: item cells measured 0.12–0.66 (a jewel 0.37–0.45), the game world
+// under the grid 0.08 at most but for the odd cell.
+const minGroundShare = 0.10
+
+// groundShare is the share of a cell's pixels that are the blue ground.
+func groundShare(pic Img, cell image.Rectangle) float64 {
+	r := cell.Intersect(image.Rect(0, 0, pic.W, pic.H))
+	k, n := 0, 0
+	for y := r.Min.Y; y < r.Max.Y; y++ {
+		for x := r.Min.X; x < r.Max.X; x++ {
+			i := (y*pic.W + x) * 3
+			n++
+			if ground(pic.Pix[i], pic.Pix[i+1], pic.Pix[i+2]) {
+				k++
+			}
+		}
+	}
+	if n == 0 {
+		return 0
+	}
+	return float64(k) / float64(n)
 }
 
 // blueGround tells the dark blue an item's cell is drawn on.

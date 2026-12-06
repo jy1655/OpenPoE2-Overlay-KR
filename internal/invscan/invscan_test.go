@@ -109,6 +109,31 @@ func TestAlignFindsTheGridNearTheGuess(t *testing.T) {
 	}
 }
 
+// An empty inventory: dark cells with a thin line between them that is
+// brighter than they are.
+func TestAlignFindsAnEmptyGridsBrightLines(t *testing.T) {
+	want := Grid{X: 107, Y: 63, Cell: 52.6, Cols: 12, Rows: 5}
+	pic := solid(800, 400, 12, 12, 13)
+	for k := 0; k <= want.Cols; k++ {
+		x := int(math.Round(want.X + float64(k)*want.Cell))
+		for y := int(want.Y); y < int(want.Y+float64(want.Rows)*want.Cell); y++ {
+			copy(pic.Pix[(y*pic.W+x)*3:], []float32{70, 58, 40})
+		}
+	}
+	for k := 0; k <= want.Rows; k++ {
+		y := int(math.Round(want.Y + float64(k)*want.Cell))
+		for x := int(want.X); x < int(want.X+float64(want.Cols)*want.Cell); x++ {
+			copy(pic.Pix[(y*pic.W+x)*3:], []float32{70, 58, 40})
+		}
+	}
+	guess := want
+	guess.X, guess.Y, guess.Cell = want.X-9, want.Y+10, 53.4
+	got := Align(pic, guess)
+	if math.Abs(got.X-want.X) > 1 || math.Abs(got.Y-want.Y) > 1 || math.Abs(got.Cell-want.Cell) > 0.3 {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+}
+
 func TestInventoryGuessFollowsTheHeightAndRightEdge(t *testing.T) {
 	g := InventoryGuess(3840, 2160)
 	if math.Abs(g.X-2544) > 0.5 || math.Abs(g.Y-1181) > 0.5 || math.Abs(g.Cell-105.3) > 0.05 {
@@ -200,6 +225,21 @@ func TestMatcherTellsIconsApartAndRejectsStrangers(t *testing.T) {
 	rng := rand.New(rand.NewSource(2))
 	if r := m.Classify(noise(rng, cell+2*pad, cell+2*pad)); r.Icon != -1 {
 		t.Errorf("noise matched icon %d (%.3f)", r.Icon, r.Score)
+	}
+	// An item with an icon's look in the middle and a ring around it (a
+	// jewel against a round icon) is none of the icons.
+	ringed := inCell(icons[3].Image, cell+2*pad, float64(cell)*0.95/float64(cell+2*pad), 0, 0)
+	mid := float64(ringed.W) / 2
+	for y := 0; y < ringed.H; y++ {
+		for x := 0; x < ringed.W; x++ {
+			dx, dy := float64(x)-mid, float64(y)-mid
+			if d := math.Sqrt(dx*dx + dy*dy); d > 0.41*cell && d < 0.56*cell {
+				copy(ringed.Pix[(y*ringed.W+x)*3:], []float32{150, 120, 60})
+			}
+		}
+	}
+	if r := m.Classify(ringed); r.Icon != -1 || r.Score < 0.9 {
+		t.Errorf("an icon inside a ring: got icon %d, shape %.3f, around %.3f", r.Icon, r.Score, r.Around)
 	}
 	got := m.ClassifyAll([]Img{
 		inCell(icons[2].Image, cell+2*pad, 0.85, 0, 0),
@@ -363,6 +403,27 @@ func TestShownTellsAGridFromTheWorld(t *testing.T) {
 	}
 	if !Shown(pic, g) {
 		t.Error("a grid of empty and blue cells is shown")
+	}
+	// Two rows of items whose picture covers both corners the numbers leave
+	// free (jewels: a bright disc with a ring out to the cell's sides).
+	for row := 3; row < 5; row++ {
+		for c := 0; c < g.Cols; c++ {
+			r := g.Rect(c, row)
+			mx, my := float64(r.Min.X+r.Max.X)/2, float64(r.Min.Y+r.Max.Y)/2
+			for y := r.Min.Y; y < r.Max.Y; y++ {
+				for x := r.Min.X; x < r.Max.X; x++ {
+					px := []float32{18, 22, 64}
+					dx, dy := (float64(x)-mx)/0.55, (float64(y)-my)/0.42
+					if rot := (dx - dy) / 1.41; rot*rot+(dx+dy)*(dx+dy)/2/0.6 < g.Cell*g.Cell {
+						px = []float32{150, 120, 60}
+					}
+					copy(pic.Pix[(y*pic.W+x)*3:], px)
+				}
+			}
+		}
+	}
+	if !Shown(pic, g) {
+		t.Error("a grid with rows of jewels is shown")
 	}
 	if Shown(solid(700, 300, 0, 0, 0), g) {
 		t.Error("a black screen taken for an empty grid")
