@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -549,11 +550,119 @@ func readGamePanels(pixels []byte, captured, w, h int, currencyNames []string) (
 	if err != nil {
 		return GamePanels{}, err
 	}
-	if well, ok := FindWellOfSouls(widest, float64(w)); ok {
+	well, ok := FindWellOfSouls(widest, float64(w))
+	if !ok {
+		// The title without its button: the button's bold text is not read
+		// at every size (Traditional Chinese at 4K), so it is looked for
+		// again in the window alone, smaller and larger.
+		if title, found := wellTitle(widest); found {
+			button, found := readWellButton(pixels, captured, h, title, float64(w))
+			if !found {
+				button, found = wellButtonAt(widest, title, float64(w), float64(h))
+			}
+			if found {
+				widest = append(slices.Clone(widest), button)
+				well, ok = FindWellOfSouls(widest, float64(w))
+			}
+		}
+	}
+	if ok {
+		if ocrLanguage != "en-US" && len(well.Options) > 0 {
+			well = rereadWell(pixels, captured, h, well, widest, float64(w))
+		}
 		return GamePanels{Well: well, IsWell: true}, nil
 	}
 	rows, err := readRunePanelWith(pixels, captured, w, h, currencyNames, widest)
 	return GamePanels{Runes: rows}, err
+}
+
+// wellWindowDown is how far the window's button is below its title, in
+// heights of the game's picture (0.5 measured), with room to spare.
+const wellWindowDown = 0.58
+
+// readWellButton looks for the window's button under its title in the
+// window's own part of the picture, read smaller and larger.
+func readWellButton(pixels []byte, captured, h int, title OcrLine, width float64) (OcrLine, bool) {
+	cx := title.X + title.W/2
+	x0, x1 := max(0, int(cx-0.2*width)), min(captured, int(cx+0.2*width))
+	y0, y1 := max(0, int(title.Y+title.H)), min(h, int(title.Y+wellWindowDown*float64(h)))
+	if x1-x0 < 16 || y1-y0 < 16 {
+		return OcrLine{}, false
+	}
+	crop := cropPixels(pixels, captured, x0, y0, x1, y1)
+	for _, scale := range []float64{0.75, 1.5} {
+		scaled, sw, sh := scaleBGRA(crop, x1-x0, scale)
+		if scaled == nil {
+			continue
+		}
+		lines, err := recognizeLines(scaled, sw, sh)
+		if err != nil {
+			continue
+		}
+		for _, l := range lines {
+			if isWellButton(l.Text) {
+				l.X, l.Y, l.W, l.H = l.X/scale+float64(x0), l.Y/scale+float64(y0), l.W/scale, l.H/scale
+				return l, true
+			}
+		}
+	}
+	return OcrLine{}, false
+}
+
+// wellRereadScales are the sizes the modifiers are read at again. One read
+// is not enough outside English: at 4K the French recognizer drops a line's
+// number at one size and place and reads it at another, and the Korean one
+// reads "17%" as "170%" now and then.
+var wellRereadScales = []float64{1.5, 2, 1.25}
+
+// rereadWell reads the offered modifiers again, at other sizes and with the
+// underlines of their keywords painted over (see eraseUnderlines); English
+// reads well as it is. Every read that finds the same number of modifiers
+// adds its text of each to the modifier's Reads.
+func rereadWell(pixels []byte, captured, h int, well WellPanel, lines []OcrLine, width float64) WellPanel {
+	x0, x1 := max(0, int(well.mid-0.2*width)), min(captured, int(well.mid+0.2*width))
+	y0, y1 := max(0, int(well.top)), min(h, int(well.bottom))
+	if x1-x0 < 16 || y1-y0 < 16 {
+		return well
+	}
+	crop := slices.Clone(cropPixels(pixels, captured, x0, y0, x1, y1))
+	var inside []OcrLine
+	for _, l := range well.offered(lines, width) {
+		l.X, l.Y = l.X-float64(x0), l.Y-float64(y0)
+		inside = append(inside, l)
+	}
+	eraseUnderlines(crop, x1-x0, inside)
+	for i := range well.Options {
+		well.Options[i].Reads = []string{well.Options[i].Text}
+	}
+	for _, scale := range wellRereadScales {
+		scaled, sw, sh := scaleBGRA(crop, x1-x0, scale)
+		if scaled == nil {
+			continue
+		}
+		again, err := recognizeLines(scaled, sw, sh)
+		if err != nil {
+			continue
+		}
+		for i, l := range again {
+			again[i].X, again[i].Y = l.X/scale+float64(x0), l.Y/scale+float64(y0)
+			again[i].W, again[i].H = l.W/scale, l.H/scale
+		}
+		options := wellOptions(well.offered(again, width))
+		if len(options) != len(well.Options) {
+			continue
+		}
+		for i, o := range options {
+			first := &well.Options[i]
+			first.Reads = append(first.Reads, o.Text)
+			// A word the first read dropped makes its box too small.
+			right, bottom := max(first.X+first.W, o.X+o.W), max(first.Y+first.H, o.Y+o.H)
+			first.X, first.Y = min(first.X, o.X), min(first.Y, o.Y)
+			first.W, first.H = right-first.X, bottom-first.Y
+			well.Right = max(well.Right, right+first.LineH/2)
+		}
+	}
+	return well
 }
 
 // readRunePanel reads the panel off the captured left part of the game

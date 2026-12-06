@@ -1,8 +1,11 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"log"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -40,11 +43,17 @@ func (s *AppService) recentItemClass() string {
 	return s.lastItem.class
 }
 
-// wellState holds the modifier tables, loaded at the first read.
+// wellState holds the modifier tables, loaded at the first read, and the
+// table of the game's language made from them.
 type wellState struct {
 	once  sync.Once
 	table *wellofsouls.Table
 	err   error
+
+	mu     sync.Mutex
+	lang   string
+	langAt int64
+	inLang *wellofsouls.Table
 }
 
 // wellTable loads the craft page's tables from the embedded frontend.
@@ -61,6 +70,59 @@ func (s *AppService) wellTable() (*wellofsouls.Table, error) {
 		}
 	})
 	return s.well.table, s.well.err
+}
+
+// wellTableIn is the tables reading the game's language: the trade site's
+// catalog in that language gives each modifier's wording there. It is made
+// again when the catalog was fetched anew.
+func (s *AppService) wellTableIn(loc *overlay.Locale) (*wellofsouls.Table, error) {
+	table, err := s.wellTable()
+	if err != nil || loc == nil {
+		return table, err
+	}
+	if overlay.LocaleCatalog == nil {
+		return nil, errors.New("no catalog for the game's language")
+	}
+	local, err := overlay.LocaleCatalog(loc.Lang)
+	if err != nil {
+		return nil, err
+	}
+	s.well.mu.Lock()
+	defer s.well.mu.Unlock()
+	if s.well.inLang != nil && s.well.lang == loc.Lang && s.well.langAt == local.UpdatedAtMs {
+		return s.well.inLang, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	english, err := s.overlayCatalog.Load(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s.well.inLang = table.InLanguage(wellWordings(local, english))
+	s.well.lang, s.well.langAt = loc.Lang, local.UpdatedAtMs
+	return s.well.inLang, nil
+}
+
+// wellWordings pairs every stat's wording in a game language with its
+// English one (the site's language editions share the stat ids).
+func wellWordings(local, english overlay.Catalog) []wellofsouls.Wording {
+	byID := map[string]string{}
+	for _, g := range local.Stats {
+		for _, e := range g.Entries {
+			if _, ok := byID[e.ID]; !ok {
+				byID[e.ID] = e.Text
+			}
+		}
+	}
+	var words []wellofsouls.Wording
+	for _, g := range english.Stats {
+		for _, e := range g.Entries {
+			if l, ok := byID[e.ID]; ok && !strings.HasPrefix(e.ID, "pseudo.") {
+				words = append(words, wellofsouls.Wording{Local: l, English: e.Text})
+			}
+		}
+	}
+	return words
 }
 
 // WellLabel is the label of one modifier the Well of Souls offers (see
@@ -83,8 +145,9 @@ type WellLabel struct {
 	LineH  float64 `json:"lineH"`
 }
 
-// wellView turns the Well of Souls window read off the screen into labels.
-func (s *AppService) wellView(panel overlay.WellPanel) ExpeditionView {
+// wellView turns the Well of Souls window read off the screen into labels;
+// loc is the game's language (nil for English).
+func (s *AppService) wellView(panel overlay.WellPanel, loc *overlay.Locale) ExpeditionView {
 	var view ExpeditionView
 	switch {
 	case panel.Reveal:
@@ -94,7 +157,7 @@ func (s *AppService) wellView(panel overlay.WellPanel) ExpeditionView {
 		view.Message = "wellEmpty"
 		return view
 	}
-	table, err := s.wellTable()
+	table, err := s.wellTableIn(loc)
 	if err != nil {
 		log.Printf("well of souls: tables: %v", err)
 		view.Message = "error"
@@ -105,7 +168,20 @@ func (s *AppService) wellView(panel overlay.WellPanel) ExpeditionView {
 	for i, o := range panel.Options {
 		texts[i] = o.Text
 	}
-	for i, o := range table.Options(texts, s.recentItemClass()) {
+	// A modifier read more than once: the read the tables make most of.
+	for i, o := range panel.Options {
+		if len(o.Reads) > 1 {
+			texts[i] = table.Pick(o.Reads)
+		}
+	}
+	options := table.Options(texts, s.recentItemClass())
+	// Nothing offered is a modifier: not the options (the window before
+	// Reveal, read without its button).
+	if !slices.ContainsFunc(options, func(o wellofsouls.Option) bool { return o.Found }) {
+		view.Message = "wellEmpty"
+		return view
+	}
+	for i, o := range options {
 		box := panel.Options[i]
 		view.Well = append(view.Well, WellLabel{Text: o.Text, Found: o.Found, Lord: o.Lord,
 			TierLo: o.TierLo, TierHi: o.TierHi, OfLo: o.OfLo, OfHi: o.OfHi, Min: o.Min, Max: o.Max,

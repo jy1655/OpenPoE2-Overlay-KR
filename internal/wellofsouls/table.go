@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 	"math"
 	"path"
 	"regexp"
@@ -21,6 +22,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+
+	"golang.org/x/text/unicode/norm"
 )
 
 // Table is every modifier the Well can offer, by its text with the numbers
@@ -34,6 +37,15 @@ type Table struct {
 	worst map[string]int
 	// pages are the craft pages of an item class ("Boots": Boots_str, …).
 	pages map[string][]string
+	// parts are the keys of a modifier's lines, for a modifier of several.
+	parts map[string][]string
+	// local, set on a table made by InLanguage, maps a modifier's key in
+	// that game language to its key here; localKeys lists them in order.
+	local     map[string]string
+	localKeys []string
+	// fixed are the places, among a local key's values, of numbers the
+	// language writes out where English has a word ("per 1 enemy").
+	fixed map[string][]int
 }
 
 type row struct {
@@ -51,7 +63,7 @@ type modsFile struct {
 		Tier     int      `json:"tier"`
 		Text     string   `json:"text"`
 		Families []string `json:"families"`
-		Ranges []struct {
+		Ranges   []struct {
 			Min float64 `json:"min"`
 			Max float64 `json:"max"`
 		} `json:"ranges"`
@@ -71,7 +83,7 @@ type classesFile struct {
 // *.mods.json pages). Only the pools the Well draws from are kept: the
 // normal modifiers and the Abyss lords' desecrated ones.
 func Load(fsys fs.FS, dir string) (*Table, error) {
-	t := &Table{byKey: map[string][]row{}, worst: map[string]int{}, pages: map[string][]string{}}
+	t := &Table{byKey: map[string][]row{}, worst: map[string]int{}, pages: map[string][]string{}, parts: map[string][]string{}}
 	raw, err := fs.ReadFile(fsys, path.Join(dir, "classes.json"))
 	if err != nil {
 		return nil, err
@@ -113,6 +125,13 @@ func Load(fsys fs.FS, dir string) (*Table, error) {
 			}
 			if _, ok := t.byKey[key]; !ok {
 				t.keys = append(t.keys, key)
+				if lines := strings.Split(m.Text, "\n"); len(lines) > 1 {
+					for _, line := range lines {
+						if part, _ := template(line); part != "" {
+							t.parts[key] = append(t.parts[key], part)
+						}
+					}
+				}
 			}
 			t.byKey[key] = append(t.byKey[key], r)
 			t.worst[r.group()] = max(t.worst[r.group()], m.Tier)
@@ -178,6 +197,37 @@ func (t *Table) Options(texts []string, class string) []Option {
 	return out
 }
 
+// Pick chooses among several reads of one modifier off the screen: a read
+// that finds a tier before one that only finds the modifier, before one
+// that finds nothing, and among equals the one most reads agree on (the
+// first of those). It returns "" for no reads.
+func (t *Table) Pick(reads []string) string {
+	best, bestScore, bestCount := "", -1, 0
+	seen := map[string]bool{}
+	for _, r := range reads {
+		if seen[r] {
+			continue
+		}
+		seen[r] = true
+		score := 0
+		if o := t.Options([]string{r}, "")[0]; o.TierLo != 0 {
+			score = 2
+		} else if o.Found {
+			score = 1
+		}
+		count := 0
+		for _, other := range reads {
+			if other == r {
+				count++
+			}
+		}
+		if score > bestScore || (score == bestScore && count > bestCount) {
+			best, bestScore, bestCount = r, score, count
+		}
+	}
+	return best
+}
+
 // commonPages is the pages every matched modifier is on, its value fitting
 // one of its tiers there when fitting is set; nil when no modifier matched.
 func (t *Table) commonPages(keys []string, values [][]float64, fitting bool) map[string]bool {
@@ -188,7 +238,7 @@ func (t *Table) commonPages(keys []string, values [][]float64, fitting bool) map
 		}
 		has := map[string]bool{}
 		for _, r := range t.byKey[key] {
-			if (common == nil || common[r.page]) && (!fitting || r.fits(values[i])) {
+			if (common == nil || common[r.page]) && (!fitting || r.fits(values[i]) || t.fitsSwapped(r, values[i])) {
 				has[r.page] = true
 			}
 		}
@@ -207,6 +257,13 @@ func (t *Table) option(text, key string, values []float64, pages map[string]bool
 	for _, r := range t.byKey[key] {
 		if (len(pages) == 0 || pages[r.page]) && r.fits(values) {
 			fit = append(fit, r)
+		}
+	}
+	if len(fit) == 0 {
+		for _, r := range t.byKey[key] {
+			if (len(pages) == 0 || pages[r.page]) && t.fitsSwapped(r, values) {
+				fit = append(fit, r)
+			}
 		}
 	}
 	if len(fit) == 0 {
@@ -253,20 +310,34 @@ func (r row) fits(values []float64) bool {
 // match finds the modifier a line read off the screen is, allowing a
 // letter or two misread in a long line. It returns "" for none.
 func (t *Table) match(text string) (string, []float64) {
+	if t.local != nil {
+		// The recognizers of some languages read a number's digits apart
+		// ("1 1 %"); no modifier has two numbers side by side.
+		for splitDigitsRE.MatchString(text) {
+			text = splitDigitsRE.ReplaceAllString(text, "$1$2")
+		}
+	}
 	key, values := reading(text)
 	if key == "" {
 		return "", nil
 	}
-	if _, ok := t.byKey[key]; ok {
+	known := t.keys
+	if t.local != nil {
+		key, known = fold(key), t.localKeys
+		if en, ok := t.local[key]; ok {
+			return en, t.rolled(key, values)
+		}
+	} else if _, ok := t.byKey[key]; ok {
 		return key, values
 	}
-	allowed := len(key) / 12
+	length := len([]rune(key))
+	allowed := length / 12
 	if allowed == 0 {
 		return "", nil
 	}
 	best, bestDist, tie := "", allowed+1, false
-	for _, k := range t.keys {
-		if strings.Count(k, "#") != strings.Count(key, "#") || abs(len(k)-len(key)) > allowed {
+	for _, k := range known {
+		if strings.Count(k, "#") != strings.Count(key, "#") || abs(len([]rune(k))-length) > allowed {
 			continue
 		}
 		d := editDistance(k, key)
@@ -280,11 +351,190 @@ func (t *Table) match(text string) (string, []float64) {
 	if best == "" || tie {
 		return "", nil
 	}
+	if t.local != nil {
+		return t.local[best], t.rolled(best, values)
+	}
 	return best, values
+}
+
+// rolled leaves out the values a language writes as part of its wording.
+func (t *Table) rolled(local string, values []float64) []float64 {
+	fixed := t.fixed[local]
+	if len(fixed) == 0 {
+		return values
+	}
+	var out []float64
+	for i, v := range values {
+		if !slices.Contains(fixed, i) {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// Wording is one modifier line as the trade site writes it in a game
+// language, next to its English wording ("#" for each value).
+type Wording struct{ Local, English string }
+
+// InLanguage returns the table reading modifiers written in another game
+// language: every modifier whose lines all have a wording there is known by
+// that wording. Modifiers that share a wording there (an item's own stat and
+// the global one, worded apart in English only) are read as either, and the
+// item's kind tells them apart. The Well shows the values in the order of
+// the language's own sentence, so values that do not fit in the English order are tried in the others.
+func (t *Table) InLanguage(words []Wording) *Table {
+	type form struct {
+		key   string
+		fixed []int
+	}
+	byEnglish := map[string][]form{}
+	for _, w := range words {
+		local := w.Local
+		if strings.HasSuffix(w.English, " (Local)") {
+			// The mark of an item's own stat, in the language's word.
+			if i := strings.LastIndexAny(local, "(（"); i > 0 {
+				local = local[:i]
+			}
+		}
+		en, _ := template(strings.TrimSuffix(w.English, " (Local)"))
+		lk, _ := reading(local)
+		lk = fold(lk)
+		if en == "" || lk == "" {
+			continue
+		}
+		// Numbers written out in the wording itself are no values, unless
+		// English writes them out too.
+		var fixed []int
+		marks := wordingValueRE.FindAllString(local, -1)
+		if want := strings.Count(en, "#"); len(marks) != want {
+			for i, m := range marks {
+				if m != "#" {
+					fixed = append(fixed, i)
+				}
+			}
+			if len(marks)-len(fixed) != want {
+				continue
+			}
+		}
+		if !slices.ContainsFunc(byEnglish[en], func(f form) bool { return f.key == lk }) {
+			byEnglish[en] = append(byEnglish[en], form{lk, fixed})
+		}
+	}
+	// wordings of a modifier: the whole text's, or its lines' joined in
+	// every combination.
+	wordings := func(key string) []form {
+		if whole := byEnglish[key]; len(whole) > 0 {
+			return whole
+		}
+		if len(t.parts[key]) == 0 {
+			return nil
+		}
+		joined := []form{{}}
+		for _, part := range t.parts[key] {
+			forms := byEnglish[part]
+			if len(forms) == 0 {
+				return nil
+			}
+			var next []form
+			for _, head := range joined {
+				for _, f := range forms {
+					if len(next) == 16 {
+						break
+					}
+					n := strings.Count(head.key, "#")
+					fixed := slices.Clone(head.fixed)
+					for _, i := range f.fixed {
+						fixed = append(fixed, n+i)
+					}
+					next = append(next, form{head.key + f.key, fixed})
+				}
+			}
+			joined = next
+		}
+		return joined
+	}
+	out := *t
+	out.byKey = maps.Clone(t.byKey)
+	out.local, out.fixed = map[string]string{}, map[string][]int{}
+	sharedBy := map[string][]string{}
+	for _, key := range t.keys {
+		for _, f := range wordings(key) {
+			if !slices.Contains(sharedBy[f.key], key) {
+				sharedBy[f.key] = append(sharedBy[f.key], key)
+			}
+			if len(f.fixed) > 0 {
+				out.fixed[f.key] = f.fixed
+			}
+		}
+	}
+	for lk, keys := range sharedBy {
+		if len(keys) == 1 {
+			out.local[lk] = keys[0]
+			continue
+		}
+		// One wording for several modifiers: a key of its own holding the
+		// rows of all of them (they have the same number of values).
+		merged := strings.Join(keys, "\x00")
+		if _, ok := out.byKey[merged]; !ok {
+			var rows []row
+			for _, key := range keys {
+				rows = append(rows, t.byKey[key]...)
+			}
+			out.byKey[merged] = rows
+		}
+		out.local[lk] = merged
+	}
+	out.localKeys = slices.Sorted(maps.Keys(out.local))
+	return &out
+}
+
+// wordingValueRE is a value of a catalog wording: its mark, or a number
+// written out.
+var wordingValueRE = regexp.MustCompile(`#|\d+(?:\.\d+)?`)
+
+// Known is how many modifiers the table reads (in its language).
+func (t *Table) Known() int {
+	if t.local != nil {
+		return len(t.local)
+	}
+	return len(t.keys)
+}
+
+// fitsSwapped is fits with the values in another order (two or three of
+// them), for a table in another language only.
+func (t *Table) fitsSwapped(r row, values []float64) bool {
+	if t.local == nil || len(values) != len(r.ranges) {
+		return false
+	}
+	switch v := values; len(v) {
+	case 2:
+		return r.fits([]float64{v[1], v[0]})
+	case 3:
+		for _, o := range [][3]int{{0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}} {
+			if r.fits([]float64{v[o[0]], v[o[1]], v[o[2]]}) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// fold takes the accents off a key: the recognizer drops or misreads them.
+func fold(key string) string {
+	var b strings.Builder
+	for _, r := range norm.NFD.String(key) {
+		if !unicode.Is(unicode.Mn, r) {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 // rangeRE is a value of a modifier's text: a range "(5–8)" or a number.
 var rangeRE = regexp.MustCompile(`\(\s*(-?\d+(?:\.\d+)?)\s*[–—-]\s*(-?\d+(?:\.\d+)?)\s*\)|-?\d+(?:\.\d+)?`)
+
+// splitDigitsRE is two digits with a space between them.
+var splitDigitsRE = regexp.MustCompile(`(\d) (\d)`)
 
 // numberRE is a value as the Well shows it.
 var numberRE = regexp.MustCompile(`\d+(?:\.\d+)?`)
@@ -335,7 +585,8 @@ func keyOf(s string) string {
 	return b.String()
 }
 
-func editDistance(a, b string) int {
+func editDistance(x, y string) int {
+	a, b := []rune(x), []rune(y)
 	prev := make([]int, len(b)+1)
 	cur := make([]int, len(b)+1)
 	for j := range prev {

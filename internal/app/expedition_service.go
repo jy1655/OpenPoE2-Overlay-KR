@@ -249,7 +249,7 @@ func (s *AppService) readExpedition() (view ExpeditionView, client image.Rectang
 	}
 	panels, client, err := overlay.ReadGamePanels(names)
 	if err == nil && panels.IsWell {
-		return s.wellView(panels.Well), client, nil
+		return s.wellView(panels.Well, loc), client, nil
 	}
 	rows := panels.Runes
 	// Prices and recipes go by the English names; the label keeps the
