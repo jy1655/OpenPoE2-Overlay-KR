@@ -2063,6 +2063,12 @@
                 <div class="narrow">
                   <section class="card">
                     <h2>{t('trade.title')}</h2>
+                    <Toggle
+                      bind:checked={cfg.exceptional_scan}
+                      label={t('scan.toggle')}
+                      hint={st?.sharedUsed ? t('scan.hintShared') : t('scan.hint')}
+                      onchange={() => queueSave(false)}
+                    />
                     <p class="desc">{t('trade.desc')}</p>
                     <Segmented
                       small
