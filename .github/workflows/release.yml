@@ -133,7 +133,10 @@ jobs:
 
       # Yeni release Discord'daki duyuru kanalına gider (yalnız ilk yayında;
       # aynı etiketin yeniden derlenmesi tekrar duyurmaz). Not dosyasının
-      # başlığı çıkar, ## başlıklar kalın satıra döner.
+      # başlığı çıkar, ## başlıklar kalın satıra döner. Sona Store sürümünün
+      # neden daha geç gelebildiğini anlatan not eklenir; "here" Discord
+      # kanalı olduğu için not yalnız duyuruda, release sayfasında değil.
+      # Kısaltmadan sonra eklenir ki uzun notlarda da kesilmesin (sınır 4096).
       - name: Discord'a duyur
         if: steps.publish.outputs.created == 'true' && env.DISCORD_WEBHOOK != ''
         run: |
@@ -141,6 +144,8 @@ jobs:
           NOTES=".github/release-notes/$TAG.md"
           touch "$NOTES"
           grep -v '^# ' "$NOTES" | sed -E 's/^## (.*)/**\1**/' | head -c 3500 | iconv -c -f utf-8 -t utf-8 > discord-notes.md
+          BODY=$(cat discord-notes.md)
+          printf "%s\n\nP.S. Store updates can arrive later than GitHub releases: every version goes through Microsoft's certification, which takes anywhere from a few hours to 3 business days. The Store version is announced here once it is approved.\n" "$BODY" > discord-notes.md
           jq -n --arg tag "$TAG" --rawfile notes discord-notes.md \
             --arg url "https://github.com/${{ github.repository }}/releases/tag/$TAG" \
             --arg logo "https://raw.githubusercontent.com/${{ github.repository }}/main/docs/logo.png" '{
