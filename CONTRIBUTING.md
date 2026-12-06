@@ -34,7 +34,7 @@ Please open an issue first, so the approach is agreed before you spend time on i
   ```
 
 - add or update tests for behaviour you change, especially filter rules and price or craft math,
-- interface text lives in `frontend/src/lib/locales/` (English, Turkish, Traditional Chinese); a new string needs all three, `npm run check` verifies it,
+- interface text lives in `frontend/src/lib/locales/` (English, Turkish, Traditional Chinese, Russian); a new string needs all four, `npm run check` verifies it,
 - items copied from a game in another language belong in `internal/overlay/testdata/locale/<language>/` as test samples; the test there explains how to add one.
 
 How to build and run the app is in the [README](README.md#for-developers).
