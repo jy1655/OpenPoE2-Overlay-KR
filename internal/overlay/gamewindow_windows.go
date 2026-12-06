@@ -436,6 +436,9 @@ func MoveTo(hwnd uintptr, r image.Rectangle) {
 		return
 	}
 	procSetWindowPos.Call(hwnd, 0, uintptr(r.Min.X), uintptr(r.Min.Y), uintptr(r.Dx()), uintptr(r.Dy()), swpNoActivate|swpNoZOrder)
+	// Moved onto a screen of another scale, the window stops being
+	// see-through.
+	KeepSeeThrough(hwnd)
 }
 
 // ShowOver lays hwnd over the screen rectangle r (physical pixels), above
@@ -445,4 +448,5 @@ func ShowOver(hwnd uintptr, r image.Rectangle) {
 		return
 	}
 	procSetWindowPos.Call(hwnd, hwndTopmost, uintptr(r.Min.X), uintptr(r.Min.Y), uintptr(r.Dx()), uintptr(r.Dy()), swpNoActivate|swpShowWindow)
+	KeepSeeThrough(hwnd)
 }

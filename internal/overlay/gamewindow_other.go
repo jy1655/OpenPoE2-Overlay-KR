@@ -17,4 +17,5 @@ func FocusGame() (bool, bool)                    { return false, false }
 func GameLogPath(uintptr) string                 { return "" }
 func ShowOver(uintptr, image.Rectangle)          {}
 func MoveTo(uintptr, image.Rectangle)            {}
+func KeepSeeThrough(uintptr) bool                { return false }
 func Popup(uintptr)                              {}
