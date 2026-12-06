@@ -118,7 +118,7 @@ Her karakterin Campaign'i oyunun log dosyasından Act Act ölçülür: bölgeler
 <p align="center"><img src="docs/speedrun-times.png" alt="Takip penceresinde Campaign koşu süreleri" width="480"> <img src="docs/speedrun-box.png" alt="Oyunun üstünde speedrun kutusu, her Act'in split'iyle" width="320"></p>
 
 ### Paylaşılan filtre profilleri
-League start, Expedition farmı ya da sıkı bir endgame filtresi için ayrı ayarlar tut, tek tıkla aralarında geçiş yap. Profilini yayınla, başkaları takip etsin; ya da diğer oyuncuların paylaştıklarına göz at, en çok takip edilenler en üstte. Takip ettiğin profil, sahibi değiştirdikçe kendiliğinden güncellenir.
+League start, Expedition farmı ya da sıkı bir endgame filtresi için ayrı ayarlar tut, tek tıkla aralarında geçiş yap. Yeni profili bir şablondan başlatabilirsin: act'ler için Campaign, endgame için Mapping Soft, Strict ya da Uber Strict; her biri NeverSink tabanı, değer eşiği ve değer grupları hazır gelir. Profilini yayınla, başkaları takip etsin; ya da diğer oyuncuların paylaştıklarına göz at, en çok takip edilenler en üstte. Takip ettiğin profil, sahibi değiştirdikçe kendiliğinden güncellenir.
 
 <p align="center"><img src="docs/profiles.png" alt="Herkese açık profiller" width="800"></p>
 

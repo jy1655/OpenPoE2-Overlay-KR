@@ -118,7 +118,7 @@ Every character's campaign is timed from the game's log, act by act: time in are
 <p align="center"><img src="docs/speedrun-times.png" alt="Campaign run times in the tracker" width="480"> <img src="docs/speedrun-box.png" alt="Speedrun box over the game with every act's split" width="320"></p>
 
 ### Public filter profiles
-Keep separate setups for league start, Expedition farming or a strict endgame filter, and switch with one click. Publish a profile so other players can follow it, or browse what others shared, most followed first. A profile you follow updates itself when its author changes it.
+Keep separate setups for league start, Expedition farming or a strict endgame filter, and switch with one click. A new profile can start from a template: Campaign for the acts, or Mapping Soft, Strict or Uber Strict for the endgame, each with its NeverSink base, value threshold and value groups already set. Publish a profile so other players can follow it, or browse what others shared, most followed first. A profile you follow updates itself when its author changes it.
 
 <p align="center"><img src="docs/profiles.png" alt="Public profiles" width="800"></p>
 
