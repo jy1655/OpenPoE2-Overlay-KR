@@ -80,16 +80,20 @@ Oyunda eşyanın üstüne gel ve Alt+E'ye bas. Küçük bir pencere eşyayı oku
 <p align="center"><img src="docs/filter-assistant.png" alt="Filtre bu eşyaya ne yapıyor" width="400"> <img src="docs/hide.png" alt="Alt+H ile filtrede gizle" width="480"></p>
 
 ### Trade ve canlı arama, Alt+M
-Oyunun üstünde açılan tam bir trade araması. Her arama ayrı bir sekmede açılır, kayıtlı aramalar klasörlerde durur. Tek tıkla "bu eşyanın modlarıyla ara" yapabilirsin; anında satın alınabilen ilanlarda tek tuşla satıcının hideout'una gidersin. Canlı aramalar sen oynarken sesle ve bildirimle haber verir.
+Oyunun üstünde açılan tam bir trade araması. Her arama ayrı bir sekmede açılır, kayıtlı aramalar klasörlerde durur. Tek tıkla "bu eşyanın modlarıyla ara" yapabilirsin, sayı tahmin etmek yerine mod tier'ına göre ("T2 ve üstü") arayabilirsin; anında satın alınabilen ilanlarda tek tuşla satıcının hideout'una gidersin. Canlı aramalar sen oynarken sesle ve bildirimle haber verir.
 
 <p align="center"><img src="docs/market.png" alt="Pazar" width="440"> <img src="docs/live-search.png" alt="Canlı arama" width="440"></p>
 
+**Stash için regex.** Aradığın özellikleri işaretle, oyunun kendi arama kutusu için bir regex kopyala. Stash'e yapıştırınca yalnız uyan eşyalar parlak kalır. Affix'in alt sınırı da sayılır: "+# to maximum Life" için en az 85 yazdıysan yalnız 85 ve üstü olanlar parlar. Üst sınırlar ve birden çok sayı içeren affix'ler yalnız var mı diye aranır.
+
+<p align="center"><img src="docs/stash-regex.jpg" alt="Pazar penceresinden alınan regex stash aramasında: yalnız uyan waystone'lar parlak kalıyor" width="560"></p>
+
 ### Teorik Craft, Alt+F
-Oyunun kendi craft sistemi gibi çalışsın diye yapılmış bir craft simülatörü. Gerçek tabanlar, gerçek mod ağırlıkları ve tier'lar; orb'lar, omen'ler, essence'lar, Desecrate, Fracturing, catalyst'ler, Vaal ve Sanctify, jewel'lar, alloy'lar ve liquid'ler. Orb'u al, eşyaya tıkla, aynı oyundaki gibi. Tıklamadan önce her modun gelme ihtimalini görürsün. Craft'ın sana bugünkü fiyatlarla kaça patladığını hesaplar ve çıkan eşyanın fiyatına bakar. Oyunda kopyaladığın eşyayı craft penceresine gönderip sonraki adımını planlayabilirsin.
+Oyunun kendi craft sistemi gibi çalışsın diye yapılmış bir craft simülatörü. Gerçek tabanlar, gerçek mod ağırlıkları ve tier'lar; orb'lar, omen'ler, essence'lar, Desecrate, Fracturing, catalyst'ler, Vaal ve Sanctify, jewel'lar, alloy'lar ve liquid'ler. Orb'u al, eşyaya tıkla, aynı oyundaki gibi. Tıklamadan önce her modun gelme ihtimalini görürsün. Craft'ın sana bugünkü fiyatlarla kaça patladığını hesaplar ve çıkan eşyanın fiyatına bakar. Oyunda bir eşyanın üstündeyken Alt+F'ye basarsan o eşya craft penceresinde açılır, sonraki adımını oradan planlarsın; başka bir yerde basarsan pencere bıraktığın gibi açılır.
 
 <p align="center"><img src="docs/craft.png" alt="Teorik Craft" width="900"></p>
 
-### Expedition fiyatları, Alt+Q
+### Expedition fiyatları ve Well of Souls tier'ları, Alt+Q
 Runeshape Combinations panelini aç ve Alt+Q'ya bas. Her ödülün yanına, değer gruplarının renginde bir fiyat etiketi gelir. Bir tuşa basmak tek bir okuma demektir; Alt+Q ekranını sürekli izlemez.
 
 <p align="center"><img src="docs/expedition.jpg" alt="Expedition ödül fiyatları" width="800"></p>
@@ -99,6 +103,10 @@ Runeshape Combinations panelini aç ve Alt+Q'ya bas. Her ödülün yanına, değ
 > **Not:** Uygulama düşen eşyaları göremez ve senin yerine seçim yapmaz. Yalnız Alt+Q ile taradıktan sonra tıkladığın seçimleri takip eder.
 
 <p align="center"><img src="docs/expedition-box.png" alt="Oyunun üstünde Expedition seçimleri" width="400"> <img src="docs/expedition-history.png" alt="Takip penceresinde Expedition geçmişi" width="480"></p>
+
+**Well of Souls tier'ları.** Aynı tuş Well of Souls'ta da çalışır. Reveal'dan sonra Alt+Q'ya bas: sunulan her modun yanına tier'ı ve değer aralığı gelir; bir Abyss lord'unun modunda lord'un adı yazar. Tier eşyaya göre değişiyorsa önce eşyanın üstünde Alt+E'ye bas. Şimdilik oyun İngilizceyken çalışır.
+
+<p align="center"><img src="docs/well-of-souls.jpg" alt="Well of Souls'ta Alt+Q: sunulan her modun yanında tier'ı ve aralığı, Abyss lord'unun modunda lord'un adı" width="560"></p>
 
 ### Satış takibi, Alt+K
 Satıcının (Ange) yaptığı satışlar gün gün: bu oyun oturumu, bugün ve lig toplamları bugünkü kurla, sattığın her şeyde arama. Uygulama kendi satış geçmişini tarayıcı bağlantısıyla pathofexile.com'dan, oyunda Ange konuştuktan kısa süre sonra okur ve bilgisayarında saklar; böylece geçmiş, trade sitesinin gösterdiği son 100 satışın ötesine uzar. İsteğe bağlı küçük bir şerit oyunun üstünde bu oturumun ve ligin kazancını gösterir: tıklamalar oyuna geçer, şeridi ekranda istediğin yere sürükleyebilirsin. İkisi de sen açana kadar kapalıdır.
@@ -117,8 +125,12 @@ Her karakterin Campaign'i oyunun log dosyasından Act Act ölçülür: bölgeler
 
 <p align="center"><img src="docs/speedrun-times.png" alt="Takip penceresinde Campaign koşu süreleri" width="480"> <img src="docs/speedrun-box.png" alt="Oyunun üstünde speedrun kutusu, her Act'in split'iyle" width="320"></p>
 
-### Paylaşılan filtre profilleri
-League start, Expedition farmı ya da sıkı bir endgame filtresi için ayrı ayarlar tut, tek tıkla aralarında geçiş yap. Yeni profili bir şablondan başlatabilirsin: act'ler için Campaign, endgame için Mapping Soft, Strict ya da Uber Strict; her biri NeverSink tabanı, değer eşiği ve değer grupları hazır gelir. Profilini yayınla, başkaları takip etsin; ya da diğer oyuncuların paylaştıklarına göz at, en çok takip edilenler en üstte. Takip ettiğin profil, sahibi değiştirdikçe kendiliğinden güncellenir.
+### Filtre profilleri: şablonlar ve paylaşılan profiller
+League start, Expedition farmı ya da sıkı bir endgame filtresi için ayrı ayarlar tut, tek tıkla aralarında geçiş yap; hangisinin etkin olduğu panelin başlığında yazar. Yeni profili bir şablondan başlatabilirsin: act'ler için Campaign, endgame için Mapping Soft, Strict ya da Uber Strict; her biri NeverSink tabanı, değer eşiği ve değer grupları hazır gelir. Yeni kurulumda panel oyunun neresinde olduğunu sorar ve aynı şablonları sunar.
+
+<p align="center"><img src="docs/start-card.png" alt="Yeni kurulumda başlangıç kartı" width="330"> <img src="docs/profile-templates.png" alt="Ayarlar'da profil şablonları" width="560"></p>
+
+Profilini yayınla, başkaları takip etsin; ya da diğer oyuncuların paylaştıklarına göz at, en çok takip edilenler en üstte. Takip ettiğin profil, sahibi değiştirdikçe kendiliğinden güncellenir.
 
 <p align="center"><img src="docs/profiles.png" alt="Herkese açık profiller" width="800"></p>
 
@@ -130,6 +142,7 @@ Uygulamanın görünümü de sana kalmış: MrW Default, Dark ya da Light'tan bi
 ### Ve küçük ama işe yarayan şeyler
 - **Oyun kısayolları:** F5 /hideout, F6 /dnd, F7 sana son whisper atanı partiye çağırır, F8 hazır bir cevap yollar. Hepsi değiştirilebilir.
 - **Uygulama dört dilde, oyun dokuz dilde:** uygulamanın kendisi English, Türkçe, 繁體中文 ve Русский konuşur. Fiyat sorgusu, trade ve Expedition etiketleri ise oyununun dilini izler: İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, Rusça, Japonca, Korece ya da Geleneksel Çince. Loot filtresinin içindeki eşya adları İngilizce kalır, çünkü oyunun filtresi her dilde eşyaları İngilizce adlarıyla tanır.
+- **Eşik açık ya da kapalı:** değer eşiğini kapatırsan hiçbir eşya fiyatı yüzünden öne çıkarılmaz ya da gizlenmez. Fiyata göre yalnız kendi değer grupların çalışır, gerisine NeverSink karar verir.
 - **Dosya olarak profil:** profilini dışa aktarıp arkadaşına ver, ya da yalnız hazır filtre dosyasını paylaş.
 
 ## İşi doğru yapmak için
@@ -138,14 +151,14 @@ Bir özellik, oyunda gerçekten çalışana ve kurallara uyana kadar yayınlanma
 
 - **Bellek okuma yok, otomatik tuş basma yok.** Uygulama oyunun belleğine dokunmaz, senin yerine tuşa basmaz, tıklamaz. Bir kısayol bir işlem demektir. Hareket ettirdiği tek şey bir anlığına fare imlecidir: Alt+I envanteri okurken ve Otomatik'te XP okumayı açtıysan her map'ten sonra bir kez.
 - **Trade sitesine nazik.** Her istek, trade sitesinin bildirdiği hız sınırlarına uyar. Exceptional tabanlar MrW Overlay'in kendi sunucularında taranır; senin trade kotan sana kalır.
-- **Ekran yalnız sen isteyince okunur.** Expedition ve gem okuma, her tuşa basışta ekranı bir kez yakalar ve Windows'un kendi OCR'ıyla, oyununun dilinde, senin bilgisayarında okur. Envanter taraması sen Manuel ya da Otomatik seçene kadar kapalıdır. Hiçbir şey yüklenmez.
+- **Ekran yalnız sen isteyince okunur.** Expedition, Well of Souls ve gem okuma, her tuşa basışta ekranı bir kez yakalar ve Windows'un kendi OCR'ıyla, oyununun dilinde, senin bilgisayarında okur. Envanter taraması sen Manuel ya da Otomatik seçene kadar kapalıdır. Hiçbir şey yüklenmez.
 - **Oturumun bilgisayarında kalır.** pathofexile.com hesabını bağlarsan oturum Windows DPAPI ile şifrelenir ve yalnız pathofexile.com'a gider.
 - **Zayıf veriyle drop gizlenmez.** Tek ilanı olan bir unique ya da birkaç ilanlı bir exceptional asla gizlenmez.
 - **Açıkta derlenir.** GitHub'daki her sürümün exe'si bu depodan [GitHub Actions](.github/workflows/release.yml) ile derlenir, hiçbir geliştiricinin bilgisayarında değil; indirdiğin şey burada okuyabildiğin koddur.
 - **Güvenli güncelleme.** GitHub sürümü her güncellemeyi SHA-256 ile doğrular, yeni sürüm açılmazsa eskisine döner. Store sürümünü Store günceller.
 - **Tepside hafif.** Boşta ölçüldü: tek CPU çekirdeğinin yaklaşık %0,2'si.
 - **Gerçek oyuncular sürekli test ediyor.** Belirli bir aktif oyuncu grubu uygulamayı her gün kullanıyor ve her yeni özelliği kendi map'lerinde deniyor.
-- **Otomatik testler.** Filtre kuralları, trade istemcisi, eşya okuyucu ve craft motoru 360 civarı otomatik testle sınanır; her sürüm bu testleri geçer.
+- **Otomatik testler.** Filtre kuralları, trade istemcisi, eşya okuyucu ve craft motoru 430'dan fazla otomatik testle sınanır; her sürüm bu testleri geçer.
 - **Kendi kendine güncel kalır.** Fiyatlar ve NeverSink filtresi uygulama güncellemesi beklemeden yenilenir. Uygulama güncellemeleri oyunun yamalarını takip eder.
 
 ## Kurulum

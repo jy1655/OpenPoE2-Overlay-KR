@@ -80,16 +80,20 @@ Hover an item in game and press Alt+E. A small window reads the item, lets you t
 <p align="center"><img src="docs/filter-assistant.png" alt="What the filter does with this item" width="400"> <img src="docs/hide.png" alt="Alt+H hide in the loot filter" width="480"></p>
 
 ### Trade and live search, Alt+M
-The full trade search in a window over the game: every search in its own tab, saved searches in folders, one-click "search with this item's mods", and a button that takes you to the seller's hideout for instant-buyout listings. Live searches ping you with a sound and a notification while you keep playing.
+The full trade search in a window over the game: every search in its own tab, saved searches in folders, one-click "search with this item's mods", search by modifier tier ("T2 or better") instead of guessing numbers, and a button that takes you to the seller's hideout for instant-buyout listings. Live searches ping you with a sound and a notification while you keep playing.
 
 <p align="center"><img src="docs/market.png" alt="Market" width="440"> <img src="docs/live-search.png" alt="Live search" width="440"></p>
 
+**A regex for your stash.** Tick the properties you are after and copy a regex for the game's own search box. Paste it into the stash and only the matching items stay lit. An affix's minimum counts too: "+# to maximum Life" with a minimum of 85 lights up only items with 85 or more. Maximums, and affixes with several numbers, match by presence only.
+
+<p align="center"><img src="docs/stash-regex.jpg" alt="A regex from the market window in the stash search: only the matching waystones stay lit" width="560"></p>
+
 ### Theoretical Craft, Alt+F
-A crafting sim built to behave like the game's own crafting: real bases, real mod weights and tiers, orbs, omens, essences, Desecrate, Fracturing, catalysts, Vaal and Sanctify, jewels, alloys and liquids. Pick up an orb and click the item, just like in game. The window shows the odds of each mod before you click, tracks what the craft has cost you at today's prices, and price-checks the result. Copy an item in game and send it to the craft window to plan your next step.
+A crafting sim built to behave like the game's own crafting: real bases, real mod weights and tiers, orbs, omens, essences, Desecrate, Fracturing, catalysts, Vaal and Sanctify, jewels, alloys and liquids. Pick up an orb and click the item, just like in game. The window shows the odds of each mod before you click, tracks what the craft has cost you at today's prices, and price-checks the result. Press Alt+F over an item in game and that item opens in the craft window, ready for your next step; anywhere else the window opens as you left it.
 
 <p align="center"><img src="docs/craft.png" alt="Theoretical Craft" width="900"></p>
 
-### Expedition prices, Alt+Q
+### Expedition prices and Well of Souls tiers, Alt+Q
 Open the Runeshape Combinations panel and press Alt+Q. Every reward gets a price label, coloured by your value groups. One key press is one read: Alt+Q never watches your screen.
 
 <p align="center"><img src="docs/expedition.jpg" alt="Expedition reward prices" width="800"></p>
@@ -99,6 +103,10 @@ Open the Runeshape Combinations panel and press Alt+Q. Every reward gets a price
 > **Note:** the app cannot see what drops and never chooses for you. It only follows the choices you click after an Alt+Q read.
 
 <p align="center"><img src="docs/expedition-box.png" alt="Expedition choices over the game" width="400"> <img src="docs/expedition-history.png" alt="Expedition history in the Tracker" width="480"></p>
+
+**Well of Souls tiers.** The same key works at the Well of Souls. After Reveal, press Alt+Q and each offered modifier gets its tier and value range beside it; an Abyss lord's modifier shows the lord's name. When the tier depends on the item, press Alt+E on the item first. For now this works with the game in English.
+
+<p align="center"><img src="docs/well-of-souls.jpg" alt="Alt+Q at the Well of Souls: tier and range beside each offered modifier, the lord's name on an Abyss lord's modifier" width="560"></p>
 
 ### Sales tracker, Alt+K
 Your merchant (Ange) sales, day by day, with totals for this game session, today and the league at today's rates, and a search over everything you sold. The app reads your own sales history from pathofexile.com through the browser link, shortly after Ange speaks in game, and keeps it on your PC, so the history keeps growing past the trade site's last 100 sales. An optional small strip over the game shows this session's and the league's earnings: clicks go through to the game, and you can drag it anywhere on the screen. Both stay off until you turn them on.
@@ -117,8 +125,12 @@ Every character's campaign is timed from the game's log, act by act: time in are
 
 <p align="center"><img src="docs/speedrun-times.png" alt="Campaign run times in the tracker" width="480"> <img src="docs/speedrun-box.png" alt="Speedrun box over the game with every act's split" width="320"></p>
 
-### Public filter profiles
-Keep separate setups for league start, Expedition farming or a strict endgame filter, and switch with one click. A new profile can start from a template: Campaign for the acts, or Mapping Soft, Strict or Uber Strict for the endgame, each with its NeverSink base, value threshold and value groups already set. Publish a profile so other players can follow it, or browse what others shared, most followed first. A profile you follow updates itself when its author changes it.
+### Filter profiles: templates and public profiles
+Keep separate setups for league start, Expedition farming or a strict endgame filter, and switch with one click; the panel's header shows which one is in use. A new profile can start from a template: Campaign for the acts, or Mapping Soft, Strict or Uber Strict for the endgame, each with its NeverSink base, value threshold and value groups already set. On a new install the panel asks where you are in the game and offers the same templates.
+
+<p align="center"><img src="docs/start-card.png" alt="The start card on a new install" width="330"> <img src="docs/profile-templates.png" alt="Profile templates in Settings" width="560"></p>
+
+Publish a profile so other players can follow it, or browse what others shared, most followed first. A profile you follow updates itself when its author changes it.
 
 <p align="center"><img src="docs/profiles.png" alt="Public profiles" width="800"></p>
 
@@ -130,6 +142,7 @@ The app's own look is up to you: pick MrW Default, Dark or Light, or copy one an
 ### And the small things
 - **Game hotkeys:** F5 /hideout, F6 /dnd, F7 invites your last whisperer, F8 sends a canned reply. All editable.
 - **App in four languages, game in nine:** the app itself speaks English, Türkçe, 繁體中文 and Русский. The price check, trade and Expedition labels follow your game instead: English, German, French, Spanish, Portuguese, Russian, Japanese, Korean or Traditional Chinese. Item names inside the loot filter stay in English, because that is what the game's filter matches in every language.
+- **Threshold on or off:** turn the value threshold off and nothing is highlighted or hidden for its price. Only your value groups go by price, and NeverSink decides the rest.
 - **Profiles as files:** export a profile and hand it to a friend, or export just the finished filter.
 
 ## Built to do it right
@@ -138,14 +151,14 @@ A feature doesn't ship until it really works in game and plays by the rules.
 
 - **No memory reading, no input automation.** The app never touches the game's memory and never presses keys or clicks for you. One hotkey is one action. The only thing it moves is the mouse pointer, for a moment: when Alt+I reads the inventory and, if you turn on experience reading in Automatic, once after each map.
 - **Gentle with the trade site.** Every request follows the rate limits the trade site announces. Exceptional bases are scanned on MrW Overlay's own servers, so your trade quota stays yours.
-- **Screen reading only when you ask.** Expedition and gem reading capture the screen once per key press and read it on your PC with Windows' built-in OCR, in your game's language. The inventory scan is off until you pick Manual or Automatic. Nothing is uploaded.
+- **Screen reading only when you ask.** Expedition, Well of Souls and gem reading capture the screen once per key press and read it on your PC with Windows' built-in OCR, in your game's language. The inventory scan is off until you pick Manual or Automatic. Nothing is uploaded.
 - **Your session stays on your PC.** If you connect your pathofexile.com account, the session is encrypted with Windows DPAPI and only ever sent to pathofexile.com.
 - **Weak data never hides loot.** A unique with a single listing, or an exceptional with only a few, is never a reason to hide it.
 - **Built in the open.** Every GitHub release exe is built from this repository by [GitHub Actions](.github/workflows/release.yml), never on a developer's machine, so what you download is the code you can read here.
 - **Safe updates.** The GitHub build checks every update against its SHA-256 and rolls back if the new version won't start. The Store build is updated by the Store.
 - **Light in the tray.** Measured idle: about 0.2% of one CPU core.
 - **Tested by real players, all the time.** A group of active players uses the app every day and tries each new feature in their own maps.
-- **Automated tests.** Around 360 of them cover the filter rules, the trade client, the item parser and the crafting engine, and every release passes them.
+- **Automated tests.** More than 430 of them cover the filter rules, the trade client, the item parser and the crafting engine, and every release passes them.
 - **Keeps up on its own.** Prices and NeverSink's filter refresh by themselves, with no app update needed. App updates follow the game's patches.
 
 ## Install
