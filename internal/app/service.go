@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -211,7 +212,7 @@ func newAppService(meta Meta) *AppService {
 		meta:                meta,
 		signal:              make(chan struct{}, 1),
 		overlaySettingsPath: settingsPath,
-		overlaySettings:     overlay.LoadSettings(settingsPath),
+		overlaySettings:     loadOverlaySettings(meta.DataDir, settingsPath),
 		overlayCatalog:      overlay.NewCatalogStore(meta.DataDir),
 		overlaySearches:     overlay.NewSearchStore(filepath.Join(meta.DataDir, "overlay_searches.json")),
 		overlayClient:       trade.NewInteractiveClient(filter.LoadConfig(filepath.Join(meta.DataDir, "config.json")).LeagueName, 0.8),
@@ -477,6 +478,83 @@ func (s *AppService) NewProfile(name string) (filter.Config, error) {
 	s.configChanged(saved)
 	_ = s.eng.UpdateNow()
 	return saved, nil
+}
+
+// ProfileTemplates lists the ready-made starting points for a new profile.
+func (s *AppService) ProfileTemplates() []filter.ProfileTemplate {
+	return filter.ProfileTemplates()
+}
+
+// NewProfileFromTemplate starts a profile from a template (see
+// filter.ProfileTemplate.Apply) and switches to it; the profile left keeps
+// its settings. An empty name takes the template's, numbered when a profile
+// already carries it.
+func (s *AppService) NewProfileFromTemplate(name, template string) (filter.Config, error) {
+	tpl, ok := filter.FindProfileTemplate(template)
+	if !ok {
+		return s.eng.Config(), errors.New("unknown profile template: " + template)
+	}
+	if strings.TrimSpace(name) == "" {
+		var taken []string
+		for _, p := range s.eng.Profiles() {
+			taken = append(taken, p.Name)
+		}
+		name = freeProfileName(tpl.Name, taken)
+	}
+	before := i18n.Current()
+	fresh := tpl.Apply(s.eng.Config())
+	if err := s.eng.NewProfile(name, fresh); err != nil {
+		return s.eng.Config(), err
+	}
+	saved, err := s.eng.SetConfig(fresh)
+	if err != nil {
+		return saved, err
+	}
+	s.applyLanguage(saved, before)
+	s.configChanged(saved)
+	_ = s.eng.UpdateNow()
+	return saved, nil
+}
+
+// loadOverlaySettings reads the overlay settings and settles whether the
+// panel offers the profile templates as a start: a new install (no config
+// yet) does, and records it at once so the card outlives a restart; an
+// install from before the card existed does not.
+func loadOverlaySettings(dataDir, path string) overlay.Settings {
+	s := overlay.LoadSettings(path)
+	if overlay.HasStartNotice(path) {
+		return s
+	}
+	if _, err := os.Stat(filepath.Join(dataDir, "config.json")); err == nil {
+		s.StartNoticeHidden = true
+		return s
+	}
+	s.StartNoticeHidden = false
+	if err := overlay.SaveSettings(path, s); err != nil {
+		log.Printf("overlay settings: %v", err)
+	}
+	return s
+}
+
+// freeProfileName returns base, or base with the first number from 2 up that
+// no profile in taken carries.
+func freeProfileName(base string, taken []string) string {
+	used := func(name string) bool {
+		for _, t := range taken {
+			if strings.EqualFold(strings.TrimSpace(t), name) {
+				return true
+			}
+		}
+		return false
+	}
+	if !used(base) {
+		return base
+	}
+	for n := 2; ; n++ {
+		if name := base + " " + strconv.Itoa(n); !used(name) {
+			return name
+		}
+	}
 }
 
 // DefaultConfig is a fresh install's settings, for the pages' reset buttons.

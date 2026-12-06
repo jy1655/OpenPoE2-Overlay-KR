@@ -20,7 +20,7 @@
   import TierSlider from './lib/TierSlider.svelte'
   import Swatch from './lib/Swatch.svelte'
   import { lookOf, fromHex } from './lib/look'
-  import type { CustomStyle, ItemGroup } from '../bindings/poe2filter/internal/filter/models'
+  import type { CustomStyle, ItemGroup, ProfileTemplate } from '../bindings/poe2filter/internal/filter/models'
   import type { StyleOptions } from '../bindings/poe2filter/internal/app/models'
   import type { StyleGroup, Theme } from '../bindings/poe2filter/internal/filter/models'
   import { clock, relative, until, money, strictnessNames } from './lib/format'
@@ -219,6 +219,7 @@
       leagues = (await AppService.Leagues()) ?? []
       languages = (await AppService.Languages()) ?? []
       profiles = (await AppService.Profiles()) ?? []
+      profileTemplates = (await AppService.ProfileTemplates()) ?? []
       overlaySettings = await AppService.GetOverlaySettings()
       community = (await AppService.CommunityLinks()) ?? []
       cfg = await AppService.GetConfig()
@@ -424,6 +425,53 @@
       newProfile = ''
     } catch (e) {
       profileErr = String(e)
+    }
+  }
+
+  // A new profile from a ready-made template, named after it.
+  let profileTemplates = $state<ProfileTemplate[]>([])
+  async function createFromTemplate(tpl: ProfileTemplate) {
+    profileMsg = profileErr = ''
+    const before = cfg ? ({ ...$state.snapshot(cfg) } as Config) : null
+    try {
+      const saved = await AppService.NewProfileFromTemplate('', tpl.id)
+      const list = (await AppService.Profiles()) ?? []
+      const name = list.find((p) => p.active)?.name ?? tpl.name
+      await afterProfileChange(saved, before, t('profile.createdFrom', name, tpl.name))
+    } catch (e) {
+      profileErr = String(e)
+    }
+  }
+  // What a template sets, in one line; its value groups in another.
+  function templateLine(tpl: ProfileTemplate): string {
+    const base = strictnessNames[tpl.strictness] ?? ''
+    return tpl.threshold_off ? t('profile.tplNoThreshold', base) : t('profile.tplThreshold', base, tpl.min_value)
+  }
+  function templateGroups(tpl: ProfileTemplate): string {
+    const all = tpl.groups ?? []
+    const names = all.filter((g) => g.mode === 'value').map((g) => g.name)
+    return [names.length ? t('profile.tplGroups', names.join(', ')) : '', all.length > names.length ? t('profile.tplExamples') : '']
+      .filter(Boolean)
+      .join(' ')
+  }
+
+  // The panel's start card, on a new install: a template to begin with. Picking
+  // one or hiding the card puts it away for good.
+  let startBusy = $state(false)
+  async function hideStartCard() {
+    if (!overlaySettings) return
+    const next = { ...($state.snapshot(overlaySettings) as OverlaySettings), start_notice_hidden: true }
+    overlaySettings = await AppService.SaveOverlaySettings(next as OverlaySettings)
+  }
+  async function startFromTemplate(tpl: ProfileTemplate) {
+    startBusy = true
+    try {
+      await createFromTemplate(tpl)
+      if (!profileErr) await hideStartCard()
+    } catch (e) {
+      profileErr = String(e)
+    } finally {
+      startBusy = false
     }
   }
 
@@ -1185,6 +1233,17 @@
             AUTO={AUTO_LEAGUE}
             onpick={switchLeague}
           />
+          {#if activeProfile}
+            <button
+              class="profile-chip"
+              title={t('header.profileHint', activeProfile)}
+              aria-label={t('header.profileHint', activeProfile)}
+              onclick={() => AppService.ShowSettings('profiles')}
+            >
+              <span class="tag">{t('header.profile')}</span>
+              <span class="name">{activeProfile}</span>
+            </button>
+          {/if}
         {/if}
       </div>
       <AccountBadge />
@@ -1313,6 +1372,22 @@
             </div>
           </section>
         {/snippet}
+        {#if overlaySettings && !overlaySettings.start_notice_hidden && profileTemplates.length}
+          <section class="card overlay-off">
+            <h2>{t('start.title')}</h2>
+            <p class="desc">{t('start.body')}</p>
+            <div class="start-list">
+              {#each profileTemplates as tpl (tpl.id)}
+                <button lang="en" disabled={startBusy} title={[templateLine(tpl), templateGroups(tpl)].filter(Boolean).join(' ')} onclick={() => startFromTemplate(tpl)}>{tpl.name}</button>
+              {/each}
+            </div>
+            {#if profileErr}<p class="error">{profileErr}</p>{/if}
+            <div class="overlay-off-actions">
+              <span class="desc hint start-note">{t('start.note')}</span>
+              <button disabled={startBusy} title={t('start.hideHint')} onclick={hideStartCard}>{t('overlayOff.hide')}</button>
+            </div>
+          </section>
+        {/if}
         {#if overlaySettings && !overlaySettings.enabled && !overlaySettings.off_notice_hidden}
           {@render offCard('overlayOff', t('overlayOff.body', overlaySettings.hotkey, overlaySettings.market_hotkey, overlaySettings.hide_hotkey), { enabled: true }, { off_notice_hidden: true })}
         {/if}
@@ -1995,6 +2070,20 @@
                     {#if profileMsg}<p class="desc warn">{profileMsg}</p>{/if}
                     {#if profileErr}<p class="error">{profileErr}</p>{/if}
                   </section>
+                  {#if profileTemplates.length}
+                    <section class="card">
+                      <h2>{t('profile.templates')}</h2>
+                      <p class="desc">{t('profile.templatesDesc')}</p>
+                      <div class="tpl-list">
+                        {#each profileTemplates as tpl (tpl.id)}
+                          <div class="tpl-row">
+                            <button type="button" lang="en" title={t('profile.tplCreate', tpl.name)} onclick={() => createFromTemplate(tpl)}>{tpl.name}</button>
+                            <span>{templateLine(tpl)}{#if templateGroups(tpl)}<br /><small>{templateGroups(tpl)}</small>{/if}</span>
+                          </div>
+                        {/each}
+                      </div>
+                    </section>
+                  {/if}
                   <PublicProfiles
                     {profiles}
                     {groups}
@@ -2292,6 +2381,97 @@
     text-transform: uppercase;
     white-space: nowrap;
     color: var(--gold-bright);
+  }
+  /* The active profile, beside the league: opens the Profiles page. */
+  .profile-chip {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+    max-width: 190px;
+    padding: 1px 4px;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--muted);
+    font-size: 11.5px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .profile-chip:hover {
+    background: var(--ui-hover, #2b2d23);
+    color: var(--ui-text, #ddd);
+  }
+  .profile-chip:focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 1px;
+  }
+  .profile-chip .tag {
+    padding: 0 4px;
+    border: 1px solid var(--ui-line, #3a3a30);
+    border-radius: 3px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+  }
+  .profile-chip .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Profile templates: a button and what it sets, one per row. */
+  .tpl-list {
+    display: grid;
+    gap: 6px;
+  }
+  .tpl-row {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .tpl-row button {
+    padding: 6px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .tpl-row small {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  /* The start card's templates: two to a row. */
+  .start-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .start-list button {
+    padding: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .start-list button:hover:not(:disabled) {
+    color: var(--gold-bright);
+    border-color: var(--gold-dim);
+  }
+  .start-note {
+    flex: 1;
+    margin: 0;
+    align-self: center;
+  }
+  .tpl-row button:hover {
+    color: var(--gold-bright);
+    border-color: var(--gold-dim);
   }
   .save {
     font-size: 11px;

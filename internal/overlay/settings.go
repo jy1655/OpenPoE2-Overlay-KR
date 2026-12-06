@@ -51,6 +51,11 @@ type Settings struct {
 	// them off on purpose.
 	OffNoticeHidden  bool `json:"off_notice_hidden,omitempty"`
 	ChatNoticeHidden bool `json:"chat_notice_hidden,omitempty"`
+	// StartNoticeHidden hides the main panel's "start from a template" card,
+	// shown on a new install until a template is picked or the card is
+	// dismissed. Always written, so a file without it is from a version
+	// before the card existed (see HasStartNotice).
+	StartNoticeHidden bool `json:"start_notice_hidden"`
 	// TradeHistory follows the account's merchant sales on the trade site
 	// (signed in through the browser link). EarningsOverlay shows their
 	// totals over the game, at EarningsCorner. Both start off.
@@ -394,6 +399,21 @@ func LoadSettings(path string) Settings {
 	}
 	s.Normalize()
 	return s
+}
+
+// HasStartNotice reports whether the settings file at path records the
+// start card's state; a file from before the card existed does not.
+func HasStartNotice(path string) bool {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	var keys map[string]json.RawMessage
+	if json.Unmarshal(raw, &keys) != nil {
+		return false
+	}
+	_, ok := keys["start_notice_hidden"]
+	return ok
 }
 
 func SaveSettings(path string, s Settings) error {

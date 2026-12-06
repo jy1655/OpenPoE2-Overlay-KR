@@ -332,6 +332,40 @@ export interface ItemGroup {
 }
 
 /**
+ * ProfileTemplate is a ready-made starting point for a new profile: a base
+ * filter strictness and a value threshold. A profile made from one is an
+ * ordinary profile; changing a template later leaves it alone.
+ */
+export interface ProfileTemplate {
+    "id": string;
+    "name": string;
+
+    /**
+     * Strictness is the NeverSink strictness the profile starts on (0..6).
+     */
+    "strictness": number;
+
+    /**
+     * MinValue and MinValueUnit are the value threshold; ThresholdOff starts
+     * the profile with the threshold switched off.
+     */
+    "min_value": number;
+    "min_value_unit": string;
+    "threshold_off": boolean;
+
+    /**
+     * LowLevelExceptional keeps exceptional drops of low-level bases visible.
+     */
+    "low_level_exceptional": boolean;
+
+    /**
+     * Groups are the groups the profile starts with: an empty hide group and
+     * an empty show group to fill in, then its value groups.
+     */
+    "groups": TemplateGroup[] | null;
+}
+
+/**
  * StyleGroup is a family of highlighted drops whose colours and sound the
  * user can change. Size and icon shape stay with the group so the importance
  * ordering of the filter is preserved.
@@ -363,6 +397,25 @@ export interface StyleGroup {
      * "" when the group has no minimap icon
      */
     "iconShape": string;
+}
+
+/**
+ * TemplateGroup is a group of a template. In a value group, drops worth Value
+ * or more get the theme (a built-in palette, or "ns:" and a NeverSink style)
+ * and the sound. A show or hide group comes empty, as an example: it writes
+ * no rule until the player lists items in it.
+ */
+export interface TemplateGroup {
+    "name": string;
+
+    /**
+     * ItemGroupModeValue, ItemGroupModeShow or ItemGroupModeHide
+     */
+    "mode": string;
+    "value": number;
+    "unit": string;
+    "theme": string;
+    "sound": string;
 }
 
 /**

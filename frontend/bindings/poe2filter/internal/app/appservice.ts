@@ -640,6 +640,16 @@ export function NewProfile(name: string): $CancellablePromise<filter$0.Config> {
 }
 
 /**
+ * NewProfileFromTemplate starts a profile from a template (see
+ * filter.ProfileTemplate.Apply) and switches to it; the profile left keeps
+ * its settings. An empty name takes the template's, numbered when a profile
+ * already carries it.
+ */
+export function NewProfileFromTemplate(name: string, template: string): $CancellablePromise<filter$0.Config> {
+    return $Call.ByID(3559945944, name, template);
+}
+
+/**
  * OpenAppUpdatePage opens the trusted GitHub release page in the default
  * browser. Only URLs originating from the fixed GitHub API are accepted.
  */
@@ -798,6 +808,13 @@ export function PreviewSound(name: string, volume: number): $CancellablePromise<
  */
 export function ProfilePublishInfo(name: string): $CancellablePromise<$models.PublishInfo> {
     return $Call.ByID(3775769357, name);
+}
+
+/**
+ * ProfileTemplates lists the ready-made starting points for a new profile.
+ */
+export function ProfileTemplates(): $CancellablePromise<filter$0.ProfileTemplate[] | null> {
+    return $Call.ByID(2420824137);
 }
 
 /**

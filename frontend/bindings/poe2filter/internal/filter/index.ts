@@ -8,6 +8,8 @@ export type {
     ExoticSettings,
     HiddenItem,
     ItemGroup,
+    ProfileTemplate,
     StyleGroup,
+    TemplateGroup,
     Theme
 } from "./models.js";

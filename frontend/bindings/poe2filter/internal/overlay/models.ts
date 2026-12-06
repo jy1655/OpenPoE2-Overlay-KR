@@ -311,6 +311,14 @@ export interface Settings {
     "chat_notice_hidden"?: boolean;
 
     /**
+     * StartNoticeHidden hides the main panel's "start from a template" card,
+     * shown on a new install until a template is picked or the card is
+     * dismissed. Always written, so a file without it is from a version
+     * before the card existed (see HasStartNotice).
+     */
+    "start_notice_hidden": boolean;
+
+    /**
      * TradeHistory follows the account's merchant sales on the trade site
      * (signed in through the browser link). EarningsOverlay shows their
      * totals over the game, at EarningsCorner. Both start off.
