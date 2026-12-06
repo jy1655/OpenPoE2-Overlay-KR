@@ -18,6 +18,7 @@
   import { BOX_ONLY, FIGURES, doubtText, duration, fieldLabel, fieldValue, liveTimes, signedShort, type FarmData } from './lib/farm'
   import { noteMark, say } from './lib/campaign'
   import SpeedrunTimes from './lib/SpeedrunTimes.svelte'
+  import { fold } from './lib/wordMatch'
 
   type Tab = 'sales' | 'expedition' | 'loot' | 'campaign'
   let tab = $state<Tab>('sales')
@@ -360,9 +361,9 @@
   type Day = { key: string; label: string; sales: TradeSale[]; valueEx: number }
   const days = $derived.by(() => {
     const out: Day[] = []
-    const q = query.trim().toLocaleLowerCase()
+    const q = fold(query.trim())
     for (const s of view?.sales ?? []) {
-      if (q && !itemName(s).toLocaleLowerCase().includes(q)) continue
+      if (q && !fold(itemName(s)).includes(q)) continue
       const d = new Date(s.time)
       const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
       let day = out[out.length - 1]
