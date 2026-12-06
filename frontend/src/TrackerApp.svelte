@@ -19,6 +19,7 @@
   import { noteMark, say } from './lib/campaign'
   import SpeedrunTimes from './lib/SpeedrunTimes.svelte'
   import { fold } from './lib/wordMatch'
+  import ConfirmDialog from './lib/ConfirmDialog.svelte'
 
   type Tab = 'sales' | 'expedition' | 'loot' | 'campaign'
   let tab = $state<Tab>('sales')
@@ -83,13 +84,25 @@
     settings = await AppService.SaveOverlaySettings(current)
   }
 
+  // A question asked in the app's own dialog before something is deleted or
+  // merged: the action's own name is the answer that goes ahead.
+  type Ask = { message: string; confirmLabel: string; warn: boolean; resolve: (ok: boolean) => void }
+  let ask = $state<Ask | null>(null)
+  function confirmAsk(message: string, confirmLabel: string, warn = true) {
+    return new Promise<boolean>((resolve) => (ask = { message, confirmLabel, warn, resolve }))
+  }
+  function answer(ok: boolean) {
+    ask?.resolve(ok)
+    ask = null
+  }
+
   async function clearAll() {
-    if (!confirm(t('tracker.clearConfirm'))) return
+    if (!(await confirmAsk(t('tracker.clearConfirm'), t('tracker.clear')))) return
     accept(await AppService.ClearTradeHistory())
   }
 
   async function resetMap() {
-    if (!confirm(t('expedition.hist.resetConfirm'))) return
+    if (!(await confirmAsk(t('expedition.hist.resetConfirm'), t('expedition.hist.reset')))) return
     exp = await AppService.ResetExpeditionMap()
   }
 
@@ -98,7 +111,7 @@
   }
 
   async function clearExpedition() {
-    if (!confirm(t('expedition.hist.clearConfirm'))) return
+    if (!(await confirmAsk(t('expedition.hist.clearConfirm'), t('expedition.hist.clear')))) return
     exp = await AppService.ClearExpeditionHistory()
   }
 
@@ -262,11 +275,11 @@
     if (e.key === 'Escape') editing = null
   }
   async function mergeSession(ss: LootSessionView) {
-    if (!confirm(t('loot.mergeConfirm', sessionTitle(ss)))) return
+    if (!(await confirmAsk(t('loot.mergeConfirm', sessionTitle(ss)), t('loot.merge'), false))) return
     loot = await AppService.MergeLootSession(ss.id)
   }
   async function deleteSession(ss: LootSessionView) {
-    if (!confirm(t('loot.deleteSessionConfirm', sessionTitle(ss)))) return
+    if (!(await confirmAsk(t('loot.deleteSessionConfirm', sessionTitle(ss)), t('loot.deleteSession')))) return
     loot = await AppService.DeleteLootSession(ss.id)
   }
   function inBox(key: string) {
@@ -282,7 +295,7 @@
     loot = await AppService.StartLootSession()
   }
   async function clearLoot() {
-    if (!confirm(t('loot.clearConfirm'))) return
+    if (!(await confirmAsk(t('loot.clearConfirm'), t('loot.clear')))) return
     loot = await AppService.ClearLootLog()
   }
 
@@ -878,6 +891,9 @@
     {/if}
   </section>
 </main>
+{#if ask}
+  <ConfirmDialog warn={ask.warn} message={ask.message} confirmLabel={ask.confirmLabel} cancelLabel={t('loot.cancel')} onconfirm={() => answer(true)} oncancel={() => answer(false)} />
+{/if}
 
 <style>
   main.tracker-win {

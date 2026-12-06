@@ -4,6 +4,7 @@
   import type { Catalog, CurrencyQuote, Item } from '../../bindings/poe2filter/internal/overlay/models'
   import type { HiddenItem } from '../../bindings/poe2filter/internal/filter/models'
   import FilterVerdict from './FilterVerdict.svelte'
+  import ConfirmDialog from './ConfirmDialog.svelte'
   import { t } from './i18n.svelte'
 
   // Alt+H: what to hide of the item under the cursor. The choices depend on
@@ -60,9 +61,17 @@
     return s.charAt(0).toUpperCase() + s.slice(1)
   }
 
+  // Set while the "worth more than your threshold" question shows; called
+  // with the answer.
+  let askValuable = $state<((ok: boolean) => void) | null>(null)
+  function answerValuable(ok: boolean) {
+    askValuable?.(ok)
+    askValuable = null
+  }
+
   async function hide() {
-    if (busy) return
-    if (valuable && !whileCheap && !confirm(t('hide.confirmValuable', base))) return
+    if (busy || askValuable) return
+    if (valuable && !whileCheap && !(await new Promise<boolean>((resolve) => (askValuable = resolve)))) return
     busy = true
     error = ''
     try {
@@ -138,6 +147,9 @@
   {#if error}<p class="warn">{error}</p>{/if}
   <p class="foot">{t('hide.reload')}</p>
 </section>
+{#if askValuable}
+  <ConfirmDialog warn message={t('hide.confirmValuable', base)} confirmLabel={t('hide.do')} cancelLabel={t('hide.cancel')} onconfirm={() => answerValuable(true)} oncancel={() => answerValuable(false)} />
+{/if}
 
 <style>
   .hide-panel { border: 1px solid var(--ui-line-strong,#4a4030); background: var(--ui-tint,rgba(7,8,9,.88)); padding-bottom: 6px; }
