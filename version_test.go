@@ -58,8 +58,13 @@ func TestVersionIsConsistent(t *testing.T) {
 	if !ok {
 		t.Fatalf("info.json: expected a %q language block, got %v", "0409", keysOf(info.Info))
 	}
-	if got := strs["ProductVersion"]; got != version {
-		t.Errorf("info.json ProductVersion = %q, want %q", got, version)
+	// FileVersion must be there too: .NET's FileVersionInfo (PowerShell's
+	// VersionInfo) takes an empty FileVersion string for a wrong language,
+	// tries other ones and ends up with every string empty.
+	for _, key := range []string{"ProductVersion", "FileVersion"} {
+		if got := strs[key]; got != version {
+			t.Errorf("info.json %s = %q, want %q", key, got, version)
+		}
 	}
 	for _, key := range []string{"ProductName", "CompanyName", "FileDescription"} {
 		if v := strings.TrimSpace(strs[key]); v == "" || strings.Contains(v, "My ") {
