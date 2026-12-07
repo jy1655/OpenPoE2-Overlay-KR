@@ -104,7 +104,7 @@ Runeshape Combinations panelini aç ve Alt+Q'ya bas. Her ödülün yanına, değ
 
 <p align="center"><img src="docs/expedition-box.png" alt="Oyunun üstünde Expedition seçimleri" width="400"> <img src="docs/expedition-history.png" alt="Takip penceresinde Expedition geçmişi" width="480"></p>
 
-**Well of Souls tier'ları.** Aynı tuş Well of Souls'ta da çalışır. Reveal'dan sonra Alt+Q'ya bas: sunulan her modun yanına tier'ı ve değer aralığı gelir; bir Abyss lord'unun modunda lord'un adı yazar. Tier eşyaya göre değişiyorsa önce eşyanın üstünde Alt+E'ye bas. Şimdilik oyun İngilizceyken çalışır.
+**Well of Souls tier'ları.** Aynı tuş Well of Souls'ta da çalışır. Reveal'dan sonra Alt+Q'ya bas: sunulan her modun yanına tier'ı ve değer aralığı gelir; bir Abyss lord'unun modunda lord'un adı yazar. Tier eşyaya göre değişiyorsa önce eşyanın üstünde Alt+E'ye bas. Oyun İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, Rusça, Japonca, Korece ya da Geleneksel Çince'yken çalışır.
 
 <p align="center"><img src="docs/well-of-souls.jpg" alt="Well of Souls'ta Alt+Q: sunulan her modun yanında tier'ı ve aralığı, Abyss lord'unun modunda lord'un adı" width="560"></p>
 
@@ -141,7 +141,7 @@ Uygulamanın görünümü de sana kalmış: MrW Default, Dark ya da Light'tan bi
 
 ### Ve küçük ama işe yarayan şeyler
 - **Oyun kısayolları:** F5 /hideout, F6 /dnd, F7 sana son whisper atanı partiye çağırır, F8 hazır bir cevap yollar. Hepsi değiştirilebilir.
-- **Uygulama dört dilde, oyun dokuz dilde:** uygulamanın kendisi English, Türkçe, 繁體中文 ve Русский konuşur. Fiyat sorgusu, trade ve Expedition etiketleri ise oyununun dilini izler: İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, Rusça, Japonca, Korece ya da Geleneksel Çince. Loot filtresinin içindeki eşya adları İngilizce kalır, çünkü oyunun filtresi her dilde eşyaları İngilizce adlarıyla tanır.
+- **Uygulama dört dilde, oyun dokuz dilde:** uygulamanın kendisi English, Türkçe, 繁體中文 ve Русский konuşur. Fiyat sorgusu, trade, Expedition ve Well of Souls etiketleri ise oyununun dilini izler: İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, Rusça, Japonca, Korece ya da Geleneksel Çince. Loot filtresinin içindeki eşya adları İngilizce kalır, çünkü oyunun filtresi her dilde eşyaları İngilizce adlarıyla tanır.
 - **Eşik açık ya da kapalı:** değer eşiğini kapatırsan hiçbir eşya fiyatı yüzünden öne çıkarılmaz ya da gizlenmez. Fiyata göre yalnız kendi değer grupların çalışır, gerisine NeverSink karar verir.
 - **Dosya olarak profil:** profilini dışa aktarıp arkadaşına ver, ya da yalnız hazır filtre dosyasını paylaş.
 

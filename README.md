@@ -104,7 +104,7 @@ Open the Runeshape Combinations panel and press Alt+Q. Every reward gets a price
 
 <p align="center"><img src="docs/expedition-box.png" alt="Expedition choices over the game" width="400"> <img src="docs/expedition-history.png" alt="Expedition history in the Tracker" width="480"></p>
 
-**Well of Souls tiers.** The same key works at the Well of Souls. After Reveal, press Alt+Q and each offered modifier gets its tier and value range beside it; an Abyss lord's modifier shows the lord's name. When the tier depends on the item, press Alt+E on the item first. For now this works with the game in English.
+**Well of Souls tiers.** The same key works at the Well of Souls. After Reveal, press Alt+Q and each offered modifier gets its tier and value range beside it; an Abyss lord's modifier shows the lord's name. When the tier depends on the item, press Alt+E on the item first. It works with the game in English, German, French, Spanish, Portuguese, Russian, Japanese, Korean and Traditional Chinese.
 
 <p align="center"><img src="docs/well-of-souls.jpg" alt="Alt+Q at the Well of Souls: tier and range beside each offered modifier, the lord's name on an Abyss lord's modifier" width="560"></p>
 
@@ -141,7 +141,7 @@ The app's own look is up to you: pick MrW Default, Dark or Light, or copy one an
 
 ### And the small things
 - **Game hotkeys:** F5 /hideout, F6 /dnd, F7 invites your last whisperer, F8 sends a canned reply. All editable.
-- **App in four languages, game in nine:** the app itself speaks English, Türkçe, 繁體中文 and Русский. The price check, trade and Expedition labels follow your game instead: English, German, French, Spanish, Portuguese, Russian, Japanese, Korean or Traditional Chinese. Item names inside the loot filter stay in English, because that is what the game's filter matches in every language.
+- **App in four languages, game in nine:** the app itself speaks English, Türkçe, 繁體中文 and Русский. The price check, trade, Expedition and Well of Souls labels follow your game instead: English, German, French, Spanish, Portuguese, Russian, Japanese, Korean or Traditional Chinese. Item names inside the loot filter stay in English, because that is what the game's filter matches in every language.
 - **Threshold on or off:** turn the value threshold off and nothing is highlighted or hidden for its price. Only your value groups go by price, and NeverSink decides the rest.
 - **Profiles as files:** export a profile and hand it to a friend, or export just the finished filter.
 
