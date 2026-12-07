@@ -47,7 +47,7 @@ jobs:
             username: "MrW Overlay",
             embeds: [{
               title: ("MrW Overlay v" + $v + " is on the Microsoft Store"),
-              url: "https://apps.microsoft.com/detail/9PM376D3LFBG",
+              url: "https://apps.microsoft.com/detail/9PM376D3LFBG?cid=discord",
               color: 13150830,
               description: ($text
                 + (if ($changes | length) > 0 then "\n\n" + $changes else "" end)

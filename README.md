@@ -4,7 +4,7 @@
 Price check, trade, live search, a crafting sim, Expedition prices, map loot tracking. It sits quietly in the tray while you map.</p>
 
 <p align="center">
-  <a href="https://apps.microsoft.com/detail/9PM376D3LFBG"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" height="48"></a>
+  <a href="https://apps.microsoft.com/detail/9PM376D3LFBG?cid=github"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" height="48"></a>
   <a href="https://buymeacoffee.com/mrworth"><img src="docs/bmc-button.svg" alt="Buy me a coffee" height="44"></a>
 </p>
 <p align="center">
@@ -163,7 +163,7 @@ A feature doesn't ship until it really works in game and plays by the rules.
 
 ## Install
 
-- **Microsoft Store (recommended):** [MrW Overlay for POE 2](https://apps.microsoft.com/detail/9PM376D3LFBG). Installs and updates like any Store app, no SmartScreen warning.
+- **Microsoft Store (recommended):** [MrW Overlay for POE 2](https://apps.microsoft.com/detail/9PM376D3LFBG?cid=github). Installs and updates like any Store app, no SmartScreen warning.
 - **GitHub:** grab `poe2filtre-windows-amd64.exe` from [Releases](../../releases/latest). It is a single file with no installer. The exe is not code-signed, so SmartScreen may say "Windows protected your PC": click **More info → Run anyway**. The SHA-256 is in the release notes.
 
 Then:

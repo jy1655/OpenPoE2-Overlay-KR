@@ -4,7 +4,7 @@
 Fiyat sorgulama, trade, canlı arama, craft simülatörü, Expedition fiyatları, map kazancı takibi. Sen farmlarken tepside sessizce çalışır.</p>
 
 <p align="center">
-  <a href="https://apps.microsoft.com/detail/9PM376D3LFBG"><img src="https://get.microsoft.com/images/tr%20dark.svg" alt="Microsoft'tan edinin" height="48"></a>
+  <a href="https://apps.microsoft.com/detail/9PM376D3LFBG?cid=github"><img src="https://get.microsoft.com/images/tr%20dark.svg" alt="Microsoft'tan edinin" height="48"></a>
   <a href="https://buymeacoffee.com/mrworth"><img src="docs/bmc-button.svg" alt="Buy me a coffee" height="44"></a>
 </p>
 <p align="center">
@@ -163,7 +163,7 @@ Bir özellik, oyunda gerçekten çalışana ve kurallara uyana kadar yayınlanma
 
 ## Kurulum
 
-- **Microsoft Store (önerilen):** [MrW Overlay for POE 2](https://apps.microsoft.com/detail/9PM376D3LFBG). Her Store uygulaması gibi kurulur ve güncellenir, SmartScreen uyarısı çıkmaz.
+- **Microsoft Store (önerilen):** [MrW Overlay for POE 2](https://apps.microsoft.com/detail/9PM376D3LFBG?cid=github). Her Store uygulaması gibi kurulur ve güncellenir, SmartScreen uyarısı çıkmaz.
 - **GitHub:** [Releases](../../releases/latest) sayfasından `poe2filtre-windows-amd64.exe`'yi indir. Kurulum yok, tek dosya. Exe kod imzalı olmadığı için SmartScreen "Windows bilgisayarınızı korudu" diyebilir: **Ek bilgi → Yine de çalıştır**. SHA-256 sürüm notlarında.
 
 Sonra:
