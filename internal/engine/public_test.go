@@ -108,7 +108,7 @@ func TestUpdateFollowed(t *testing.T) {
 	}
 
 	// Deleting returns what the caller needs to stop following.
-	if _, removed, err := e.DeleteProfile(name); err != nil || removed.Follow == nil || removed.Follow.ID != l.ID {
+	if removed, _, err := e.DeleteProfile(name); err != nil || removed.Follow == nil || removed.Follow.ID != l.ID {
 		t.Fatalf("delete: %+v %v", removed, err)
 	}
 	if len(e.FollowedVersions()) != 0 {

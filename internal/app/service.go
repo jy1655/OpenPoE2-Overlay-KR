@@ -432,11 +432,17 @@ func (s *AppService) RenameProfile(oldName, newName string) ([]engine.ProfileInf
 // SwitchProfile loads another profile, applies it and rewrites the filter, so
 // changing what you farm is one click rather than a dozen sliders.
 func (s *AppService) SwitchProfile(name string) (filter.Config, error) {
-	before := i18n.Current()
 	cfg, err := s.eng.SwitchProfile(name)
 	if err != nil {
 		return s.eng.Config(), err
 	}
+	return s.applyProfile(cfg)
+}
+
+// applyProfile makes a profile's settings the live ones once the store has
+// made it active, and rewrites the filter.
+func (s *AppService) applyProfile(cfg filter.Config) (filter.Config, error) {
+	before := i18n.Current()
 	saved, err := s.eng.SetConfig(cfg)
 	if err != nil {
 		return saved, err
@@ -568,7 +574,7 @@ func (s *AppService) DefaultConfig() filter.Config {
 // active. A followed profile stops being followed; a published one is taken
 // off the server (its followers keep their last copy).
 func (s *AppService) DeleteProfile(name string) (filter.Config, error) {
-	active, removed, err := s.eng.DeleteProfile(name)
+	removed, next, err := s.eng.DeleteProfile(name)
 	if err != nil {
 		return s.eng.Config(), err
 	}
@@ -584,7 +590,10 @@ func (s *AppService) DeleteProfile(name string) (filter.Config, error) {
 			}
 		}()
 	}
-	return s.SwitchProfile(active)
+	if next == nil {
+		return s.eng.Config(), nil
+	}
+	return s.applyProfile(*next)
 }
 
 // ExportProfile writes a profile to a file another player can import.

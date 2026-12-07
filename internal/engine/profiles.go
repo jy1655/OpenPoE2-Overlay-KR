@@ -222,28 +222,35 @@ func (e *Engine) SwitchProfile(name string) (filter.Config, error) {
 	return cfg, nil
 }
 
-// DeleteProfile removes a profile and returns the new active name with the
-// removed profile (whose server links the caller may undo). The active one
-// can only go when another profile is there to take over, which the caller
-// then switches to.
-func (e *Engine) DeleteProfile(name string) (string, Profile, error) {
+// DeleteProfile removes a profile and returns it (the caller may undo its
+// server links). The active one can only go when another profile is there to
+// take over: that one becomes active and next holds its own saved settings,
+// which the caller applies (SetConfig). The live config still belongs to the
+// deleted profile then, so it must not be copied into the one taking over.
+// next is nil when the active profile stays.
+func (e *Engine) DeleteProfile(name string) (removed Profile, next *filter.Config, err error) {
 	e.profileMu.Lock()
 	defer e.profileMu.Unlock()
 	st := e.loadProfiles()
 	i := st.indexOf(name)
 	if i < 0 {
-		return st.Active, Profile{}, fmt.Errorf(i18n.T("err.profileMissing"), name)
+		return Profile{}, nil, fmt.Errorf(i18n.T("err.profileMissing"), name)
 	}
 	if len(st.Profiles) == 1 {
-		return st.Active, Profile{}, errors.New(i18n.T("err.profileLast"))
+		return Profile{}, nil, errors.New(i18n.T("err.profileLast"))
 	}
-	removed := st.Profiles[i]
+	removed = st.Profiles[i]
 	wasActive := strings.EqualFold(st.Profiles[i].Name, st.Active)
 	st.Profiles = append(st.Profiles[:i], st.Profiles[i+1:]...)
 	if wasActive {
 		st.Active = st.Profiles[0].Name
+		cfg := st.Profiles[0].Config
+		next = &cfg
 	}
-	return st.Active, removed, e.saveProfiles(st)
+	if err := e.saveProfiles(st); err != nil {
+		return removed, nil, err
+	}
+	return removed, next, nil
 }
 
 // ExportProfile returns a profile as a file another player can import.

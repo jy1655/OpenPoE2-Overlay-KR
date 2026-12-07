@@ -174,15 +174,95 @@ func TestProfileGuards(t *testing.T) {
 	if err := e.SaveProfileAs("Second"); err != nil {
 		t.Fatal(err)
 	}
-	active, _, err := e.DeleteProfile("Second")
+	_, next, err := e.DeleteProfile("Second")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.EqualFold(active, "Second") {
-		t.Error("the deleted profile is still active")
+	if next == nil {
+		t.Error("deleting the active profile should hand over another one's settings")
 	}
-	if n := len(e.Profiles()); n != 1 {
-		t.Errorf("expected one profile left, got %d", n)
+	left := e.Profiles()
+	if len(left) != 1 || strings.EqualFold(left[0].Name, "Second") || !left[0].Active {
+		t.Errorf("expected the other profile left and active, got %+v", left)
+	}
+}
+
+// Deleting the active profile hands over to another one, which must come
+// back with its own settings: the live config still belongs to the deleted
+// profile and must not be written into the one taking over.
+func TestDeleteActiveProfileKeepsTheOthersSettings(t *testing.T) {
+	e := newTestEngine(t)
+	base := e.Profiles()[0].Name
+
+	cfg := e.Config()
+	cfg.MinValue, cfg.Strictness = 50, 6
+	if _, err := e.SetConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.SaveProfileAs("Breach"); err != nil {
+		t.Fatal(err)
+	}
+	cfg = e.Config()
+	cfg.MinValue, cfg.Strictness = 5, 2
+	if _, err := e.SetConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+
+	_, next, err := e.DeleteProfile("Breach")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next == nil || next.MinValue != 50 || next.Strictness != 6 {
+		t.Fatalf("the profile taking over should bring its own settings, got %+v", next)
+	}
+	stored := func() filter.Config {
+		st := e.loadProfiles()
+		if !strings.EqualFold(st.Active, base) {
+			t.Fatalf("expected %q active, got %q", base, st.Active)
+		}
+		return st.Profiles[st.indexOf(base)].Config
+	}
+	if c := stored(); c.MinValue != 50 || c.Strictness != 6 {
+		t.Errorf("the remaining profile took the deleted one's settings: %.0f / %d", c.MinValue, c.Strictness)
+	}
+	// What the caller does next: apply them; the stored copy stays the same.
+	if _, err := e.SetConfig(*next); err != nil {
+		t.Fatal(err)
+	}
+	if c := e.Config(); c.MinValue != 50 || c.Strictness != 6 {
+		t.Errorf("live settings after the hand-over: %.0f / %d", c.MinValue, c.Strictness)
+	}
+	if c := stored(); c.MinValue != 50 || c.Strictness != 6 {
+		t.Errorf("stored settings after the hand-over: %.0f / %d", c.MinValue, c.Strictness)
+	}
+}
+
+// Deleting a profile that is not active leaves the active one and its
+// settings alone.
+func TestDeleteOtherProfileKeepsActive(t *testing.T) {
+	e := newTestEngine(t)
+	base := e.Profiles()[0].Name
+	if err := e.SaveProfileAs("Breach"); err != nil {
+		t.Fatal(err)
+	}
+	cfg := e.Config()
+	cfg.MinValue = 77
+	if _, err := e.SetConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+	_, next, err := e.DeleteProfile(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next != nil {
+		t.Error("the active profile stayed, so nothing should be handed over")
+	}
+	left := e.Profiles()
+	if len(left) != 1 || left[0].Name != "Breach" || !left[0].Active {
+		t.Errorf("expected Breach left and active, got %+v", left)
+	}
+	if e.Config().MinValue != 77 {
+		t.Errorf("the live settings changed: %.0f", e.Config().MinValue)
 	}
 }
 
