@@ -145,7 +145,7 @@ jobs:
           touch "$NOTES"
           grep -v '^# ' "$NOTES" | sed -E 's/^## (.*)/**\1**/' | head -c 3500 | iconv -c -f utf-8 -t utf-8 > discord-notes.md
           BODY=$(cat discord-notes.md)
-          printf "%s\n\nP.S. Store updates can arrive later than GitHub releases: every version goes through Microsoft's certification, which takes anywhere from a few hours to 3 business days. The Store version is announced here once it is approved.\n" "$BODY" > discord-notes.md
+          printf "%s\n\nP.S. Store updates can arrive later than GitHub releases, and some releases reach the Store together with the next one. Every Store version goes through Microsoft's certification, which takes anywhere from a few hours to 3 business days, and is announced here once it is approved.\n" "$BODY" > discord-notes.md
           jq -n --arg tag "$TAG" --rawfile notes discord-notes.md \
             --arg url "https://github.com/${{ github.repository }}/releases/tag/$TAG" \
             --arg logo "https://raw.githubusercontent.com/${{ github.repository }}/main/docs/logo.png" '{
