@@ -84,7 +84,7 @@ func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 		// the merchant spoke), and so does the Expedition history behind the
 		// price check (which map the player is in), and a filter waiting to
 		// be reloaded (when a loading screen ends).
-		on := s.overlaySettings.ChatEnabled || s.overlaySettings.TradeHistory || s.overlaySettings.Enabled || s.reloadDue.Load() != 0
+		on := s.overlaySettings.ChatEnabled || s.overlaySettings.TradeHistory || s.overlaySettings.Enabled || s.overlaySettings.TradeWhispers.Enabled || s.reloadDue.Load() != 0
 		s.overlayMu.RUnlock()
 		if on && path != "" {
 			s.whispers.Follow(path)
@@ -105,6 +105,7 @@ func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 	s.syncExpeditionStrip()
 	s.syncLootBox()
 	s.syncCampaignBox()
+	s.syncTradeWhisperPanel()
 }
 
 // overGame tells whether hwnd is one of the app's small windows over the
@@ -115,7 +116,7 @@ func (s *AppService) overGame(hwnd uintptr) bool {
 	if hwnd == 0 {
 		return false
 	}
-	wins := append([]application.Window{s.overlayWindow, s.expeditionWindow, s.invScanWindow}, s.boxWindows()...)
+	wins := append([]application.Window{s.overlayWindow, s.expeditionWindow, s.invScanWindow, s.tradeWhisperWindow}, s.boxWindows()...)
 	for _, g := range s.grips {
 		wins = append(wins, g)
 	}

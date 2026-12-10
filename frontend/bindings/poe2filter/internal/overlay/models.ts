@@ -457,6 +457,12 @@ export interface Settings {
     "speedrun_corner"?: string;
     "speedrun_x"?: number;
     "speedrun_y"?: number;
+
+    /**
+     * TradeWhispers sets the panel that shows buyers' trade whispers over
+     * the game (tradewhisper.go); it starts off.
+     */
+    "trade_whispers": TradeWhisperSettings;
 }
 
 /**
@@ -524,6 +530,83 @@ export interface TradeFilter {
      * Input is set for free-text filters (the seller account name).
      */
     "input"?: FilterInput | null;
+}
+
+/**
+ * TradeWhisper is what a buyer's whisper from the trade site says: the
+ * item, its listed price, the league and where the item lies in the seller's
+ * stash. The site writes it in the seller's language.
+ */
+export interface TradeWhisper {
+    /**
+     * Lang is the template the whisper used: "en" or "ko".
+     */
+    "lang": string;
+    "item": string;
+
+    /**
+     * HasPrice is false for an item listed without a price.
+     */
+    "hasPrice": boolean;
+    "amount": number;
+
+    /**
+     * Currency is the trade site's currency id ("exalted", "divine") when the
+     * whisper's currency is known, else the whisper's own text.
+     */
+    "currency": string;
+    "league": string;
+
+    /**
+     * Tab, X and Y place the item in the seller's stash; X and Y count from
+     * 1, as the whisper does. HasPosition is false when the whisper has none.
+     */
+    "hasPosition": boolean;
+    "tab": string;
+    "x": number;
+    "y": number;
+
+    /**
+     * Note is what the buyer wrote after the template ("offer 5 div?").
+     */
+    "note": string;
+}
+
+/**
+ * TradeWhisperSettings set the trade whisper panel.
+ */
+export interface TradeWhisperSettings {
+    /**
+     * V is the settings' version: 0 for a file written before the panel
+     * existed, which then gets the defaults.
+     */
+    "v": number;
+    "enabled": boolean;
+
+    /**
+     * Corner is where the panel sits over the game (EarningsCorners but
+     * "custom").
+     */
+    "corner": string;
+
+    /**
+     * AutoHideSeconds closes a card that long after it came; 0 keeps it.
+     */
+    "auto_hide_seconds": number;
+
+    /**
+     * Sound is a game alert sound (gamesounds) played for a new whisper, or
+     * "none".
+     */
+    "sound": string;
+    "sold_reply": string;
+    "wait_reply": string;
+
+    /**
+     * IncomingPrefixes and OutgoingPrefixes are the log's whisper markers.
+     */
+    "incoming_prefixes": string[] | null;
+    "outgoing_prefixes": string[] | null;
 }
 
 export interface optionList {

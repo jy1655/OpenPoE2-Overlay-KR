@@ -55,6 +55,77 @@ type Whispers struct {
 	onArea func(Area)
 	// onLoaded, when set, is called when a loading screen ends.
 	onLoaded func()
+	// incoming and outgoing are the log's whisper markers (nil: the
+	// defaults); onWhisper, when set, is called for every whisper the log
+	// gains, received or sent.
+	incoming, outgoing []string
+	onWhisper          func(WhisperLine, time.Time)
+	// unknownPrefix is the last marker seen on a trade whisper that is in
+	// neither list.
+	unknownPrefix string
+}
+
+// SetWhisperPrefixes sets the markers of received and sent whispers (nil:
+// the defaults).
+func (w *Whispers) SetWhisperPrefixes(incoming, outgoing []string) {
+	w.mu.Lock()
+	w.incoming, w.outgoing = incoming, outgoing
+	w.mu.Unlock()
+}
+
+// SetOnWhisper sets what to call for each new whisper (nil: nothing).
+func (w *Whispers) SetOnWhisper(f func(WhisperLine, time.Time)) {
+	w.mu.Lock()
+	w.onWhisper = f
+	w.mu.Unlock()
+}
+
+// UnknownWhisperPrefix is the last marker seen on a trade whisper that is
+// in neither marker list ("" when none was).
+func (w *Whispers) UnknownWhisperPrefix() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.unknownPrefix
+}
+
+func (w *Whispers) prefixes() ([]string, []string) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	in, out := w.incoming, w.outgoing
+	if in == nil {
+		in = DefaultIncomingWhisperPrefixes
+	}
+	if out == nil {
+		out = DefaultOutgoingWhisperPrefixes
+	}
+	return in, out
+}
+
+// whisper handles a log line that may be a whisper and tells whether it was
+// one (received, sent, or a trade whisper with an unknown marker).
+func (w *Whispers) whisper(line string, live bool) bool {
+	in, out := w.prefixes()
+	wl, ok := ParseWhisperLine(line, in, out)
+	if !ok {
+		if p, unknown := UnknownWhisperPrefix(line, in, out); unknown {
+			w.mu.Lock()
+			w.unknownPrefix = p
+			w.mu.Unlock()
+			return true
+		}
+		return false
+	}
+	w.mu.Lock()
+	if wl.Incoming {
+		w.last = wl.Name
+	}
+	on := w.onWhisper
+	w.mu.Unlock()
+	if live && on != nil {
+		at, _ := logTime(line)
+		on(wl, at)
+	}
+	return true
 }
 
 // SetOnLoaded sets what to call when a loading screen ends (nil: nothing).
@@ -120,6 +191,15 @@ func (w *Whispers) merchant() {
 	if on != nil {
 		on()
 	}
+}
+
+// whisperFrom returns the sender of a received whisper, by the markers set.
+func (w *Whispers) whisperFrom(line string) (string, bool) {
+	in, out := w.prefixes()
+	if wl, ok := ParseWhisperLine(line, in, out); ok && wl.Incoming {
+		return wl.Name, true
+	}
+	return "", false
 }
 
 // Last is the player who whispered last since the log was first followed.
@@ -222,7 +302,7 @@ func (w *Whispers) recent(f *os.File, size int64) {
 			if at, ok := logTime(line); ok {
 				began = at
 			}
-		} else if name, ok := WhisperFrom(line); ok {
+		} else if name, ok := w.whisperFrom(line); ok {
 			last = name
 		}
 	}
@@ -274,10 +354,8 @@ func (w *Whispers) read(path string, offset int64) int64 {
 			return offset
 		}
 		offset += int64(len(line))
-		if name, ok := WhisperFrom(line); ok {
-			w.mu.Lock()
-			w.last = name
-			w.mu.Unlock()
+		if w.whisper(line, true) {
+			// A whisper: nothing else is in the line.
 		} else if strings.Contains(line, sessionStart) {
 			if at, ok := logTime(line); ok {
 				w.mu.Lock()

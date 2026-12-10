@@ -24,5 +24,7 @@ export type {
     StatGroup,
     Tier,
     TierTable,
-    TradeFilter
+    TradeFilter,
+    TradeWhisper,
+    TradeWhisperSettings
 } from "./models.js";

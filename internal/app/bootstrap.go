@@ -348,6 +348,22 @@ func Run(opt Options) {
 		e.Cancel()
 	})
 
+	// Buyers' trade whispers: like a grip, the window takes the mouse for
+	// its buttons but never the focus, and is only as tall as its cards.
+	tradeWhisperWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name: "tradewhispers", Title: "OpenPoE2 · Whispers", Width: tradeWhisperWidth, Height: tradeWhisperCardH,
+		InitialPosition: application.WindowXY, X: -20000, Y: -20000,
+		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
+		BackgroundType:   application.BackgroundTypeTransparent,
+		BackgroundColour: application.NewRGBA(0, 0, 0, 0),
+		Windows:          application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: 0x08000000 | 0x80 | 0x8}, // NOACTIVATE, TOOLWINDOW, TOPMOST
+		URL:              "/?view=tradewhispers",
+	})
+	tradeWhisperWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		tradeWhisperWindow.Hide()
+		e.Cancel()
+	})
+
 	// Each box's grip: a small window by its top-right corner that, unlike
 	// the box, takes the mouse (still never the focus), to drag it.
 	const gripExStyle = 0x08000000 | 0x80 | 0x8 // NOACTIVATE, TOOLWINDOW, TOPMOST
@@ -456,6 +472,7 @@ func Run(opt Options) {
 	svc.invScanWindow, svc.lootBoxWindow = invScanWindow, lootBoxWindow
 	svc.campaignBoxWindow = campaignBoxWindow
 	svc.speedrunBoxWindow = speedrunBoxWindow
+	svc.tradeWhisperWindow = tradeWhisperWindow
 	svc.grips = grips
 	// Price check (Alt+E), market (Alt+M) and craft (Alt+F) shortcuts
 	// exist only while the overlay is switched on.

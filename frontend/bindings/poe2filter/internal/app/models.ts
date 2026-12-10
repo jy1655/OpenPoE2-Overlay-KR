@@ -24,6 +24,9 @@ import * as invscan$0 from "../invscan/models.js";
 import * as lootlog$0 from "../lootlog/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as overlay$0 from "../overlay/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as platform$0 from "../platform/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -857,6 +860,34 @@ export interface TradeSale {
      * ValueEx is 0 when the currency has no rate.
      */
     "valueEx": number;
+}
+
+/**
+ * TradeWhisperCard is one buyer's whisper on the panel.
+ */
+export interface TradeWhisperCard {
+    "id": number;
+    "buyer": string;
+    "at": string;
+    "whisper": overlay$0.TradeWhisper;
+
+    /**
+     * CurrencyName is the price's currency in Korean when known.
+     */
+    "currencyName": string;
+
+    /**
+     * Value is the price in Unit ("ex", "div", "chaos": the filter's value
+     * unit), 0 when the price data cannot convert it.
+     */
+    "value": number;
+    "unit": string;
+
+    /**
+     * Sample marks the card the settings show to try the panel; its buttons
+     * send nothing.
+     */
+    "sample": boolean;
 }
 
 /**
