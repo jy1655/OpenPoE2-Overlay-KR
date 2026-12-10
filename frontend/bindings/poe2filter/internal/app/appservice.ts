@@ -41,14 +41,6 @@ import * as uitheme$0 from "../uitheme/models.js";
 import * as $models from "./models.js";
 
 /**
- * AddCheatSheetImage asks for an image file and copies it in as a new
- * sheet; a cancelled dialog returns an empty sheet.
- */
-export function AddCheatSheetImage(name: string): $CancellablePromise<overlay$0.CheatSheet> {
-    return $Call.ByID(3387882059, name);
-}
-
-/**
  * AddExotic adds an entry to the Exotic group and rewrites the filter.
  */
 export function AddExotic(entry: filter$0.ExoticEntry): $CancellablePromise<$models.HideResult> {
@@ -88,20 +80,6 @@ export function CancelBrowserConnect(): $CancellablePromise<$models.BrowserLinkS
 
 export function ChangeQuickRule(rule: filter$0.QuickRule, undo: boolean, groupName: string): $CancellablePromise<void> {
     return $Call.ByID(1829709786, rule, undo, groupName);
-}
-
-/**
- * CheatSheetImage returns a sheet's image as a data URL.
- */
-export function CheatSheetImage(id: string): $CancellablePromise<string> {
-    return $Call.ByID(2259213732, id);
-}
-
-/**
- * CheatSheets lists the player's own sheets.
- */
-export function CheatSheets(): $CancellablePromise<overlay$0.CheatSheet[] | null> {
-    return $Call.ByID(401615876);
 }
 
 /**
@@ -155,13 +133,6 @@ export function CreateUITheme(sourceID: string, name: string): $CancellablePromi
 }
 
 /**
- * CurrentCheatSheet returns the sheet showing ("" id when none).
- */
-export function CurrentCheatSheet(): $CancellablePromise<$models.CheatSheetView> {
-    return $Call.ByID(2237798804);
-}
-
-/**
  * DefaultChatCommands are the game command shortcuts a new install starts
  * with, for the settings page's "restore defaults".
  */
@@ -174,14 +145,6 @@ export function DefaultChatCommands(): $CancellablePromise<overlay$0.ChatCommand
  */
 export function DefaultConfig(): $CancellablePromise<filter$0.Config> {
     return $Call.ByID(2004697416);
-}
-
-/**
- * DeleteCheatSheet removes one of the player's sheets and takes it out of
- * the picked ones.
- */
-export function DeleteCheatSheet(id: string): $CancellablePromise<void> {
-    return $Call.ByID(2038190436, id);
 }
 
 export function DeleteOverlaySearch(id: string): $CancellablePromise<overlay$0.SearchLibrary> {
@@ -815,13 +778,6 @@ export function ResetProfile(): $CancellablePromise<filter$0.Config> {
 }
 
 /**
- * SaveCheatSheetText adds a text sheet (id "") or changes one.
- */
-export function SaveCheatSheetText(id: string, name: string, text: string): $CancellablePromise<overlay$0.CheatSheet> {
-    return $Call.ByID(2296806329, id, name, text);
-}
-
-/**
  * SaveConfig stores new settings and returns them normalised.
  */
 export function SaveConfig(c: filter$0.Config): $CancellablePromise<filter$0.Config> {
@@ -930,13 +886,6 @@ export function SetMCPEnabled(enabled: boolean): $CancellablePromise<void> {
 
 export function SetStartupEnabled(enabled: boolean): $CancellablePromise<$models.StartupStatus> {
     return $Call.ByID(1350568245, enabled);
-}
-
-/**
- * ShowCheatSheet shows the sheet at index i of the picked ones (-1 hides).
- */
-export function ShowCheatSheet(i: number): $CancellablePromise<void> {
-    return $Call.ByID(3958852302, i);
 }
 
 export function ShowCraft(): $CancellablePromise<void> {

@@ -171,7 +171,7 @@ type AppService struct {
 	// (iteminfo_service.go); sheets the cheat sheets over the game
 	// (cheatsheet_service.go).
 	itemInfo itemInfoState
-	sheets   sheetState
+	sheets   CheatSheetService
 
 	history ExpeditionHistoryService
 
@@ -845,5 +845,5 @@ func (s *AppService) subscribeSettings() {
 	s.subscribeExpedition(&s.settings)
 	s.loot.subscribeLoot(&s.settings)
 	s.speedrun.subscribeSpeedrun(&s.settings)
-	s.subscribeSheets(&s.settings)
+	s.sheets.subscribeSheets(&s.settings)
 }

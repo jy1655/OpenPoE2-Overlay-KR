@@ -3,7 +3,7 @@
   // and keeps the player's own text and image sheets (in the data folder).
   // The picks and the size are overlay settings: the parent saves them.
   import { onMount } from 'svelte'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { CheatSheetService } from '../../bindings/poe2filter/internal/app'
   import type { CheatSheet, Settings } from '../../bindings/poe2filter/internal/overlay/models'
   import { t } from './i18n.svelte'
   import { builtinSheets } from './cheatSheets'
@@ -17,7 +17,7 @@
 
   const clean = (e: unknown) => String(e).replace(/^RuntimeError:\s*/i, '')
   function reload() {
-    AppService.CheatSheets().then((list) => (own = list ?? [])).catch((e) => (error = clean(e)))
+    CheatSheetService.CheatSheets().then((list) => (own = list ?? [])).catch((e) => (error = clean(e)))
   }
   onMount(reload)
 
@@ -44,7 +44,7 @@
     if (!editing) return
     error = ''
     try {
-      const c = await AppService.SaveCheatSheetText(editing.id, editing.name, editing.text)
+      const c = await CheatSheetService.SaveCheatSheetText(editing.id, editing.name, editing.text)
       if (!editing.id && !(settings.sheet_ids ?? []).includes(c.id)) {
         settings.sheet_ids = [...(settings.sheet_ids ?? []), c.id]
         save()
@@ -56,7 +56,7 @@
   async function addImage() {
     error = ''
     try {
-      const c = await AppService.AddCheatSheetImage(imageName)
+      const c = await CheatSheetService.AddCheatSheetImage(imageName)
       if (c?.id) {
         settings.sheet_ids = [...(settings.sheet_ids ?? []), c.id]
         save()
@@ -68,7 +68,7 @@
   async function remove(id: string) {
     error = ''
     try {
-      await AppService.DeleteCheatSheet(id)
+      await CheatSheetService.DeleteCheatSheet(id)
       // The app took it out of the picks too; keep this page in step.
       settings.sheet_ids = (settings.sheet_ids ?? []).filter((x) => x !== id)
       reload()
@@ -96,7 +96,7 @@
         {#if at >= 0}
           <button type="button" class="icon" title={t('sheet.up')} aria-label={t('sheet.up')} disabled={at === 0} onclick={() => move(s.id, -1)}>↑</button>
           <button type="button" class="icon" title={t('sheet.down')} aria-label={t('sheet.down')} disabled={at === picked.length - 1} onclick={() => move(s.id, 1)}>↓</button>
-          <button type="button" title={t('sheet.showHint')} onclick={() => AppService.ShowCheatSheet(at)}>{t('sheet.show')}</button>
+          <button type="button" title={t('sheet.showHint')} onclick={() => CheatSheetService.ShowCheatSheet(at)}>{t('sheet.show')}</button>
         {/if}
         {#if s.own?.kind === 'text'}
           <button type="button" onclick={() => s.own && (editing = { id: s.own.id, name: s.own.name, text: s.own.text ?? '' })}>{t('sheet.edit')}</button>
@@ -107,7 +107,7 @@
   {/each}
 </ul>
 <div class="presets">
-  <button type="button" onclick={() => AppService.ShowCheatSheet(-1)}>{t('sheet.hide')}</button>
+  <button type="button" onclick={() => CheatSheetService.ShowCheatSheet(-1)}>{t('sheet.hide')}</button>
   <button type="button" onclick={() => (editing = { id: '', name: '', text: '' })}>{t('sheet.addText')}</button>
   <input placeholder={t('sheet.imageName')} aria-label={t('sheet.imageName')} maxlength="60" bind:value={imageName} />
   <button type="button" onclick={addImage}>{t('sheet.addImage')}</button>

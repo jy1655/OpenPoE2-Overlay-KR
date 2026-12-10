@@ -23,19 +23,24 @@ const (
 	sheetHeight = 540
 )
 
-type sheetState struct {
-	once  sync.Once
-	store *overlay.SheetStore
+type CheatSheetService struct {
+	eventOutput
+	boxPlacement
+	settings settingsAccess
+	dir      string
+	pickFile func(string, string) (string, error)
+	once     sync.Once
+	store    *overlay.SheetStore
 	// shown is one more than the index in SheetIDs of the sheet showing
 	// (0: none), so the zero value shows none.
 	shown atomic.Int32
 }
 
-func (s *AppService) sheetStore() *overlay.SheetStore {
-	s.sheets.once.Do(func() {
-		s.sheets.store = overlay.NewSheetStore(filepath.Join(s.meta.DataDir, "cheatsheets"))
+func (s *CheatSheetService) sheetStore() *overlay.SheetStore {
+	s.once.Do(func() {
+		s.store = overlay.NewSheetStore(filepath.Join(s.dir, "cheatsheets"))
 	})
-	return s.sheets.store
+	return s.store
 }
 
 // CheatSheetView is what the sheet box shows: the sheet's id (a builtin
@@ -51,9 +56,9 @@ type CheatSheetView struct {
 }
 
 // CurrentCheatSheet returns the sheet showing ("" id when none).
-func (s *AppService) CurrentCheatSheet() CheatSheetView {
-	st := s.GetOverlaySettings()
-	i := int(s.sheets.shown.Load()) - 1
+func (s *CheatSheetService) CurrentCheatSheet() CheatSheetView {
+	st := s.settings.Get()
+	i := int(s.shown.Load()) - 1
 	v := CheatSheetView{Scale: st.SheetScale, Index: i, Count: len(st.SheetIDs)}
 	if i < 0 || i >= len(st.SheetIDs) {
 		v.Index = -1
@@ -71,58 +76,58 @@ func (s *AppService) CurrentCheatSheet() CheatSheetView {
 
 // stepCheatSheet shows the next picked sheet, or hides the box after the
 // last.
-func (s *AppService) stepCheatSheet() {
-	n := int32(len(s.GetOverlaySettings().SheetIDs))
-	next := s.sheets.shown.Load() + 1
+func (s *CheatSheetService) stepCheatSheet() {
+	n := int32(len(s.settings.Get().SheetIDs))
+	next := s.shown.Load() + 1
 	if next > n {
 		next = 0
 	}
-	s.sheets.shown.Store(next)
+	s.shown.Store(next)
 	s.cheatSheetChanged()
 }
 
 // ShowCheatSheet shows the sheet at index i of the picked ones (-1 hides).
-func (s *AppService) ShowCheatSheet(i int) {
-	if i >= len(s.GetOverlaySettings().SheetIDs) {
+func (s *CheatSheetService) ShowCheatSheet(i int) {
+	if i >= len(s.settings.Get().SheetIDs) {
 		i = -1
 	}
-	s.sheets.shown.Store(int32(max(i, -1) + 1))
+	s.shown.Store(int32(max(i, -1) + 1))
 	s.cheatSheetChanged()
 }
 
-func (s *AppService) cheatSheetChanged() {
-	if s.app != nil {
-		s.app.Event.Emit("cheatsheet", s.CurrentCheatSheet())
+func (s *CheatSheetService) cheatSheetChanged() {
+	if s.eventsAvailable() {
+		s.emit("cheatsheet", s.CurrentCheatSheet())
 	}
 	s.syncCheatSheet()
 }
 
 // syncCheatSheet shows the box over the game while a sheet is picked to
 // show and the game (or one of the app's windows over it) is in front.
-func (s *AppService) syncCheatSheet() {
+func (s *CheatSheetService) syncCheatSheet() {
 	s.syncBox("sheet", func() bool {
-		st := s.GetOverlaySettings()
-		i := int(s.sheets.shown.Load()) - 1
+		st := s.settings.Get()
+		i := int(s.shown.Load()) - 1
 		return st.Enabled && i >= 0 && i < len(st.SheetIDs)
 	}, s.cheatSheetRect)
 }
 
 // cheatSheetRect is the box's place in client for the current settings.
-func (s *AppService) cheatSheetRect(client image.Rectangle) image.Rectangle {
-	st := s.GetOverlaySettings()
+func (s *CheatSheetService) cheatSheetRect(client image.Rectangle) image.Rectangle {
+	st := s.settings.Get()
 	dpi := s.boxDPI()
 	scale := float64(st.SheetScale) / 100
 	w, h := int(sheetWidth*scale), int(sheetHeight*scale)
-	return s.boxes["sheet"].rect(client, &st, dpi, min(w, client.Dx()), min(h, client.Dy()))
+	return s.box("sheet").rect(client, &st, dpi, min(w, client.Dx()), min(h, client.Dy()))
 }
 
 // CheatSheets lists the player's own sheets.
-func (s *AppService) CheatSheets() ([]overlay.CheatSheet, error) {
+func (s *CheatSheetService) CheatSheets() ([]overlay.CheatSheet, error) {
 	return s.sheetStore().List()
 }
 
 // SaveCheatSheetText adds a text sheet (id "") or changes one.
-func (s *AppService) SaveCheatSheetText(id, name, text string) (overlay.CheatSheet, error) {
+func (s *CheatSheetService) SaveCheatSheetText(id, name, text string) (overlay.CheatSheet, error) {
 	c, err := s.sheetStore().SaveText(id, name, text)
 	if err != nil {
 		return c, sheetError(err)
@@ -133,7 +138,7 @@ func (s *AppService) SaveCheatSheetText(id, name, text string) (overlay.CheatShe
 
 // AddCheatSheetImage asks for an image file and copies it in as a new
 // sheet; a cancelled dialog returns an empty sheet.
-func (s *AppService) AddCheatSheetImage(name string) (overlay.CheatSheet, error) {
+func (s *CheatSheetService) AddCheatSheetImage(name string) (overlay.CheatSheet, error) {
 	path, err := s.pickFile("Image", "*.png;*.jpg;*.jpeg;*.webp;*.gif")
 	if err != nil || path == "" {
 		return overlay.CheatSheet{}, err
@@ -144,14 +149,14 @@ func (s *AppService) AddCheatSheetImage(name string) (overlay.CheatSheet, error)
 
 // DeleteCheatSheet removes one of the player's sheets and takes it out of
 // the picked ones.
-func (s *AppService) DeleteCheatSheet(id string) error {
+func (s *CheatSheetService) DeleteCheatSheet(id string) error {
 	if err := s.sheetStore().Delete(id); err != nil {
 		return err
 	}
-	st := s.GetOverlaySettings()
+	st := s.settings.Get()
 	if slices.Contains(st.SheetIDs, id) {
 
-		s.sheets.shown.Store(0)
+		s.shown.Store(0)
 		if _, err := s.settings.Update(func(st *overlay.Settings) {
 			st.SheetIDs = slices.DeleteFunc(slices.Clone(st.SheetIDs), func(x string) bool { return x == id })
 		}); err != nil {
@@ -163,7 +168,7 @@ func (s *AppService) DeleteCheatSheet(id string) error {
 }
 
 // CheatSheetImage returns a sheet's image as a data URL.
-func (s *AppService) CheatSheetImage(id string) (string, error) {
+func (s *CheatSheetService) CheatSheetImage(id string) (string, error) {
 	url, err := s.sheetStore().ImageDataURL(id)
 	return url, sheetError(err)
 }
@@ -182,10 +187,12 @@ func sheetError(err error) error {
 	return err
 }
 
-func (s *AppService) subscribeSheets(store settingsAccess) {
+func (s *CheatSheetService) subscribeSheets(store settingsAccess) {
 	store.Subscribe(func(old, next overlay.Settings) {
 		if old.Enabled != next.Enabled || old.SheetScale != next.SheetScale || old.SheetCorner != next.SheetCorner || old.SheetX != next.SheetX || old.SheetY != next.SheetY || !slices.Equal(old.SheetIDs, next.SheetIDs) {
 			s.cheatSheetChanged()
 		}
 	})
 }
+
+func (s *AppService) syncCheatSheet() { s.sheets.syncCheatSheet() }
