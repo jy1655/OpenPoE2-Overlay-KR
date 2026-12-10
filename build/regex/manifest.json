@@ -1,0 +1,69 @@
+{
+  "license": "CC BY-NC-SA 3.0",
+  "sources": {
+    "https://www.pathofexile.com/api/trade2/data/stats": "403230e6a91e7ef1b17e5b56fa3e7d2fe4a1537f687d182699f5e671ed599a80",
+    "https://poe2db.tw/us/Waystones_low_tier": "a789a91206f5be6523b6556a0123ea4ee6ac849c9191c8d76ed745a99538acbe",
+    "https://poe2db.tw/kr/Waystones_low_tier": "24cec8bfb1a91f1d390922de9e7986fc37b353097da9c1aa2699737b46fea227",
+    "https://poe2db.tw/us/Waystones_mid_tier": "1a19fd8532431309c3031b208c4b304f8bdc8b0c72dbbe7650e93990b3d77a16",
+    "https://poe2db.tw/kr/Waystones_mid_tier": "9d2b78775d339f0637d7ebc22462c9a82bcc4450c91d7dfd5c5af445303f871f",
+    "https://poe2db.tw/us/Waystones_top_tier": "0eeee736d9590fbc954a73d7e1575d4896b594893fec542c08c552d2e27fa0e6",
+    "https://poe2db.tw/kr/Waystones_top_tier": "9a6a999f8509fc3a4f866b9fe78d999449b4067cb7b8d19e765b61198c9f9020",
+    "https://poe2db.tw/us/Breach_Tablet": "771b0c82943e20b7e3e60d8088274221932bb2f26bfd1cf2ba3386acbecc270b",
+    "https://poe2db.tw/kr/Breach_Tablet": "af767a921c8ab9116b7d77e03cdce80ddbeae39cd425613fdc075de837d5144a",
+    "https://poe2db.tw/us/Expedition_Tablet": "4d292af1aa48bb24aa20022932a0bbcb10861fd3396dfdec45e4fcac9b3f6bd1",
+    "https://poe2db.tw/kr/Expedition_Tablet": "e7e08fa20b1cab4182b1f78f7a0100d375d80f437a10dd679c417a46e8d022c3",
+    "https://poe2db.tw/us/Delirium_Tablet": "65fca055c4c976a811dd860dcbb86c1782349cb462b1a7eb78698dd96c583500",
+    "https://poe2db.tw/kr/Delirium_Tablet": "9746c72cee19dfe5e63a7f524a6587ea52ed7e6d40279297b8ac13e03326eb4c",
+    "https://poe2db.tw/us/Ritual_Tablet": "9af0d56e34e4390c019e77a76c097c532192bf77d063e052bff555c8690b3291",
+    "https://poe2db.tw/kr/Ritual_Tablet": "99385b5e21293d4512ee3576118d486555772403debb7f5d3e521eaee446d262",
+    "https://poe2db.tw/us/Irradiated_Tablet": "f8073da4ce8a8b3c185820f20336c18aee060191086344732e54680261a79e47",
+    "https://poe2db.tw/kr/Irradiated_Tablet": "77c8d7cfcf6b414352e6dc73da80615d6536d497952cad3adb69a0b6102399e9",
+    "https://poe2db.tw/us/Overseer_Tablet": "c5fb2e358ab27ceded292d0b9f75c7023a8ac239f29d44c2abe21cf182c3e1dc",
+    "https://poe2db.tw/kr/Overseer_Tablet": "badb59259cce1a133d2f5b4f9c66261e7f6f7e20a469387ac19c0ee3be3f052b",
+    "https://poe2db.tw/us/Abyss_Tablet": "74cbed319f8700b3210ef4743a5054a1363d93bcde89f4923aa2b5e3ae038da9",
+    "https://poe2db.tw/kr/Abyss_Tablet": "e3da3ec2ebc176c3a0d09e32949032788330c379badd97727decb9b9444a8ddf",
+    "https://poe2db.tw/us/Temple_Tablet": "3eb72da8be3b0b9b78ec8f99edefa0bf350df90ca53676390d68d14b1f8e7aa9",
+    "https://poe2db.tw/kr/Temple_Tablet": "f246695488a5b0cea1722e49687f439534e671c2f337824343f1e4dfcf0b0596",
+    "https://poe2db.tw/us/Urn_Relic": "5f2e11cd6bb518f0e0304d847e2d2e549af93b764316122039ad8a0ec5929807",
+    "https://poe2db.tw/kr/Urn_Relic": "90d8c890748051c62732ce31eacae474d8bbcca1f10d4df3fe324c4046d3d28a",
+    "https://poe2db.tw/us/Amphora_Relic": "6a75ac04ef90ea75ed1fcf38a00ac0590af89efdc9d5bbdee6fafaf8dc3e7737",
+    "https://poe2db.tw/kr/Amphora_Relic": "9b5f34b45d5e159f77790230768d87efa5c5c86d585e957a25e0d8e79515cb1e",
+    "https://poe2db.tw/us/Vase_Relic": "598e12358b4c757def4819876d246976226dde99d4f7dd617a0368946dcad74c",
+    "https://poe2db.tw/kr/Vase_Relic": "d50d27775c9faf9001ba450622e49735eb6e806e59df8a71e319e1b19ccba062",
+    "https://poe2db.tw/us/Seal_Relic": "22c6f9ff9f70b03cf61aca9032caedbd5351a758a21673417459ec93efdedc38",
+    "https://poe2db.tw/kr/Seal_Relic": "68d4db15dc408c4b47e5efb91faffe9d4d3ddb72377b94fbcaf6300ea5668be6",
+    "https://poe2db.tw/us/Coffer_Relic": "6a5e9f92fe65f54a23f23213e58017962de8b6824d6d94e240d1f1f89bb00987",
+    "https://poe2db.tw/kr/Coffer_Relic": "bf78ae71405272676e9c21837c49b8873844da90d2970aade483b6dd728d382b",
+    "https://poe2db.tw/us/Tapestry_Relic": "8a99e473b90b2918104dc75664f0aabbf76a4ecae9ca1b5c8b3b2f272ae11fdc",
+    "https://poe2db.tw/kr/Tapestry_Relic": "a7af1a2e2929d6f04ad88e6149bcfe0b788d4acc514b7e8846812124ea254d1a",
+    "https://poe2db.tw/us/Incense_Relic": "5cef48db49b672fbb88007bae6c8aad465e3068297e0ee85e1ca76bf1f1444ca",
+    "https://poe2db.tw/kr/Incense_Relic": "d380eb9eb88d4a710fb75ba804a3a3ebd798bc1e3838ab728b0ec597f2a4dd8e"
+  },
+  "glossary": "docs/ko/glossary.json",
+  "wordingDifferencesPoE2DBThenGlossary": {
+    "Area contains # additional Abysses": [
+      "지역에 심연 #개 추가 등장",
+      "지도에 심연 #개 추가 등장"
+    ],
+    "Abysses spawn #% increased Monsters": [
+      "심연에서 생성되는 몬스터 #% 증가",
+      "지도 내 심연에서 생성되는 몬스터 #% 증가"
+    ],
+    "# additional Rare Monsters are spawned from Abysses": [
+      "심연에 추가 희귀 몬스터 #마리 생성",
+      "지도 내 심연에 추가 희귀 몬스터 #마리 생성"
+    ],
+    "Abyssal Monsters have increased Difficulty and Reward for each closed Pit": [
+      "닫은 구덩이의 수에 따라 심연 몬스터의 난이도와 보상 증가",
+      "닫은 구덩이의 수에 따라 지도 내 심연 몬스터의 난이도와 보상 증가"
+    ],
+    "+#% to Honour Resistance": [
+      "명예 저항 +#%",
+      "명예 저항 #%"
+    ],
+    "+#% to Maximum Honour Resistance": [
+      "최대 명예 저항 +#%",
+      "최대 명예 저항 #%"
+    ]
+  }
+}

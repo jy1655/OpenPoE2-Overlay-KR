@@ -129,3 +129,11 @@ docs/ko/glossary.json
     texts, trade filter labels), built by build/glossary/build_glossary.py
     by pairing the trade API data of www.pathofexile.com and
     poe.kakaogames.com by id. The game text belongs to Grinding Gear Games.
+
+Regex modifier data (frontend/src/lib/regex/modifiers.json)
+Bilingual modifier descriptions and roll ranges adapted from PoE2DB
+(https://poe2db.tw/), CC BY-NC-SA 3.0 (https://creativecommons.org/licenses/by-nc-sa/3.0/).
+The derived data is distributed under the same license. Source URLs and hashes,
+glossary cross-checks and wording differences are in build/regex/manifest.json.
+Levelling templates use docs/ko/glossary.json. Trade IDs were checked against
+the official trade2/data/stats catalogue (see manifest).
