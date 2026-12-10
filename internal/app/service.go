@@ -181,6 +181,9 @@ type AppService struct {
 	// (the inventory scan's shortcut); invScan holds the icons and the card.
 	invScanWindow application.Window
 	invScan       invScanState
+	stashWindow   application.Window
+	stash         stashState
+	publicStash   publicStashState
 	lootLog       *lootlog.Store
 	// farmFollow keeps one read of the game's log into the loot log's
 	// session at a time.
@@ -280,6 +283,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		go s.refreshBrowserExtension()
 		s.loadInvScanIcons()
 		go s.autoScanLoop(ctx)
+		go s.stashLoop(ctx)
 		go s.farmLoop(ctx)
 		go s.speedrunLoop(ctx)
 		s.whispers.SetOnMerchant(s.merchantSpoke)
@@ -311,6 +315,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 
 // ServiceShutdown stops background work.
 func (s *AppService) ServiceShutdown() error {
+	s.CancelStashRecord()
 	s.pobClient.Close()
 	if s.updateCancel != nil {
 		s.updateCancel()

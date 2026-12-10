@@ -28,6 +28,7 @@
   import type { LanguageOption } from '../bindings/poe2filter/internal/app/models'
   import type { ProfileInfo } from '../bindings/poe2filter/internal/engine/models'
   import type { State as AppUpdateState } from '../bindings/poe2filter/internal/appupdate/models'
+  import PublicStashSettings from './PublicStashSettings.svelte'
   import type { Settings as OverlaySettings } from '../bindings/poe2filter/internal/overlay/models'
 
   // The same component drives two windows: the small tray panel and the
@@ -515,7 +516,7 @@
   // that open its window, and its shortcuts.
   type HotkeyField =
     | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
-    | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'inventory_scan_hotkey'
+    | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'stash_hotkey' | 'inventory_scan_hotkey'
   const overlayPages: Record<OverlayPage, { points: string[]; images: string[]; open: { label: string; run: () => unknown }[] }> = {
     priceCheck: {
       points: ['ovp.price.1', 'ovp.price.2', 'ovp.price.3', 'ovp.price.4', 'ovp.price.5'],
@@ -1996,6 +1997,13 @@
                       {/if}
                     </section>
                     {#if section === 'tracker'}
+                      <section class="card">
+                        <h2>{t('stash.title')}</h2>
+                        <PublicStashSettings settings={overlaySettings} save={queueOverlaySave} saving={overlaySaveState==='saving' || overlaySaveState==='error'} />
+                        {@render hkRow('stash_hotkey', 'stash.title', 'stash.hint')}
+                        <Toggle bind:checked={overlaySettings.stash_auto} label={t('stash.auto')} onchange={queueOverlaySave} />
+                        <label class="field"><span>{t('stash.threshold')}</span><input type="number" min="0" step="any" bind:value={overlaySettings.stash_threshold} onchange={queueOverlaySave} /></label>
+                      </section>
                       <section class="card">
                         <h2>{t('invscan.mode')}</h2>
                         <div class="field stack">

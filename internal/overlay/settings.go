@@ -90,8 +90,18 @@ type Settings struct {
 	// InventoryScan is how the inventory is read for its currency's worth
 	// (InventoryScanModes); off by default. InventoryScanHotkey reads it on
 	// demand.
-	InventoryScan       string `json:"inventory_scan,omitempty"`
-	InventoryScanHotkey string `json:"inventory_scan_hotkey"`
+	InventoryScan       string  `json:"inventory_scan,omitempty"`
+	InventoryScanHotkey string  `json:"inventory_scan_hotkey"`
+	StashAccount        string  `json:"stash_account"`
+	StashAmount         int     `json:"stash_amount"`
+	StashPriceFallback  bool    `json:"stash_price_fallback"`
+	StashCurrency       string  `json:"stash_currency"`
+	StashTabs           string  `json:"stash_tabs"`
+	StashMinutes        int     `json:"stash_minutes"`
+	StashScreenOnly     bool    `json:"stash_screen_only"`
+	StashHotkey         string  `json:"stash_hotkey"`
+	StashAuto           bool    `json:"stash_auto"`
+	StashThreshold      float64 `json:"stash_threshold"`
 	// LootExp and LootGold also keep what each map brought in experience
 	// (read off the experience bar's tooltip, moving the pointer onto it for
 	// a moment) and gold (the box under the inventory); both start off.
@@ -189,7 +199,7 @@ const DefaultExpeditionCorner = "top-left"
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", SpeedrunHotkey: "Alt+T"}
+	return Settings{GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
 }
 
 // DefaultLiveSound is a short chime distinct from the loot filter's drops.
@@ -215,7 +225,7 @@ func (s Settings) uses(key string) bool {
 // DistinctHotkeys reports whether every shortcut differs from the others.
 func (s Settings) DistinctHotkeys() error {
 	seen := map[string]bool{}
-	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.SpeedrunHotkey, s.PanelHotkey}
+	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.SpeedrunHotkey, s.PanelHotkey}
 	for _, c := range s.Commands {
 		keys = append(keys, c.Hotkey)
 	}
@@ -313,6 +323,15 @@ func (s *Settings) Normalize() {
 	if !slices.Contains(InventoryScanModes, s.InventoryScan) {
 		s.InventoryScan = ScanOff
 	}
+	if s.StashAmount <= 0 {
+		s.StashAmount = 999
+	}
+	if s.StashCurrency == "" {
+		s.StashCurrency = "divine"
+	}
+	s.StashAccount = strings.TrimSpace(s.StashAccount)
+	s.StashHotkey = strings.TrimSpace(s.StashHotkey)
+	s.StashThreshold = max(0, s.StashThreshold)
 	s.InventoryScanHotkey = strings.TrimSpace(s.InventoryScanHotkey)
 	if strings.EqualFold(s.InventoryScanHotkey, "Alt+I") && (s.uses("Alt+I") || slices.ContainsFunc([]string{s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey}, func(k string) bool { return strings.EqualFold(k, "Alt+I") })) {
 		// As with Alt+Q: a player who already gave Alt+I to something else
@@ -402,6 +421,18 @@ func LoadSettings(path string) Settings {
 	raw, err := os.ReadFile(path)
 	if err == nil {
 		_ = json.Unmarshal(raw, &s)
+		// Older settings take priority over the newly introduced defaults.
+		var fields map[string]json.RawMessage
+		if json.Unmarshal(raw, &fields) == nil && fields["stash_hotkey"] == nil {
+			// Reconstruct the old speedrun default before testing availability.
+			if fields["speedrun_hotkey"] == nil {
+				s.SpeedrunHotkey = "Alt+T"
+			}
+			s.Normalize()
+			if s.DistinctHotkeys() != nil {
+				s.StashHotkey = ""
+			}
+		}
 	}
 	s.Normalize()
 	return s

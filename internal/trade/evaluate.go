@@ -129,10 +129,13 @@ type EvaluatedItem struct {
 	// StatHashes are the stat numbers ("stat_1050105434") GGG reports for the
 	// item. They do not line up with the mod lines, but they settle which of
 	// two stats with the same wording (local or global) a line is.
-	StatHashes []string `json:"-"`
+	ExplicitStats []string `json:"-"`
+	StatHashes    []string `json:"-"`
 }
 
 type EvaluatedListing struct {
+	Stash        StashPosition `json:"-"`
+	W, H, Stack  int           `json:"-"`
 	ID           string        `json:"id"`
 	Amount       float64       `json:"amount"`
 	Currency     string        `json:"currency"`
@@ -185,8 +188,9 @@ type evaluatedFetchResponse struct {
 	Result []struct {
 		ID      string `json:"id"`
 		Listing struct {
-			Indexed      string `json:"indexed"`
-			HideoutToken string `json:"hideout_token"`
+			Stash        StashPosition `json:"stash"`
+			Indexed      string        `json:"indexed"`
+			HideoutToken string        `json:"hideout_token"`
 			Account      struct {
 				Name              string `json:"name"`
 				LastCharacterName string `json:"lastCharacterName"`
@@ -197,6 +201,9 @@ type evaluatedFetchResponse struct {
 			} `json:"price"`
 		} `json:"listing"`
 		Item struct {
+			W               int    `json:"w"`
+			H               int    `json:"h"`
+			Stack           int    `json:"stackSize"`
 			Name            string `json:"name"`
 			TypeLine        string `json:"typeLine"`
 			BaseType        string `json:"baseType"`
@@ -351,6 +358,10 @@ func (c *Client) FetchEvaluated(ctx context.Context, searchID string, ids []stri
 
 // FetchEvaluatedIn is FetchEvaluated with the listings in a game language.
 func (c *Client) FetchEvaluatedIn(ctx context.Context, lang, searchID string, ids []string) ([]EvaluatedListing, error) {
+	return c.fetchEvaluatedPage(ctx, lang, searchID, ids, false)
+}
+
+func (c *Client) fetchEvaluatedPage(ctx context.Context, lang, searchID string, ids []string, includeUnpriced bool) ([]EvaluatedListing, error) {
 	if searchID == "" || len(ids) == 0 {
 		return []EvaluatedListing{}, nil
 	}
@@ -374,7 +385,7 @@ func (c *Client) FetchEvaluatedIn(ctx context.Context, lang, searchID string, id
 	if fetchReq.URL.Host == KakaoHost {
 		lang = "ko"
 	}
-	return evaluatedListings(fetched, lang), nil
+	return decodeListings(fetched, lang, includeUnpriced), nil
 }
 
 // FetchLiveToken loads the listings a live search pushed. GGG sends a token
@@ -400,10 +411,14 @@ func (c *Client) FetchLiveToken(ctx context.Context, token string) ([]EvaluatedL
 }
 
 func evaluatedListings(fetched evaluatedFetchResponse, lang string) []EvaluatedListing {
+	return decodeListings(fetched, lang, false)
+}
+
+func decodeListings(fetched evaluatedFetchResponse, lang string, includeUnpriced bool) []EvaluatedListing {
 	english := PropertyNames[lang]
 	listings := []EvaluatedListing{}
 	for _, row := range fetched.Result {
-		if row.Listing.Price == nil {
+		if row.Listing.Price == nil && !includeUnpriced {
 			continue
 		}
 		account := row.Listing.Account.Name
@@ -411,9 +426,13 @@ func evaluatedListings(fetched evaluatedFetchResponse, lang string) []EvaluatedL
 			account = row.Listing.Account.LastCharacterName
 		}
 		entry := EvaluatedListing{
-			ID: row.ID, Amount: row.Listing.Price.Amount, Currency: row.Listing.Price.Currency,
+			ID:    row.ID,
+			Stash: row.Listing.Stash, W: row.Item.W, H: row.Item.H, Stack: max(1, row.Item.Stack),
 			Account: account, HideoutToken: row.Listing.HideoutToken, Listed: row.Listing.Indexed,
 			Item: EvaluatedItem{Name: row.Item.Name, BaseType: row.Item.BaseType, Rarity: row.Item.Rarity, ItemLevel: row.Item.Ilvl, Icon: row.Item.Icon, Unidentified: !row.Item.Identified, Fractured: row.Item.Fractured, Corrupted: row.Item.Corrupted, TwiceCorrupted: row.Item.DoubleCorrupted, Mirrored: row.Item.Duplicated, Sanctified: row.Item.Sanctified, Properties: []EvaluatedProperty{}, Mods: []EvaluatedMod{}},
+		}
+		if price := row.Listing.Price; price != nil {
+			entry.Amount, entry.Currency = price.Amount, price.Currency
 		}
 		if entry.Item.BaseType == "" {
 			entry.Item.BaseType = row.Item.TypeLine
@@ -459,10 +478,13 @@ func evaluatedListings(fetched evaluatedFetchResponse, lang string) []EvaluatedL
 			entry.Item.Properties = append(entry.Item.Properties, EvaluatedProperty{Name: name, Value: cleanTradeDescription(value), key: name})
 		}
 		addWeaponDPS(&entry.Item)
-		for _, hashes := range row.Item.Extended.Hashes {
+		for domain, hashes := range row.Item.Extended.Hashes {
 			for _, pair := range hashes {
 				var id string
 				if len(pair) > 0 && json.Unmarshal(pair[0], &id) == nil {
+					if domain == "explicit" && strings.HasPrefix(id, "explicit.stat_") {
+						entry.Item.ExplicitStats = append(entry.Item.ExplicitStats, id)
+					}
 					if dot := strings.IndexByte(id, '.'); dot >= 0 {
 						id = id[dot+1:]
 					}

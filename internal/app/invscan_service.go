@@ -102,6 +102,10 @@ func (s *AppService) loadInvScanIcons() {
 	if !enabled || mode == overlay.ScanOff {
 		return
 	}
+	s.ensureScanIcons()
+}
+
+func (s *AppService) ensureScanIcons() {
 	s.invScan.mu.Lock()
 	if s.invScan.loading || len(s.invScan.icons) > 0 {
 		s.invScan.mu.Unlock()
@@ -308,10 +312,7 @@ func (s *AppService) priceInventory(view *InvScanView, cells []invscan.Cell) {
 			view.Off++
 			continue
 		}
-		e, ok := invscan.Pick(c.Entries, c.Marks)
-		if !ok {
-			e, ok = onlyPriced(c.Entries, snap)
-		}
+		e, ok := pricedEntry(c, snap)
 		if !ok {
 			view.Unsure++
 			view.Doubts = append(view.Doubts, lootlog.Doubt{Row: c.Row + 1, Col: c.Col + 1, Name: baseName(c.Entries), Count: c.Stack, Why: "item"})
@@ -349,6 +350,13 @@ func (s *AppService) priceInventory(view *InvScanView, cells []invscan.Cell) {
 		}
 		return view.Rows[i].Name < view.Rows[j].Name
 	})
+}
+
+func pricedEntry(c invscan.Cell, snap *prices.Snapshot) (invscan.Entry, bool) {
+	if e, ok := invscan.Pick(c.Entries, c.Marks); ok {
+		return e, true
+	}
+	return onlyPriced(c.Entries, snap)
 }
 
 // onlyPriced is the one item of those sharing an icon that the price list

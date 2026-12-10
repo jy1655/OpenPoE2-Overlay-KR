@@ -347,6 +347,10 @@ func (s *AppService) tagListingStats(listings []trade.EvaluatedListing) {
 	if err != nil {
 		return
 	}
+	tagListingStats(listings, catalog)
+}
+
+func tagListingStats(listings []trade.EvaluatedListing, catalog overlay.Catalog) {
 	for li := range listings {
 		item := &listings[li].Item
 		for mi := range item.Mods {
