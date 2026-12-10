@@ -53,6 +53,13 @@ import * as uitheme$0 from "../uitheme/models.js";
 import * as $models from "./models.js";
 
 /**
+ * AddCampaignCharacter adds a character profile by hand and shows it.
+ */
+export function AddCampaignCharacter(name: string): $CancellablePromise<$models.CampaignProgressView> {
+    return $Call.ByID(3735468913, name);
+}
+
+/**
  * AddExotic adds an entry to the Exotic group and rewrites the filter.
  */
 export function AddExotic(entry: filter$0.ExoticEntry): $CancellablePromise<$models.HideResult> {
@@ -439,6 +446,13 @@ export function GetCampaignGuide(): $CancellablePromise<campaign$0.Guide> {
 }
 
 /**
+ * GetCampaignProgress returns the progress of the character shown.
+ */
+export function GetCampaignProgress(): $CancellablePromise<$models.CampaignProgressView> {
+    return $Call.ByID(1964273602);
+}
+
+/**
  * GetCampaignStatus returns what the campaign box shows.
  */
 export function GetCampaignStatus(): $CancellablePromise<$models.CampaignStatusView> {
@@ -469,6 +483,14 @@ export function GetExpeditionHistory(): $CancellablePromise<$models.ExpeditionHi
  */
 export function GetExpeditionView(): $CancellablePromise<$models.ExpeditionView> {
     return $Call.ByID(325550741);
+}
+
+/**
+ * GetHome returns the notices and the new features, and fetches the
+ * notices anew in the background when that is due.
+ */
+export function GetHome(): $CancellablePromise<$models.HomeView> {
+    return $Call.ByID(1853846812);
 }
 
 /**
@@ -686,6 +708,20 @@ export function LocalModImpact($class: string, base: string, rarity: string, lan
 }
 
 /**
+ * MarkFeatureOpened takes the "new" dot off a feature once it is opened.
+ */
+export function MarkFeatureOpened(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2614449231, id);
+}
+
+/**
+ * MarkNoticesRead marks notices read: their red dot goes.
+ */
+export function MarkNoticesRead(ids: string[] | null): $CancellablePromise<void> {
+    return $Call.ByID(1330037309, ids);
+}
+
+/**
  * MergeLootSession joins session id to the one before it.
  */
 export function MergeLootSession(id: number): $CancellablePromise<$models.LootLogView> {
@@ -795,8 +831,22 @@ export function OpenLinkIn(id: string): $CancellablePromise<void> {
     return $Call.ByID(3314316502, id);
 }
 
+/**
+ * OpenNoticeLink opens a notice's link in the default browser.
+ */
+export function OpenNoticeLink(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2242799369, id);
+}
+
 export function OpenQuickLink(id: string): $CancellablePromise<void> {
     return $Call.ByID(1319796144, id);
+}
+
+/**
+ * OpenScreenshotFolder shows the screenshots' folder in Explorer.
+ */
+export function OpenScreenshotFolder(): $CancellablePromise<void> {
+    return $Call.ByID(3786874197);
 }
 
 export function OpenStartupSettings(): $CancellablePromise<void> {
@@ -875,6 +925,13 @@ export function PlaceSpeedrunBox(): $CancellablePromise<string> {
  */
 export function PrepareBrowserExtension(): $CancellablePromise<string> {
     return $Call.ByID(1427588265);
+}
+
+/**
+ * PreviewFeedback builds the issue from the form.
+ */
+export function PreviewFeedback(req: $models.FeedbackRequest): $CancellablePromise<$models.FeedbackPreview> {
+    return $Call.ByID(865147276, req);
 }
 
 /**
@@ -975,6 +1032,13 @@ export function RecordStash(): $CancellablePromise<void> {
     return $Call.ByID(3424291133);
 }
 
+/**
+ * RefreshNotices fetches the notices now and returns them.
+ */
+export function RefreshNotices(): $CancellablePromise<$models.HomeView> {
+    return $Call.ByID(1410310313);
+}
+
 export function RefreshTradeCatalog(): $CancellablePromise<overlay$0.Catalog> {
     return $Call.ByID(2146022305);
 }
@@ -991,6 +1055,13 @@ export function RefreshTradeHistory(): $CancellablePromise<$models.TradeHistoryV
  */
 export function RememberSeller(token: string): $CancellablePromise<void> {
     return $Call.ByID(2420644149, token);
+}
+
+/**
+ * RemoveCampaignCharacter forgets a character's progress and memos.
+ */
+export function RemoveCampaignCharacter(name: string): $CancellablePromise<$models.CampaignProgressView> {
+    return $Call.ByID(2847818810, name);
 }
 
 /**
@@ -1056,6 +1127,15 @@ export function SaveCustomLinks(links: overlay$0.QuickLink[] | null): $Cancellab
     return $Call.ByID(3439804060, links);
 }
 
+/**
+ * SaveGameScreenshot saves the game window's picture as a PNG for the
+ * player to attach to the issue by hand. The app's own windows over the
+ * game are left out of the picture.
+ */
+export function SaveGameScreenshot(): $CancellablePromise<$models.ScreenshotResult> {
+    return $Call.ByID(4327038);
+}
+
 export function SaveKakaoSession(value: string): $CancellablePromise<void> {
     return $Call.ByID(878155511, value);
 }
@@ -1086,12 +1166,28 @@ export function SearchItems(query: string): $CancellablePromise<insights$0.Searc
     return $Call.ByID(343239747, query);
 }
 
+/**
+ * SelectCampaignCharacter shows a character's progress; "" follows the
+ * character the game's log names. A character only the log knows gets a
+ * profile so it can be picked.
+ */
+export function SelectCampaignCharacter(name: string): $CancellablePromise<$models.CampaignProgressView> {
+    return $Call.ByID(2870958346, name);
+}
+
 export function SelectUITheme(id: string): $CancellablePromise<uitheme$0.State> {
     return $Call.ByID(3676360300, id);
 }
 
 export function SendAIQuestion(c: $models.AIContext, copyOnly: boolean): $CancellablePromise<string> {
     return $Call.ByID(3619197489, c, copyOnly);
+}
+
+/**
+ * SendFeedback opens the new-issue page with the previewed title and body.
+ */
+export function SendFeedback(kind: string, title: string, body: string): $CancellablePromise<$models.FeedbackResult> {
+    return $Call.ByID(2138693524, kind, title, body);
 }
 
 /**
@@ -1102,11 +1198,25 @@ export function SetCampaignBox(on: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * SetCampaignMemo keeps a character's memo for an area ("" removes it).
+ */
+export function SetCampaignMemo(character: string, area: string, memo: string): $CancellablePromise<void> {
+    return $Call.ByID(979366779, character, area, memo);
+}
+
+/**
  * SetCampaignOverPanels keeps the campaign box shown over the inventory and
  * stash panels (on), or lets it give way to them (off, the default).
  */
 export function SetCampaignOverPanels(on: boolean): $CancellablePromise<void> {
     return $Call.ByID(4034674852, on);
+}
+
+/**
+ * SetCampaignRewardDone marks a reward done (or not) for a character.
+ */
+export function SetCampaignRewardDone(character: string, key: string, done: boolean): $CancellablePromise<void> {
+    return $Call.ByID(2221320874, character, key, done);
 }
 
 /**
