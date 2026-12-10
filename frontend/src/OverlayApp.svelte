@@ -32,7 +32,7 @@
   let voiceEnabled = $state(false)
   let voiceStage = $state<'' | 'starting' | 'listening' | 'finishing'>('')
   let voiceRun = ''
-  let voiceRequest: ReturnType<typeof Call.ByName> | undefined
+  let voiceRequest: ReturnType<typeof AppService.RecognizeVoiceInput> | undefined
 
   function cancelVoice() {
     voiceRun = ''
@@ -45,7 +45,7 @@
     if (!voiceEnabled || busy) return
     if (voiceStage === 'listening') {
       voiceStage = 'finishing'
-      try { await Call.ByName('poe2filter/internal/app.AppService.FinishVoiceInput', voiceRun) }
+      try { await AppService.FinishVoiceInput(voiceRun) }
       catch { cancelVoice(); feedback = 'ai.voiceUnavailable' }
       return
     }
@@ -55,7 +55,7 @@
     voiceStage = 'starting'
     feedback = ''
     try {
-      voiceRequest = Call.ByName('poe2filter/internal/app.AppService.RecognizeVoiceInput', run)
+      voiceRequest = AppService.RecognizeVoiceInput(run)
       const result = await voiceRequest
       if (voiceRun !== run) return
       if (result.status === 'ok') {

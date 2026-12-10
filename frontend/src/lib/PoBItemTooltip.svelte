@@ -14,10 +14,15 @@
   $effect(() => {
     let current = true
     thumbnail = ''
-    if (icon) PoBService.ItemThumbnail(icon).then(data => {
+    if (!icon) return
+    const request = PoBService.ItemThumbnail(icon)
+    request.then(data => {
       if (current) thumbnail = data
     }).catch(() => {})
-    return () => { current = false }
+    return () => {
+      current = false
+      request.cancel()
+    }
   })
 </script>
 

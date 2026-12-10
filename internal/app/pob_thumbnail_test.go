@@ -2,13 +2,17 @@ package app
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"image"
 	"image/png"
 	"io"
 	"net/http"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 type thumbnailTransport func(*http.Request) (*http.Response, error)
@@ -24,6 +28,97 @@ func thumbnailPNG(t *testing.T, width, height int) []byte {
 	return buf.Bytes()
 }
 
+func TestThumbnailSlowMissDoesNotBlockOtherIcons(t *testing.T) {
+	var cache itemThumbnailCache
+	image := thumbnailPNG(t, 1, 1)
+	started, release := make(chan struct{}), make(chan struct{})
+	defer close(release)
+	client := &http.Client{Transport: thumbnailTransport(func(req *http.Request) (*http.Response, error) {
+		if req.URL.Path == "/slow" {
+			close(started)
+			<-release
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(image))}, nil
+	})}
+	ctx := t.Context()
+	want := cache.get(ctx, client, "/cached")
+	if want == "" {
+		t.Fatal("could not seed cache")
+	}
+	go cache.get(ctx, client, "/slow")
+	<-started
+	for _, path := range []string{"/cached", "/another"} {
+		got := make(chan string, 1)
+		go func() { got <- cache.get(ctx, client, path) }()
+		select {
+		case data := <-got:
+			if data != want {
+				t.Fatalf("unexpected thumbnail for %s", path)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("slow fetch blocked %s", path)
+		}
+	}
+}
+
+// Signal when the second caller begins waiting on its own cancellation.
+type thumbnailWaiterContext struct {
+	context.Context
+	waiting chan struct{}
+	once    sync.Once
+}
+
+func (c *thumbnailWaiterContext) Done() <-chan struct{} {
+	c.once.Do(func() { close(c.waiting) })
+	return c.Context.Done()
+}
+
+func TestThumbnailSharedFetchSurvivesOneCancellation(t *testing.T) {
+	var cache itemThumbnailCache
+	var calls atomic.Int32
+	image := thumbnailPNG(t, 1, 1)
+	started, release := make(chan struct{}), make(chan struct{})
+	var finish sync.Once
+	defer finish.Do(func() { close(release) })
+	client := &http.Client{Transport: thumbnailTransport(func(req *http.Request) (*http.Response, error) {
+		if calls.Add(1) == 1 {
+			close(started)
+		}
+		select {
+		case <-release:
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(image))}, nil
+		case <-req.Context().Done():
+			return nil, req.Context().Err()
+		}
+	})}
+	first, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	firstResult := make(chan string, 1)
+	go func() { firstResult <- cache.get(first, client, "/same") }()
+	<-started
+	second := &thumbnailWaiterContext{Context: t.Context(), waiting: make(chan struct{})}
+	secondResult := make(chan string, 1)
+	go func() { secondResult <- cache.get(second, client, "https://web.poecdn.com/same") }()
+	select {
+	case <-second.waiting:
+	case <-time.After(time.Second):
+		t.Fatal("second caller could not join the outstanding fetch")
+	}
+	cancel()
+	select {
+	case data := <-firstResult:
+		if data != "" {
+			t.Fatal("cancelled caller received data")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("cancelled caller kept waiting")
+	}
+	finish.Do(func() { close(release) })
+	if got := <-secondResult; got == "" || calls.Load() != 1 {
+		t.Fatalf("shared fetch failed: empty=%t calls=%d", got == "", calls.Load())
+	}
+}
+
 func TestItemThumbnail(t *testing.T) {
 	client := *itemArtClient
 	data := thumbnailPNG(t, 128, 256)
@@ -31,7 +126,7 @@ func TestItemThumbnail(t *testing.T) {
 	client.Transport = thumbnailTransport(func(req *http.Request) (*http.Response, error) {
 		calls++
 		if req.URL.String() != "https://web.poecdn.com/image/item.png" {
-			t.Fatal(req.URL)
+			t.Error(req.URL)
 		}
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(data))}, nil
 	})
@@ -61,7 +156,7 @@ func TestThumbnailRejectsForeignHostAndRedirect(t *testing.T) {
 	client.Transport = thumbnailTransport(func(req *http.Request) (*http.Response, error) {
 		calls++
 		if req.URL.Host != "web.poecdn.com" {
-			t.Fatal(req.URL)
+			t.Error(req.URL)
 		}
 		return &http.Response{StatusCode: 302, Header: http.Header{"Location": {"https://example.com/item.png"}}, Body: http.NoBody}, nil
 	})

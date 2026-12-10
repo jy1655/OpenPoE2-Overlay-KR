@@ -61,6 +61,8 @@ local function itemDetail(item)
         name=item.title or (item.rarity == "MAGIC" and item.name) or "",
         baseType=item.baseName, rarity=item.rarity:lower(), itemLevel=item.itemLevel, mods={},
     }
+    -- Older PoB versions can compare stats but lack the tooltip variant API.
+    if type(item.GetModLineVariantCount) ~= "function" then return detail end
     for _, kind in ipairs({"enchant", "rune", "implicit", "explicit"}) do
         for _, mod in ipairs(item[kind .. "ModLines"]) do
             if not mod.disabled then

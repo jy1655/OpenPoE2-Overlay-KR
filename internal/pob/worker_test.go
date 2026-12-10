@@ -114,6 +114,41 @@ func TestEquippedRingDetails(t *testing.T) {
 	}
 }
 
+func TestComparisonWithoutModLineVariantCount(t *testing.T) {
+	dir := os.Getenv("OPENPOE2_POB_DIR")
+	if dir == "" {
+		t.Skip("set OPENPOE2_POB_DIR")
+	}
+	fixtures, err := filepath.Abs("testdata")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	h, err := newHost()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer h.close()
+	if _, err = loadBuild(h, filepath.Join(fixtures, "skills.xml")); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := h.invoke("dofile", filepath.Join(fixtures, "legacy-item.lua"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var r Result
+	if err = json.Unmarshal([]byte(raw), &r); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Slots) != 1 || r.Slots[0].After.Life-r.Slots[0].Before.Life != 50 {
+		t.Fatalf("expected +50 Life replacing the equipped ring: %+v", r.Slots)
+	}
+	equipped := r.Slots[0].Equipped
+	if equipped == nil || equipped.Name != "Left Band" || len(equipped.Mods) != 0 {
+		t.Fatalf("expected basic ring details: %+v", equipped)
+	}
+}
+
 func TestWorkerReloadAndRecovery(t *testing.T) {
 	dir := os.Getenv("OPENPOE2_POB_DIR")
 	if dir == "" {
