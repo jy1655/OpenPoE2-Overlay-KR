@@ -540,6 +540,13 @@ export function GetLootStatus(): $CancellablePromise<$models.LootStatusView> {
     return $Call.ByID(1980766419);
 }
 
+/**
+ * This configuration is only exposed to the settings window.
+ */
+export function GetMCPConfig(): $CancellablePromise<$models.MCPConfig> {
+    return $Call.ByID(257801991);
+}
+
 export function GetMarketSnapshot(): $CancellablePromise<overlay$0.Snapshot> {
     return $Call.ByID(202049859);
 }
@@ -1076,6 +1083,14 @@ export function RefreshTradeHistory(): $CancellablePromise<$models.TradeHistoryV
 }
 
 /**
+ * Only the rendered item's price rows, modifier labels and numeric comparison
+ * reach this boundary. Raw clipboard, trade listings and PoB build names stay out.
+ */
+export function RememberMCPCard(card: $models.MCPCard): $CancellablePromise<void> {
+    return $Call.ByID(3384830828, card);
+}
+
+/**
  * RememberSeller records a listing only after its result has been accepted for display.
  */
 export function RememberSeller(token: string): $CancellablePromise<void> {
@@ -1287,6 +1302,10 @@ export function SetLootBox(on: boolean): $CancellablePromise<void> {
  */
 export function SetLootSessionCost(id: number, valueEx: number): $CancellablePromise<$models.LootLogView> {
     return $Call.ByID(4129172534, id, valueEx);
+}
+
+export function SetMCPEnabled(enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(1302337866, enabled);
 }
 
 /**

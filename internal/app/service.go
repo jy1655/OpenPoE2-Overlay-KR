@@ -68,6 +68,7 @@ type Meta struct {
 // AppService is the API the panel calls. Its methods are exposed to the
 // frontend through generated bindings.
 type AppService struct {
+	mcpState    mcpState
 	economyMu   sync.Mutex
 	economyNext time.Time
 	uiThemes    *uitheme.Store
@@ -288,6 +289,7 @@ func (s *AppService) changed() {
 // ServiceStartup starts the engine once the application is running.
 func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
 	s.started.Do(func() {
+		s.startSavedMCP()
 		cleanAIQuestions(s.meta.DataDir)
 		s.eng.Start()
 		s.applyMainScale(s.GetOverlaySettings().MainScale)
@@ -341,6 +343,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 
 // ServiceShutdown stops background work.
 func (s *AppService) ServiceShutdown() error {
+	s.stopMCP()
 	s.CancelStashRecord()
 	s.pobClient.Close()
 	if s.updateCancel != nil {

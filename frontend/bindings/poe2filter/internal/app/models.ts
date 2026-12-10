@@ -736,6 +736,21 @@ export interface LootStatusView {
     "expLeft": number | null;
 }
 
+export interface MCPCard {
+    "item": string;
+    "base": string;
+    "prices": string[] | null;
+    "impact": string[] | null;
+    "comparison": string[] | null;
+}
+
+export interface MCPConfig {
+    "enabled": boolean;
+    "running": boolean;
+    "command": string;
+    "args": string[] | null;
+}
+
 /**
  * Meta is static information for the UI.
  */

@@ -61,6 +61,18 @@
   let quote = $state<CurrencyQuote | null>(null)
   // Set once the price list has answered for the current item.
   let quoteChecked = $state(false)
+  let cardSaved = Promise.resolve()
+  // Keep the last visible card even after the overlay closes. Only these
+  // displayed fields cross into the read-only MCP tool.
+  $effect(() => {
+    if (!item) return
+    const card = {
+      item: item.displayName || item.name, base: item.displayBase || item.baseType,
+      prices: [...(currencyCard?.aiSummary() ?? []), ...(tradeRows?.aiSummary() ?? [])],
+      impact: impact?.aiSummary() ?? [], comparison: pob?.aiSummary(false) ?? [],
+    }
+    cardSaved = cardSaved.then(() => AppService.RememberMCPCard(card)).catch(() => {})
+  })
   let catalog = $state<Catalog | null>(null)
   let choices = $state<ModChoice[]>([])
   let toggles = $state<ItemToggles>({ ...allOn })

@@ -298,11 +298,18 @@ func (m *Manager) Download(ctx context.Context) (State, error) {
 	if err := os.MkdirAll(filepath.Dir(finalPath), 0o755); err != nil {
 		return m.fail(fmt.Errorf("could not create update folder: %w", err))
 	}
+	if err := m.stage(ctx, finalPath, asset, signature); err != nil {
+		return m.fail(err)
+	}
+	return m.ready()
+}
+
+func (m *Manager) stage(ctx context.Context, finalPath string, asset githubAsset, signature string) error {
 	partPath := finalPath + ".part"
 	_ = os.Remove(partPath)
 	out, err := os.OpenFile(partPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o755)
 	if err != nil {
-		return m.fail(fmt.Errorf("could not create update file: %w", err))
+		return fmt.Errorf("could not create update file: %w", err)
 	}
 	keep := false
 	defer func() {
@@ -318,48 +325,48 @@ func (m *Manager) Download(ctx context.Context) (State, error) {
 		req.Header.Set("User-Agent", useragent.Value())
 	}
 	if err != nil {
-		return m.fail(err)
+		return err
 	}
 	resp, err := m.client.Do(req)
 	if err != nil {
-		return m.fail(fmt.Errorf("application update download failed: %w", err))
+		return fmt.Errorf("application update download failed: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return m.fail(fmt.Errorf("application update download returned HTTP %d", resp.StatusCode))
+		return fmt.Errorf("application update download returned HTTP %d", resp.StatusCode)
 	}
 
 	hash := sha256.New()
 	progress := &progressWriter{manager: m, total: asset.Size}
 	written, err := io.Copy(io.MultiWriter(out, hash, progress), io.LimitReader(resp.Body, maxAssetSize+1))
 	if err != nil {
-		return m.fail(fmt.Errorf("could not save application update: %w", err))
+		return fmt.Errorf("could not save application update: %w", err)
 	}
 	if written != asset.Size {
-		return m.fail(fmt.Errorf("application update size mismatch: got %d, want %d", written, asset.Size))
+		return fmt.Errorf("application update size mismatch: got %d, want %d", written, asset.Size)
 	}
 	expected, err := assetSHA256(asset)
 	if err != nil {
-		return m.fail(err)
+		return err
 	}
 	if actual := hex.EncodeToString(hash.Sum(nil)); actual != expected {
-		return m.fail(errors.New("application update SHA-256 verification failed"))
+		return errors.New("application update SHA-256 verification failed")
 	}
 	if err := out.Sync(); err != nil {
-		return m.fail(fmt.Errorf("could not flush application update: %w", err))
+		return fmt.Errorf("could not flush application update: %w", err)
 	}
 	if err := out.Close(); err != nil {
-		return m.fail(fmt.Errorf("could not close application update: %w", err))
+		return fmt.Errorf("could not close application update: %w", err)
 	}
 	_ = os.Remove(finalPath)
 	if err := os.WriteFile(finalPath+signatureSuffix, []byte(signature), 0o644); err != nil {
-		return m.fail(fmt.Errorf("could not save application update signature: %w", err))
+		return fmt.Errorf("could not save application update signature: %w", err)
 	}
 	if err := os.Rename(partPath, finalPath); err != nil {
-		return m.fail(fmt.Errorf("could not finalise application update: %w", err))
+		return fmt.Errorf("could not finalise application update: %w", err)
 	}
 	keep = true
-	return m.ready()
+	return nil
 }
 
 // LaunchInstaller starts the verified new executable in updater mode. The
@@ -376,9 +383,11 @@ func (m *Manager) LaunchInstaller() error {
 		return errors.New("the application folder is not writable")
 	}
 	m.mu.Unlock()
-	if !validDownloaded(staged, asset, version) {
+	verified := verifiedDownload(staged, asset, version)
+	if verified == nil {
 		return errors.New("the verified application update is missing or changed")
 	}
+	defer verified.Close()
 	cmd := exec.Command(staged, "-apply-update", target, "-wait-pid", strconv.Itoa(os.Getpid()), "-data", m.dataDir)
 	if err := cmd.Start(); err != nil {
 		return fmt.Errorf("could not start the application updater: %w", err)
@@ -539,34 +548,40 @@ func assetSHA256(asset githubAsset) (string, error) {
 // validDownloaded reports whether the staged file matches the release's size
 // and SHA-256 and carries a valid signature for version.
 func validDownloaded(path string, asset githubAsset, version string) bool {
-	if path == "" || asset.Name == "" || asset.Size <= 0 {
+	f := verifiedDownload(path, asset, version)
+	if f == nil {
 		return false
+	}
+	f.Close()
+	return true
+}
+
+// The caller owns the verified handle and holds it across process creation.
+func verifiedDownload(path string, asset githubAsset, version string) *os.File {
+	if path == "" || asset.Name == "" || asset.Size <= 0 {
+		return nil
 	}
 	sig, err := readSignatureFile(path + signatureSuffix)
 	if err != nil {
-		return false
-	}
-	if expected, err := assetSHA256(asset); err != nil || updatesign.Verify(string(sig), version, expected) != nil {
-		return false
-	}
-	info, err := os.Stat(path)
-	if err != nil || info.Size() != asset.Size {
-		return false
+		return nil
 	}
 	expected, err := assetSHA256(asset)
+	if err != nil || updatesign.Verify(sig, version, expected) != nil {
+		return nil
+	}
+	f, err := openStaged(path)
 	if err != nil {
-		return false
+		return nil
 	}
-	f, err := os.Open(path)
-	if err != nil {
-		return false
+	info, err := f.Stat()
+	if err == nil && info.Mode().IsRegular() && info.Size() == asset.Size {
+		hash := sha256.New()
+		if _, err := io.Copy(hash, f); err == nil && hex.EncodeToString(hash.Sum(nil)) == expected {
+			return f
+		}
 	}
-	defer f.Close()
-	hash := sha256.New()
-	if _, err := io.Copy(hash, f); err != nil {
-		return false
-	}
-	return hex.EncodeToString(hash.Sum(nil)) == expected
+	f.Close()
+	return nil
 }
 
 func canReplace(executable string) bool {

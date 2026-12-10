@@ -3,7 +3,9 @@ package main
 import (
 	"embed"
 	"flag"
+	"fmt"
 	"os"
+	"poe2filter/internal/localmcp"
 
 	"poe2filter/internal/app"
 	"poe2filter/internal/pob"
@@ -31,7 +33,15 @@ func main() {
 	applyUpdate := flag.String("apply-update", "", "replace this executable after it exits (internal)")
 	waitPID := flag.Int("wait-pid", 0, "wait for this process before applying an update (internal)")
 	cleanupUpdate := flag.String("cleanup-update", "", "remove staged updater after a successful start (internal)")
+	mcpMode := flag.Bool("mcp", false, "connect an MCP stdio client to the running overlay")
 	flag.Parse()
+	if *mcpMode {
+		if err := localmcp.Relay(*dataDir, os.Stdin, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, localmcp.ErrUnavailable)
+			os.Exit(1)
+		}
+		return
+	}
 	app.Run(app.Options{
 		Version: version, Frontend: frontend,
 		DataDir: *dataDir, OutPath: *outPath,
