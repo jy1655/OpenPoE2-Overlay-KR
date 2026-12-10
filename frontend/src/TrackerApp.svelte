@@ -17,6 +17,9 @@
   import Toggle from './lib/Toggle.svelte'
   import { BOX_ONLY, FIGURES, doubtText, duration, fieldLabel, fieldValue, liveTimes, signedShort, type FarmData } from './lib/farm'
   import { areaLang, areaName, noteMark, say } from './lib/campaign'
+  import CampaignProgress from './lib/CampaignProgress.svelte'
+  import NewDot from './lib/NewDot.svelte'
+  import { isNew, opened } from './lib/home.svelte'
   import SpeedrunTimes from './lib/SpeedrunTimes.svelte'
   import { fold } from './lib/wordMatch'
   import ConfirmDialog from './lib/ConfirmDialog.svelte'
@@ -29,7 +32,7 @@
   let guide = $state<Guide | null>(null)
   let campaign = $state<CampaignStatusView | null>(null)
   // The campaign tab shows the guide or the speedrun's times.
-  let campaignView = $state<'guide' | 'times'>('guide')
+  let campaignView = $state<'guide' | 'times' | 'progress'>('guide')
   // When the view arrived, for the quota countdown.
   let viewAt = $state(Date.now())
   let now = $state(Date.now())
@@ -418,7 +421,7 @@
     <button class:on={tab === 'sales'} onclick={() => (tab = 'sales')}>{t('tracker.tab.sales')}</button>
     <button class:on={tab === 'expedition'} onclick={() => (tab = 'expedition')}>{t('tracker.tab.expedition')}</button>
     <button class:on={tab === 'loot'} onclick={() => (tab = 'loot')}>{t('tracker.tab.loot')}</button>
-    <button class:on={tab === 'campaign'} onclick={() => (tab = 'campaign')}>{t('tracker.tab.campaign')}</button>
+    <button class:on={tab === 'campaign'} onclick={() => (tab = 'campaign')}>{t('tracker.tab.campaign')}{#if isNew('tracker.progress')}<NewDot />{/if}</button>
   </nav>
 
   <section class="body">
@@ -426,6 +429,7 @@
       <div class="act-picker sub-tabs">
         <button class:on={campaignView === 'guide'} onclick={() => (campaignView = 'guide')}>{t('speedrun.tabGuide')}</button>
         <button class:on={campaignView === 'times'} onclick={() => (campaignView = 'times')}>{t('speedrun.tabTimes')}</button>
+        <button class:on={campaignView === 'progress'} onclick={() => { campaignView = 'progress'; opened('tracker.progress') }}>{t('cp.tab')}{#if isNew('tracker.progress')}<NewDot />{/if}</button>
       </div>
       {#if settings && !settings.enabled}
         <div class="card warn">
@@ -435,6 +439,8 @@
       {/if}
       {#if campaignView === 'times'}
         <SpeedrunTimes overlayOn={!!settings?.enabled} />
+      {:else if campaignView === 'progress'}
+        <CampaignProgress {guide} actId={campaign?.actId ?? ''} areaId={campaign?.area?.id ?? ''} />
       {:else}
         <div class="card overlay-row">
           <p class="muted small">{t('campaign.intro')}</p>
