@@ -5,6 +5,7 @@
   import type { Config } from '../bindings/poe2filter/internal/filter/models'
   import type { State } from '../bindings/poe2filter/internal/engine/models'
   import ObservationData from './lib/ObservationData.svelte'
+  import Economy from './lib/Economy.svelte'
   import Toggle from './lib/Toggle.svelte'
   import HotkeyInput from './lib/HotkeyInput.svelte'
   import AccountLink from './lib/AccountLink.svelte'
@@ -87,6 +88,7 @@
     general: 'page.general',
   }
   let section = $state<Section>('rules')
+  let panelTab = $state<'filter' | 'economy'>('filter')
   const sectionLabel = $derived(sections.flatMap((s) => s.items).find((s) => s.id === section)?.label ?? '')
   // Index of the user group open in the Groups page.
   let groupSel = $state(0)
@@ -1268,6 +1270,15 @@
     </header>
 
     {#if cfg}
+      <div class="panel-tabs">
+        <Segmented small bind:value={panelTab} options={[
+          { value: 'filter', label: t('nav.filter') },
+          { value: 'economy', label: t('economy.title') },
+        ]} />
+      </div>
+      {#if panelTab === 'economy'}
+        <div class="scroll"><Economy league={cfg.league_name} unit={cfg.min_value_unit || 'exalted'} /></div>
+      {:else}
       <div class="scroll panel-content">
         <div class="panel-column">
         <!-- Status -->
@@ -1447,6 +1458,7 @@
         {/if}
       </div>
       </div>
+      {/if}
     {/if}
   </main>
 {:else}
@@ -2579,6 +2591,7 @@
     align-items: start;
     min-height: 0;
   }
+  .panel-tabs { padding: 6px 12px 0; }
   .panel-column {
     display: flex;
     flex-direction: column;

@@ -66,12 +66,14 @@ type Meta struct {
 // AppService is the API the panel calls. Its methods are exposed to the
 // frontend through generated bindings.
 type AppService struct {
-	uiThemes  *uitheme.Store
-	uiThemeMu sync.Mutex // serializes persisted changes and window broadcasts
-	eng       *engine.Engine
-	updater   *appupdate.Manager
-	app       *application.App
-	tray      *application.SystemTray
+	economyMu   sync.Mutex
+	economyNext time.Time
+	uiThemes    *uitheme.Store
+	uiThemeMu   sync.Mutex // serializes persisted changes and window broadcasts
+	eng         *engine.Engine
+	updater     *appupdate.Manager
+	app         *application.App
+	tray        *application.SystemTray
 	// panel is the tray window; file dialogs attach to it so the panel does not
 	// disappear behind them when it loses focus.
 	panel   application.Window
