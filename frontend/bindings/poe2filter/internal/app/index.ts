@@ -43,6 +43,8 @@ export type {
     LootMap,
     LootSessionView,
     LootStatusView,
+    MCPCard,
+    MCPConfig,
     Meta,
     PublicStashItem,
     PublishInfo,

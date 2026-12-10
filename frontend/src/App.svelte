@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import MCPSettings from './lib/MCPSettings.svelte'
   import { Events, Window } from '@wailsio/runtime'
   import { AppService, type Meta } from '../bindings/poe2filter/internal/app'
   import type { Config } from '../bindings/poe2filter/internal/filter/models'
@@ -2032,6 +2033,7 @@
                       </div>
                     </section>
                     {#if section === 'priceCheck'}
+                      <section class="card"><MCPSettings /></section>
                       <section class="card">
                         <Toggle bind:checked={() => overlaySettings?.observe_listings ?? true, (v) => { if (overlaySettings) overlaySettings.observe_listings = v }}
                           label={t('obs.enable')} hint={t('obs.hint')} onchange={queueOverlaySave} />

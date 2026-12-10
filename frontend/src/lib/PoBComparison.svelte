@@ -38,10 +38,11 @@
   let error = $state('')
   const stats = ['DPS', 'Life', 'EnergyShield', 'Mana', 'Spirit', 'Armour', 'Evasion', 'MovementSpeed', 'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist'] as const
   const format = $derived(new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }))
-  export function aiSummary(): string[] {
+  export function aiSummary(includeBuildName = true): string[] {
     if (!result) return []
     const skill = result.skills?.find(s => s.id === result?.selectedSkill)
-    const lines = [result.buildName, skill?.name || result.mainSkill]
+    const lines = includeBuildName ? [result.buildName] : []
+    lines.push(skill?.name || result.mainSkill)
     if (slot) {
       lines.push(slotLabel(slot.name))
       for (const key of stats) {
