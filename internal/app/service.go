@@ -226,7 +226,7 @@ func newAppService(meta Meta) *AppService {
 	svc.live = newLiveManager(svc.liveSearch)
 	svc.liveSearch.live = svc.live
 	svc.profiles = &PublicProfileService{eventOutput: svc, client: profileclient.New(meta.DataDir),
-		accountName: svc.session.AccountName, switchProfile: svc.SwitchProfile, applyLanguage: svc.applyLanguage, configChanged: svc.configChanged,
+		accountName: svc.publishingAccount, switchProfile: svc.SwitchProfile, applyLanguage: svc.applyLanguage, configChanged: svc.configChanged,
 	}
 	// Testing points the app at a local profile server instead of the real one.
 	if base := os.Getenv("MRW_PROFILE_SERVER"); base != "" {

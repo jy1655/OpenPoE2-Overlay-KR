@@ -106,3 +106,36 @@ func TestExtensionOriginAcceptsOnlyOurExtensions(t *testing.T) {
 		}
 	}
 }
+
+func TestBrowserRelinkResetsOnlyChangedActiveLiveSession(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		ed           edition.Edition
+		previous     string
+		wantSearches int
+	}{
+		{"changed International session", edition.International(), "previous-test-session", 0},
+		{"same International session", edition.International(), fakeSession, 1},
+		{"inactive International session", edition.Kakao(), "previous-test-session", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := newLinkTestService(t)
+			s.overlayClient = trade.NewInteractiveClient(tc.ed, "Standard", 1)
+			s.overlayClient.SetSession(tc.previous)
+			s.overlayClient.SetKakaoSession("test-kakao")
+			s.live = trade.NewLiveManager(trade.LiveOptions{Client: s.overlayClient})
+			t.Cleanup(s.live.StopAll)
+			// An empty query creates local state and never makes an HTTP request.
+			if err := s.live.Start("saved", "Tablet", trade.EvaluateRequest{}); err != nil {
+				t.Fatal(err)
+			}
+			s.live.Stop("saved")
+			if status := postLink(s, "/link", chromeOrigin, `{"code":"code-0123456789abcdef","session":"`+fakeSession+`"}`); status != http.StatusNoContent {
+				t.Fatalf("link status = %d", status)
+			}
+			if got := len(s.live.States()); got != tc.wantSearches {
+				t.Fatalf("live searches after relink = %d, want %d", got, tc.wantSearches)
+			}
+		})
+	}
+}

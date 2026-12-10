@@ -53,17 +53,21 @@ func (c *Client) SetLeague(league string) {
 }
 
 // SetSession sets, or with "" clears, the pathofexile.com session.
-func (c *Client) SetSession(value string) {
-	c.setSession(edition.International(), value)
+func (c *Client) SetSession(value string) bool {
+	return c.setSession(edition.International(), value)
 }
-func (c *Client) SetKakaoSession(value string) { c.setSession(edition.Kakao(), value) }
-func (c *Client) setSession(ed edition.Edition, value string) {
+func (c *Client) SetKakaoSession(value string) bool { return c.setSession(edition.Kakao(), value) }
+func (c *Client) setSession(ed edition.Edition, value string) bool {
 	c.sessionMu.Lock()
 	defer c.sessionMu.Unlock()
+	if c.sessions[ed.SessionKey()] == value {
+		return false
+	}
 	if c.sessions == nil {
 		c.sessions = make(map[string]string)
 	}
 	c.sessions[ed.SessionKey()] = value
+	return true
 }
 func (c *Client) Edition() edition.Edition {
 	if c.editions == nil {

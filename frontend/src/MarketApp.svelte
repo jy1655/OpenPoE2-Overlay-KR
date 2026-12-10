@@ -377,7 +377,10 @@
     }
   }
 
+  let liveSession = $state(0)
+
   onMount(() => {
+    const offLiveReset = Events.On('live-reset', () => { liveSession++ })
     Promise.all([AppService.GetTradeCatalog(), AppService.GetMarketSnapshot(), AppService.GetOverlayDraft(), AppService.GetSavedOverlaySearches()]).then(([c, snap, draft, saved]) => {
       catalog = c
       if (saved) library = saved
@@ -392,7 +395,7 @@
     const offLang = followAppLanguage()
     const openTrade = (event: Event) => AppService.OpenTradePage((event as CustomEvent<string>).detail)
     window.addEventListener('open-trade', openTrade)
-    return () => { offQuery(); offLang(); window.removeEventListener('open-trade', openTrade) }
+    return () => { offQuery(); offLang(); offLiveReset(); window.removeEventListener('open-trade', openTrade) }
   })
 
   function openFromOverlay(snap: Snapshot, draft?: EvaluateRequest) {
@@ -979,7 +982,9 @@
     {#if mode === 'live'}
       <section class="live-pane">
         {@render modeTabs()}
-        <LiveSearch {library} />
+        {#key liveSession}
+          <LiveSearch {library} />
+        {/key}
       </section>
     {:else}
     <section class="search-pane">

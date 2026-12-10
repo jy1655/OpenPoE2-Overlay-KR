@@ -339,3 +339,32 @@ func TestKakaoLiveEndpoint(t *testing.T) {
 		t.Fatal("Kakao live endpoint or session mismatch")
 	}
 }
+func TestLiveSearchSessionChangeDropsPriorResults(t *testing.T) {
+	h := newLiveHarness(t, true)
+	observe := func() {
+		t.Helper()
+		if err := h.manager.Start("saved", "Tablet", EvaluateRequest{BaseType: "Irradiated Tablet"}); err != nil {
+			t.Fatal(err)
+		}
+		h.socket(t).frames <- []byte(`{"new":["00aa11bb22cc33dd"]}`)
+		select {
+		case <-h.found:
+		case <-time.After(3 * time.Second):
+			t.Fatal("listing was suppressed as already seen")
+		}
+		if h.state("saved").Found != 1 || len(h.manager.Results("saved")) != 1 {
+			t.Fatal("expected one listing in this session")
+		}
+	}
+	observe()
+	h.manager.Stop("saved")
+	if len(h.manager.Results("saved")) != 1 || h.state("saved").Found != 1 {
+		t.Fatal("ordinary stop dropped the saved results")
+	}
+	h.manager.opts.Client.SetSession("next-test-session")
+	h.manager.StopAll()
+	if len(h.manager.States()) != 0 || len(h.manager.Results("saved")) != 0 {
+		t.Fatal("session reset retained previous live search data")
+	}
+	observe()
+}

@@ -155,20 +155,20 @@ func (m *LiveManager) Stop(id string) {
 	m.changed()
 }
 
-// StopAll closes every live search (the app quits, or the session is gone).
+// StopAll ends the session and discards its listings, counters and seen IDs.
 func (m *LiveManager) StopAll() {
 	if m == nil {
 		return
 	}
 	m.mu.Lock()
-	ids := make([]string, 0, len(m.runs))
-	for id := range m.runs {
-		ids = append(ids, id)
+	for _, run := range m.runs {
+		if run.cancel != nil {
+			run.cancel()
+		}
 	}
+	clear(m.runs)
 	m.mu.Unlock()
-	for _, id := range ids {
-		m.Stop(id)
-	}
+	m.changed()
 }
 
 // Forget stops a live search and drops its results (its saved search was
