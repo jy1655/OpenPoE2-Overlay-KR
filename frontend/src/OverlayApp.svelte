@@ -12,6 +12,7 @@
   import QuotaBadge from './lib/QuotaBadge.svelte'
   import PoBComparison from './lib/PoBComparison.svelte'
   import OverlayItemCard from './lib/OverlayItemCard.svelte'
+  import ModImpact from './lib/ModImpact.svelte'
   import TradeResults from './lib/TradeResults.svelte'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
@@ -147,9 +148,12 @@
     return () => observer.disconnect()
   })
 
+  let revision = $state(0)
+
   function accept(snap: Snapshot) {
+    markDirty()
+    clearTimeout(evaluateTimer)
     error = snap.error ?? ''
-    result = null
     quote = null
     quoteChecked = false
     mode = snap.mode ?? ''
@@ -262,19 +266,31 @@
     evaluateTimer = setTimeout(() => evaluate(false), delay)
   }
 
+  function cardQuery(selected = choices) {
+    return buildRequest(item!, selected, status, selectedFilters(), [], toggles)
+  }
+
+  const enabledChoices = $derived(choices.filter(choice => choice.selected && choice.mod.statId))
+  function impactQueries() {
+    return [cardQuery(), ...enabledChoices.map(omit => cardQuery(choices.filter(choice => choice !== omit)))]
+  }
+
   async function evaluate(refresh: boolean) {
     if (!item || loading) return
+    const version = revision
     loading = true
     error = ''
     try {
-      const request = buildRequest(item, choices, status, selectedFilters(), [], toggles)
+      const request = cardQuery()
       searched = searchedStats(request)
-      result = await AppService.EvaluateOverlay(request, refresh)
+      const value = await AppService.EvaluateOverlay(request, refresh)
+      if (version === revision) result = value
     } catch (e) {
+      if (version !== revision) return
       error = cleanError(e)
       result = null
     } finally {
-      loading = false
+      if (version === revision) loading = false
     }
   }
 
@@ -310,6 +326,8 @@
   }
 
   function markDirty() {
+    revision++
+    loading = false
     result = null
     error = ''
   }
@@ -463,6 +481,12 @@
         </select>
       </div>
       <button class="search-button" disabled={loading} onclick={() => evaluate(true)}>{loading ? t('ov.searching') : t('ov.search')}</button>
+      {#if !quote && choices.some(choice => choice.mod.statId)}
+        {#key revision}
+          <ModImpact labels={enabledChoices.map(({ mod }) => mod.display || mod.text)} makeQueries={impactQueries}
+            rare={item.rarity === 'rare'} evaluated={!!result} searching={loading} />
+        {/key}
+      {/if}
       <TradeResults {result} {loading} {error} {searched} />
       {/if}
       {/if}
