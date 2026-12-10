@@ -2113,6 +2113,7 @@
                             </select>
                           </label>
                         {:else if row.id === 'ai'}
+                          <Toggle bind:checked={overlaySettings.ai_voice_input} label={t('ai.voiceInput')} hint={t('ai.voiceHint')} onchange={queueOverlaySave} />
                           <label class="field"><span>{t('ai.delivery')}</span>
                             <select bind:value={overlaySettings.ai_delivery} onchange={queueOverlaySave}>
                               <option value="clipboard">{t('ai.copy')}</option>

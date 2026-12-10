@@ -29,10 +29,56 @@
   let pob: PoBComparison | undefined = $state()
   let impact: ModImpact | undefined = $state()
 
+  let voiceEnabled = $state(false)
+  let voiceStage = $state<'' | 'starting' | 'listening' | 'finishing'>('')
+  let voiceRun = ''
+  let voiceRequest: ReturnType<typeof Call.ByName> | undefined
+
+  function cancelVoice() {
+    voiceRun = ''
+    voiceStage = ''
+    voiceRequest?.cancel()
+    voiceRequest = undefined
+  }
+
+  async function toggleVoice() {
+    if (!voiceEnabled || busy) return
+    if (voiceStage === 'listening') {
+      voiceStage = 'finishing'
+      try { await Call.ByName('poe2filter/internal/app.AppService.FinishVoiceInput', voiceRun) }
+      catch { cancelVoice(); feedback = 'ai.voiceUnavailable' }
+      return
+    }
+    if (voiceStage) return
+    const run = crypto.randomUUID()
+    voiceRun = run
+    voiceStage = 'starting'
+    feedback = ''
+    try {
+      voiceRequest = Call.ByName('poe2filter/internal/app.AppService.RecognizeVoiceInput', run)
+      const result = await voiceRequest
+      if (voiceRun !== run) return
+      if (result.status === 'ok') {
+        const separator = question && !/\s$/.test(question) ? ' ' : ''
+        question = (question + separator + result.text).slice(0, 360)
+      } else if (result.status !== 'cancelled') {
+        feedback = result.status === 'language' ? 'ai.voiceLanguage' :
+          result.status === 'empty' ? 'ai.voiceEmpty' : 'ai.voiceUnavailable'
+      }
+    } catch { if (run === voiceRun) feedback = 'ai.voiceUnavailable' }
+    finally {
+      if (run === voiceRun) {
+        voiceRun = ''
+        voiceStage = ''
+        voiceRequest = undefined
+      }
+    }
+  }
+
   function focusQuestion(input: HTMLInputElement) { input.focus() }
   function openQuestion() { asking = true; feedback = '' }
   async function sendQuestion(copyOnly = false) {
-    if (busy) return
+    if (busy || voiceStage) return
     busy = true
     try {
       const price = [...(currencyCard?.aiSummary() ?? []), ...(tradeRows?.aiSummary() ?? [])]
@@ -205,6 +251,7 @@
   let revision = $state(0)
 
   function accept(snap: Snapshot) {
+    cancelVoice()
     asking = snap.mode === 'ai'
     question = ''
     feedback = ''
@@ -290,11 +337,26 @@
     AppService.GetOverlaySnapshot().then(snap => { if (!receivedItem) accept(snap) }).catch(e => { error = cleanError(e) })
     const offAI = Events.On('ai-question', openQuestion)
     const offLang = followAppLanguage()
-    AppService.GetOverlaySettings().then((s) => { if (s?.hotkey) hotkey = s.hotkey }).catch(() => {})
+    const offReady = Events.On('ai-voice-ready', ({ data }) => {
+      if (data === voiceRun && voiceStage === 'starting') voiceStage = 'listening'
+    })
+    let receivedVoiceSetting = false
+    const offVoice = Events.On('ai-voice-enabled', ({ data }) => {
+      receivedVoiceSetting = true
+      voiceEnabled = data === true
+      if (!voiceEnabled) cancelVoice()
+    })
+    AppService.GetOverlaySettings().then((s) => {
+      if (s?.hotkey) hotkey = s.hotkey
+      if (!receivedVoiceSetting) voiceEnabled = !!s?.ai_voice_input
+    }).catch(() => {})
     const openTrade = (event: Event) => AppService.OpenTradePage((event as CustomEvent<string>).detail)
     window.addEventListener('open-trade', openTrade)
     return () => {
       off()
+      cancelVoice()
+      offReady()
+      offVoice()
       offAI()
       offLang()
       window.removeEventListener('open-trade', openTrade)
@@ -470,7 +532,14 @@
   {#if asking}
     <form onsubmit={e => { e.preventDefault(); void sendQuestion() }}>
       <input use:focusQuestion aria-label={t('ai.ask')} placeholder={t('ai.placeholder')} maxlength="360" bind:value={question} />
-      <button disabled={busy}>{t('ai.send')}</button>
+      {#if voiceEnabled}
+        <button type="button" disabled={busy || voiceStage === 'starting' || voiceStage === 'finishing'}
+          aria-pressed={voiceStage === 'listening'} onclick={toggleVoice}>
+          {t(voiceStage === 'starting' ? 'ai.voiceStarting' : voiceStage === 'finishing' ? 'ai.voiceFinishing' :
+             voiceStage === 'listening' ? 'ai.voiceStop' : 'ai.voiceStart')}
+        </button>
+      {/if}
+      <button disabled={busy || !!voiceStage}>{t('ai.send')}</button>
       {#if feedback}<span role="status">{t(feedback)}</span>{/if}
       {#if feedback === 'ai.failed'}<button type="button" disabled={busy} onclick={() => sendQuestion(true)}>{t('ai.copy')}</button>{/if}
     </form>
