@@ -37,6 +37,7 @@ func (s *AppService) initFeatures() {
 		boxPlacement: s, eventOutput: s, priceData: s,
 		hidePanel: s.HidePanel, syncGrip: s.syncGrip, typeTradeWhisperLine: s.typeTradeWhisperLine,
 	}, &s.settings, s.overlayClient, &s.whispers, &s.stashFeature.highlight)
+	s.links = QuickLinkService{settings: &s.settings, edition: s.overlayClient.Edition, showSettings: s.ShowSettings, openPage: s.openPage, refresh: s.refreshQuickLinks}
 	s.feedback = FeedbackService{
 		meta: s.meta, settings: &s.settings, gameLanguage: s.gameLanguage,
 		editionName: func() string { return s.overlayClient.Edition().DisplayName() },

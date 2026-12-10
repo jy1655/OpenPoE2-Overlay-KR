@@ -41,16 +41,18 @@ func TestDBAllowlist(t *testing.T) {
 }
 
 func TestQuickLinkSettingsAndResolution(t *testing.T) {
-	s := &AppService{settings: settingsStore{path: filepath.Join(t.TempDir(), "overlay.json"), value: overlay.DefaultSettings()}, overlayClient: trade.NewInteractiveClient(edition.International(), "Standard", 1)}
+	settings := &settingsStore{path: filepath.Join(t.TempDir(), "overlay.json"), value: overlay.DefaultSettings()}
+	client := trade.NewInteractiveClient(edition.International(), "Standard", 1)
+	s := &QuickLinkService{settings: settings, edition: func() edition.Edition { return client.Edition() }}
 	links := []overlay.QuickLink{{ID: "custom-two", Label: "둘", URL: "https://example.com/b"}, {ID: "custom-one", Label: "하나", URL: "https://example.com/a"}}
 	if err := s.SaveCustomLinks(links); err != nil {
 		t.Fatal(err)
 	}
-	s.settings.value = overlay.LoadSettings(s.settings.path)
+	settings.value = overlay.LoadSettings(settings.path)
 	for _, ed := range []edition.Edition{edition.International(), edition.Kakao()} {
-		s.overlayClient = trade.NewInteractiveClient(ed, "Standard", 1)
+		client = trade.NewInteractiveClient(ed, "Standard", 1)
 		got := s.QuickLinks()
-		if got[0].URL != "https://"+s.overlayClient.Host()+"/trade2" || got[len(got)-2] != links[0] || got[len(got)-1] != links[1] {
+		if got[0].URL != "https://"+client.Host()+"/trade2" || got[len(got)-2] != links[0] || got[len(got)-1] != links[1] {
 			t.Fatal(got)
 		}
 	}

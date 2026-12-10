@@ -169,6 +169,7 @@ type AppService struct {
 	// itemInfo holds the item info card's tables and the item alert rules
 	// (iteminfo_service.go); sheets the cheat sheets over the game
 	// (cheatsheet_service.go).
+	links    QuickLinkService
 	feedback FeedbackService
 	itemInfo ItemInfoService
 	sheets   CheatSheetService
@@ -844,7 +845,7 @@ func (s *AppService) Quit() { s.app.Quit() }
 // Resolve edition before sales history reads its store, and set window scale before positioning Boxes.
 func (s *AppService) subscribeSettings() {
 	s.subscribeEdition(&s.settings)
-	s.subscribeQuickLinks(&s.settings)
+	s.links.subscribeQuickLinks(&s.settings)
 	s.pob.subscribePob(&s.settings)
 	s.subscribeWindows(&s.settings)
 	s.subscribeChat(&s.settings)

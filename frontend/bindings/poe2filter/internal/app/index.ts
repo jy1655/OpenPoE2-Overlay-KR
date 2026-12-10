@@ -13,6 +13,7 @@ import * as LiveSearchService from "./livesearchservice.js";
 import * as LootService from "./lootservice.js";
 import * as PoBService from "./pobservice.js";
 import * as PublicProfileService from "./publicprofileservice.js";
+import * as QuickLinkService from "./quicklinkservice.js";
 import * as SpeedrunService from "./speedrunservice.js";
 import * as StashService from "./stashservice.js";
 import * as TradeService from "./tradeservice.js";
@@ -30,6 +31,7 @@ export {
     LootService,
     PoBService,
     PublicProfileService,
+    QuickLinkService,
     SpeedrunService,
     StashService,
     TradeService,

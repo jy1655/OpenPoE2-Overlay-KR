@@ -161,6 +161,7 @@ func Run(opt Options) {
 			application.NewService(svc.sales),
 			application.NewService(svc.stashFeature),
 			application.NewService(svc.economy),
+			application.NewService(&svc.links),
 			application.NewService(&svc.feedback),
 			application.NewService(&svc.itemInfo),
 			application.NewService(svc.profiles),
@@ -313,8 +314,8 @@ func Run(opt Options) {
 		m.Add(i18n.T("tray.settings")).OnClick(func(*application.Context) { svc.ShowSettings("") })
 		m.Add(i18n.T("tray.tracker")).OnClick(func(*application.Context) { svc.sales.ShowTracker() })
 		links := m.AddSubmenu(i18n.T("links.title"))
-		for _, link := range svc.QuickLinks() {
-			links.Add(link.Label).OnClick(func(*application.Context) { _ = svc.OpenQuickLink(link.ID) })
+		for _, link := range svc.links.QuickLinks() {
+			links.Add(link.Label).OnClick(func(*application.Context) { _ = svc.links.OpenQuickLink(link.ID) })
 		}
 		m.Add(i18n.T("tray.update")).OnClick(func(*application.Context) { _ = svc.UpdateNow() })
 		if !platform.StoreBuild {
