@@ -201,3 +201,26 @@ func TestInventoryScanDefaults(t *testing.T) {
 		t.Fatal("scan shortcut equal to the market's was accepted")
 	}
 }
+
+func TestPricePreferences(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "overlay.json")
+	if err := os.WriteFile(path, []byte(`{"market_hotkey":"Alt+G","ui_scale":175}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	s := LoadSettings(path)
+	if s.MainScale != 100 || s.UIScale != 175 || s.CloseMode != CloseOnClick || s.GuideHotkey != "" || s.SellerHotkey != "Ctrl+End" {
+		t.Fatalf("legacy settings: %+v", s)
+	}
+	for _, tc := range []struct {
+		mode, want                           string
+		main, overlay, wantMain, wantOverlay int
+	}{
+		{"invalid", CloseOnClick, 201, 49, 200, 50}, {CloseOnMovement, CloseOnMovement, 1, 176, 50, 175}, {CloseManually, CloseManually, 0, 100, 100, 100},
+	} {
+		s.CloseMode, s.MainScale, s.UIScale = tc.mode, tc.main, tc.overlay
+		s.Normalize()
+		if s.CloseMode != tc.want || s.MainScale != tc.wantMain || s.UIScale != tc.wantOverlay {
+			t.Errorf("%+v: got %s, %d, %d", tc, s.CloseMode, s.MainScale, s.UIScale)
+		}
+	}
+}

@@ -256,6 +256,10 @@ export interface SelectOption {
  * Settings are stored in overlay.json next to config.json.
  */
 export interface Settings {
+    "close_mode": string;
+    "guide_hotkey": string;
+    "seller_hotkey": string;
+    "main_scale": number;
     "db_hotkey": string;
     "links_hotkey": string;
     "custom_links": QuickLink[] | null;

@@ -186,12 +186,17 @@ func Run(opt Options) {
 		AlwaysOnTop:      true,
 		Hidden:           true,
 		DisableResize:    true,
-		HideOnEscape:     true,
-		HideOnFocusLost:  !opt.Show, // -show (testing) keeps it up for screenshots
 		BackgroundColour: svc.uiThemeBackground(),
 		Windows:          application.WindowsWindow{HiddenOnTaskbar: true},
+		HideOnEscape:     true,
 		URL:              "/?view=overlay",
 	})
+	overlayWindow.OnWindowEvent(events.Common.WindowLostFocus, func(*application.WindowEvent) {
+		if !opt.Show && shouldClosePrice(svc.priceCloseMode(), priceBlur) && !overlayWindow.IsFocused() {
+			svc.HideOverlay()
+		}
+	})
+	overlayWindow.OnWindowEvent(events.Common.WindowHide, func(*application.WindowEvent) { svc.syncPriceInput() })
 	overlayWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		overlayWindow.Hide()
 		e.Cancel()
@@ -481,6 +486,16 @@ func Run(opt Options) {
 			return nil
 		}
 		list := [][2]any{{s.Hotkey, svc.captureOverlay}, {s.MarketHotkey, svc.toggleMarketFromHotkey}, {s.CraftHotkey, svc.toggleCraftFromHotkey}}
+		if s.GuideHotkey != "" {
+			list = append(list, [2]any{s.GuideHotkey, func() {
+				if err := svc.updateCampaignBox(nil); err != nil {
+					log.Printf("toggle guide: %v", err)
+				}
+			}})
+		}
+		if s.SellerHotkey != "" {
+			list = append(list, [2]any{s.SellerHotkey, svc.travelToRecentSeller})
+		}
 		if s.DBHotkey != "" {
 			list = append(list, [2]any{s.DBHotkey, func() { svc.captureItem("db") }})
 		}
@@ -528,9 +543,9 @@ func Run(opt Options) {
 		var done []string
 		for _, sc := range list {
 			key := sc[0].(string)
-			if err := app.GlobalShortcut.Register(key, sc[1].(func())); err != nil {
+			if err := svc.registerShortcut(key, sc[1].(func())); err != nil {
 				for _, k := range done {
-					_ = app.GlobalShortcut.Unregister(k)
+					svc.unregisterShortcut(k)
 				}
 				return fmt.Errorf("%s: %w", key, err)
 			}
@@ -543,9 +558,7 @@ func Run(opt Options) {
 			return err
 		}
 		for _, sc := range shortcuts(old) {
-			if key := sc[0].(string); app.GlobalShortcut.IsRegistered(key) {
-				_ = app.GlobalShortcut.Unregister(key)
-			}
+			svc.unregisterShortcut(sc[0].(string))
 		}
 		svc.overlayHotkey = ""
 		if err := register(shortcuts(next)); err != nil {
@@ -559,15 +572,19 @@ func Run(opt Options) {
 		}
 		return nil
 	}
-	if initial := svc.GetOverlaySettings(); initial.Enabled {
-		if err := svc.rebindOverlay(overlay.Settings{}, initial); err != nil {
-			// A taken market shortcut must not cost the price check.
-			log.Printf("overlay shortcuts: %v", err)
-			if app.GlobalShortcut.Register(initial.Hotkey, svc.captureOverlay) == nil {
-				svc.overlayHotkey = initial.Hotkey
+	panel.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
+		svc.overlayMu.Lock()
+		defer svc.overlayMu.Unlock()
+		if initial := svc.overlaySettings; initial.Enabled && !svc.hotkeyCapture && svc.overlayHotkey == "" {
+			if err := svc.rebindOverlay(overlay.Settings{}, initial); err != nil {
+				// A taken market shortcut must not cost the price check.
+				log.Printf("overlay shortcuts: %v", err)
+				if svc.registerShortcut(initial.Hotkey, svc.captureOverlay) == nil {
+					svc.overlayHotkey = initial.Hotkey
+				}
 			}
 		}
-	}
+	})
 	svc.eng = engine.New(engine.Options{
 		Kakao:    func() bool { return svc.overlayClient.Host() == trade.KakaoHost },
 		Dir:      opt.DataDir,

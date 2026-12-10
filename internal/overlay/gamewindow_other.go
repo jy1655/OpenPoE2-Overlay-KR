@@ -21,3 +21,8 @@ func KeepSeeThrough(uintptr) bool                { return false }
 func Popup(uintptr)                              {}
 
 func GameEdition(uintptr) (string, bool) { return "", false }
+
+func SetPassivePrice(uintptr, bool)     {}
+func WatchMovement(uintptr, bool) error { return nil }
+
+func ShowPriceInactive(uintptr) {}

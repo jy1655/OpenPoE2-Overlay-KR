@@ -66,10 +66,29 @@ func campaignKnown(id string) bool {
 
 // SetCampaignBox shows or hides the campaign box over the game.
 func (s *AppService) SetCampaignBox(on bool) error {
-	next := s.GetOverlaySettings()
-	next.CampaignBox = on
-	_, err := s.SaveOverlaySettings(next)
-	return err
+	return s.updateCampaignBox(&on)
+}
+
+// A nil value toggles the current setting under the same lock as its write.
+func (s *AppService) updateCampaignBox(on *bool) error {
+	s.overlayMu.Lock()
+	next := s.overlaySettings
+	next.CampaignBox = !next.CampaignBox
+	if on != nil {
+		next.CampaignBox = *on
+	}
+	if err := overlay.SaveSettings(s.overlaySettingsPath, next); err != nil {
+		s.overlayMu.Unlock()
+		return err
+	}
+	s.overlaySettings = next
+	s.overlayMu.Unlock()
+	s.placeCampaign()
+	s.campaignChanged()
+	if s.app != nil {
+		s.app.Event.Emit("campaign-box-enabled", next.CampaignBox)
+	}
+	return nil
 }
 
 func (s *AppService) campaignBoxOn() bool {

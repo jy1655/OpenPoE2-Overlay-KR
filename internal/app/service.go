@@ -125,6 +125,7 @@ type AppService struct {
 	pageZoom       map[string]float64
 	overlayDraft   trade.EvaluateRequest
 	linksWindow    application.Window
+	recentSeller   string // session-only instant-buyout token, protected by overlayMu
 	overlayWindow  application.Window
 	marketWindow   application.Window
 	craftWindow    application.Window
@@ -281,6 +282,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 	s.started.Do(func() {
 		cleanAIQuestions(s.meta.DataDir)
 		s.eng.Start()
+		s.applyMainScale(s.GetOverlaySettings().MainScale)
 		s.applyOverlayScale()
 		go s.pump()
 		go func() {

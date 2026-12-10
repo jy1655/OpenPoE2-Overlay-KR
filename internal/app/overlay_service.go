@@ -48,6 +48,7 @@ func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Setting
 	old := s.overlaySettings
 	// Custom links have their own editor. Other windows may hold older settings.
 	next.CustomLinks = old.CustomLinks
+	next.CampaignBox = old.CampaignBox // edited by SetCampaignBox and the guide shortcut
 	if err := next.DistinctHotkeys(); (next.Enabled || next.ChatEnabled) && err != nil {
 		s.overlayMu.Unlock()
 		return old, err
@@ -74,7 +75,13 @@ func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Setting
 	if old.PoBBuild != next.PoBBuild || old.PoBFolder != next.PoBFolder {
 		s.pobClient.Close()
 	}
+	if old.MainScale != next.MainScale {
+		s.applyMainScale(next.MainScale)
+	}
 	s.applyOverlayScale()
+	if old.CloseMode != next.CloseMode {
+		s.syncPriceInput()
+	}
 	s.syncChatShortcuts()
 	s.applyTradeHistory(old, next)
 	s.loadInvScanIcons()
@@ -84,7 +91,7 @@ func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Setting
 	if old.Enabled != next.Enabled || old.InventoryScan != next.InventoryScan || old.LootBoxHidden != next.LootBoxHidden || !slices.Equal(old.LootBoxFields, next.LootBoxFields) {
 		s.lootChanged()
 	}
-	if old.Enabled != next.Enabled || old.CampaignBox != next.CampaignBox {
+	if old.Enabled != next.Enabled {
 		s.placeCampaign()
 		s.campaignChanged()
 	}
@@ -370,6 +377,33 @@ func tagListingStats(listings []trade.EvaluatedListing, catalog overlay.Catalog)
 	}
 }
 
+// RememberSeller records a listing only after its result has been accepted for display.
+func (s *AppService) RememberSeller(token string) {
+	if token == "" {
+		return
+	}
+	s.overlayMu.Lock()
+	s.recentSeller = token
+	s.overlayMu.Unlock()
+}
+
+func (s *AppService) travelToRecentSeller() {
+	s.overlayMu.RLock()
+	token := s.recentSeller
+	s.overlayMu.RUnlock()
+	message := i18n.T("hk.noSeller")
+	if token != "" {
+		err := s.TravelToHideout(token)
+		if err == nil {
+			return
+		}
+		message = err.Error()
+	}
+	if s.notify != nil {
+		s.notify("recent-seller", "OpenPoE2", message)
+	}
+}
+
 // TravelToHideout takes the player to the seller's hideout for an instant
 // buyout listing (needs the pathofexile.com session and the game running on
 // the same account).
@@ -511,7 +545,58 @@ func (s *AppService) OpenTradePage(rawURL string) error {
 	return s.app.Browser.OpenURL(trade.SiteURL(rawURL, s.overlayClient.Host() == trade.KakaoHost))
 }
 
-func (s *AppService) captureOverlay() { s.captureItem("") }
+type priceEvent int
+
+const (
+	priceBlur priceEvent = iota
+	priceMovement
+	priceShortcut
+)
+
+func shouldClosePrice(mode string, event priceEvent) bool {
+	switch event {
+	case priceBlur:
+		return mode == overlay.CloseOnClick
+	case priceMovement:
+		return mode == overlay.CloseOnMovement
+	case priceShortcut:
+		return mode == overlay.CloseManually
+	}
+	return false
+}
+
+func (s *AppService) priceCloseMode() string {
+	s.overlayMu.RLock()
+	defer s.overlayMu.RUnlock()
+	if s.overlaySnapshot.Mode != "" {
+		return overlay.CloseOnClick
+	}
+	return s.overlaySettings.CloseMode
+}
+
+func (s *AppService) syncPriceInput() {
+	if s.overlayWindow == nil {
+		return
+	}
+	mode := s.priceCloseMode()
+	application.InvokeSync(func() {
+		w := s.overlayWindow
+		visible := w.IsVisible()
+		hwnd := uintptr(w.NativeWindow())
+		overlay.SetPassivePrice(hwnd, visible && mode != overlay.CloseOnClick)
+		if err := overlay.WatchMovement(hwnd, visible && shouldClosePrice(mode, priceMovement)); err != nil {
+			log.Printf("movement shortcut: %v", err)
+		}
+	})
+}
+
+func (s *AppService) captureOverlay() {
+	if s.overlayWindow != nil && s.overlayWindow.IsVisible() && shouldClosePrice(s.priceCloseMode(), priceShortcut) {
+		s.HideOverlay()
+		return
+	}
+	s.captureItem("")
+}
 
 // captureHide reads the item like the price check, for the hide window.
 func (s *AppService) captureHide() { s.captureItem("hide") }
@@ -659,11 +744,21 @@ func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
 	s.overlayMu.Lock()
 	s.overlayHeight = height
 	s.overlayMu.Unlock()
+	mode := s.priceCloseMode()
+	application.InvokeSync(func() { overlay.SetPassivePrice(uintptr(s.overlayWindow.NativeWindow()), mode != overlay.CloseOnClick) })
 	s.applyOverlayScale()
 	s.positionOverlayWindow(s.overlayWindow)
 	s.overlayWindow.EmitEvent("overlay-item", snap)
-	s.overlayWindow.Show()
-	s.overlayWindow.Focus()
+	application.InvokeSync(func() {
+		if mode != overlay.CloseOnClick {
+			overlay.ShowPriceInactive(uintptr(s.overlayWindow.NativeWindow()))
+		}
+		s.overlayWindow.Show()
+		if mode == overlay.CloseOnClick {
+			s.overlayWindow.Focus()
+		}
+	})
+	s.syncPriceInput()
 }
 
 // anchorScreen is the monitor the game runs on, or the cursor's monitor when
@@ -704,8 +799,7 @@ func (s *AppService) confineWindows() {
 }
 
 // watchGameFocus hides the overlay windows when the user switches from the
-// game to another application. Clicks inside the game are handled by the
-// compact overlay's HideOnFocusLost; the market stays open for those.
+// game to another application. The manually closed price check stays open.
 func (s *AppService) watchGameFocus() {
 	own := uint32(os.Getpid())
 	var last uintptr
@@ -721,6 +815,9 @@ func (s *AppService) watchGameFocus() {
 			continue
 		}
 		for _, w := range []application.Window{s.overlayWindow, s.marketWindow, s.craftWindow, s.expeditionWindow, s.earningsWindow} {
+			if w == s.overlayWindow && s.priceCloseMode() == overlay.CloseManually {
+				continue
+			}
 			if w == s.earningsWindow && s.earningsPlacing.Load() {
 				continue // being dragged into place from the tracker
 			}
@@ -984,6 +1081,12 @@ func (s *AppService) FitOverlay(height int) {
 	if changed {
 		s.applyOverlayScale()
 	}
+}
+
+func (s *AppService) applyMainScale(percent int) {
+	scale := float64(percent) / 100
+	s.setWindowZoom(s.panel, scale)
+	s.setWindowZoom(s.settingsWindow, scale)
 }
 
 func (s *AppService) applyOverlayScale() {

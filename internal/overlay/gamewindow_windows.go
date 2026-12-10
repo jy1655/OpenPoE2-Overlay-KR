@@ -316,9 +316,10 @@ func PlaceInGame(hwnd uintptr, center bool) {
 }
 
 type confined struct {
-	prev   uintptr
-	bounds rect
-	active bool
+	passive bool // owned by the UI thread
+	prev    uintptr
+	bounds  rect
+	active  bool
 }
 
 var (
@@ -351,6 +352,14 @@ func confineProc(hwnd, msg, wparam, lparam uintptr) uintptr {
 		return 0
 	}
 	switch msg {
+	case 0x0046: // WM_WINDOWPOSCHANGING: even framework Show/resize calls must not activate.
+		if c.passive {
+			(*windowPos)(unsafe.Pointer(lparam)).flags |= swpNoActivate
+		}
+	case 0x0021: // WM_MOUSEACTIVATE
+		if c.passive {
+			return 3
+		} // MA_NOACTIVATE, deliver the click (including ×)
 	case wmEnterSizeMove:
 		c.bounds, c.active = bounds(hwnd), true
 	case wmExitSizeMove:

@@ -18,6 +18,7 @@ func (s *AppService) applyEditionLocked() bool {
 	if s.overlayClient == nil || (s.overlayClient.Host() == trade.KakaoHost) == on {
 		return false
 	}
+	s.recentSeller = ""
 	s.overlayClient.SetKakao(on)
 	return true
 }
