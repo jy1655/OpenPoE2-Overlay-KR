@@ -33,6 +33,7 @@ bones and runes, bases, Runeshape rewards, and every weight decision. Read it
 before --apply; nothing goes into the app without it.
 """
 import argparse
+import collections
 import datetime
 import hashlib
 import importlib.util
@@ -248,8 +249,19 @@ def build(work):
 
 # --- report ---------------------------------------------------------------------
 
-def row_key(row):
-    return (row['pool'], row['affix'], tuple(row['families']), row['required_ilvl'], row['name'])
+def comparison_rows(path):
+    if not path.exists():
+        return {}
+    rows, occurrences = {}, collections.Counter()
+    for row in read(path)['mods']:
+        # Hover IDs can change for every row at once. A single affix family
+        # and level can also contain several stats or spawn-tag variants.
+        key = (row['pool'], row['affix'], tuple(row['families']), row['required_ilvl'],
+               row['name'], tuple(sorted(row['text'].splitlines())),
+               tuple(sorted(row['spawn_tags'])), tuple(sorted(row['tags'])))
+        rows[key, occurrences[key]] = row
+        occurrences[key] += 1
+    return rows
 
 
 def short(row):
@@ -264,9 +276,9 @@ def compare_pages(old_dir, new_dir):
         lines.append(f'- new page {name}')
     for name in sorted(old_pages - new_pages):
         lines.append(f'- **page gone** {name}')
-    for name in sorted(old_pages & new_pages):
-        old = {row_key(r): r for r in read(old_dir / name)['mods']}
-        new = {row_key(r): r for r in read(new_dir / name)['mods']}
+    for name in sorted(old_pages | new_pages):
+        old = comparison_rows(old_dir / name)
+        new = comparison_rows(new_dir / name)
         added = [new[k] for k in new.keys() - old.keys()]
         removed = [old[k] for k in old.keys() - new.keys()]
         changed = [(old[k], new[k]) for k in old.keys() & new.keys() if old[k]['weight'] != new[k]['weight']]
