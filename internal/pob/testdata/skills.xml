@@ -1,0 +1,14 @@
+<PathOfBuilding2><Build targetVersion="0_1" level="1" className="Warrior" ascendClassName="None" mainSocketGroup="1"/>
+  <Items activeItemSet="1"><Item id="1">
+Rarity: RARE
+Old Hammer
+Wooden Club
++15 to maximum Life
+</Item><ItemSet id="1"><Slot name="Weapon 1 Swap" itemId="1"/></ItemSet></Items>
+  <Skills><Skill enabled="true" set1="true" set2="true" includeInFullDPS="true" label="Mapping">
+    <Gem skillId="FrostboltPlayer" level="5" quality="0"/>
+  </Skill><Skill enabled="true" set1="true" set2="true" includeInFullDPS="true">
+    <Gem skillId="SparkPlayer" level="1" quality="0"/>
+  </Skill></Skills>
+  <Config><Input name="questInterlude 2Khari CrossingMolten Shrine" boolean="false"/></Config>
+</PathOfBuilding2>

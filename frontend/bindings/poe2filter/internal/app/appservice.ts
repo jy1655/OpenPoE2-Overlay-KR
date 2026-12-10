@@ -126,8 +126,8 @@ export function CommunityLinks(): $CancellablePromise<string[] | null> {
     return $Call.ByID(2447826607);
 }
 
-export function CompareWithBuild(item: string): $CancellablePromise<pob$0.Result | null> {
-    return $Call.ByID(1744960940, item);
+export function CompareWithBuild(item: string, buildFile: string, skill: string, language: string): $CancellablePromise<pob$0.Result | null> {
+    return $Call.ByID(1744960940, item, buildFile, skill, language);
 }
 
 /**

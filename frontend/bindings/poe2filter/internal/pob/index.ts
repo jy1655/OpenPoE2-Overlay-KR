@@ -3,6 +3,7 @@
 
 export type {
     Result,
+    Skill,
     Slot,
     Stats
 } from "./models.js";

@@ -23,7 +23,7 @@ func TestMain(m *testing.M) {
 }
 func TestProtocol(t *testing.T) {
 	var out bytes.Buffer
-	err := serve(strings.NewReader("invalid\n{\"item\":\"a\\nb\"}\n"), &out, func(s string) (*Result, error) { return &Result{BuildName: s}, nil })
+	err := serve(strings.NewReader("invalid\n{\"item\":\"a\\nb\"}\n"), &out, func(s Request) (*Result, error) { return &Result{BuildName: s.Item}, nil })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +38,7 @@ func TestSlotSelection(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{"activeSet":2,"slots":[{"name":"Weapon 1","weaponSet":1},{"name":"Weapon 1 Swap","weaponSet":2},{"name":"Ring 2"},{"name":"Ring 3"},{"name":"Ring 1"},{"name":"Helmet"}]}`), &layout); err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.Join(layout.candidates(), ","); got != "Helmet,Ring 1,Ring 2,Weapon 1 Swap" {
+	if got := strings.Join(layout.candidates(), ","); got != "Helmet,Ring 1,Ring 2,Weapon 1 Swap,Weapon 1" {
 		t.Fatal(got)
 	}
 }
@@ -68,7 +68,7 @@ func TestRingComparison(t *testing.T) {
 	var baseline float64
 	for i, life := range []int{80, 25} {
 		raw := fmt.Sprintf("Item Class: Rings\nRarity: Rare\nProbe Band\nIron Ring\n--------\nItem Level: 82\n--------\n+%d to maximum Life", life)
-		res, err := c.Compare(dir, path, raw)
+		res, err := c.Compare(dir, path, raw, "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -106,7 +106,7 @@ func TestWorkerReloadAndRecovery(t *testing.T) {
 	const ring = "Item Class: Rings\nRarity: Rare\nProbe Band\nIron Ring\n--------\nItem Level: 82\n--------\n+80 to maximum Life"
 	check := func(want float64) {
 		t.Helper()
-		r, err := c.Compare(dir, path, ring)
+		r, err := c.Compare(dir, path, ring, "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -120,7 +120,7 @@ func TestWorkerReloadAndRecovery(t *testing.T) {
 		{ring + "\nUnknown test modifier", "unparsed: Unknown test modifier"},
 		{"Item Class: Currency\nRarity: Currency\nExalted Orb", "unsupported"},
 	} {
-		r, err := c.Compare(dir, path, tc.item)
+		r, err := c.Compare(dir, path, tc.item, "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -146,8 +146,76 @@ func TestWorkerReloadAndRecovery(t *testing.T) {
 	if err = c.cmd.Process.Kill(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = c.Compare(dir, path, ring); err == nil {
+	if _, err = c.Compare(dir, path, ring, ""); err == nil {
 		t.Fatal("expected worker disconnect")
 	}
 	check(84)
+}
+
+func TestSkillList(t *testing.T) {
+	var layout slotLayout
+	err := json.Unmarshal([]byte(`{"defaultSkill":"2:1:B","skills":[{"id":"1:2:A","group":1,"active":2,"name":"Spark","label":"Mapping"},{"id":"2:1:B","group":2,"active":1,"name":"Frostbolt"}]}`), &layout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := layout.selectSkill("1:2:A")
+	if s.Name != "Spark" || s.Label != "Mapping" || s.Group != 1 || s.Active != 2 {
+		t.Fatal(s)
+	}
+	for _, id := range []string{"", "removed"} {
+		if s := layout.selectSkill(id); s.Name != "Frostbolt" {
+			t.Fatal(s)
+		}
+	}
+}
+
+func TestWeaponSetsAndSkills(t *testing.T) {
+	dir := os.Getenv("OPENPOE2_POB_DIR")
+	if dir == "" {
+		t.Skip("set OPENPOE2_POB_DIR")
+	}
+	var c Client
+	defer c.Close()
+	const raw = "Item Class: One Hand Maces\nRarity: Rare\nProbe Hammer\nWooden Club\n--------\n+40 to maximum Life\n50% increased Spell Damage"
+	compare := func(id string) *Result {
+		t.Helper()
+		r, err := c.Compare(dir, filepath.Join("testdata", "skills.xml"), raw, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	r := compare("")
+	if r.MainSkill != "Frostbolt" || r.ItemClass == "" || len(r.Slots) != 4 {
+		t.Fatalf("%+v", r)
+	}
+	for _, slot := range r.Slots {
+		before, delta := r.Slots[0].Before.Life, 40.0
+		if strings.Contains(slot.Name, "Swap") {
+			before += 15
+		}
+		if slot.Name == "Weapon 1 Swap" {
+			delta -= 15
+		}
+		if slot.Before.Life != before || slot.After.Life-slot.Before.Life != delta || slot.After.DPS <= slot.Before.DPS {
+			t.Fatal(slot)
+		}
+	}
+	var spark string
+	for _, s := range r.Skills {
+		if s.Name == "Spark" {
+			spark = s.ID
+		}
+	}
+	if spark == "" {
+		t.Fatal(r.Skills)
+	}
+	other := compare(spark)
+	if other.MainSkill != "Spark" || other.Slots[0].Before.DPS <= 0 || r.Slots[0].Before.DPS <= 0 || other.Slots[0].Before.DPS == r.Slots[0].Before.DPS || other.Slots[0].After.DPS <= other.Slots[0].Before.DPS {
+		t.Fatalf("%+v vs %+v", r, other)
+	}
+	if reset := compare(""); reset.Slots[0].Before.DPS != r.Slots[0].Before.DPS {
+		t.Fatal(reset)
+	}
+	t.Logf("%s %.2f DPS, %s %.2f DPS; verified both hands in both sets", r.MainSkill, r.Slots[0].Before.DPS, other.MainSkill, other.Slots[0].Before.DPS)
 }
