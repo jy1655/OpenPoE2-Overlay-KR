@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DangerWarning from './regex/DangerWarning.svelte'
   import type { Item, ItemMod } from '../../bindings/poe2filter/internal/overlay/models'
   import { isGem, rarityOptions, type ItemToggles, type ModChoice, type PropertyFilter } from './overlayQuery'
   import { t } from './i18n.svelte'
@@ -118,6 +119,8 @@
       <span>{item.displayBase || item.baseType}</span>
     {/if}
   </div>
+  <DangerWarning raw={item.raw} itemClass={item.labels?.class ?? item.class}
+    displayLines={(item.mods ?? []).map(mod => mod.display ?? mod.text)} />
   <div class="item-meta">
     <span class="item-class">{item.labels?.class ?? item.class}</span>
     {#if toggles && !gem}
