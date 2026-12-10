@@ -34,6 +34,10 @@ func New(dataDir string) *Store {
 	return &Store{path: filepath.Join(dataDir, "data", "pathofexile.session")}
 }
 
+func NewKakao(dataDir string) *Store {
+	return &Store{path: filepath.Join(dataDir, "data", "kakao.session")}
+}
+
 func Valid(value string) bool { return valid.MatchString(value) }
 
 func (s *Store) Save(value string) error {

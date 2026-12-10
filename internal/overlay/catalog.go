@@ -155,6 +155,9 @@ func NewLocaleCatalogStore(dataDir, lang string) *CatalogStore {
 	s := NewCatalogStore(dataDir)
 	s.base = "https://" + TradeHosts[lang] + "/api/trade2/data"
 	s.suffix = "." + lang
+	if lang == "ko" {
+		s.suffix += ".kakao"
+	}
 	s.statsOnly = true
 	return s
 }

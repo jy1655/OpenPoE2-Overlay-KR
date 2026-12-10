@@ -24,9 +24,10 @@ func TestEvaluateOverlayUsesFreshMemoryCache(t *testing.T) {
 	}
 	want := trade.Evaluation{SearchID: "cached-search", Total: 7}
 	service := &AppService{
+		overlayClient: trade.NewInteractiveClient("Standard", 1),
 		overlayEvalCache: map[string]overlayEvaluationCacheEntry{
-			string(encoded): {result: want, expiresAt: time.Now().Add(time.Minute)},
-			"expired":       {expiresAt: time.Now().Add(-time.Second)},
+			trade.GlobalHost + string(encoded): {result: want, expiresAt: time.Now().Add(time.Minute)},
+			"expired":                          {expiresAt: time.Now().Add(-time.Second)},
 		},
 		overlayEvalFlights: make(map[string]*overlayEvaluationFlight),
 	}

@@ -372,6 +372,7 @@ export interface Settings {
      * demand.
      */
     "inventory_scan"?: string;
+    "game_edition": string;
     "inventory_scan_hotkey": string;
 
     /**

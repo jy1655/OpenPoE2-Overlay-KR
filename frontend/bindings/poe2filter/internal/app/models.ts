@@ -36,6 +36,7 @@ import * as trade$0 from "../trade/models.js";
 import * as tradehistory$0 from "../tradehistory/models.js";
 
 export interface BrowserLinkStatus {
+    "kakao": boolean;
     "state": string;
 
     /**

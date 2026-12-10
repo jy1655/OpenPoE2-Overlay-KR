@@ -277,7 +277,7 @@ func TestListingsInAnotherLanguage(t *testing.T) {
 		"Qualität": "Quality"}
 	FetchHosts["de"] = "de.pathofexile.com"
 	defer func() { delete(PropertyNames, "de"); delete(FetchHosts, "de") }()
-	if got := fetchBase("de"); got != "https://de.pathofexile.com/api/trade2" || fetchBase("") != apiBase {
+	if got := new(Client).fetchBase("de"); got != "https://de.pathofexile.com/api/trade2" || new(Client).fetchBase("") != apiBase {
 		t.Fatalf("fetch base %q", got)
 	}
 	var response evaluatedFetchResponse

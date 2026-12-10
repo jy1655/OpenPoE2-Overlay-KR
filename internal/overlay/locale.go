@@ -31,7 +31,7 @@ var LocaleCatalog func(lang string) (Catalog, error)
 var TradeHosts = map[string]string{
 	"de": "de.pathofexile.com", "fr": "fr.pathofexile.com", "es": "es.pathofexile.com",
 	"pt": "br.pathofexile.com", "ru": "ru.pathofexile.com", "ja": "jp.pathofexile.com",
-	"ko": "kr.pathofexile.com", "th": "th.pathofexile.com", "zh-Hant": "pathofexile.tw",
+	"ko": "poe.kakaogames.com", "th": "th.pathofexile.com", "zh-Hant": "pathofexile.tw",
 }
 
 type localeFile struct {
@@ -249,6 +249,12 @@ func (l *Locale) EnglishName(local string) (string, bool) {
 		return u.en, true
 	}
 	return "", false
+}
+
+// BaseClass returns the English filter class for a localized base name.
+func (l *Locale) BaseClass(base string) string {
+	item, _ := l.item(base)
+	return categoryClasses[item.category]
 }
 
 // headerKeys are the "Key: value" lines whose key is translated and whose

@@ -20,6 +20,7 @@ import (
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/insights"
 	"poe2filter/internal/neversink"
+	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
 	"poe2filter/internal/provider"
 	"poe2filter/internal/shared"
@@ -29,6 +30,7 @@ import (
 
 // Options configures an Engine.
 type Options struct {
+	Kakao    func() bool
 	Dir      string                   // folder for config and data
 	OutPath  string                   // write the filter here instead of the game folder
 	OnChange func()                   // called (possibly often) when State changes
@@ -494,6 +496,10 @@ func (e *Engine) ensureScanner(run bool) {
 			e.scanCancel = nil
 		}
 		client := trade.NewClient(cfg.LeagueName, float64(cfg.ScanBudgetPct)/100)
+		if e.opt.Kakao != nil {
+			client.SetKakao(e.opt.Kakao())
+			client.KakaoBaseClass = func(base string) string { return overlay.LocaleByLang("ko").BaseClass(base) }
+		}
 		e.scanner = trade.NewScanner(client, filepath.Join(e.dataDir, "exceptional_scan.json"),
 			func(s string) { e.logf("%s", s) })
 		e.scanner.SetOnChange(e.changed)
@@ -516,6 +522,14 @@ func (e *Engine) ensureScanner(run bool) {
 		ctx, cancel := context.WithCancel(context.Background())
 		e.scanCancel = cancel
 		go e.scanner.Run(ctx)
+	}
+}
+
+func (e *Engine) UpdateTradeEdition() {
+	e.scanMu.Lock()
+	defer e.scanMu.Unlock()
+	if e.scanner != nil && e.opt.Kakao != nil {
+		e.scanner.SetKakao(e.opt.Kakao())
 	}
 }
 

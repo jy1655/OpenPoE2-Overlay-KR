@@ -34,8 +34,9 @@ var (
 	areaRE  = regexp.MustCompile(`\] Generating level (\d+) area "([^"]+)"`)
 	loadRE  = regexp.MustCompile(` Client \d+\] \[LOADING SCREEN\] \(.*\) Duration = ([0-9.]+) seconds`)
 	levelRE = regexp.MustCompile(`\] : (\S+) \(([^)]+)\) is now level (\d+)\s*$`)
-	slainRE = regexp.MustCompile(`\] : (\S+) has been slain\.`)
-	otherRE = regexp.MustCompile(`\] : (\S+) has (?:joined|left) the area\.`)
+	levelKO = regexp.MustCompile(`\] : (\S+)\(([^)]+)\) 님이 (\d+)레벨이 되었습니다\.\s*$`)
+	slainRE = regexp.MustCompile(`\] : (\S+) (?:has been slain|님이 사망했습니다)\.`)
+	otherRE = regexp.MustCompile(`\] : (\S+) (?:has (?:joined|left) the area|님이 지역(?:에 들어왔습니다|에서 나갔습니다))\.`)
 )
 
 const (
@@ -106,6 +107,9 @@ func parseLine(s string) (line, bool) {
 			}
 			l.kind, l.secs = lineLoad, secs
 		} else if m := levelRE.FindStringSubmatch(s); m != nil {
+			l.kind, l.name, l.class = lineLevel, m[1], m[2]
+			l.level, _ = strconv.Atoi(m[3])
+		} else if m := levelKO.FindStringSubmatch(s); m != nil {
 			l.kind, l.name, l.class = lineLevel, m[1], m[2]
 			l.level, _ = strconv.Atoi(m[3])
 		} else if m := slainRE.FindStringSubmatch(s); m != nil {

@@ -2036,7 +2036,19 @@
                   </div>
                 {/if}
               {:else if section === 'account'}
-                <div class="narrow"><AccountLink /></div>
+                <div class="narrow">
+                  {#if overlaySettings}
+                    <label class="field"><span>{t('edition.label')}</span>
+                      <select bind:value={overlaySettings.game_edition} onchange={queueOverlaySave}>
+                        {#each ['auto', 'international', 'kakao'] as edition}
+                          <option value={edition}>{t('edition.' + edition)}</option>
+                        {/each}
+                      </select>
+                    </label>
+                  {/if}
+                  {#if overlayError}<p class="error">{overlayError}</p>{/if}
+                  <AccountLink />
+                </div>
               {:else if section === 'profiles'}
                 <div class="narrow">
                   <section class="card">

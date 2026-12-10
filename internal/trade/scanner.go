@@ -289,7 +289,10 @@ func (s *Scanner) SetMarket(m *prices.Snapshot) {
 	s.nudge()
 }
 
+func (s *Scanner) SetKakao(on bool) { s.client.SetKakao(on) }
+
 // SetBudget changes the share of the trade rate limit the scanner may use.
+
 func (s *Scanner) SetBudget(b float64) {
 	s.client.Search.SetBudget(b)
 	s.client.Fetch.SetBudget(b)

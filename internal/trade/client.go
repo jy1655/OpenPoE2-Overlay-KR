@@ -18,24 +18,30 @@ import (
 )
 
 const (
-	apiBase = "https://www.pathofexile.com/api/trade2"
+	GlobalHost = "www.pathofexile.com"
+	KakaoHost  = "poe.kakaogames.com"
+	apiBase    = "https://" + GlobalHost + "/api/trade2"
 )
 
 // Client is a rate-limited PoE2 trade API client.
 type Client struct {
-	http     *http.Client
-	leagueMu sync.RWMutex
-	league   string
-	Search   *Limiter
-	Fetch    *Limiter
+	// KakaoBaseClass translates a Korean listing base into its English filter class for the scanner.
+	KakaoBaseClass func(string) string
+	http           *http.Client
+	leagueMu       sync.RWMutex
+	league         string
+	Search         *Limiter
+	Fetch          *Limiter
 	// History paces the sales history, whose quota is per account.
 	History *Limiter
 
 	// session is the player's pathofexile.com session (POESESSID). Only the
 	// interactive client gets one, and it is sent only to pathofexile.com.
 	// Signed-in searches get GGG's higher limits (e.g. Weighted Sum groups).
-	sessionMu sync.RWMutex
-	session   string
+	sessionMu    sync.RWMutex
+	session      string
+	kakaoSession string
+	kakao        bool
 }
 
 // League is the league searches go to when a request names none.
@@ -59,23 +65,52 @@ func (c *Client) SetSession(value string) {
 	c.sessionMu.Unlock()
 }
 
-func (c *Client) sessionValue() string {
+func (c *Client) SetKakaoSession(value string) {
+	c.sessionMu.Lock()
+	defer c.sessionMu.Unlock()
+	c.kakaoSession = value
+}
+
+func (c *Client) SetKakao(on bool) {
+	c.sessionMu.Lock()
+	defer c.sessionMu.Unlock()
+	c.kakao = on
+}
+
+func (c *Client) Host() string {
 	c.sessionMu.RLock()
 	defer c.sessionMu.RUnlock()
-	return c.session
+	if c.kakao {
+		return KakaoHost
+	}
+	return GlobalHost
 }
+
+func (c *Client) apiBase() string { return "https://" + c.Host() + "/api/trade2" }
+
+func (c *Client) cookieFor(host string) string {
+	c.sessionMu.RLock()
+	defer c.sessionMu.RUnlock()
+	if c.kakao && host == KakaoHost {
+		return c.kakaoSession
+	}
+	if !c.kakao && host == GlobalHost {
+		return c.session
+	}
+	return ""
+}
+
+func (c *Client) sessionValue() string { return c.cookieFor(c.Host()) }
 
 // SignedIn reports whether searches go out with a session.
 func (c *Client) SignedIn() bool {
-	c.sessionMu.RLock()
-	defer c.sessionMu.RUnlock()
-	return c.session != ""
+	return c.sessionValue() != ""
 }
 
 // NewClient creates a client that uses at most budget (0..1) of the IP quota.
 func NewClient(league string, budget float64) *Client {
 	return &Client{
-		http:    &http.Client{Timeout: 30 * time.Second},
+		http:    &http.Client{Timeout: 30 * time.Second, CheckRedirect: tradeRedirect},
 		league:  league,
 		Search:  NewLimiter(budget, SearchSeedRules),
 		Fetch:   NewLimiter(budget, FetchSeedRules),
@@ -222,11 +257,7 @@ func (c *Client) do(ctx context.Context, lim *Limiter, req *http.Request, out an
 	}
 	req.Header.Set("User-Agent", useragent.Value())
 	req.Header.Set("Accept", "application/json")
-	c.sessionMu.RLock()
-	session := c.session
-	c.sessionMu.RUnlock()
-	// Go itself drops the Cookie header if a redirect leaves this host.
-	if session != "" && req.URL.Hostname() == "www.pathofexile.com" {
+	if session := c.cookieFor(req.URL.Host); session != "" && req.URL.Scheme == "https" {
 		req.Header.Set("Cookie", "POESESSID="+session)
 	}
 
@@ -257,7 +288,7 @@ func (c *Client) RunSearch(ctx context.Context, q *Query) (*SearchResult, error)
 	if err != nil {
 		return nil, err
 	}
-	u := fmt.Sprintf("%s/search/poe2/%s", apiBase, url.PathEscape(c.League()))
+	u := fmt.Sprintf("%s/search/poe2/%s", c.apiBase(), url.PathEscape(c.League()))
 	req, err := http.NewRequest(http.MethodPost, u, bytes.NewReader(body))
 	if err != nil {
 		return nil, err
@@ -302,7 +333,7 @@ func (c *Client) FetchListings(ctx context.Context, searchID string, ids []strin
 	if len(ids) > 10 {
 		ids = ids[:10]
 	}
-	u := fmt.Sprintf("%s/fetch/%s?query=%s&realm=poe2", apiBase, strings.Join(ids, ","), url.QueryEscape(searchID))
+	u := fmt.Sprintf("%s/fetch/%s?query=%s&realm=poe2", c.apiBase(), strings.Join(ids, ","), url.QueryEscape(searchID))
 	req, err := http.NewRequest(http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
@@ -331,10 +362,16 @@ func (c *Client) FetchListings(ctx context.Context, searchID string, ids []strin
 			if i == 0 && len(p.Values) == 0 {
 				l.Class = NormalizeClass(p.Name)
 			}
-			if strings.Contains(p.Name, "Quality") && len(p.Values) > 0 && len(p.Values[0]) > 0 {
+			quality := strings.Contains(p.Name, "Quality") || (req.URL.Host == KakaoHost && strings.Contains(p.Name, "퀄리티"))
+			if quality && len(p.Values) > 0 && len(p.Values[0]) > 0 {
 				if s, ok := p.Values[0][0].(string); ok {
 					l.Quality, _ = strconv.Atoi(digits.FindString(s))
 				}
+			}
+		}
+		if req.URL.Host == KakaoHost && c.KakaoBaseClass != nil {
+			if class := c.KakaoBaseClass(l.BaseType); class != "" {
+				l.Class = class
 			}
 		}
 		out = append(out, l)

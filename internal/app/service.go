@@ -143,8 +143,12 @@ type AppService struct {
 
 	// The pathofexile.com session from the browser extension (encrypted on
 	// disk) and the state of an ongoing "connect browser" request.
-	session *session.Store
-	link    browserLink
+	session        *session.Store
+	kakaoSession   *session.Store
+	kakaoSessionMu sync.Mutex
+	kakaoDetected  bool   // guarded by overlayMu
+	adminWarnedPID uint32 // focus watcher only
+	link           browserLink
 
 	// profiles talks to the public profile server.
 	profiles *profileclient.Client
@@ -221,11 +225,14 @@ func newAppService(meta Meta) *AppService {
 		overlayEvalCache:    make(map[string]overlayEvaluationCacheEntry),
 		overlayEvalFlights:  make(map[string]*overlayEvaluationFlight),
 		session:             sessions,
+		kakaoSession:        session.NewKakao(meta.DataDir),
+		kakaoDetected:       overlay.KakaoInstalled(),
 		profiles:            profileclient.New(meta.DataDir),
 		history: tradeHistoryState{
-			store:    tradehistory.New(meta.DataDir),
-			appStart: time.Now(),
-			kick:     make(chan struct{}, 1),
+			store:      tradehistory.New(meta.DataDir),
+			kakaoStore: tradehistory.New(filepath.Join(meta.DataDir, "kakao")),
+			appStart:   time.Now(),
+			kick:       make(chan struct{}, 1),
 		},
 		expeditionLog: expeditionhistory.New(meta.DataDir),
 		lootLog:       lootlog.New(meta.DataDir),
@@ -235,6 +242,8 @@ func newAppService(meta Meta) *AppService {
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.
 	svc.overlayClient.SetSession(sessions.Load())
+	svc.overlayClient.SetKakaoSession(svc.kakaoSession.Load())
+	svc.applyEditionLocked()
 	svc.overlayTiers = overlay.NewTierStore(meta.DataDir, svc.overlayCatalog.Load)
 	svc.live = newLiveManager(svc)
 	// Testing points the app at a local profile server instead of the real one.

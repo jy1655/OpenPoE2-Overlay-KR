@@ -20,6 +20,7 @@ import (
 
 	browserextension "poe2filter/browser-extension"
 	"poe2filter/internal/i18n"
+	"poe2filter/internal/trade"
 )
 
 // Connecting the browser: the app opens pathofexile.com with a one-time code
@@ -56,6 +57,7 @@ const (
 )
 
 type BrowserLinkStatus struct {
+	Kakao bool   `json:"kakao"`
 	State string `json:"state"`
 	// Connected reports a stored session (the overlay searches signed in).
 	Connected   bool   `json:"connected"`
@@ -152,6 +154,15 @@ func (s *AppService) BrowserLinkState() BrowserLinkStatus {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	st := BrowserLinkStatus{State: l.state, Error: l.err, Connected: s.overlayClient.SignedIn(), Rules: s.overlayClient.Search.Status().Rules}
+	if s.overlayClient.Host() == trade.KakaoHost {
+		st.Kakao = true
+		st.State = LinkIdle
+		st.Error = ""
+		if st.Connected {
+			st.ConnectedAt = s.kakaoSession.SavedAt().UnixMilli()
+		}
+		return st
+	}
 	if st.State == "" {
 		st.State = LinkIdle
 	}

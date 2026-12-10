@@ -259,13 +259,14 @@ func (w *Whispers) read(path string, offset int64) int64 {
 	if size < offset { // the log was cleared
 		offset = 0
 	}
+	offset = max(offset, size-recentWindow)
 	if size == offset {
 		return offset
 	}
 	if _, err := f.Seek(offset, io.SeekStart); err != nil {
 		return offset
 	}
-	r := bufio.NewReader(f)
+	r := bufio.NewReader(io.LimitReader(f, size-offset))
 	for {
 		line, err := r.ReadString('\n')
 		if err != nil {

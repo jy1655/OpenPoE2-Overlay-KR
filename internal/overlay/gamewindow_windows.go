@@ -100,7 +100,7 @@ func IsGameWindow(hwnd uintptr) bool {
 	if v, ok := gameProcs[pid]; ok {
 		return v
 	}
-	v := strings.HasPrefix(strings.ToLower(filepath.Base(processImage(pid))), "pathofexile")
+	v := strings.HasPrefix(strings.ToLower(filepath.Base(gameImage(pid))), "pathofexile")
 	gameProcs[pid] = v
 	return v
 }
@@ -108,11 +108,7 @@ func IsGameWindow(hwnd uintptr) bool {
 // GameLogPath is the game's Client.txt for the game window hwnd: the client
 // writes it in a logs folder beside its executable, wherever it is installed.
 func GameLogPath(hwnd uintptr) string {
-	exe := processImage(WindowPID(hwnd))
-	if exe == "" {
-		return ""
-	}
-	return filepath.Join(filepath.Dir(exe), "logs", "Client.txt")
+	return logPathForExe(processImage(WindowPID(hwnd)))
 }
 
 func processImage(pid uint32) string {

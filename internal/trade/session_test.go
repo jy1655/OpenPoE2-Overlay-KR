@@ -42,6 +42,18 @@ func TestSessionIsSentOnlyToPathOfExile(t *testing.T) {
 	if capture.cookies["poe.ninja"] != "" {
 		t.Fatal("the session leaked to another host")
 	}
+	c.SetKakaoSession("kakao-test-value")
+	get("https://" + KakaoHost + "/api/trade2/fetch/x")
+	if capture.cookies[KakaoHost] != "" {
+		t.Fatal("international localized fetch carried a cookie")
+	}
+	c.SetKakao(true)
+	get("https://" + GlobalHost + "/api/trade2/data/static")
+	get("https://" + KakaoHost + "/api/trade2/data/static")
+	if capture.cookies[KakaoHost] != "POESESSID=kakao-test-value" || capture.cookies[GlobalHost] != "" {
+		t.Fatal("wrong edition cookie")
+	}
+	c.SetKakao(false)
 	c.SetSession("")
 	get("https://www.pathofexile.com/api/trade2/data/static")
 	if capture.cookies["www.pathofexile.com"] != "" {

@@ -77,7 +77,9 @@ func Run(opt Options) {
 	i18n.Set(i18n.Resolve(filter.LoadConfig(filepath.Join(opt.DataDir, "config.json")).Language))
 
 	if opt.Headless {
-		eng := engine.New(engine.Options{Dir: opt.DataDir, OutPath: opt.OutPath})
+		setting := overlay.LoadSettings(filepath.Join(opt.DataDir, "overlay.json")).GameEdition
+		kakao := useKakao(setting, overlay.KakaoInstalled())
+		eng := engine.New(engine.Options{Dir: opt.DataDir, OutPath: opt.OutPath, Kakao: func() bool { return kakao }})
 		if err := eng.RunOnce(context.Background()); err != nil {
 			fmt.Fprintln(os.Stderr, "HATA:", err)
 			os.Exit(1)
@@ -509,8 +511,8 @@ func Run(opt Options) {
 			}
 		}
 	}
-	go svc.watchGameFocus()
 	svc.eng = engine.New(engine.Options{
+		Kakao:    func() bool { return svc.overlayClient.Host() == trade.KakaoHost },
 		Dir:      opt.DataDir,
 		OutPath:  opt.OutPath,
 		OnChange: svc.changed,
@@ -523,6 +525,7 @@ func Run(opt Options) {
 		},
 	})
 
+	go svc.watchGameFocus()
 	err := app.Run()
 	log.Printf("app.Run returned: %v", err)
 	if err != nil {
