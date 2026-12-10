@@ -19,6 +19,9 @@ import * as appupdate$0 from "../appupdate/models.js";
 import * as campaign$0 from "../campaign/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as collector$0 from "../collector/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "../engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -66,6 +69,18 @@ export function AddSound(): $CancellablePromise<string> {
 }
 
 /**
+ * AnalyzeModImpact receives the card's baseline followed by one query per
+ * selected modifier. The card builds both with the ordinary query builder.
+ */
+export function AnalyzeModImpact(run: string, queries: trade$0.EvaluateRequest[] | null): $CancellablePromise<$models.ImpactRow[] | null> {
+    return $Call.ByID(4119823443, run, queries);
+}
+
+export function BindStashTab(name: string): $CancellablePromise<void> {
+    return $Call.ByID(3893176930, name);
+}
+
+/**
  * BrowserLinkState is polled by Settings while a connection is in progress.
  */
 export function BrowserLinkState(): $CancellablePromise<$models.BrowserLinkStatus> {
@@ -77,6 +92,10 @@ export function BrowserLinkState(): $CancellablePromise<$models.BrowserLinkStatu
  */
 export function CancelBrowserConnect(): $CancellablePromise<$models.BrowserLinkStatus> {
     return $Call.ByID(1557833781);
+}
+
+export function CancelStashRecord(): $CancellablePromise<void> {
+    return $Call.ByID(2618408465);
 }
 
 /**
@@ -101,6 +120,10 @@ export function ClearExpeditionHistory(): $CancellablePromise<$models.Expedition
     return $Call.ByID(1134481667);
 }
 
+export function ClearKakaoSession(): $CancellablePromise<void> {
+    return $Call.ByID(3952964713);
+}
+
 export function ClearLiveResults(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
     return $Call.ByID(2538878790, id);
 }
@@ -110,6 +133,10 @@ export function ClearLiveResults(id: string): $CancellablePromise<trade$0.LiveSt
  */
 export function ClearLootLog(): $CancellablePromise<$models.LootLogView> {
     return $Call.ByID(1424433966);
+}
+
+export function ClearObservations(): $CancellablePromise<void> {
+    return $Call.ByID(807906021);
 }
 
 /**
@@ -230,6 +257,10 @@ export function DisconnectBrowser(): $CancellablePromise<$models.BrowserLinkStat
     return $Call.ByID(1127413969);
 }
 
+export function DiscoverStashTabs(): $CancellablePromise<void> {
+    return $Call.ByID(548215907);
+}
+
 /**
  * DownloadAppUpdate downloads and verifies the release executable.
  */
@@ -245,6 +276,14 @@ export function DownloadAppUpdate(): $CancellablePromise<appupdate$0.State> {
  */
 export function DragBox(box: string): $CancellablePromise<void> {
     return $Call.ByID(2896778180, box);
+}
+
+export function EconomyCatalog(league: string): $CancellablePromise<$models.EconomyResult<collector$0.EconomyItem[] | null>> {
+    return $Call.ByID(4209133162, league);
+}
+
+export function EconomyHistory(league: string, id: number, unit: string): $CancellablePromise<$models.EconomyResult<collector$0.EconomySeries>> {
+    return $Call.ByID(1334208265, league, id, unit);
 }
 
 /**
@@ -505,6 +544,21 @@ export function GetStartupStatus(): $CancellablePromise<$models.StartupStatus> {
 }
 
 /**
+ * Keep the protocol token in the note while showing the game's currency name.
+ */
+export function GetStashCurrencies(): $CancellablePromise<$models.StashCurrencyOption[] | null> {
+    return $Call.ByID(3374389195);
+}
+
+export function GetStashReport(): $CancellablePromise<$models.StashReport> {
+    return $Call.ByID(1148667354);
+}
+
+export function GetStashView(): $CancellablePromise<$models.StashView> {
+    return $Call.ByID(3268417201);
+}
+
+/**
  * GetState returns the current engine state.
  */
 export function GetState(): $CancellablePromise<engine$0.State> {
@@ -616,6 +670,10 @@ export function LiveSearches(): $CancellablePromise<trade$0.LiveState[] | null> 
     return $Call.ByID(1469155687);
 }
 
+export function LocalModImpact($class: string, base: string, rarity: string, lang: string, level: number, ids: string[] | null): $CancellablePromise<$models.LocalImpactRow[] | null> {
+    return $Call.ByID(130337710, $class, base, rarity, lang, level, ids);
+}
+
 /**
  * MergeLootSession joins session id to the one before it.
  */
@@ -654,6 +712,14 @@ export function NewProfile(name: string): $CancellablePromise<filter$0.Config> {
  */
 export function NewProfileFromTemplate(name: string, template: string): $CancellablePromise<filter$0.Config> {
     return $Call.ByID(3559945944, name, template);
+}
+
+export function ObservationCount(): $CancellablePromise<number> {
+    return $Call.ByID(99747404);
+}
+
+export function OpenAIQuestion(): $CancellablePromise<void> {
+    return $Call.ByID(1856396983);
 }
 
 /**
@@ -879,6 +945,10 @@ export function QuoteCurrency(name: string): $CancellablePromise<overlay$0.Curre
     return $Call.ByID(978223596, name);
 }
 
+export function RecordStash(): $CancellablePromise<void> {
+    return $Call.ByID(3424291133);
+}
+
 export function RefreshTradeCatalog(): $CancellablePromise<overlay$0.Catalog> {
     return $Call.ByID(2146022305);
 }
@@ -949,6 +1019,10 @@ export function SaveCraftLibrary(data: string): $CancellablePromise<void> {
     return $Call.ByID(348271293, data);
 }
 
+export function SaveKakaoSession(value: string): $CancellablePromise<void> {
+    return $Call.ByID(878155511, value);
+}
+
 export function SaveOverlaySearch(name: string, folder: string, query: trade$0.EvaluateRequest): $CancellablePromise<overlay$0.SearchLibrary> {
     return $Call.ByID(433513828, name, folder, query);
 }
@@ -977,6 +1051,10 @@ export function SearchItems(query: string): $CancellablePromise<insights$0.Searc
 
 export function SelectUITheme(id: string): $CancellablePromise<uitheme$0.State> {
     return $Call.ByID(3676360300, id);
+}
+
+export function SendAIQuestion(c: $models.AIContext, copyOnly: boolean): $CancellablePromise<string> {
+    return $Call.ByID(3619197489, c, copyOnly);
 }
 
 /**
@@ -1226,12 +1304,4 @@ export function UpdateOverlaySearch(id: string, name: string, query: trade$0.Eva
  */
 export function UserGroupTemplate(): $CancellablePromise<filter$0.StyleGroup> {
     return $Call.ByID(1561983083);
-}
-
-export function SaveKakaoSession(value: string): $CancellablePromise<void> {
-    return $Call.ByID(878155511, value);
-}
-
-export function ClearKakaoSession(): $CancellablePromise<void> {
-    return $Call.ByID(3952964713);
 }

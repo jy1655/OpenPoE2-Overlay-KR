@@ -18,6 +18,9 @@ import * as filter$0 from "../filter/models.js";
 import * as filtereval$0 from "../filtereval/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as invscan$0 from "../invscan/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as lootlog$0 from "../lootlog/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -37,6 +40,20 @@ import * as trade$0 from "../trade/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as tradehistory$0 from "../tradehistory/models.js";
+
+/**
+ * The overlay projects only the displayed game data. Never marshal an item,
+ * listing, comparison response, settings object or log into the prompt.
+ */
+export interface AIContext {
+    "ItemName": string;
+    "BaseName": string;
+    "Question": string;
+    "Item": string[] | null;
+    "Price": string[] | null;
+    "Impact": string[] | null;
+    "Comparison": string[] | null;
+}
 
 export interface BrowserLinkStatus {
     "kakao": boolean;
@@ -120,6 +137,12 @@ export interface CraftPrices {
     "league": string;
     "generated_at": string;
     "currency": prices$0.CurrencyPrice[] | null;
+}
+
+export interface EconomyResult<T> {
+    "data": T;
+    "updated": string;
+    "attempt": string;
 }
 
 /**
@@ -376,6 +399,11 @@ export interface HideResult {
     "updating": boolean;
 }
 
+export interface ImpactRow {
+    "ratio": number;
+    "label": string;
+}
+
 /**
  * InvScanMap is the map a read closed a run of, as the worth card shows it:
  * what this run brought and all the map's runs so far.
@@ -462,6 +490,12 @@ export interface LanguageOption {
      */
     "auto": boolean;
     "resolved"?: string;
+}
+
+export interface LocalImpactRow {
+    "ratio": number;
+    "label": string;
+    "samples": number;
 }
 
 /**
@@ -591,6 +625,19 @@ export interface Meta {
     "maxItemGroups": number;
 }
 
+export interface PublicStashItem {
+    "Name": string;
+    "Tab": string;
+    "X": number;
+    "Y": number;
+    "W": number;
+    "H": number;
+    "Count": number;
+    "ValueEx": number;
+    "Source": string;
+    "Samples": number;
+}
+
 /**
  * PublishInfo is what the publish form needs about one profile.
  */
@@ -703,6 +750,44 @@ export interface SpeedrunView {
  */
 export type StartupStatus = platform$0.StartupStatus;
 
+export interface StashCurrencyOption {
+    "ID": string;
+    "Name": string;
+}
+
+export interface StashReport {
+    "FoundTabs": string[] | null;
+    "Busy": boolean;
+    "Phase": string;
+    "Error": string;
+    "Done": number;
+    "Total": number;
+    "History": StashSummary[] | null;
+    "Items": PublicStashItem[] | null;
+}
+
+export interface StashSummary {
+    "At": number;
+    "Ex": number;
+    "Tabs": TabWorth[] | null;
+    "Unknown": number;
+    "Delta": number | null;
+}
+
+export interface StashView {
+    "Recorded": number;
+    "Tabs": stashItem[] | null;
+    "Items": stashItem[] | null;
+    "Marks": stashMark[] | null;
+    "Grid": invscan$0.Grid;
+    "Unit": string;
+    "Message": string;
+    "Total": number;
+    "Unknown": number;
+    "At": number;
+    "Delta": number | null;
+}
+
 /**
  * StyleOptions are the choices offered in the custom style editor.
  */
@@ -720,6 +805,13 @@ export interface StyleOptions {
      * cannot drift apart about what the game accepts.
      */
     "sounds": string[] | null;
+}
+
+export interface TabWorth {
+    "Name": string;
+    "Ex": number;
+    "Unknown": number;
+    "Delta": number | null;
 }
 
 /**
@@ -787,4 +879,18 @@ export interface WellLabel {
     "w": number;
     "h": number;
     "lineH": number;
+}
+
+export interface stashItem {
+    "Name": string;
+    "Count": number;
+    "Value": number;
+}
+
+export interface stashMark {
+    "Col": number;
+    "Row": number;
+    "W": number;
+    "H": number;
+    "Value": number;
 }

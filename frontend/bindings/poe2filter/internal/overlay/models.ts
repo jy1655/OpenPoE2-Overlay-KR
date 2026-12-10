@@ -250,6 +250,14 @@ export interface SelectOption {
  * Settings are stored in overlay.json next to config.json.
  */
 export interface Settings {
+    "observe_listings": boolean;
+
+    /**
+     * ObserveNoticeSeen records that the one-time notice about local
+     * collection (on by default) was acknowledged.
+     */
+    "observe_notice_seen": boolean;
+    "game_edition": string;
     "pob_folder"?: string;
     "pob_build"?: string;
     "enabled": boolean;
@@ -281,13 +289,13 @@ export interface Settings {
      */
     "chat_enabled": boolean;
     "chat_commands": ChatCommand[] | null;
+    "ai_hotkey": string;
+    "ai_delivery": string;
 
     /**
      * PanelHotkey opens the main panel, as a click on the tray icon does.
      * Like the commands it is taken only while the game is the active window.
      */
-    "ai_hotkey": string;
-    "ai_delivery": string;
     "panel_hotkey": string;
 
     /**
@@ -374,19 +382,16 @@ export interface Settings {
      * demand.
      */
     "inventory_scan"?: string;
-    "observe_listings": boolean;
-    "observe_notice_seen": boolean;
-    "game_edition": string;
     "inventory_scan_hotkey": string;
-    "stash_hotkey": string;
-    "stash_auto": boolean;
     "stash_account": string;
     "stash_amount": number;
-    "stash_currency": string;
     "stash_price_fallback": boolean;
+    "stash_currency": string;
     "stash_tabs": string;
     "stash_minutes": number;
     "stash_screen_only": boolean;
+    "stash_hotkey": string;
+    "stash_auto": boolean;
     "stash_threshold": number;
 
     /**
