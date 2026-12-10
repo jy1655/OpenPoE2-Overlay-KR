@@ -462,6 +462,8 @@ def apply(work):
         manifest = read(craft / 'manifest.json')
         manifest['ko'] = previous_ko
         build_data.write(manifest_path, manifest)
+    if (craft / 'i18n-ko.json').is_file() and (staging / 'ko-gaps.json').is_file():
+        shutil.copy2(staging / 'ko-gaps.json', CRAFT / 'ko-gaps.json')
     shutil.copy2(staging / 'runeshape.json', APP_RUNESHAPE)
     shutil.copy2(staging / 'base_levels.json', build_data.BASE_LEVELS)
     for new in sorted((staging / 'locale').glob('*.json')):
