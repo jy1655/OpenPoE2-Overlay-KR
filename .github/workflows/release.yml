@@ -96,6 +96,18 @@ jobs:
           go run ./build/sign -version "$TAG" \
             -in openpoe2-windows-amd64.exe -out openpoe2-windows-amd64.exe.sig
 
+      # The tag could have been moved on the remote while this job built.
+      # Publish only if it still names the commit that was built and signed.
+      - name: Re-check the remote tag before publishing
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          remote="$(git ls-remote --tags origin "refs/tags/$TAG^{}" | cut -f1)"
+          [ -n "$remote" ] || remote="$(git ls-remote --tags origin "refs/tags/$TAG" | cut -f1)"
+          if [ "$remote" != "$(git rev-parse HEAD)" ]; then
+            echo "Tag $TAG moved on the remote while building; not publishing" >&2; exit 1
+          fi
+
       - name: Release'i yayınla
         id: publish
         env:
