@@ -148,3 +148,18 @@ Game content © Grinding Gear Games. PoE2DB data and these adaptations are
 licensed under CC BY-NC-SA 3.0 (https://creativecommons.org/licenses/by-nc-sa/3.0/).
 build/atlas/build_passives.py extracts node IDs, names and stat text, strips
 keyword markup and applies the project's Korean trade glossary where available.
+
+Ideas from other MIT-licensed Path of Exile tools
+These features follow the ideas of the tools named; no code or data of
+theirs is included, and each is written anew over this app's own data:
+- Item info card (internal/iteminfo, Alt+W), map log CSV export
+  (internal/lootlog/csv.go) and cheat sheets over the game
+  (internal/overlay/cheatsheet.go, frontend/src/CheatSheetApp.svelte):
+  Exile UI, https://github.com/Lailloken/Exile-UI (MIT).
+- Item alert rules (internal/overlay/alerts.go): Poe-Lurker,
+  https://github.com/C1rdec/Poe-Lurker (MIT).
+- Currency converter and arbitrage hints (internal/prices/arbitrage.go,
+  frontend/src/lib/exchangeCalc.ts): Arbiter,
+  https://github.com/Shazambom/Arbiter (MIT).
+The item info card reads the craft tables described above
+(frontend/public/craft/data, CC BY-NC-SA 3.0).
