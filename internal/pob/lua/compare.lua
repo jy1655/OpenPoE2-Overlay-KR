@@ -55,6 +55,31 @@ local function stats(override, effectId)
     return result
 end
 
+local function itemDetail(item)
+    if not item then return nil end
+    local detail = {
+        name=item.title or (item.rarity == "MAGIC" and item.name) or "",
+        baseType=item.baseName, rarity=item.rarity:lower(), itemLevel=item.itemLevel, mods={},
+    }
+    for _, kind in ipairs({"enchant", "rune", "implicit", "explicit"}) do
+        for _, mod in ipairs(item[kind .. "ModLines"]) do
+            if not mod.disabled then
+                for _ = 1, item:GetModLineVariantCount(mod) do
+                    local line = itemLib.formatModLine(mod, false, true)
+                    if line then
+                        local modType = kind
+                        if kind == "explicit" then
+                            modType = mod.fractured and "fractured" or mod.crafted and "crafted" or mod.desecrated and "desecrated" or kind
+                        end
+                        table.insert(detail.mods, {type=modType, text=StripEscapes(line)})
+                    end
+                end
+            end
+        end
+    end
+    return detail
+end
+
 function compare(text, candidates, groupIndex, activeIndex)
     local tab, env = build.itemsTab, build.calcsTab.mainEnv
     local group = build.skillsTab.socketGroupList[tonumber(groupIndex)]
@@ -63,6 +88,7 @@ function compare(text, candidates, groupIndex, activeIndex)
     local result = {buildName=build.buildName, mainSkill=effect.name, slots={}, warnings={}}
     local item = new("Item"):Item(text)
     if item.base then
+        result.hovered = itemDetail(item)
         result.itemClass = item.type
         for key, lines in pairs(item) do
             if type(key) == "string" and key:match("ModLines$") then
@@ -85,7 +111,8 @@ function compare(text, candidates, groupIndex, activeIndex)
                     baselines[set] = before
                 end
                 override.repSlotName, override.repItem = name, item
-                table.insert(result.slots, {name=name, before=before, after=stats(override, effect.id)})
+                table.insert(result.slots, {name=name, before=before, after=stats(override, effect.id),
+                    equipped=itemDetail(tab.items[tab.slots[name].selItemId])})
             end
         end
         if group then group.mainActiveSkill = original end

@@ -198,9 +198,14 @@
   // Unique art by name (from the price snapshot), so the candidates of an
   // unidentified unique can be told apart by their look, as in game.
   let uniqueIcons = $state<Record<string, string | undefined>>({})
+  let uniqueIconRequest: Promise<void> | undefined
+  function loadUniqueIcons() {
+    uniqueIconRequest ??= AppService.UniqueIcons().then(icons => { uniqueIcons = icons ?? {} })
+      .catch(() => {}).finally(() => { uniqueIconRequest = undefined })
+  }
   $effect(() => {
     if (!unidentifiedCandidates.length) return
-    AppService.UniqueIcons().then((icons) => { uniqueIcons = icons ?? {} }).catch(() => {})
+    loadUniqueIcons()
   })
 
   function needsUniqueSelection(value: Item): boolean {
@@ -610,7 +615,7 @@
           {propertyFilters}
           onpropertychange={updatePropertyFilter}
         />
-        {#key item}<PoBComparison bind:this={pob} raw={item.raw} onask={openQuestion} />{/key}
+        {#key item}<PoBComparison bind:this={pob} {item} listings={result?.listings} {uniqueIcons} {loadUniqueIcons} onask={openQuestion} />{/key}
         {/if}
         {#if explain && !exchangeId}<FilterVerdict {explain} {worthEx} />{/if}
         {#if exoticCandidates.length && !exchangeId}<ExoticAdd candidates={exoticCandidates} />{/if}

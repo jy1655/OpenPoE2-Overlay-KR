@@ -1,4 +1,9 @@
 export default {
+  'pob.hovered': "Hovered item",
+  'pob.equipped': "Equipped item",
+  'pob.emptySlot': "Empty slot",
+  'pob.implicit': "Implicit modifiers",
+  'pob.explicit': "Explicit modifiers",
   'pob.title': "PoB comparison",
   'pob.pob_folder': "PoB installation folder",
   'pob.pob_build': "Build XML file",

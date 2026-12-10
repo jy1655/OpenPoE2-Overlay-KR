@@ -1,4 +1,9 @@
 export default {
+  'pob.hovered': "조회한 아이템",
+  'pob.equipped': "장착 중인 아이템",
+  'pob.emptySlot': "빈 슬롯",
+  'pob.implicit': "고정 속성",
+  'pob.explicit': "명시 속성",
   'pob.title': "PoB 비교",
   'pob.pob_folder': "PoB 설치 폴더",
   'pob.pob_build': "빌드 XML 파일",

@@ -9,12 +9,20 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 // @ts-ignore: Unused imports
 import * as pob$0 from "../pob/models.js";
 
-export function CompareWithBuild(item: string, buildFile: string, skill: string, language: string): $CancellablePromise<pob$0.Result | null> {
-    return $Call.ByID(1600647758, item, buildFile, skill, language);
+export function CompareWithBuild(item: string, buildFile: string, skill: string, language: string, itemLang: string): $CancellablePromise<pob$0.Result | null> {
+    return $Call.ByID(1600647758, item, buildFile, skill, language, itemLang);
 }
 
 export function ExportBuildPlanner(): $CancellablePromise<string> {
     return $Call.ByID(4227000773);
+}
+
+/**
+ * ItemThumbnail only returns local, size-limited image data to the webview.
+ * A missing or unavailable asset leaves the card's rarity placeholder in place.
+ */
+export function ItemThumbnail(raw: string): $CancellablePromise<string> {
+    return $Call.ByID(3565436936, raw);
 }
 
 export function PickPoBPath(build: boolean): $CancellablePromise<string> {

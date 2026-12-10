@@ -239,7 +239,7 @@ func newAppService(meta Meta) *AppService {
 		}
 		return nil
 	}
-	svc.pob = &PoBService{settings: &svc.settings, openFile: func() *application.OpenFileDialogStruct { return svc.app.Dialog.OpenFile() }, dialogOwner: svc.dialogOwner}
+	svc.pob = &PoBService{settings: &svc.settings, catalog: svc.overlayCatalog, openFile: func() *application.OpenFileDialogStruct { return svc.app.Dialog.OpenFile() }, dialogOwner: svc.dialogOwner}
 	svc.updates = &UpdateService{meta: meta, speedrunLogPath: svc.speedrun.speedrunLogPath}
 	svc.home = &HomeService{eventOutput: svc, notices: notices.NewStore(meta.DataDir), version: meta.Version, openPage: svc.openPage}
 	svc.subscribeSettings()

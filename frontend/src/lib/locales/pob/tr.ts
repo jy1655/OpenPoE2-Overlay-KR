@@ -1,4 +1,9 @@
 export default {
+  'pob.hovered': "İmlecin altındaki eşya",
+  'pob.equipped': "Kuşanılmış eşya",
+  'pob.emptySlot': "Boş yuva",
+  'pob.implicit': "Örtük özellikler",
+  'pob.explicit': "Açık özellikler",
   'pob.title': "PoB comparison",
   'pob.pob_folder': "PoB installation folder",
   'pob.pob_build': "Build XML file",
