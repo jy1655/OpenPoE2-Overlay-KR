@@ -130,7 +130,6 @@ type AppService struct {
 	zoomMu         sync.Mutex
 	pageZoom       map[string]float64
 	overlayDraft   trade.EvaluateRequest
-	linksWindow    application.Window
 	recentSeller   string // session-only instant-buyout token, protected by overlayMu
 	overlayWindow  application.Window
 	marketWindow   application.Window
@@ -165,10 +164,7 @@ type AppService struct {
 	// profiles talks to the public profile server.
 	profiles *profileclient.Client
 
-	// expeditionWindow lays price labels over the game beside Expedition's
-	// Runeshape Combinations panel (Alt+Q); expedition holds what it shows.
-	expeditionWindow application.Window
-	expedition       expeditionState
+	expedition expeditionState
 	// The same shortcut reads the Well of Souls window: its tier labels come
 	// from the craft page's tables in the embedded frontend (frontendFS),
 	// and the item's kind from the last item copied (lastItem).
@@ -183,63 +179,36 @@ type AppService struct {
 
 	// The tracker window (kept open beside the game) and the earnings
 	// overlay; history is the trade history they show.
-	trackerWindow  application.Window
-	earningsWindow application.Window
-	history        tradeHistoryState
-	expeditionLog  *expeditionhistory.Store
-	// earningsPlacing is set while the earnings overlay is being dragged.
-	earningsPlacing atomic.Bool
-	// expeditionStripWindow shows the Expedition reward chosen in the
-	// current map; expeditionPlacing is set while it is being dragged.
-	expeditionStripWindow application.Window
-	expeditionPlacing     atomic.Bool
+	trackerWindow application.Window
+	history       tradeHistoryState
+	expeditionLog *expeditionhistory.Store
 
-	// invScanWindow shows the inventory's currency worth over the game
-	// (the inventory scan's shortcut); invScan holds the icons and the card.
-	invScanWindow  application.Window
-	invScan        invScanState
-	saleCellWindow application.Window
-	stashWindow    application.Window
-	stash          stashState
-	ritual         ritualState
-	publicStash    publicStashState
-	lootLog        *lootlog.Store
+	invScan      invScanState
+	stashDisplay sharedStashDisplay
+	stash        stashState
+	ritual       ritualState
+	publicStash  publicStashState
+	lootLog      *lootlog.Store
 	// farmFollow keeps one read of the game's log into the loot log's
 	// session at a time.
-	farmFollow sync.Mutex
-	// lootBoxWindow shows the inventory scan's state over the game;
-	// lootPlacing is set while it is being dragged.
-	lootBoxWindow application.Window
-	lootPlacing   atomic.Bool
-	// campaignBoxWindow says what to watch for in the campaign area
-	// campaignArea (the id the game logs); campaignPlacing is set while it
-	// is being dragged.
-	campaignBoxWindow application.Window
-	campaignArea      atomic.Value
-	campaignPlacing   atomic.Bool
+	farmFollow   sync.Mutex
+	campaignArea atomic.Value
 	// campaignPanels hides the campaign box while the inventory is open.
 	campaignPanels panelHider
 	// campaignLayoutAt is the layout picture the campaign box shows, of the
 	// area's pictures (campaign_layout.go).
 	campaignLayoutAt atomic.Int32
 	// speedrun times each character's campaign from the game's log;
-	// speedrunBoxWindow shows the run's clock and splits over the game,
-	// speedrunPlacing is set while it is being dragged.
-	speedrun          *speedrun.Store
-	speedrunBoxWindow application.Window
-	speedrunPlacing   atomic.Bool
+	speedrun *speedrun.Store
 	// notices are the home panel's notices and "new" marks (home_service.go);
 	// progress is each character's campaign checklist and memos.
-	notices  *notices.Store
-	progress *campaign.ProgressStore
-	// tradeWhisperWindow shows buyers' trade whispers over the game, the
-	// cards in tradeWhisper (trade_whisper_service.go).
-	tradeWhisperWindow application.Window
-	tradeWhisper       tradeWhisperState
+	notices      *notices.Store
+	progress     *campaign.ProgressStore
+	tradeWhisper tradeWhisperState
 	// boxDrag follows a box being dragged (DragBox); grips are the boxes'
 	// handles, by box name.
 	boxDrag boxDragState
-	grips   map[string]application.Window
+	boxes   map[string]*gameBox
 	// autoScan is the automatic inventory scan's state (autoScanLoop).
 	autoScan autoScanState
 }

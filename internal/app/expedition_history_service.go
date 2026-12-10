@@ -8,8 +8,6 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/wailsapp/wails/v3/pkg/application"
-
 	"poe2filter/internal/expeditionhistory"
 	"poe2filter/internal/overlay"
 )
@@ -67,7 +65,7 @@ func (s *AppService) expeditionStripOn() bool {
 func (s *AppService) GetExpeditionHistory() ExpeditionHistoryView {
 	league := s.overlayClient.League()
 	entries := s.expeditionLog.Entries(league)
-	v := ExpeditionHistoryView{League: league, Strip: s.expeditionStripOn(), Placing: s.expeditionPlacing.Load(), Names: s.expeditionStripNames(), Entries: make([]ExpeditionEntry, len(entries))}
+	v := ExpeditionHistoryView{League: league, Strip: s.expeditionStripOn(), Placing: s.boxes["expedition"].isPlacing(), Names: s.expeditionStripNames(), Entries: make([]ExpeditionEntry, len(entries))}
 	for i, e := range entries {
 		v.Entries[i] = ExpeditionEntry{Entry: e, Map: mapName(e.AreaID)}
 	}
@@ -177,51 +175,9 @@ func expeditionStripSize(names int) (w, h int) {
 // while it is the active window, the box is switched on and the league has a
 // choice, and hides it otherwise.
 func (s *AppService) syncExpeditionStrip() {
-	defer s.syncGrip("expedition")
-	w := s.expeditionStripWindow
-	if w == nil || s.expeditionPlacing.Load() || s.boxMoving("expedition") {
-		return
-	}
-	any := len(s.expeditionLog.Entries(s.overlayClient.League())) > 0
-	if !any || !s.expeditionStripOn() || !s.boxesShown.Load() {
-		if w.IsVisible() {
-			w.Hide()
-		}
-		return
-	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return
-	}
-	showOver(w, s.expeditionStripRect(client))
-	giveFocusBack(w)
-}
-
-// showOver lays window w over the screen rectangle r (physical pixels). A
-// hidden one is first moved there and then shown by Wails: shown as it
-// stands it would show for a moment where it was made, the middle of the
-// screen, a blank square before its page draws; it is then laid above the
-// other windows. A visible one is only moved: shown again, Wails would
-// activate it, and raised again, a box updated every second would cover
-// the price check opened over it.
-func showOver(w application.Window, r image.Rectangle) {
-	hwnd := uintptr(w.NativeWindow())
-	if w.IsVisible() {
-		overlay.MoveTo(hwnd, r)
-		return
-	}
-	overlay.MoveTo(hwnd, r)
-	w.Show()
-	overlay.ShowOver(hwnd, r)
-}
-
-// giveFocusBack returns the focus to the game should Windows have given it
-// to box, a window made not to take it. Any other window keeps the focus:
-// the price check opened by a hotkey closes when it loses it.
-func giveFocusBack(box application.Window) {
-	if overlay.ForegroundWindow() == uintptr(box.NativeWindow()) {
-		overlay.FocusGame()
-	}
+	s.syncBox("expedition", func() bool {
+		return s.expeditionStripOn() && len(s.expeditionLog.Entries(s.overlayClient.League())) > 0
+	}, s.expeditionStripRect)
 }
 
 // expeditionStripRect is the box's place in client for the current settings.
@@ -229,31 +185,20 @@ func (s *AppService) expeditionStripRect(client image.Rectangle) image.Rectangle
 	s.overlayMu.RLock()
 	st := s.overlaySettings
 	s.overlayMu.RUnlock()
-	dpi := 1.0
-	if screen := s.anchorScreen(); screen != nil && screen.ScaleFactor > 0 {
-		dpi = float64(screen.ScaleFactor)
-	}
+	dpi := s.boxDPI()
 	names := 0
-	if st.ExpeditionStripNames && !s.expeditionPlacing.Load() {
+	if st.ExpeditionStripNames && !s.boxes["expedition"].isPlacing() {
 		names = expeditionhistory.Open(s.expeditionLog.Entries(s.overlayClient.League())).Maps
 	}
 	w, h := expeditionStripSize(names)
-	return boxRect(client, st.ExpeditionCorner, st.ExpeditionX, st.ExpeditionY, dpi, w, h)
+	return s.boxes["expedition"].rect(client, &st, dpi, w, h)
 }
 
 // PlaceExpeditionStrip starts placing the Expedition box over the game.
 func (s *AppService) PlaceExpeditionStrip() string {
-	w := s.expeditionStripWindow
-	if w == nil {
+	if !s.boxes["expedition"].beginPlacement(s.expeditionStripRect) {
 		return PlaceNoGame
 	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return PlaceNoGame
-	}
-	s.expeditionPlacing.Store(true)
-	w.SetIgnoreMouseEvents(false)
-	showOver(w, s.expeditionStripRect(client))
 	s.expeditionChanged()
 	return PlaceOK
 }
@@ -261,26 +206,9 @@ func (s *AppService) PlaceExpeditionStrip() string {
 // FinishExpeditionPlace ends placing; with save, the box keeps the place it
 // was dragged to, as a share of the game's client area.
 func (s *AppService) FinishExpeditionPlace(save bool) {
-	w := s.expeditionStripWindow
-	if w == nil || !s.expeditionPlacing.Load() {
+	if !s.finishPlacement("expedition", save, true) {
 		return
 	}
-	if save {
-		r, okWin := overlay.WindowRect(uintptr(w.NativeWindow()))
-		client, okGame := overlay.GameClient()
-		if okWin && okGame && client.Dx() > 0 && client.Dy() > 0 {
-			next := s.GetOverlaySettings()
-			next.ExpeditionCorner = overlay.EarningsCustom
-			next.ExpeditionX = float64(r.Min.X-client.Min.X) / float64(client.Dx())
-			next.ExpeditionY = float64(r.Min.Y-client.Min.Y) / float64(client.Dy())
-			if _, err := s.SaveOverlaySettings(next); err != nil {
-				log.Printf("expedition box: save place: %v", err)
-			}
-		}
-	}
-	w.SetIgnoreMouseEvents(true)
-	s.expeditionPlacing.Store(false)
-	w.Hide()
 	s.expeditionChanged()
 }
 

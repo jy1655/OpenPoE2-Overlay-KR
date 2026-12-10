@@ -2,11 +2,8 @@ package app
 
 import (
 	"image"
-	"log"
 	"slices"
 	"time"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"poe2filter/internal/lootlog"
 	"poe2filter/internal/overlay"
@@ -84,7 +81,7 @@ func (s *AppService) GetLootStatus() LootStatusView {
 	hotkey := s.overlaySettings.InventoryScanHotkey
 	fields := slices.Clone(s.overlaySettings.LootBoxFields)
 	s.overlayMu.RUnlock()
-	v := LootStatusView{Mode: mode, Hotkey: hotkey, Fields: fields, Placing: s.lootPlacing.Load(), Phase: LootUnknown, ExpLeft: s.lootLog.ExpLeft(league)}
+	v := LootStatusView{Mode: mode, Hotkey: hotkey, Fields: fields, Placing: s.boxes["loot"].isPlacing(), Phase: LootUnknown, ExpLeft: s.lootLog.ExpLeft(league)}
 	snap := s.eng.Prices()
 	worth := func(sc *lootlog.Scan) float64 {
 		var sum float64
@@ -159,23 +156,7 @@ func (s *AppService) emitLootStatus() {
 // syncLootBox shows the loot box over the game while it is the active
 // window and the box is on, and hides it otherwise.
 func (s *AppService) syncLootBox() {
-	defer s.syncGrip("loot")
-	w := s.lootBoxWindow
-	if w == nil || s.lootPlacing.Load() || s.boxMoving("loot") {
-		return
-	}
-	if !s.lootBoxOn() || !s.boxesShown.Load() {
-		if w.IsVisible() {
-			w.Hide()
-		}
-		return
-	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return
-	}
-	showOver(w, s.lootBoxRect(client))
-	giveFocusBack(w)
+	s.syncBox("loot", s.lootBoxOn, s.lootBoxRect)
 }
 
 // lootBoxRect is the box's place in client for the current settings.
@@ -183,26 +164,15 @@ func (s *AppService) lootBoxRect(client image.Rectangle) image.Rectangle {
 	s.overlayMu.RLock()
 	st := s.overlaySettings
 	s.overlayMu.RUnlock()
-	dpi := 1.0
-	if screen := s.anchorScreen(); screen != nil && screen.ScaleFactor > 0 {
-		dpi = float64(screen.ScaleFactor)
-	}
-	return boxRect(client, st.LootCorner, st.LootX, st.LootY, dpi, lootBoxWidth, lootBoxFrame+lootBoxLines(st.LootBoxFields)*lootBoxLine)
+	dpi := s.boxDPI()
+	return s.boxes["loot"].rect(client, &st, dpi, lootBoxWidth, lootBoxFrame+lootBoxLines(st.LootBoxFields)*lootBoxLine)
 }
 
 // PlaceLootBox starts placing the loot box over the game.
 func (s *AppService) PlaceLootBox() string {
-	w := s.lootBoxWindow
-	if w == nil {
+	if !s.boxes["loot"].beginPlacement(s.lootBoxRect) {
 		return PlaceNoGame
 	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return PlaceNoGame
-	}
-	s.lootPlacing.Store(true)
-	w.SetIgnoreMouseEvents(false)
-	showOver(w, s.lootBoxRect(client))
 	s.lootChanged()
 	return PlaceOK
 }
@@ -210,106 +180,8 @@ func (s *AppService) PlaceLootBox() string {
 // FinishLootBoxPlace ends placing; with save, the box keeps the place it
 // was dragged to, as a share of the game's client area.
 func (s *AppService) FinishLootBoxPlace(save bool) {
-	w := s.lootBoxWindow
-	if w == nil || !s.lootPlacing.Load() {
+	if !s.finishPlacement("loot", save, true) {
 		return
 	}
-	if save {
-		r, okWin := overlay.WindowRect(uintptr(w.NativeWindow()))
-		client, okGame := overlay.GameClient()
-		if okWin && okGame && client.Dx() > 0 && client.Dy() > 0 {
-			next := s.GetOverlaySettings()
-			next.LootCorner = overlay.EarningsCustom
-			next.LootX = float64(r.Min.X-client.Min.X) / float64(client.Dx())
-			next.LootY = float64(r.Min.Y-client.Min.Y) / float64(client.Dy())
-			if _, err := s.SaveOverlaySettings(next); err != nil {
-				log.Printf("loot box: save place: %v", err)
-			}
-		}
-	}
-	w.SetIgnoreMouseEvents(true)
-	s.lootPlacing.Store(false)
-	w.Hide()
 	s.lootChanged()
-}
-
-// boxWindows are the boxes that lie over the game.
-func (s *AppService) boxWindows() []application.Window {
-	var out []application.Window
-	for _, w := range []application.Window{s.earningsWindow, s.expeditionStripWindow, s.lootBoxWindow, s.campaignBoxWindow, s.speedrunBoxWindow, s.sheets.window} {
-		if w != nil {
-			out = append(out, w)
-		}
-	}
-	return out
-}
-
-// boxesOutOfRead keeps the boxes and their grips shown over screen area r
-// (the whole screen when r is empty) out of a read of it, which would take
-// them for part of the game, and returns what puts them back once the read
-// is made. They stay on the screen: Windows leaves them out of the read.
-// Leaving a window out applies to every capture of the screen at that
-// moment, screen recorders included, so only windows over r are touched;
-// the rest stay in recordings. Where Windows cannot (before Windows 10
-// 2004) those over r are hidden for the read and shown again afterwards,
-// as their settings say. Windows not showing are left alone.
-func (s *AppService) boxesOutOfRead(r image.Rectangle) (back func()) {
-	var out []uintptr
-	hidden := false
-	over := func(hwnd uintptr) bool {
-		at, ok := overlay.WindowRect(hwnd)
-		return r.Empty() || ok && at.Overlaps(r)
-	}
-	for _, w := range s.boxWindows() {
-		if !w.IsVisible() {
-			continue
-		}
-		hwnd := uintptr(w.NativeWindow())
-		if !over(hwnd) {
-			continue
-		}
-		if overlay.ExcludeFromCapture(hwnd, true) {
-			out = append(out, hwnd)
-		} else {
-			w.Hide()
-			hidden = true
-		}
-	}
-	for _, box := range boxNames {
-		g := s.grips[box]
-		s.boxDrag.mu.Lock()
-		on := s.boxDrag.gripOn[box]
-		s.boxDrag.mu.Unlock()
-		if g == nil || !on {
-			continue
-		}
-		hwnd := uintptr(g.NativeWindow())
-		if !over(hwnd) {
-			continue
-		}
-		if overlay.ExcludeFromCapture(hwnd, true) {
-			out = append(out, hwnd)
-		} else {
-			s.putGripAway(box)
-			hidden = true
-		}
-	}
-	return func() {
-		for _, hwnd := range out {
-			overlay.ExcludeFromCapture(hwnd, false)
-		}
-		if hidden {
-			go s.syncBoxes()
-		}
-	}
-}
-
-// syncBoxes puts the boxes back as their settings say.
-func (s *AppService) syncBoxes() {
-	s.syncEarningsOverlay()
-	s.syncExpeditionStrip()
-	s.syncLootBox()
-	s.syncCampaignBox()
-	s.syncSpeedrunBox()
-	s.syncCheatSheet()
 }

@@ -243,185 +243,7 @@ func Run(opt Options) {
 		e.Cancel()
 	})
 
-	// Expedition's price labels: a transparent window laid over the game that
-	// lets clicks through and never takes focus (WS_EX_NOACTIVATE on top of
-	// what Wails sets for a click-through window), so the game keeps the keys.
-	const expeditionExStyle = 0x08000000 | 0x00080000 | 0x00010000 | 0x80 | 0x20 | 0x8 // NOACTIVATE, LAYERED, CONTROLPARENT, TOOLWINDOW, TRANSPARENT, TOPMOST
-	expeditionWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "expedition", Title: "OpenPoE2 Overlay KR · Expedition", Width: 800, Height: 600,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType:    application.BackgroundTypeTransparent,
-		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
-		IgnoreMouseEvents: true,
-		Windows:           application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle},
-		URL:               "/?view=expedition",
-	})
-	expeditionWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		expeditionWindow.Hide()
-		e.Cancel()
-	})
-
-	// The earnings overlay: like the Expedition labels, a see-through window
-	// over the game that lets clicks through and never takes focus.
-	earningsWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "earnings", Title: "OpenPoE2 Overlay KR · Earnings", Width: earningsWidth, Height: earningsHeight,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType:    application.BackgroundTypeTransparent,
-		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
-		IgnoreMouseEvents: true,
-		Windows:           application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle},
-		URL:               "/?view=earnings",
-	})
-	earningsWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		earningsWindow.Hide()
-		e.Cancel()
-	})
-
-	// The Expedition reward chosen in the current map, in a box of its own.
-	expeditionStripWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "expstrip", Title: "OpenPoE2 Overlay KR · Expedition", Width: expeditionStripNameWidth, Height: expeditionStripMaxHeight,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType:    application.BackgroundTypeTransparent,
-		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
-		IgnoreMouseEvents: true,
-		Windows:           application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle},
-		URL:               "/?view=expstrip",
-	})
-	expeditionStripWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		expeditionStripWindow.Hide()
-		e.Cancel()
-	})
-
-	// The inventory's currency worth: like the Expedition labels, a
-	// see-through window over the game that lets clicks through.
-	invScanWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "invscan", Title: "OpenPoE2 Overlay KR · Inventory", Width: 800, Height: 600,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType:    application.BackgroundTypeTransparent,
-		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
-		IgnoreMouseEvents: true,
-		Windows:           application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle},
-		URL:               "/?view=invscan",
-	})
-	stashWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "stash", Title: "OpenPoE2 Overlay KR · Stash", Width: 800, Height: 600,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType: application.BackgroundTypeTransparent, BackgroundColour: application.NewRGBA(0, 0, 0, 0),
-		IgnoreMouseEvents: true, Windows: application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle}, URL: "/?view=stash",
-	})
-	stashWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) { stashWindow.Hide(); e.Cancel() })
-	svc.stashWindow = stashWindow
-	svc.saleCellWindow = app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "sale-cell", Title: "OpenPoE2 Overlay KR", Width: 40, Height: 40,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType: application.BackgroundTypeTransparent, BackgroundColour: application.NewRGBA(0, 0, 0, 0),
-		IgnoreMouseEvents: true, Windows: application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle}, URL: "/sale-cell.html",
-	})
-	invScanWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		invScanWindow.Hide()
-		e.Cancel()
-	})
-
-	// The inventory scan's state (the next map's base, the last map's
-	// gain), in a box of its own.
-	lootBoxWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "lootbox", Title: "OpenPoE2 Overlay KR · Map loot", Width: lootBoxWidth, Height: lootBoxMaxHeight,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType:    application.BackgroundTypeTransparent,
-		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
-		IgnoreMouseEvents: true,
-		Windows:           application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle},
-		URL:               "/?view=lootbox",
-	})
-	lootBoxWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		lootBoxWindow.Hide()
-		e.Cancel()
-	})
-
-	// What to watch for in the campaign area the player is in.
-	campaignBoxWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "campaignbox", Title: "OpenPoE2 Overlay KR · Campaign", Width: campaignBoxWidth, Height: campaignBoxHeight,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType:    application.BackgroundTypeTransparent,
-		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
-		IgnoreMouseEvents: true,
-		Windows:           application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle},
-		URL:               "/?view=campaignbox",
-	})
-	campaignBoxWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		campaignBoxWindow.Hide()
-		e.Cancel()
-	})
-
-	// The campaign's run clock and splits.
-	speedrunBoxWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "speedrunbox", Title: "OpenPoE2 Overlay KR · Speedrun", Width: speedrunBoxWidth, Height: speedrunBoxHeight,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType:    application.BackgroundTypeTransparent,
-		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
-		IgnoreMouseEvents: true,
-		Windows:           application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle},
-		URL:               "/?view=speedrunbox",
-	})
-	speedrunBoxWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		speedrunBoxWindow.Hide()
-		e.Cancel()
-	})
-
-	// The cheat sheets the sheet shortcut shows over the game.
-	sheetWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "cheatsheet", Title: "OpenPoE2 Overlay KR · Cheat sheet", Width: sheetWidth, Height: sheetHeight,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType:    application.BackgroundTypeTransparent,
-		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
-		IgnoreMouseEvents: true,
-		Windows:           application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle},
-		URL:               "/?view=cheatsheet",
-	})
-	sheetWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		sheetWindow.Hide()
-		e.Cancel()
-	})
-	svc.sheets.window = sheetWindow
-
-	// Buyers' trade whispers: like a grip, the window takes the mouse for
-	// its buttons but never the focus, and is only as tall as its cards.
-	tradeWhisperWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "tradewhispers", Title: "OpenPoE2 Overlay KR · Whispers", Width: tradeWhisperWidth, Height: tradeWhisperCardH,
-		InitialPosition: application.WindowXY, X: -20000, Y: -20000,
-		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-		BackgroundType:   application.BackgroundTypeTransparent,
-		BackgroundColour: application.NewRGBA(0, 0, 0, 0),
-		Windows:          application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: 0x08000000 | 0x80 | 0x8}, // NOACTIVATE, TOOLWINDOW, TOPMOST
-		URL:              "/?view=tradewhispers",
-	})
-	tradeWhisperWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		tradeWhisperWindow.Hide()
-		e.Cancel()
-	})
-
-	// Each box's grip: a small window by its top-right corner that, unlike
-	// the box, takes the mouse (still never the focus), to drag it.
-	const gripExStyle = 0x08000000 | 0x80 | 0x8 // NOACTIVATE, TOOLWINDOW, TOPMOST
-	grips := map[string]application.Window{}
-	for _, box := range boxNames {
-		// Made off the screen: a grip not shown yet still drew its blank
-		// page in the middle of the screen, over every window.
-		grip := app.Window.NewWithOptions(application.WebviewWindowOptions{
-			Name: "grip-" + box, Title: "OpenPoE2 Overlay KR · Grip", Width: gripWidth, Height: gripHeight,
-			InitialPosition: application.WindowXY, X: -20000, Y: -20000,
-			Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
-			BackgroundType:   application.BackgroundTypeTransparent,
-			BackgroundColour: application.NewRGBA(0, 0, 0, 0),
-			Windows:          application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: gripExStyle},
-			URL:              "/?view=grip&box=" + box,
-		})
-		grip.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-			grip.Hide()
-			e.Cancel()
-		})
-		grips[box] = grip
-	}
+	svc.createBoxes(app)
 
 	// The tracker: an ordinary window meant to stay open beside the game
 	// (another monitor), its tabs filled by the logs and the trade site.
@@ -462,12 +284,6 @@ func Run(opt Options) {
 		settingsWindow.Hide()
 		e.Cancel()
 	})
-
-	svc.linksWindow = app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "quicklinks", Title: "OpenPoE2 Overlay KR", Width: 310, Height: 440, AlwaysOnTop: true, Hidden: true, Frameless: true,
-		BackgroundColour: svc.uiThemeBackground(), Windows: application.WindowsWindow{HiddenOnTaskbar: true}, URL: "/?view=quicklinks",
-	})
-	svc.linksWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) { svc.linksWindow.Hide(); e.Cancel() })
 
 	trayMenu := func() *application.Menu {
 		m := app.NewMenu()
@@ -520,14 +336,7 @@ func Run(opt Options) {
 	svc.app, svc.tray, svc.panel = app, tray, panel
 	svc.overlayWindow, svc.marketWindow, svc.settingsWindow = overlayWindow, marketWindow, settingsWindow
 	svc.craftWindow = craftWindow
-	svc.expeditionWindow = expeditionWindow
-	svc.trackerWindow, svc.earningsWindow = trackerWindow, earningsWindow
-	svc.expeditionStripWindow = expeditionStripWindow
-	svc.invScanWindow, svc.lootBoxWindow = invScanWindow, lootBoxWindow
-	svc.campaignBoxWindow = campaignBoxWindow
-	svc.speedrunBoxWindow = speedrunBoxWindow
-	svc.tradeWhisperWindow = tradeWhisperWindow
-	svc.grips = grips
+	svc.trackerWindow = trackerWindow
 	// Chat commands and the panel hotkey have their own registration path.
 	actions := svc.hotkeyActions()
 	shortcuts := func(s overlay.Settings) []shortcut { return overlayShortcuts(s, actions) }
@@ -630,17 +439,9 @@ func (svc *AppService) hotkeyActions() map[string]func() {
 				log.Printf("toggle guide: %v", err)
 			}
 		},
-		"seller": svc.travelToRecentSeller,
-		"db":     func() { svc.captureItem("db") },
-		"links": func() {
-			if svc.linksWindow.IsVisible() {
-				svc.linksWindow.Hide()
-			} else {
-				svc.positionOverlayWindow(svc.linksWindow)
-				svc.linksWindow.Show()
-				svc.linksWindow.Focus()
-			}
-		},
+		"seller":           svc.travelToRecentSeller,
+		"db":               func() { svc.captureItem("db") },
+		"links":            svc.toggleLinksBox,
 		"quick_filter":     func() { svc.captureItem("quick") },
 		"hide":             svc.captureHide,
 		"info":             svc.captureInfo,

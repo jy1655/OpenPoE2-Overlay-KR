@@ -127,7 +127,7 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 	v := TradeHistoryView{
 		Enabled: on, SignedIn: s.overlayClient.SignedIn(), League: league,
 		Status: status, Error: errText, Fetching: fetching,
-		Overlay: overlayOn, OverlayCorner: corner, Placing: s.earningsPlacing.Load(),
+		Overlay: overlayOn, OverlayCorner: corner, Placing: s.boxes["earnings"].isPlacing(),
 	}
 	if !on {
 		v.Status = HistoryOff
@@ -395,17 +395,9 @@ const (
 
 // PlaceEarnings starts placing the earnings overlay over the game.
 func (s *AppService) PlaceEarnings() string {
-	w := s.earningsWindow
-	if w == nil {
+	if !s.boxes["earnings"].beginPlacement(s.earningsRectNow) {
 		return PlaceNoGame
 	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return PlaceNoGame
-	}
-	s.earningsPlacing.Store(true)
-	w.SetIgnoreMouseEvents(false)
-	showOver(w, s.earningsRectNow(client))
 	s.syncGrip("earnings")
 	s.emitTradeHistory(s.GetTradeHistory())
 	return PlaceOK
@@ -414,25 +406,9 @@ func (s *AppService) PlaceEarnings() string {
 // FinishEarningsPlace ends placing; with save, the overlay keeps the place
 // it was dragged to.
 func (s *AppService) FinishEarningsPlace(save bool) {
-	w := s.earningsWindow
-	if w == nil || !s.earningsPlacing.Load() {
+	if !s.finishPlacement("earnings", save, false) {
 		return
 	}
-	if save {
-		r, okWin := overlay.WindowRect(uintptr(w.NativeWindow()))
-		client, okGame := overlay.GameClient()
-		if okWin && okGame && client.Dx() > 0 && client.Dy() > 0 {
-			x := float64(r.Min.X-client.Min.X) / float64(client.Dx())
-			y := float64(r.Min.Y-client.Min.Y) / float64(client.Dy())
-			next := s.GetOverlaySettings()
-			next.EarningsCorner, next.EarningsX, next.EarningsY = overlay.EarningsCustom, x, y
-			if _, err := s.SaveOverlaySettings(next); err != nil {
-				log.Printf("earnings overlay: save place: %v", err)
-			}
-		}
-	}
-	w.SetIgnoreMouseEvents(true)
-	s.earningsPlacing.Store(false)
 	s.emitTradeHistory(s.GetTradeHistory())
 	s.syncEarningsOverlay()
 }
@@ -442,34 +418,17 @@ func (s *AppService) earningsRectNow(client image.Rectangle) image.Rectangle {
 	s.overlayMu.RLock()
 	st := s.overlaySettings
 	s.overlayMu.RUnlock()
-	dpi := 1.0
-	if screen := s.anchorScreen(); screen != nil && screen.ScaleFactor > 0 {
-		dpi = float64(screen.ScaleFactor)
-	}
-	return earningsRect(client, st.EarningsCorner, st.EarningsX, st.EarningsY, dpi)
+	dpi := s.boxDPI()
+	return s.boxes["earnings"].rect(client, &st, dpi, earningsWidth, earningsHeight)
 }
 
 // syncEarningsOverlay shows the earnings over the game while it is the
 // active window and the overlay is switched on, and hides it otherwise.
 func (s *AppService) syncEarningsOverlay() {
-	defer s.syncGrip("earnings")
-	w := s.earningsWindow
-	if w == nil || s.earningsPlacing.Load() || s.boxMoving("earnings") {
-		return
-	}
-	_, on, _ := s.tradeHistoryOn()
-	if !on || !s.boxesShown.Load() {
-		if w.IsVisible() {
-			w.Hide()
-		}
-		return
-	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return
-	}
-	showOver(w, s.earningsRectNow(client))
-	giveFocusBack(w)
+	s.syncBox("earnings", func() bool {
+		_, on, _ := s.tradeHistoryOn()
+		return on
+	}, s.earningsRectNow)
 }
 
 // earningsRect places the overlay in a corner of the game's client area
@@ -477,27 +436,4 @@ func (s *AppService) syncEarningsOverlay() {
 // its top-left corner as a share of the area), kept inside the area.
 func earningsRect(client image.Rectangle, corner string, fx, fy, dpi float64) image.Rectangle {
 	return boxRect(client, corner, fx, fy, dpi, earningsWidth, earningsHeight)
-}
-
-// boxRect places a box of width × height window pixels like earningsRect.
-func boxRect(client image.Rectangle, corner string, fx, fy, dpi float64, width, height int) image.Rectangle {
-	w, h := int(float64(width)*dpi), int(float64(height)*dpi)
-	margin := int(10 * dpi)
-	x, y := client.Min.X+margin, client.Min.Y+margin
-	switch corner {
-	case overlay.EarningsCustom:
-		x = client.Min.X + int(fx*float64(client.Dx()))
-		y = client.Min.Y + int(fy*float64(client.Dy()))
-		x = min(max(x, client.Min.X), client.Max.X-w)
-		y = min(max(y, client.Min.Y), client.Max.Y-h)
-	case "top-center":
-		x = client.Min.X + (client.Dx()-w)/2
-	case "top-right":
-		x = client.Max.X - w - margin
-	case "bottom-left":
-		y = client.Max.Y - h - margin
-	case "bottom-right":
-		x, y = client.Max.X-w-margin, client.Max.Y-h-margin
-	}
-	return image.Rect(x, y, x+w, y+h)
 }

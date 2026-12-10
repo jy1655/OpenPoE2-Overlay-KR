@@ -3,23 +3,8 @@ import '@fontsource/cinzel/500.css'
 import '@fontsource/cinzel/700.css'
 import './app.css'
 import '../public/ui-theme.css'
-import QuickLinks from './lib/QuickLinks.svelte'
 import App from './App.svelte'
-import OverlayApp from './OverlayApp.svelte'
-import MarketApp from './MarketApp.svelte'
-import CraftApp from './CraftApp.svelte'
-import ExpeditionApp from './ExpeditionApp.svelte'
-import TrackerApp from './TrackerApp.svelte'
-import EarningsApp from './EarningsApp.svelte'
-import ExpeditionStripApp from './ExpeditionStripApp.svelte'
-import StashApp from './StashApp.svelte'
-import InvScanApp from './InvScanApp.svelte'
-import LootBoxApp from './LootBoxApp.svelte'
-import CampaignBoxApp from './CampaignBoxApp.svelte'
-import SpeedrunBoxApp from './SpeedrunBoxApp.svelte'
-import GripApp from './GripApp.svelte'
-import TradeWhisperApp from './TradeWhisperApp.svelte'
-import CheatSheetApp from './CheatSheetApp.svelte'
+import * as views from './views'
 import { installWheelNumbers } from './lib/wheelNumbers'
 import { followUIZoom } from './lib/uiZoom'
 import { followUITheme } from './lib/uiTheme'
@@ -39,22 +24,9 @@ async function start() {
 
 function mountWindow() {
   followUITheme()
-  if (view === 'quicklinks') mount(QuickLinks, {target, props:{floating:true}})
-  else if (view === 'overlay') mount(OverlayApp, { target })
-  else if (view === 'craft') mount(CraftApp, { target })
-  else if (view === 'market') mount(MarketApp, { target })
-  else if (view === 'expedition') mount(ExpeditionApp, { target })
-  else if (view === 'tracker') mount(TrackerApp, { target })
-  else if (view === 'earnings') mount(EarningsApp, { target })
-  else if (view === 'expstrip') mount(ExpeditionStripApp, { target })
-  else if (view === 'stash') mount(StashApp, { target })
-  else if (view === 'invscan') mount(InvScanApp, { target })
-  else if (view === 'lootbox') mount(LootBoxApp, { target })
-  else if (view === 'campaignbox') mount(CampaignBoxApp, { target })
-  else if (view === 'speedrunbox') mount(SpeedrunBoxApp, { target })
-  else if (view === 'grip') mount(GripApp, { target })
-  else if (view === 'tradewhispers') mount(TradeWhisperApp, { target })
-  else if (view === 'cheatsheet') mount(CheatSheetApp, { target })
+  const component = view && Object.hasOwn(views, view) ? views[view as keyof typeof views] : undefined
+  if (view === 'quicklinks') mount(views.quicklinks, { target, props: { floating: true } })
+  else if (component) mount(component, { target })
   else mount(App, { target, props: { win: view === 'settings' ? 'settings' : 'panel' } })
   installWheelNumbers()
   if (view === 'overlay' || view === 'craft' || view === 'market') followUIZoom(view)

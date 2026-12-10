@@ -8,8 +8,6 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/wailsapp/wails/v3/pkg/application"
-
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/overlay"
 )
@@ -30,8 +28,7 @@ type sheetState struct {
 	store *overlay.SheetStore
 	// shown is one more than the index in SheetIDs of the sheet showing
 	// (0: none), so the zero value shows none.
-	shown  atomic.Int32
-	window application.Window
+	shown atomic.Int32
 }
 
 func (s *AppService) sheetStore() *overlay.SheetStore {
@@ -103,37 +100,20 @@ func (s *AppService) cheatSheetChanged() {
 // syncCheatSheet shows the box over the game while a sheet is picked to
 // show and the game (or one of the app's windows over it) is in front.
 func (s *AppService) syncCheatSheet() {
-	defer s.syncGrip("sheet")
-	w := s.sheets.window
-	if w == nil || s.boxMoving("sheet") {
-		return
-	}
-	st := s.GetOverlaySettings()
-	i := int(s.sheets.shown.Load()) - 1
-	if !st.Enabled || i < 0 || i >= len(st.SheetIDs) || !s.boxesShown.Load() {
-		if w.IsVisible() {
-			w.Hide()
-		}
-		return
-	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return
-	}
-	showOver(w, s.cheatSheetRect(client))
-	giveFocusBack(w)
+	s.syncBox("sheet", func() bool {
+		st := s.GetOverlaySettings()
+		i := int(s.sheets.shown.Load()) - 1
+		return st.Enabled && i >= 0 && i < len(st.SheetIDs)
+	}, s.cheatSheetRect)
 }
 
 // cheatSheetRect is the box's place in client for the current settings.
 func (s *AppService) cheatSheetRect(client image.Rectangle) image.Rectangle {
 	st := s.GetOverlaySettings()
-	dpi := 1.0
-	if screen := s.anchorScreen(); screen != nil && screen.ScaleFactor > 0 {
-		dpi = float64(screen.ScaleFactor)
-	}
+	dpi := s.boxDPI()
 	scale := float64(st.SheetScale) / 100
 	w, h := int(sheetWidth*scale), int(sheetHeight*scale)
-	return boxRect(client, st.SheetCorner, st.SheetX, st.SheetY, dpi, min(w, client.Dx()), min(h, client.Dy()))
+	return s.boxes["sheet"].rect(client, &st, dpi, min(w, client.Dx()), min(h, client.Dy()))
 }
 
 // CheatSheets lists the player's own sheets.

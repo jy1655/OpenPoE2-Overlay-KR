@@ -4,7 +4,6 @@ import (
 	"context"
 	"image"
 	"sort"
-	"sync"
 	"time"
 
 	"poe2filter/internal/invscan"
@@ -54,7 +53,6 @@ type stashRecord struct {
 }
 type stashState struct {
 	tabHash                      uint64
-	mu                           sync.Mutex
 	next, expires                time.Time
 	heading                      uint64
 	headingKnown, headingChecked bool
@@ -65,8 +63,12 @@ type stashState struct {
 }
 
 func (s *AppService) GetStashView() StashView {
-	s.stash.mu.Lock()
-	defer s.stash.mu.Unlock()
+	d := &s.stashDisplay
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if !d.until.IsZero() {
+		return d.view
+	}
 	return s.stash.view
 }
 
@@ -105,32 +107,31 @@ func stashAtHome(hwnd uintptr) bool {
 }
 
 func (s *AppService) scanStash(manual bool) {
-	st, w := &s.stash, s.stashWindow
+	st, w := &s.stash, s.boxes["stash"]
 	if w == nil {
 		return
 	}
+	display := &s.stashDisplay
 	if manual {
-		st.mu.Lock()
-	} else if !st.mu.TryLock() {
+		display.mu.Lock()
+	} else if !display.mu.TryLock() {
 		return
 	}
-	defer st.mu.Unlock()
+	defer display.mu.Unlock()
+	if !manual && display.reserved(time.Now()) {
+		return
+	}
 	s.overlayMu.RLock()
 	settings := s.overlaySettings
 	s.overlayMu.RUnlock()
 	now := time.Now()
-	if !manual && st.view.Kind == ritualKind && now.Before(st.expires) {
-		// The Ritual window's prices stay until clicked away or timed out
-		// (captureRitual); the stash watcher leaves them alone.
-		return
-	}
 	hwnd := overlay.ForegroundWindow()
 	card := s.selectedWhisper()
-	cellWindow := s.saleCellWindow
+	cellWindow := s.boxes["sale-cell"]
 	highlight := settings.TradeWhispers.Enabled && card.ID != 0 && cellWindow != nil
 	if (!settings.Enabled && !highlight) || !overlay.IsGameWindow(hwnd) {
-		if s.saleCellWindow != nil && s.saleCellWindow.IsVisible() {
-			s.saleCellWindow.Hide()
+		if s.boxes["sale-cell"] != nil && s.boxes["sale-cell"].IsVisible() {
+			s.boxes["sale-cell"].Hide()
 		}
 		if w.IsVisible() {
 			w.Hide()
@@ -165,11 +166,11 @@ func (s *AppService) scanStash(manual bool) {
 		return
 	}
 	publish := func(v StashView) {
+		display.release()
 		v.At = now.UnixMilli()
 		st.view = v
 		s.app.Event.Emit("stash-view", v)
-		showOver(w, client)
-		giveFocusBack(w)
+		w.show(client)
 		st.expires = now.Add(invScanShowFor)
 		if v.Message != "" {
 			st.expires = now.Add(invScanNoticeFor)
@@ -188,14 +189,6 @@ func (s *AppService) scanStash(manual bool) {
 	area := invscan.StashArea(height).Add(client.Min)
 	if !area.In(client) {
 		return
-	}
-	// On older Windows versions the window cannot be excluded from screen
-	// capture. Hide it for the frame so labels cannot be read as stack counts.
-	if w.IsVisible() && !overlay.ExcludeFromCapture(uintptr(w.NativeWindow()), true) {
-		w.Hide()
-	}
-	if highlight && cellWindow.IsVisible() && !overlay.ExcludeFromCapture(uintptr(cellWindow.NativeWindow()), true) {
-		cellWindow.Hide()
 	}
 	back := s.boxesOutOfRead(area)
 	img, err := overlay.CaptureScreenRect(area)
@@ -222,8 +215,7 @@ func (s *AppService) scanStash(manual bool) {
 			}
 		}
 		if rect, valid := saleCell(grid, side, target.X, target.Y); valid && s.matchesBoundTab(settings, grid, invscan.StashTabHash(pic, height), target.Tab) && overlay.ForegroundWindow() == hwnd {
-			showOver(cellWindow, rect.Add(client.Min))
-			giveFocusBack(cellWindow)
+			cellWindow.show(rect.Add(client.Min))
 			shownCell = s.selectedWhisper().ID == card.ID
 		}
 	}
@@ -242,8 +234,7 @@ func (s *AppService) scanStash(manual bool) {
 		if !ok || g.Cols != st.view.Grid.Cols || st.tabHash != invscan.StashTabHash(pic, height) || overlay.ForegroundWindow() != hwnd {
 			w.Hide()
 		} else if !w.IsVisible() {
-			showOver(w, client)
-			giveFocusBack(w)
+			w.show(client)
 		}
 		return
 	}
@@ -305,7 +296,7 @@ func (s *AppService) scanStash(manual bool) {
 }
 
 // Only run OCR once on a stable heading. A closed stash usually shows a
-// moving game world. The scan holds stash.mu throughout the frame.
+// moving game world. The scan holds stashDisplay.mu throughout the frame.
 func (s *AppService) stashHeaderVisible(pic invscan.Img, img *image.RGBA, height int) bool {
 	st := &s.stash
 	heading := invscan.StashHeadingHash(pic, height)

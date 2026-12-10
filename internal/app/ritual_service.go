@@ -40,7 +40,6 @@ type ritualState struct {
 	grid  invscan.Grid
 	at    time.Time
 	costs map[[2]int]ritualCost
-	seq   int
 }
 
 // costsFor returns the costs remembered for grid g, emptied when the grid
@@ -62,16 +61,16 @@ func (s *AppService) captureRitual() {
 	s.overlayMu.RLock()
 	settings := s.overlaySettings
 	s.overlayMu.RUnlock()
-	w := s.stashWindow
+	w := s.boxes["stash"]
 	if !settings.Enabled || w == nil {
 		return
 	}
-	st := &s.stash
+	st := &s.stashDisplay
 	st.mu.Lock()
 	defer st.mu.Unlock()
-	if w.IsVisible() && st.view.Kind == ritualKind {
+	if w.IsVisible() && !st.until.IsZero() {
 		w.Hide()
-		st.view.Kind = ""
+		st.release()
 		return
 	}
 	now := time.Now()
@@ -79,42 +78,40 @@ func (s *AppService) captureRitual() {
 	view.Kind = ritualKind
 	view.At = now.UnixMilli()
 	st.view = view
-	st.expires = now.Add(ritualShowFor)
+	st.until = now.Add(ritualShowFor)
 	if view.Message != "" {
-		st.expires = now.Add(invScanNoticeFor)
+		st.until = now.Add(invScanNoticeFor)
 	}
-	s.ritual.mu.Lock()
-	s.ritual.seq++
-	seq := s.ritual.seq
-	s.ritual.mu.Unlock()
+	st.generation++
+	seq := st.generation
 	s.app.Event.Emit("stash-view", view)
 	if client.Empty() {
 		return
 	}
-	showOver(w, client)
-	giveFocusBack(w)
-	go s.hideRitualOnClick(seq, st.expires)
+	w.show(client)
+	go s.hideRitualOnClick(seq, st.until)
 }
 
 // hideRitualOnClick hides read seq at the next click or Escape, or when its
 // time is up; a button already down when it appears counts once released.
-func (s *AppService) hideRitualOnClick(seq int, until time.Time) {
+func (s *AppService) hideRitualOnClick(seq uint64, until time.Time) {
 	held := overlay.ClickOrEscape()
 	for range time.Tick(30 * time.Millisecond) {
-		s.ritual.mu.Lock()
-		current := s.ritual.seq == seq
-		s.ritual.mu.Unlock()
+		st := &s.stashDisplay
+		st.mu.Lock()
+		current := st.generation == seq
+		st.mu.Unlock()
 		if !current {
 			return
 		}
 		down := overlay.ClickOrEscape()
 		if down && !held || time.Now().After(until) {
-			s.stash.mu.Lock()
-			if s.stash.view.Kind == ritualKind && s.stashWindow.IsVisible() {
-				s.stashWindow.Hide()
-				s.stash.view.Kind = ""
+			st.mu.Lock()
+			if st.generation == seq {
+				s.boxes["stash"].Hide()
+				st.release()
 			}
-			s.stash.mu.Unlock()
+			st.mu.Unlock()
 			return
 		}
 		held = down

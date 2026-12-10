@@ -239,7 +239,7 @@ func speedrunStats(b *speedrun.Book) (map[string]speedrun.Stats, map[string]bool
 // GetSpeedrunStatus returns what the speedrun box shows.
 func (s *AppService) GetSpeedrunStatus() SpeedrunView {
 	st := s.GetOverlaySettings()
-	v := SpeedrunView{On: st.Enabled && st.SpeedrunBox, Placing: s.speedrunPlacing.Load(), Expanded: st.SpeedrunExpanded, Hotkey: st.SpeedrunHotkey}
+	v := SpeedrunView{On: st.Enabled && st.SpeedrunBox, Placing: s.boxes["speedrun"].isPlacing(), Expanded: st.SpeedrunExpanded, Hotkey: st.SpeedrunHotkey}
 	_, running := overlay.GameClient()
 	now := time.Now()
 	v.At = now.UnixMilli()
@@ -350,48 +350,23 @@ func (s *AppService) speedrunShowing() bool {
 // syncSpeedrunBox shows the box over the game while it is the active
 // window, the box is on and a run plays, and hides it otherwise.
 func (s *AppService) syncSpeedrunBox() {
-	defer s.syncGrip("speedrun")
-	w := s.speedrunBoxWindow
-	if w == nil || s.speedrunPlacing.Load() || s.boxMoving("speedrun") {
-		return
-	}
-	if !s.speedrunBoxOn() || !s.boxesShown.Load() || !s.speedrunShowing() {
-		if w.IsVisible() {
-			w.Hide()
-		}
-		return
-	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return
-	}
-	showOver(w, s.speedrunBoxRect(client))
-	giveFocusBack(w)
+	s.syncBox("speedrun", func() bool {
+		return s.speedrunBoxOn() && s.speedrunShowing()
+	}, s.speedrunBoxRect)
 }
 
 // speedrunBoxRect is the box's place in client for the current settings.
 func (s *AppService) speedrunBoxRect(client image.Rectangle) image.Rectangle {
 	st := s.GetOverlaySettings()
-	dpi := 1.0
-	if screen := s.anchorScreen(); screen != nil && screen.ScaleFactor > 0 {
-		dpi = float64(screen.ScaleFactor)
-	}
-	return boxRect(client, st.SpeedrunCorner, st.SpeedrunX, st.SpeedrunY, dpi, speedrunBoxWidth, speedrunBoxHeight)
+	dpi := s.boxDPI()
+	return s.boxes["speedrun"].rect(client, &st, dpi, speedrunBoxWidth, speedrunBoxHeight)
 }
 
 // PlaceSpeedrunBox starts placing the speedrun box over the game.
 func (s *AppService) PlaceSpeedrunBox() string {
-	w := s.speedrunBoxWindow
-	if w == nil {
+	if !s.boxes["speedrun"].beginPlacement(s.speedrunBoxRect) {
 		return PlaceNoGame
 	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return PlaceNoGame
-	}
-	s.speedrunPlacing.Store(true)
-	w.SetIgnoreMouseEvents(false)
-	showOver(w, s.speedrunBoxRect(client))
 	s.speedrunChanged()
 	return PlaceOK
 }
@@ -399,25 +374,8 @@ func (s *AppService) PlaceSpeedrunBox() string {
 // FinishSpeedrunBoxPlace ends placing; with save, the box keeps the place it
 // was dragged to, as a share of the game's client area.
 func (s *AppService) FinishSpeedrunBoxPlace(save bool) {
-	w := s.speedrunBoxWindow
-	if w == nil || !s.speedrunPlacing.Load() {
+	if !s.finishPlacement("speedrun", save, true) {
 		return
 	}
-	if save {
-		r, okWin := overlay.WindowRect(uintptr(w.NativeWindow()))
-		client, okGame := overlay.GameClient()
-		if okWin && okGame && client.Dx() > 0 && client.Dy() > 0 {
-			next := s.GetOverlaySettings()
-			next.SpeedrunCorner = overlay.EarningsCustom
-			next.SpeedrunX = float64(r.Min.X-client.Min.X) / float64(client.Dx())
-			next.SpeedrunY = float64(r.Min.Y-client.Min.Y) / float64(client.Dy())
-			if _, err := s.SaveOverlaySettings(next); err != nil {
-				log.Printf("speedrun box: save place: %v", err)
-			}
-		}
-	}
-	w.SetIgnoreMouseEvents(true)
-	s.speedrunPlacing.Store(false)
-	w.Hide()
 	s.speedrunChanged()
 }

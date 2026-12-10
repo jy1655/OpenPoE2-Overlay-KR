@@ -2,7 +2,6 @@ package app
 
 import (
 	"image"
-	"log"
 
 	"poe2filter/internal/atlas"
 	"poe2filter/internal/campaign"
@@ -52,7 +51,7 @@ func (s *AppService) GetCampaignGuide() campaign.Guide {
 // GetCampaignStatus returns what the campaign box shows.
 func (s *AppService) GetCampaignStatus() CampaignStatusView {
 	id, _ := s.campaignArea.Load().(string)
-	v := CampaignStatusView{On: s.campaignBoxOn(), Placing: s.campaignPlacing.Load()}
+	v := CampaignStatusView{On: s.campaignBoxOn(), Placing: s.boxes["campaign"].isPlacing()}
 	if a, act, ok := campaign.Find(id); ok {
 		v.Area, v.ActID, v.ActEN, v.ActTR, v.ActKO = &a, act.ID, act.EN, act.TR, act.KO
 	} else if m, ok := atlas.Find(id); ok {
@@ -142,24 +141,10 @@ func (s *AppService) campaignChanged() {
 // the box is on, the player is in a campaign area or a map and no panel it
 // gives way to is open, and hides it otherwise.
 func (s *AppService) syncCampaignBox() {
-	defer s.syncGrip("campaign")
-	w := s.campaignBoxWindow
-	if w == nil || s.campaignPlacing.Load() || s.boxMoving("campaign") {
-		return
-	}
-	id, _ := s.campaignArea.Load().(string)
-	if !campaignKnown(id) || !s.campaignBoxOn() || !s.boxesShown.Load() || s.campaignPanels.Hidden() {
-		if w.IsVisible() {
-			w.Hide()
-		}
-		return
-	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return
-	}
-	showOver(w, s.campaignBoxRect(client))
-	giveFocusBack(w)
+	s.syncBox("campaign", func() bool {
+		id, _ := s.campaignArea.Load().(string)
+		return campaignKnown(id) && s.campaignBoxOn() && !s.campaignPanels.Hidden()
+	}, s.campaignBoxRect)
 }
 
 // campaignBoxRect is the box's place in client for the current settings.
@@ -167,11 +152,8 @@ func (s *AppService) campaignBoxRect(client image.Rectangle) image.Rectangle {
 	s.overlayMu.RLock()
 	st := s.overlaySettings
 	s.overlayMu.RUnlock()
-	dpi := 1.0
-	if screen := s.anchorScreen(); screen != nil && screen.ScaleFactor > 0 {
-		dpi = float64(screen.ScaleFactor)
-	}
-	return boxRect(client, st.CampaignCorner, st.CampaignX, st.CampaignY, dpi, campaignBoxWidth, s.campaignBoxTall())
+	dpi := s.boxDPI()
+	return s.boxes["campaign"].rect(client, &st, dpi, campaignBoxWidth, s.campaignBoxTall())
 }
 
 // campaignBoxTall is the box window's height in window pixels: taller while
@@ -185,17 +167,9 @@ func (s *AppService) campaignBoxTall() int {
 
 // PlaceCampaignBox starts placing the campaign box over the game.
 func (s *AppService) PlaceCampaignBox() string {
-	w := s.campaignBoxWindow
-	if w == nil {
+	if !s.boxes["campaign"].beginPlacement(s.campaignBoxRect) {
 		return PlaceNoGame
 	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return PlaceNoGame
-	}
-	s.campaignPlacing.Store(true)
-	w.SetIgnoreMouseEvents(false)
-	showOver(w, s.campaignBoxRect(client))
 	s.campaignChanged()
 	return PlaceOK
 }
@@ -203,25 +177,8 @@ func (s *AppService) PlaceCampaignBox() string {
 // FinishCampaignBoxPlace ends placing; with save, the box keeps the place it
 // was dragged to, as a share of the game's client area.
 func (s *AppService) FinishCampaignBoxPlace(save bool) {
-	w := s.campaignBoxWindow
-	if w == nil || !s.campaignPlacing.Load() {
+	if !s.finishPlacement("campaign", save, true) {
 		return
 	}
-	if save {
-		r, okWin := overlay.WindowRect(uintptr(w.NativeWindow()))
-		client, okGame := overlay.GameClient()
-		if okWin && okGame && client.Dx() > 0 && client.Dy() > 0 {
-			next := s.GetOverlaySettings()
-			next.CampaignCorner = overlay.EarningsCustom
-			next.CampaignX = float64(r.Min.X-client.Min.X) / float64(client.Dx())
-			next.CampaignY = float64(r.Min.Y-client.Min.Y) / float64(client.Dy())
-			if _, err := s.SaveOverlaySettings(next); err != nil {
-				log.Printf("campaign box: save place: %v", err)
-			}
-		}
-	}
-	w.SetIgnoreMouseEvents(true)
-	s.campaignPlacing.Store(false)
-	w.Hide()
 	s.campaignChanged()
 }

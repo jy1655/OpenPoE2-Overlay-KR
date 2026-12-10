@@ -183,7 +183,7 @@ func (s *AppService) farmLoop(ctx context.Context) {
 		if s.app == nil {
 			continue
 		}
-		if w := s.lootBoxWindow; w != nil && w.IsVisible() {
+		if w := s.boxes["loot"]; w != nil && w.IsVisible() {
 			s.app.Event.Emit("loot-status", s.GetLootStatus())
 		}
 		if w := s.trackerWindow; w != nil && w.IsVisible() {

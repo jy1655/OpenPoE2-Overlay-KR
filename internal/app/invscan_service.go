@@ -164,11 +164,11 @@ func (s *AppService) invScanMatcher(cell int) *invscan.Matcher {
 // read (an item's tooltip would hide the cells behind it) and put back.
 func (s *AppService) captureInventory() {
 	mode, enabled := s.invScanMode()
-	if !enabled || mode == overlay.ScanOff || s.invScanWindow == nil {
+	if !enabled || mode == overlay.ScanOff || s.boxes["inventory"] == nil {
 		return
 	}
-	if s.invScanWindow.IsVisible() {
-		s.invScanWindow.Hide()
+	if s.boxes["inventory"].IsVisible() {
+		s.boxes["inventory"].Hide()
 		return
 	}
 	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
@@ -405,8 +405,7 @@ func (s *AppService) showInvScan(view InvScanView, client image.Rectangle) {
 	s.invScan.timer = time.AfterFunc(showFor, func() { s.hideInvScan(seq) })
 	s.invScan.mu.Unlock()
 	s.app.Event.Emit("invscan-view", view)
-	showOver(s.invScanWindow, client)
-	giveFocusBack(s.invScanWindow)
+	s.boxes["inventory"].show(client)
 	go s.hideInvScanOnClick(seq)
 }
 
@@ -414,8 +413,8 @@ func (s *AppService) hideInvScan(seq int) {
 	s.invScan.mu.Lock()
 	current := s.invScan.view.Seq == seq
 	s.invScan.mu.Unlock()
-	if current && s.invScanWindow.IsVisible() {
-		s.invScanWindow.Hide()
+	if current && s.boxes["inventory"].IsVisible() {
+		s.boxes["inventory"].Hide()
 	}
 }
 
@@ -428,7 +427,7 @@ func (s *AppService) hideInvScanOnClick(seq int) {
 		s.invScan.mu.Lock()
 		current := s.invScan.view.Seq == seq
 		s.invScan.mu.Unlock()
-		visible := s.invScanWindow.IsVisible()
+		visible := s.boxes["inventory"].IsVisible()
 		shown = shown || visible
 		if !current || !visible && (shown || time.Since(start) > time.Second) {
 			return

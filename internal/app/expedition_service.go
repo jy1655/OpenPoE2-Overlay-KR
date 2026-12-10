@@ -117,7 +117,7 @@ func (s *AppService) expeditionShowing() bool {
 	s.expedition.mu.Lock()
 	up := s.expedition.up
 	s.expedition.mu.Unlock()
-	return up && s.expeditionWindow != nil && s.expeditionWindow.IsVisible()
+	return up && s.boxes["labels"] != nil && s.boxes["labels"].IsVisible()
 }
 
 // captureExpedition reads the Runeshape panel, or the Well of Souls window,
@@ -127,7 +127,7 @@ func (s *AppService) captureExpedition() {
 	s.overlayMu.RLock()
 	enabled := s.overlaySettings.Enabled
 	s.overlayMu.RUnlock()
-	if !enabled || s.expeditionWindow == nil {
+	if !enabled || s.boxes["labels"] == nil {
 		return
 	}
 	if s.expeditionShowing() {
@@ -161,8 +161,7 @@ func (s *AppService) captureExpedition() {
 	if client.Empty() {
 		return
 	}
-	showOver(s.expeditionWindow, client)
-	giveFocusBack(s.expeditionWindow)
+	s.boxes["labels"].show(client)
 	go s.hideExpeditionOnClick(view.Seq)
 }
 
@@ -217,8 +216,8 @@ func (s *AppService) hideExpedition() {
 		s.expedition.mu.Lock()
 		superseded := s.expedition.up
 		s.expedition.mu.Unlock()
-		if !superseded && s.expeditionWindow != nil && s.expeditionWindow.IsVisible() {
-			s.expeditionWindow.Hide()
+		if !superseded && s.boxes["labels"] != nil && s.boxes["labels"].IsVisible() {
+			s.boxes["labels"].Hide()
 		}
 	})
 }

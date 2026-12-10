@@ -198,7 +198,7 @@ func (s *AppService) campaignPanelLoop(ctx context.Context) {
 // campaignPanelWatched tells whether the box could be over the game now and
 // so needs to give way to an open panel.
 func (s *AppService) campaignPanelWatched() bool {
-	if !s.campaignBoxOn() || s.campaignOverPanels() || s.campaignPlacing.Load() || !s.boxesShown.Load() {
+	if !s.campaignBoxOn() || s.campaignOverPanels() || s.boxes["campaign"].isPlacing() || !s.boxesShown.Load() {
 		return false
 	}
 	id, _ := s.campaignArea.Load().(string)

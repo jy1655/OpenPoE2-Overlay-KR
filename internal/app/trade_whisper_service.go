@@ -320,8 +320,8 @@ func (s *AppService) tradeWhispersChanged() {
 	if s.app != nil {
 		s.app.Event.Emit("trade-whispers", s.GetTradeWhispers())
 	}
-	if s.selectedWhisper().ID == 0 && s.saleCellWindow != nil {
-		s.saleCellWindow.Hide()
+	if s.selectedWhisper().ID == 0 && s.boxes["sale-cell"] != nil {
+		s.boxes["sale-cell"].Hide()
 	}
 	s.syncTradeWhisperPanel()
 }
@@ -329,29 +329,12 @@ func (s *AppService) tradeWhispersChanged() {
 // syncTradeWhisperPanel shows the panel over the game while it has cards,
 // is on and the game (or a window of the app over it) is in front.
 func (s *AppService) syncTradeWhisperPanel() {
-	w := s.tradeWhisperWindow
-	if w == nil {
-		return
-	}
 	n := len(s.GetTradeWhispers())
-	st := s.tradeWhisperSettings()
-	if n == 0 || !st.Enabled || !s.boxesShown.Load() {
-		if w.IsVisible() {
-			w.Hide()
-		}
-		return
-	}
-	client, ok := overlay.GameClient()
-	if !ok {
-		return
-	}
-	dpi := 1.0
-	if screen := s.anchorScreen(); screen != nil && screen.ScaleFactor > 0 {
-		dpi = float64(screen.ScaleFactor)
-	}
-	r := tradeWhisperRect(client, st.Corner, dpi, n)
-	showOver(w, r)
-	giveFocusBack(w)
+	st := s.GetOverlaySettings()
+	s.syncBox("whispers", func() bool { return n > 0 && st.TradeWhispers.Enabled }, func(client image.Rectangle) image.Rectangle {
+		p := s.boxes["whispers"].def.position(&st)
+		return tradeWhisperRect(client, *p.Corner, s.boxDPI(), n)
+	})
 }
 
 func (s *AppService) selectSaleCell(id int) {

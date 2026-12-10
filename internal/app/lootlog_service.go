@@ -182,7 +182,7 @@ func (s *AppService) GetLootLog() LootLogView {
 	league := s.overlayClient.League()
 	sessions, by, before, list := s.lootSessions(league)
 	mode, _ := s.invScanMode()
-	v := LootLogView{League: league, Mode: mode, Before: lootMaps(before), BeforeTotal: lootlog.Sum(before, time.Time{}), Box: s.lootBoxOn(), Placing: s.lootPlacing.Load(), ExpLeft: s.lootLog.ExpLeft(league)}
+	v := LootLogView{League: league, Mode: mode, Before: lootMaps(before), BeforeTotal: lootlog.Sum(before, time.Time{}), Box: s.lootBoxOn(), Placing: s.boxes["loot"].isPlacing(), ExpLeft: s.lootLog.ExpLeft(league)}
 	now, running := s.farmNow()
 	for i := len(sessions) - 1; i >= 0; i-- {
 		v.Sessions = append(v.Sessions, s.sessionView(league, i+1, sessions[i], by[i], now, running))

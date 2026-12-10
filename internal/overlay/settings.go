@@ -401,39 +401,20 @@ func (s *Settings) Normalize() {
 	if s.UIScale > 175 {
 		s.UIScale = 175
 	}
+	s.EarningsPosition().normalize(DefaultEarningsCorner, 0, 0)
+	// Expedition retains its fractions verbatim and clamps the screen rectangle.
 	if !slices.Contains(EarningsCorners, s.ExpeditionCorner) {
 		s.ExpeditionCorner = DefaultExpeditionCorner
 	}
-	if !slices.Contains(EarningsCorners, s.EarningsCorner) {
-		s.EarningsCorner = DefaultEarningsCorner
-	}
-	s.EarningsX = min(max(s.EarningsX, 0), 1)
-	s.EarningsY = min(max(s.EarningsY, 0), 1)
-	if !slices.Contains(EarningsCorners, s.LootCorner) {
-		s.LootCorner, s.LootX, s.LootY = EarningsCustom, defaultLootX, defaultLootY
-	}
-	s.LootX = min(max(s.LootX, 0), 1)
-	s.LootY = min(max(s.LootY, 0), 1)
-	if !slices.Contains(EarningsCorners, s.CampaignCorner) {
-		s.CampaignCorner, s.CampaignX, s.CampaignY = EarningsCustom, defaultCampaignX, defaultCampaignY
-	}
-	s.CampaignX = min(max(s.CampaignX, 0), 1)
-	s.CampaignY = min(max(s.CampaignY, 0), 1)
-	if !slices.Contains(EarningsCorners, s.SpeedrunCorner) {
-		s.SpeedrunCorner, s.SpeedrunX, s.SpeedrunY = EarningsCustom, defaultSpeedrunX, defaultSpeedrunY
-	}
-	s.SpeedrunX = min(max(s.SpeedrunX, 0), 1)
-	s.SpeedrunY = min(max(s.SpeedrunY, 0), 1)
+	s.LootPosition().normalize(EarningsCustom, defaultLootX, defaultLootY)
+	s.CampaignPosition().normalize(EarningsCustom, defaultCampaignX, defaultCampaignY)
+	s.SpeedrunPosition().normalize(EarningsCustom, defaultSpeedrunX, defaultSpeedrunY)
+	s.SheetPosition().normalize(EarningsCustom, defaultSheetX, defaultSheetY)
 	s.TradeWhispers.Normalize()
 	if s.SheetScale == 0 {
 		s.SheetScale = 100
 	}
 	s.SheetScale = min(max(s.SheetScale, 50), 200)
-	if !slices.Contains(EarningsCorners, s.SheetCorner) {
-		s.SheetCorner, s.SheetX, s.SheetY = EarningsCustom, defaultSheetX, defaultSheetY
-	}
-	s.SheetX = min(max(s.SheetX, 0), 1)
-	s.SheetY = min(max(s.SheetY, 0), 1)
 	if s.SheetIDs == nil {
 		s.SheetIDs = slices.Clone(DefaultSheetIDs)
 	}
@@ -493,4 +474,38 @@ func SaveSettings(path string, s Settings) error {
 		return err
 	}
 	return prices.WriteFileAtomic(path, raw)
+}
+
+// BoxPosition addresses the existing JSON-backed fields of a draggable Box.
+type BoxPosition struct {
+	Corner *string
+	X, Y   *float64
+}
+
+func (s *Settings) EarningsPosition() BoxPosition {
+	return BoxPosition{&s.EarningsCorner, &s.EarningsX, &s.EarningsY}
+}
+func (s *Settings) ExpeditionPosition() BoxPosition {
+	return BoxPosition{&s.ExpeditionCorner, &s.ExpeditionX, &s.ExpeditionY}
+}
+func (s *Settings) LootPosition() BoxPosition { return BoxPosition{&s.LootCorner, &s.LootX, &s.LootY} }
+func (s *Settings) CampaignPosition() BoxPosition {
+	return BoxPosition{&s.CampaignCorner, &s.CampaignX, &s.CampaignY}
+}
+func (s *Settings) SpeedrunPosition() BoxPosition {
+	return BoxPosition{&s.SpeedrunCorner, &s.SpeedrunX, &s.SpeedrunY}
+}
+func (s *Settings) SheetPosition() BoxPosition {
+	return BoxPosition{&s.SheetCorner, &s.SheetX, &s.SheetY}
+}
+
+func (p BoxPosition) normalize(corner string, x, y float64) {
+	if !slices.Contains(EarningsCorners, *p.Corner) {
+		*p.Corner = corner
+		if corner == EarningsCustom {
+			*p.X, *p.Y = x, y
+		}
+	}
+	*p.X = min(max(*p.X, 0), 1)
+	*p.Y = min(max(*p.Y, 0), 1)
 }
