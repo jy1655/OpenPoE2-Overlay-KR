@@ -1,4 +1,5 @@
 import contextlib
+import importlib.util
 import io
 import json
 import sys
@@ -8,6 +9,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import scrape_poe2db as scrape
+
+
+spec = importlib.util.spec_from_file_location('refresh_data', Path(__file__).resolve().parents[1] / 'refresh_data.py')
+refresh = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(refresh)
 
 
 class ScrapeTest(unittest.TestCase):
@@ -51,6 +57,31 @@ class ScrapeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'ModsCurrency.js.*currencies2'):
             self.run_scraper(currency_field='renamed')
         self.assertFalse((self.out / 'currency-rules.source.json').exists())
+
+    def test_failed_scraper_retry_blocks_reuse_until_successful_retry(self):
+        work = self.out
+        self.out = work / 'poe2db'
+        refresh.write(work / 'fetch.json', {'sources': []})
+        self.run_scraper()
+        self.data['normal'][0]['Name'] = 'Changed'
+        with self.assertRaisesRegex(ValueError, 'ModsCurrency.js.*currencies2'):
+            self.run_scraper(currency_field='renamed')
+        self.assertFalse((self.out / 'manifest.json').exists())
+        with self.assertRaisesRegex(SystemExit, 'without --skip-fetch'):
+            refresh.build(work)
+        self.run_scraper()
+        self.assertTrue((self.out / 'manifest.json').is_file())
+        mods = json.loads((self.out / 'Rings.mods.json').read_text())
+        self.assertEqual(mods['mods'][0]['name'], 'Changed')
+
+    def test_failed_auxiliary_download_blocks_reuse(self):
+        refresh.write(self.out / 'fetch.json', {'sources': []})
+        with patch.object(refresh, 'run'), patch.object(refresh, 'get', side_effect=OSError('offline')):
+            with self.assertRaisesRegex(OSError, 'offline'):
+                refresh.fetch(self.out)
+        self.assertFalse((self.out / 'fetch.json').exists())
+        with self.assertRaisesRegex(SystemExit, 'without --skip-fetch'):
+            refresh.build(self.out)
 
     def test_empty_normal_pool(self):
         self.data['normal'] = []
