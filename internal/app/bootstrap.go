@@ -531,6 +531,9 @@ func Run(opt Options) {
 		if s.StashHotkey != "" {
 			list = append(list, [2]any{s.StashHotkey, func() { go svc.scanStash(true) }})
 		}
+		if s.RitualHotkey != "" {
+			list = append(list, [2]any{s.RitualHotkey, func() { go svc.captureRitual() }})
+		}
 		if s.SpeedrunBox && s.SpeedrunHotkey != "" {
 			list = append(list, [2]any{s.SpeedrunHotkey, func() { go svc.ToggleSpeedrunExpanded() }})
 		}

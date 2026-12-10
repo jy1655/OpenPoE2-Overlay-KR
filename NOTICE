@@ -148,3 +148,17 @@ Game content © Grinding Gear Games. PoE2DB data and these adaptations are
 licensed under CC BY-NC-SA 3.0 (https://creativecommons.org/licenses/by-nc-sa/3.0/).
 build/atlas/build_passives.py extracts node IDs, names and stat text, strips
 keyword markup and applies the project's Korean trade glossary where available.
+
+internal/invscan/data/special_tabs.json, and the Ritual window and special tab
+measurements in internal/invscan/ritual.go and special.go
+    The slot layout of Path of Exile 2's special stash tabs (slot centres,
+    sizes and item names at 2560x1440, the controller UI's offset, the
+    folder drop), the Ritual reward grid's cell size and top edge, and the
+    filled-slot thresholds are taken from poe2pricer
+    (https://github.com/saxe78/poe2pricer, data/ui/stash-tabs.json and
+    src/Poe2Pricer.Core/Tuning.cs), which is under the MIT licence:
+    Copyright (c) 2026 saxe78. The permission notice is the MIT text
+    reproduced above. The slot names come from the game's StashTabLayout
+    tables and belong to Grinding Gear Games. No pictures of the game are
+    taken from it; the tab is told by comparing its filled slots with the
+    item icons OpenPoE2 already downloads.

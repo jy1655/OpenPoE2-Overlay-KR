@@ -942,6 +942,18 @@ export interface StashView {
     "Unknown": number;
     "At": number;
     "Delta": number | null;
+
+    /**
+     * Kind is a special stash tab's kind (invscan.SpecialKinds) or
+     * "ritual" for the Ritual window; "" for a normal tab. Slots are its
+     * priced places. Tribute is the Ritual window's tribute at hand (-1:
+     * not read); Note a hint shown under the card ("ocrMissing": Windows
+     * has no recognizer for the game's language).
+     */
+    "Kind": string;
+    "Slots": stashSlot[] | null;
+    "Tribute": number;
+    "Note": string;
 }
 
 /**
@@ -1077,4 +1089,27 @@ export interface stashMark {
     "W": number;
     "H": number;
     "Value": number;
+}
+
+/**
+ * stashSlot is one priced place over the game, in client pixels: a filled
+ * slot of a special stash tab, or an item of the Ritual window. Value is in
+ * the view's Unit (0: no price), Count the stack read. For the Ritual
+ * window Rank and DeferRank order the items (overlay.RankRitual), Cost is
+ * the tribute read off the item's tooltip (0: not read yet) and PerTribute
+ * the worth of 100 tribute spent on it, in Unit.
+ */
+export interface stashSlot {
+    "X": number;
+    "Y": number;
+    "W": number;
+    "H": number;
+    "Name": string;
+    "Count": number;
+    "Value": number;
+    "Unsure": boolean;
+    "Rank": number;
+    "DeferRank": number;
+    "Cost": number;
+    "PerTribute": number;
 }

@@ -32,6 +32,15 @@ type StashView struct {
 	Unknown       int
 	At            int64
 	Delta         *float64
+	// Kind is a special stash tab's kind (invscan.SpecialKinds) or
+	// "ritual" for the Ritual window; "" for a normal tab. Slots are its
+	// priced places. Tribute is the Ritual window's tribute at hand (-1:
+	// not read); Note a hint shown under the card ("ocrMissing": Windows
+	// has no recognizer for the game's language).
+	Kind    string
+	Slots   []stashSlot
+	Tribute int
+	Note    string
 }
 
 type stashKey struct {
@@ -110,6 +119,11 @@ func (s *AppService) scanStash(manual bool) {
 	settings := s.overlaySettings
 	s.overlayMu.RUnlock()
 	now := time.Now()
+	if !manual && st.view.Kind == ritualKind && now.Before(st.expires) {
+		// The Ritual window's prices stay until clicked away or timed out
+		// (captureRitual); the stash watcher leaves them alone.
+		return
+	}
 	hwnd := overlay.ForegroundWindow()
 	if !settings.Enabled || !overlay.IsGameWindow(hwnd) {
 		if w.IsVisible() {
@@ -205,6 +219,14 @@ func (s *AppService) scanStash(manual bool) {
 		}
 		st.heading = heading
 		if manual || st.headingKnown {
+			// A special tab (currency, essences, ...) has fixed slots, no grid.
+			if v, found, loading := s.captureSpecialTab(client, settings); found {
+				publish(v)
+				return
+			} else if loading {
+				publish(StashView{Message: "loading"})
+				return
+			}
 			publish(StashView{Message: "unsupported"})
 		} else if w.IsVisible() {
 			w.Hide()
@@ -249,6 +271,51 @@ func (s *AppService) scanStash(manual bool) {
 		view.Delta = st.record(key, now, ex, rate)
 	}
 	publish(view)
+}
+
+// captureSpecialTab reads the stash panel's part of the client for a
+// special tab, the overlay's own windows kept out of the picture.
+func (s *AppService) captureSpecialTab(client image.Rectangle, settings overlay.Settings) (StashView, bool, bool) {
+	area := invscan.SpecialArea(client.Dx(), client.Dy())
+	if area.Empty() {
+		return StashView{}, false, false
+	}
+	area = area.Add(client.Min)
+	back := s.boxesOutOfRead(area)
+	img, err := overlay.CaptureScreenRect(area)
+	back()
+	if err != nil {
+		return StashView{}, false, false
+	}
+	view, ok, loading := s.readSpecialTab(img, client, s.eng.Config().MinValueUnit)
+	if !ok {
+		return view, false, loading
+	}
+	s.localizeStashItems(&view)
+	return view, true, false
+}
+
+// localizeStashItems writes the card's item names in the game's language.
+func (s *AppService) localizeStashItems(view *StashView) {
+	loc := overlay.LocaleByLang(s.gameLanguage())
+	if loc == nil {
+		return
+	}
+	local := func(name string) string {
+		if names := loc.NamesFor([]string{name}); len(names) > 0 {
+			sort.Strings(names)
+			return names[0]
+		}
+		return name
+	}
+	for i := range view.Items {
+		view.Items[i].Name = local(view.Items[i].Name)
+	}
+	for i := range view.Slots {
+		if view.Slots[i].Name != "" {
+			view.Slots[i].Name = local(view.Slots[i].Name)
+		}
+	}
 }
 
 func (st *stashState) record(key stashKey, now time.Time, ex, rate float64) *float64 {

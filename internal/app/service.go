@@ -192,6 +192,7 @@ type AppService struct {
 	invScan       invScanState
 	stashWindow   application.Window
 	stash         stashState
+	ritual        ritualState
 	publicStash   publicStashState
 	lootLog       *lootlog.Store
 	// farmFollow keeps one read of the game's log into the loot log's
