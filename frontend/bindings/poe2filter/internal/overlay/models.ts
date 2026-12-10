@@ -286,6 +286,8 @@ export interface Settings {
      * PanelHotkey opens the main panel, as a click on the tray icon does.
      * Like the commands it is taken only while the game is the active window.
      */
+    "ai_hotkey": string;
+    "ai_delivery": string;
     "panel_hotkey": string;
 
     /**

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { Events } from '@wailsio/runtime'
+  import { Call, Events } from '@wailsio/runtime'
   import { AppService } from '../bindings/poe2filter/internal/app'
   import type { Catalog, CurrencyQuote, Item, ItemEntry, Snapshot } from '../bindings/poe2filter/internal/overlay/models'
   import type { Evaluation, SelectedFilter } from '../bindings/poe2filter/internal/trade/models'
@@ -17,6 +17,43 @@
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
   import { searchedStats, allOn, modifiableFilters, buildRequest, categoryFor, choicesFor, isGem, propertyFiltersFor, resetChoiceRanges, resetPropertyRanges, type ItemToggles, type ModChoice, type PropertyFilter } from './lib/overlayQuery'
+
+  let currencyCard: CurrencyCard | undefined = $state()
+  let tradeRows: TradeResults | undefined = $state()
+  let asking = $state(false)
+  let question = $state('')
+  let feedback = $state('')
+  let busy = $state(false)
+  let pob: PoBComparison | undefined = $state()
+  let impact: ModImpact | undefined = $state()
+
+  function focusQuestion(input: HTMLInputElement) { input.focus() }
+  function openQuestion() { asking = true; feedback = '' }
+  async function sendQuestion(copyOnly = false) {
+    if (busy) return
+    busy = true
+    try {
+      const price = [...(currencyCard?.aiSummary() ?? []), ...(tradeRows?.aiSummary() ?? [])]
+      const context = {
+        Question: question,
+        ItemName: item?.name ?? '', BaseName: item?.baseType ?? '',
+        Item: item ? [item.displayName || '', item.displayBase || '', item.rarity, item.class,
+          item.itemLevel ? 'Item Level: ' + item.itemLevel : '',
+          item.quality ? 'Quality: ' + item.quality + '%' : '',
+          item.gemLevel ? 'Gem Level: ' + item.gemLevel : '',
+          item.requiredLevel ? 'Requires Level: ' + item.requiredLevel : '',
+          item.corrupted ? 'Corrupted' : '', item.mirrored ? 'Mirrored' : '',
+          item.fractured ? 'Fractured' : '', item.sanctified ? 'Sanctified' : '',
+          item.unidentified ? 'Unidentified' : '', item.twiceCorrupted ? 'Twice Corrupted' : '',
+          ...(item.properties ?? []).map(p => p.name + ': ' + p.value),
+          ...(item.mods ?? []).map(m => m.text)] : [],
+        Price: price, Comparison: pob?.aiSummary() ?? [], Impact: impact?.aiSummary() ?? [],
+      }
+      const status = await Call.ByName('poe2filter/internal/app.AppService.SendAIQuestion', context, copyOnly)
+      feedback = status === 'copied' ? 'ai.copied' : 'ai.opened'
+    } catch { feedback = 'ai.failed' }
+    finally { busy = false }
+  }
 
   let item = $state<Item | null>(null)
   // Set for stackable items the price list knows: they get a worth card
@@ -151,6 +188,9 @@
   let revision = $state(0)
 
   function accept(snap: Snapshot) {
+    asking = snap.mode === 'ai'
+    question = ''
+    feedback = ''
     markDirty()
     clearTimeout(evaluateTimer)
     error = snap.error ?? ''
@@ -222,17 +262,21 @@
   }
 
   onMount(() => {
-    Promise.all([AppService.GetTradeCatalog(), AppService.GetOverlaySnapshot()]).then(([loadedCatalog, snap]) => {
-      catalog = loadedCatalog
-      accept(snap)
-    }).catch((e) => (error = cleanError(e)))
-    const off = Events.On('overlay-item', (event) => accept(event.data as Snapshot))
+    let receivedItem = false
+    const off = Events.On('overlay-item', (event) => {
+      receivedItem = true
+      accept(event.data as Snapshot)
+    })
+    AppService.GetTradeCatalog().then(value => { catalog = value }).catch(e => { error = cleanError(e) })
+    AppService.GetOverlaySnapshot().then(snap => { if (!receivedItem) accept(snap) }).catch(e => { error = cleanError(e) })
+    const offAI = Events.On('ai-question', openQuestion)
     const offLang = followAppLanguage()
     AppService.GetOverlaySettings().then((s) => { if (s?.hotkey) hotkey = s.hotkey }).catch(() => {})
     const openTrade = (event: Event) => AppService.OpenTradePage((event as CustomEvent<string>).detail)
     window.addEventListener('open-trade', openTrade)
     return () => {
       off()
+      offAI()
       offLang()
       window.removeEventListener('open-trade', openTrade)
     }
@@ -383,11 +427,20 @@
     <strong>OpenPoE2</strong>
     {#if item}<span class="league">{mode === 'hide' ? t('hide.title') : t('ov.priceCheck', item.rarity)}</span>{/if}
     <QuotaBadge />
+    <button class="ai-button" onclick={openQuestion}>{t('ai.ask')}</button>
     <button title={t('craft.open')} aria-label={t('craft.open')} onclick={() => AppService.ShowCraftFromOverlay()}>⚒</button>
     <button title={t('ov.openMarket')} onclick={openMarket}>▣</button>
     <button title={t('window.close')} onclick={() => AppService.HideOverlay()}>×</button>
   </header>
 
+  {#if asking}
+    <form onsubmit={e => { e.preventDefault(); void sendQuestion() }}>
+      <input use:focusQuestion aria-label={t('ai.ask')} placeholder={t('ai.placeholder')} maxlength="360" bind:value={question} />
+      <button disabled={busy}>{t('ai.send')}</button>
+      {#if feedback}<span role="status">{t(feedback)}</span>{/if}
+      {#if feedback === 'ai.failed'}<button type="button" disabled={busy} onclick={() => sendQuestion(true)}>{t('ai.copy')}</button>{/if}
+    </form>
+  {/if}
   {#if item}
     <div class="body">
       <div class="page" bind:this={pageEl}>
@@ -416,14 +469,14 @@
         {#if exchangeId}
         <div bind:this={compactEl}>
           {#if quote}
-          <CurrencyCard {item} {quote} />
+          <CurrencyCard bind:this={currencyCard} {item} {quote} />
           {:else}
           <section class="exchange-title"><strong>{item.baseType || item.name}</strong>{#if quoteChecked}<p>{t('ov.ex.unpriced')}</p>{/if}</section>
           {/if}
           {#if explain}<FilterVerdict {explain} {worthEx} />{/if}
         </div>
         {:else if quote}
-        <CurrencyCard {item} {quote} />
+        <CurrencyCard bind:this={currencyCard} {item} {quote} />
         {:else}
         <OverlayItemCard
           {item}
@@ -446,7 +499,7 @@
           {propertyFilters}
           onpropertychange={updatePropertyFilter}
         />
-        {#key item}<PoBComparison raw={item.raw} />{/key}
+        {#key item}<PoBComparison bind:this={pob} raw={item.raw} onask={openQuestion} />{/key}
         {/if}
         {#if explain && !exchangeId}<FilterVerdict {explain} {worthEx} />{/if}
         {#if exoticCandidates.length && !exchangeId}<ExoticAdd candidates={exoticCandidates} />{/if}
@@ -483,18 +536,18 @@
       <button class="search-button" disabled={loading} onclick={() => evaluate(true)}>{loading ? t('ov.searching') : t('ov.search')}</button>
       {#if !quote && choices.some(choice => choice.mod.statId)}
         {#key revision}
-          <ModImpact itemClass={item.class} base={item.baseType} lang={item.lang ?? ''} rarity={item.rarity} level={item.itemLevel}
+          <ModImpact bind:this={impact} itemClass={item.class} base={item.baseType} lang={item.lang ?? ''} rarity={item.rarity} level={item.itemLevel}
             ids={enabledChoices.map(({ mod }) => mod.weightStats?.length || mod.altStatIds?.length ? '' : mod.statId)}
             labels={enabledChoices.map(({ mod }) => mod.display || mod.text)} makeQueries={impactQueries}
             rare={item.rarity === 'rare'} evaluated={!!result} searching={loading} />
         {/key}
       {/if}
-      <TradeResults {result} {loading} {error} {searched} />
+      <TradeResults bind:this={tradeRows} {result} {loading} {error} {searched} />
       {/if}
       {/if}
       </div>
     </div>
-  {:else}
+  {:else if mode !== 'ai'}
     <div class="capture-error">
       <span>◇</span>
       <strong>{t('ov.cantRead')}</strong>
@@ -511,6 +564,9 @@
   header .league { color:var(--muted); flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   header button { --wails-draggable:no-drag; width:26px; height:25px; border:0; background:transparent; color:var(--ui-text-2,#a6a89e); font-size:18px; }
   header button:hover { color:var(--gold-bright); background:var(--ui-surface-3,#252722); }
+  header .ai-button { width:auto; font-size:12px; white-space:nowrap; }
+  form { display:flex; align-items:center; flex-wrap:wrap; padding:6px; gap:4px; }
+  form input { flex:1; min-width:120px; }
   .body { min-height:0; overflow:auto; padding:8px; }
   .page { position:relative; }
   .unique-picker{padding:18px;border:1px solid var(--ui-line-strong,#4a4030);background:radial-gradient(circle at top,var(--ui-tint,rgba(120,76,25,.12)),transparent 60%),var(--ui-sunk,#0b0d0d);text-align:center}.unique-picker>small{color:var(--ui-bad,#d54a45);text-transform:uppercase;letter-spacing:.08em}.unique-picker h2{margin:6px 0 14px;color:var(--gold-bright);font:16px var(--serif)}.unique-picker>p{color:var(--muted)}.unique-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.unique-options button{padding:14px 8px;border:1px solid var(--ui-line-strong,#625337);background:var(--ui-surface,#151713);color:var(--gold-bright)}.unique-options button:hover{border-color:var(--ui-line-strong,#b59b62);background:var(--ui-hover,#24251e)}.unique-options img{display:block;width:64px;height:96px;margin:0 auto 8px;object-fit:contain;filter:drop-shadow(0 2px 6px #000)}.unique-options strong,.unique-options span{display:block}.unique-options strong{font:12px var(--serif)}.unique-options span{margin-top:5px;color:var(--muted);font-size:10px}

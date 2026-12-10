@@ -21,6 +21,12 @@
     return t('ov.cc.ago', listedAgo(quote.generatedAt))
   })
 
+  export function aiSummary() {
+    const totals = [amount(totalEx) + ' Exalted Orb']
+    if (totalDiv > 0 && !isDivine) totals.push(amount(totalDiv) + ' Divine Orb')
+    return [qty + ' × ' + quote.name + ' ≈ ' + totals.join(' / ')]
+  }
+
   function typeQty(event: Event) {
     const n = Math.floor(Number((event.currentTarget as HTMLInputElement).value))
     if (Number.isFinite(n) && n >= 1) qty = Math.min(n, 999999)

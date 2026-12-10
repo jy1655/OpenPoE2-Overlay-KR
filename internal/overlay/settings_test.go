@@ -29,6 +29,24 @@ func TestOverlayIsOffUntilEnabled(t *testing.T) {
 	}
 }
 
+func TestAISettingsUpgrade(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "overlay.json")
+	for _, tc := range []struct{ saved, key, delivery string }{
+		{`{}`, "Alt+V", "clipboard"},
+		{`{"market_hotkey":"Alt+V"}`, "", "clipboard"},
+		{`{"ai_hotkey":"","ai_delivery":"codex"}`, "", "codex"},
+		{`{"ai_hotkey":"Ctrl+Q","ai_delivery":"unknown"}`, "Ctrl+Q", "clipboard"},
+	} {
+		if err := os.WriteFile(path, []byte(tc.saved), 0600); err != nil {
+			t.Fatal(err)
+		}
+		s := LoadSettings(path)
+		if s.AIHotkey != tc.key || s.AIDelivery != tc.delivery {
+			t.Errorf("%s: got %q %q", tc.saved, s.AIHotkey, s.AIDelivery)
+		}
+	}
+}
+
 func TestChatCommandShortcuts(t *testing.T) {
 	var old Settings // an overlay.json from before the chat commands
 	old.Normalize()

@@ -6,6 +6,10 @@
   import { onMount } from 'svelte'
   import { boxDrag } from './lib/boxDrag'
 
+  import { Call } from '@wailsio/runtime'
+  import { t } from './lib/i18n.svelte'
+  import { followAppLanguage } from './lib/windowLang'
+
   const box = new URLSearchParams(location.search).get('box') || 'loot'
 
   onMount(() => {
@@ -15,10 +19,11 @@
       el.style.userSelect = 'none'
       el.style.margin = '0'
     }
+    if (box === 'campaign') return followAppLanguage()
   })
 </script>
 
-<div class="grip" use:boxDrag={{ box }}>::</div>
+<div class="grip" use:boxDrag={{ box }}>::{#if box === 'campaign'}<button onclick={() => Call.ByName('poe2filter/internal/app.AppService.OpenAIQuestion')}>{t('ai.ask')}</button>{/if}</div>
 
 <style>
   /* Solid: a window that takes the mouse shows no see-through ground. */
@@ -37,6 +42,7 @@
     letter-spacing: -1px;
     cursor: move;
   }
+  button { font: 10px sans-serif; padding: 1px 3px; margin-left: 3px; color: inherit; background: transparent; border: 0; cursor: pointer; }
   .grip:hover {
     color: #f3d38a;
     border-color: #b8975a;

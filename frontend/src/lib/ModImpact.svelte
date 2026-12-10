@@ -44,6 +44,11 @@
     return () => { current = false; request.cancel(); off() }
   })
 
+  export function aiSummary(): string[] {
+    const describe = (row: Row, i: number) => labels[i] + ' · ' + (row.label ? t('impact.' + row.label) : '') + ' ' + (row.ratio ? row.ratio.toFixed(2) + '×' : t('impact.insufficient'))
+    return [...local.flatMap((row, i) => row.samples ? [describe(row, i)] : []), ...rows.map(describe)]
+  }
+
   async function start() {
     if (active || !labels.length) return
     attempted = true

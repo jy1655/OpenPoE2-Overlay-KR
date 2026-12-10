@@ -3,7 +3,7 @@
   import { currentLang, locale, t } from './i18n.svelte'
   import { selectTarget } from './pobTarget'
   import { onMount } from 'svelte'
-  let { raw }: { raw: string } = $props()
+  let { raw, onask }: { raw: string; onask: () => void } = $props()
   let result = $state<Awaited<ReturnType<typeof AppService.CompareWithBuild>>>(null)
   let buildFile = $state<string>()
   let requestedSkill = $state('')
@@ -38,6 +38,19 @@
   let error = $state('')
   const stats = ['DPS', 'Life', 'EnergyShield', 'Mana', 'Spirit', 'Armour', 'Evasion', 'MovementSpeed', 'FireResist', 'ColdResist', 'LightningResist', 'ChaosResist'] as const
   const format = $derived(new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }))
+  export function aiSummary(): string[] {
+    if (!result) return []
+    const skill = result.skills?.find(s => s.id === result?.selectedSkill)
+    const lines = [result.buildName, skill?.name || result.mainSkill]
+    if (slot) {
+      lines.push(slotLabel(slot.name))
+      for (const key of stats) {
+        const delta = slot.after[key] - slot.before[key]
+        if (delta) lines.push(key + ' ' + (delta > 0 ? '+' : '') + format.format(delta) + (key.endsWith('Resist') || key === 'MovementSpeed' ? '%' : ''))
+      }
+    }
+    return lines
+  }
   function failureKey(message: string) {
     if (message.includes('installation missing')) return 'pob.missing'
     if (message.includes('PoB build file:')) return 'pob.buildMissing'
@@ -68,6 +81,7 @@
       <span title={error}>{t(failureKey(error))}</span>
     {:else if result}
       <span>{result.buildName}</span>
+      <button onclick={onask}>{t('ai.ask')}</button>
       {#if result.skills?.length}
         <label>{t('pob.mainSkill')}
           <select value={result.selectedSkill} onchange={e => chooseSkill(e.currentTarget.value)}>

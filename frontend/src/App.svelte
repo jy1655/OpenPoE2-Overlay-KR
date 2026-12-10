@@ -516,7 +516,7 @@
   // Each overlay feature has its own page: what it does, pictures, buttons
   // that open its window, and its shortcuts.
   type HotkeyField =
-    | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
+    | 'ai_hotkey' | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
     | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'stash_hotkey' | 'inventory_scan_hotkey'
   const overlayPages: Record<OverlayPage, { points: string[]; images: string[]; open: { label: string; run: () => unknown }[] }> = {
     priceCheck: {
@@ -1995,6 +1995,14 @@
                       <h2>{t('hk.keys')}</h2>
                       {#if section === 'priceCheck'}
                         {@render hkRow('hotkey', 'hk.check', 'hk.checkHint')}
+                        {@render hkRow('ai_hotkey', 'ai.ask', 'ai.hint')}
+                        <label class="field"><span>{t('ai.delivery')}</span>
+                          <select bind:value={overlaySettings.ai_delivery} onchange={queueOverlaySave}>
+                            <option value="clipboard">{t('ai.copy')}</option>
+                            <option value="claude">Claude Code</option>
+                            <option value="codex">Codex CLI</option>
+                          </select>
+                        </label>
                         {@render hkRow('market_hotkey', 'hk.market', 'hk.marketHint')}
                         {@render hkRow('hide_hotkey', 'hk.hide', 'hk.hideHint')}
                       {:else if section === 'craft'}

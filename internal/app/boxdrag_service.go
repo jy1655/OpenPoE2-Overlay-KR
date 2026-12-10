@@ -182,8 +182,11 @@ func (s *AppService) keepBoxPlace(box string, hwnd uintptr) {
 // gripRect is where box's grip goes for the box at r: just above its
 // top-right corner, or, with no room above, right of it (left of the box
 // when that is off the game too).
-func gripRect(client, r image.Rectangle, dpi float64) image.Rectangle {
+func gripRect(box string, client, r image.Rectangle, dpi float64) image.Rectangle {
 	w, h, gap := int(gripWidth*dpi), int(gripHeight*dpi), int(gripGap*dpi)
+	if box == "campaign" {
+		w, h = int(80*dpi), int(20*dpi)
+	}
 	g := image.Rect(r.Max.X-w, r.Min.Y-gap-h, r.Max.X, r.Min.Y-gap)
 	if g.Min.Y >= client.Min.Y {
 		return g
@@ -214,7 +217,7 @@ func (s *AppService) placeGrip(box string, client, r image.Rectangle) {
 	first, wasOn := !st.gripReady[box], st.gripOn[box]
 	st.gripReady[box], st.gripOn[box] = true, true
 	st.mu.Unlock()
-	at := gripRect(client, r, dpi)
+	at := gripRect(box, client, r, dpi)
 	if wasOn {
 		// Only moved: raised again it would cover a price check opened over
 		// it, and take its clicks.

@@ -272,6 +272,7 @@ func (s *AppService) changed() {
 // ServiceStartup starts the engine once the application is running.
 func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
 	s.started.Do(func() {
+		cleanAIQuestions(s.meta.DataDir)
 		s.eng.Start()
 		s.applyOverlayScale()
 		go s.pump()

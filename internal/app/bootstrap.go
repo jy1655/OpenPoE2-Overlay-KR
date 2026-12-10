@@ -455,6 +455,9 @@ func Run(opt Options) {
 		if s.HideHotkey != "" {
 			list = append(list, [2]any{s.HideHotkey, svc.captureHide})
 		}
+		if s.AIHotkey != "" {
+			list = append(list, [2]any{s.AIHotkey, svc.OpenAIQuestion})
+		}
 		if s.ExpeditionHotkey != "" {
 			list = append(list, [2]any{s.ExpeditionHotkey, svc.captureExpedition})
 		}

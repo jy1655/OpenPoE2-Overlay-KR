@@ -29,6 +29,9 @@
   let observer: IntersectionObserver | null = null
   const loadedRows = $derived([...(result?.listings ?? []), ...extra])
   const rows = $derived(uniqueListings(loadedRows))
+  export function aiSummary(): string[] {
+    return result ? [t('ai.matches', result.total), ...rows.slice(0, 5).map(l => l.amount + ' ' + l.currency)] : []
+  }
   const hiddenDuplicates = $derived(loadedRows.length - rows.length)
   const ids = $derived(result?.resultIds ?? [])
   const hasMore = $derived(cursor < ids.length)

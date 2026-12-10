@@ -40,6 +40,8 @@ type Settings struct {
 	// they keep working everywhere else (F5 still reloads a browser page).
 	ChatEnabled bool          `json:"chat_enabled"`
 	Commands    []ChatCommand `json:"chat_commands"`
+	AIHotkey    string        `json:"ai_hotkey"`
+	AIDelivery  string        `json:"ai_delivery"`
 	// PanelHotkey opens the main panel, as a click on the tray icon does.
 	// Like the commands it is taken only while the game is the active window.
 	PanelHotkey string `json:"panel_hotkey"`
@@ -206,7 +208,7 @@ const DefaultExpeditionCorner = "top-left"
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
+	return Settings{ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), AIHotkey: "Alt+V", AIDelivery: "clipboard", PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
 }
 
 // DefaultLiveSound is a short chime distinct from the loot filter's drops.
@@ -232,7 +234,7 @@ func (s Settings) uses(key string) bool {
 // DistinctHotkeys reports whether every shortcut differs from the others.
 func (s Settings) DistinctHotkeys() error {
 	seen := map[string]bool{}
-	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.SpeedrunHotkey, s.PanelHotkey}
+	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.SpeedrunHotkey, s.PanelHotkey, s.AIHotkey}
 	for _, c := range s.Commands {
 		keys = append(keys, c.Hotkey)
 	}
@@ -286,6 +288,10 @@ func (s Settings) ChatCommands() []ChatCommand {
 }
 
 func (s *Settings) Normalize() {
+	s.AIHotkey = strings.TrimSpace(s.AIHotkey)
+	if s.AIDelivery != "claude" && s.AIDelivery != "codex" {
+		s.AIDelivery = "clipboard"
+	}
 	if s.GameEdition != "kakao" && s.GameEdition != "international" {
 		s.GameEdition = "auto"
 	}
@@ -430,7 +436,16 @@ func LoadSettings(path string) Settings {
 		_ = json.Unmarshal(raw, &s)
 		// Older settings take priority over the newly introduced defaults.
 		var fields map[string]json.RawMessage
-		if json.Unmarshal(raw, &fields) == nil && fields["stash_hotkey"] == nil {
+		_ = json.Unmarshal(raw, &fields)
+		if fields["ai_hotkey"] == nil {
+			s.AIHotkey = ""
+			candidate := s
+			candidate.AIHotkey = "Alt+V"
+			if candidate.DistinctHotkeys() == nil {
+				s.AIHotkey = candidate.AIHotkey
+			}
+		}
+		if fields != nil && fields["stash_hotkey"] == nil {
 			// Reconstruct the old speedrun default before testing availability.
 			if fields["speedrun_hotkey"] == nil {
 				s.SpeedrunHotkey = "Alt+T"
