@@ -388,7 +388,7 @@ func (s *AppService) pump() {
 		st := s.eng.State()
 		s.app.Event.Emit("state", st)
 
-		tip := "OpenPoE2"
+		tip := "OpenPoE2 Overlay KR"
 		switch {
 		case st.Running:
 			tip += i18n.T("tray.updating")
@@ -688,7 +688,7 @@ func (s *AppService) ExportProfile(name string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return s.saveToFile(safeFileName("openpoe2-profile-"+name)+".json", "JSON", "*.json", data)
+	return s.saveToFile(safeFileName("openpoe2-overlay-kr-profile-"+name)+".json", "JSON", "*.json", data)
 }
 
 // ImportProfile adds a profile from a file and switches to it. An empty name
@@ -820,7 +820,7 @@ func (s *AppService) ExportScan() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return s.saveToFile("openpoe2-scan-"+time.Now().Format("2006-01-02")+".json", "JSON", "*.json", data)
+	return s.saveToFile("openpoe2-overlay-kr-scan-"+time.Now().Format("2006-01-02")+".json", "JSON", "*.json", data)
 }
 
 // ImportScan asks for a file exported by another player and merges it. A nil
@@ -900,7 +900,7 @@ func (s *AppService) OpenAppUpdatePage() error {
 		return errors.New("application updater is not available")
 	}
 	url := s.updater.State().ReleaseURL
-	if !strings.HasPrefix(url, "https://github.com/jy1655/openpoe2/releases/") {
+	if !strings.HasPrefix(url, appupdate.ReleasePagePrefix) {
 		return errors.New("invalid application update page")
 	}
 	return exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url).Start()

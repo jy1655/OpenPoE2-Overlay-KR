@@ -227,7 +227,7 @@ func fixtureSites(t *testing.T, hits *atomic.Int32, fail *atomic.Bool) *httptest
 			http.Error(w, "down", http.StatusServiceUnavailable)
 			return
 		}
-		if !strings.HasPrefix(r.Header.Get("User-Agent"), "OpenPoE2/") {
+		if !strings.HasPrefix(r.Header.Get("User-Agent"), "OpenPoE2-Overlay-KR/") {
 			http.Error(w, "no user agent", http.StatusForbidden)
 			return
 		}

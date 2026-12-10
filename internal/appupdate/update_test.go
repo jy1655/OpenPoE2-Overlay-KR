@@ -55,7 +55,7 @@ func signedServer(t *testing.T, tag string, payload []byte, digest string, sig f
 			if sig != nil {
 				assets = append(assets, githubAsset{Name: releaseAssetName + signatureSuffix, Size: 90, BrowserDownloadURL: server.URL + "/sig"})
 			}
-			_ = json.NewEncoder(w).Encode(githubRelease{Body: "update notes", TagName: tag, HTMLURL: "https://github.com/jy1655/openpoe2/releases/tag/" + tag, Assets: assets})
+			_ = json.NewEncoder(w).Encode(githubRelease{Body: "update notes", TagName: tag, HTMLURL: "https://github.com/jy1655/OpenPoE2-Overlay-KR/releases/tag/" + tag, Assets: assets})
 		case "/asset":
 			_, _ = w.Write(payload)
 		case "/sig":
@@ -228,11 +228,27 @@ func TestWaitForCurrentProcessTimesOut(t *testing.T) {
 	}
 }
 
-func TestFindReleaseAssetAcceptsLegacyVersionedName(t *testing.T) {
-	legacy := "openpoe2-v1.8.0-windows-amd64.exe"
-	got := findReleaseAsset(githubRelease{Assets: []githubAsset{{Name: legacy}}}, "1.8.0")
-	if got.Name != legacy {
-		t.Fatalf("legacy release asset was not found: %+v", got)
+func TestReleaseIdentity(t *testing.T) {
+	const repo = "jy1655/OpenPoE2-Overlay-KR"
+	const executable = "openpoe2-overlay-kr-windows-amd64.exe"
+	if got := New(Options{DataDir: t.TempDir()}).apiURL; got != "https://api.github.com/repos/"+repo+"/releases/latest" {
+		t.Errorf("unexpected updater API %q", got)
+	}
+	release := githubRelease{Assets: []githubAsset{{Name: executable}, {Name: executable + ".sig"}}}
+	if ReleasePagePrefix != "https://github.com/"+repo+"/releases/" {
+		t.Errorf("unexpected release page prefix %q", ReleasePagePrefix)
+	}
+	asset := findReleaseAsset(release)
+	if asset.Name != executable || signatureAsset(release, asset).Name != executable+".sig" {
+		t.Errorf("failed to select the signed release executable: %+v", asset)
+	}
+}
+
+func TestFindReleaseAssetRejectsOldNames(t *testing.T) {
+	for _, name := range []string{"openpoe2-windows-amd64.exe", "openpoe2-v1.8.0-windows-amd64.exe"} {
+		if got := findReleaseAsset(githubRelease{Assets: []githubAsset{{Name: name}}}); got.Name != "" {
+			t.Errorf("accepted old release asset %q", got.Name)
+		}
 	}
 }
 

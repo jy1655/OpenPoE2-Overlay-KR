@@ -2,7 +2,7 @@
 // key comes from the OPENPOE2_UPDATE_SIGNING_KEY environment variable and is
 // never printed.
 //
-//	go run ./build/sign -version v0.2.0 -in openpoe2-windows-amd64.exe -out openpoe2-windows-amd64.exe.sig
+//	go run ./build/sign -version v0.2.0 -in openpoe2-overlay-kr-windows-amd64.exe -out openpoe2-overlay-kr-windows-amd64.exe.sig
 package main
 
 import (

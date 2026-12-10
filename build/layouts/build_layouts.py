@@ -13,8 +13,8 @@ pictures and for more detail: PoE2DB in Korean (https://poe2db.tw/kr/<Page>,
 the page's "Id:" checked against the area id) and poe2wiki
 (https://www.poe2wiki.net/wiki/Area:<id with _ as ~>).
 
-Requests go one at a time with a delay under an OpenPoE2 user agent, and
-every download is cached in %TEMP%/openpoe2/layouts (outside the repo), so
+Requests go one at a time with a delay under an OpenPoE2 Overlay KR user agent, and
+every download is cached in %TEMP%/openpoe2-overlay-kr/layouts (outside the repo), so
 running the script again downloads nothing that is cached. The pictures are
 pinned to one Exile-UI commit (EXILE_UI_COMMIT).
 
@@ -51,8 +51,8 @@ GUIDE = ROOT / 'internal' / 'campaign' / 'guide.json'
 MANIFEST = ROOT / 'internal' / 'campaign' / 'layouts.json'
 PICTURES = ROOT / 'frontend' / 'public' / 'layouts'
 SHRINK = ROOT / 'build' / 'layouts' / 'shrink.go'
-USER_AGENT = 'OpenPoE2/dev (contact: https://github.com/jy1655/openpoe2)'
-CACHE = pathlib.Path(os.environ.get('TEMP') or tempfile.gettempdir()) / 'openpoe2' / 'layouts'
+USER_AGENT = 'OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)'
+CACHE = pathlib.Path(os.environ.get('TEMP') or tempfile.gettempdir()) / 'openpoe2-overlay-kr' / 'layouts'
 
 EXILE_UI = 'Lailloken/Exile-UI'
 # Pinned: the newest commit of main when the pictures were taken in

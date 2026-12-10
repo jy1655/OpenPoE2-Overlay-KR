@@ -6,8 +6,8 @@ version: '3'
 # This information is used to generate the build assets.
 info:
   companyName: "jy1655" # The name of the company
-  productName: "OpenPoE2" # The name of the application
-  productIdentifier: "io.github.jy1655.openpoe2" # The unique product identifier
+  productName: "OpenPoE2 Overlay KR" # The name of the application
+  productIdentifier: "io.github.jy1655.openpoe2-overlay-kr" # The unique product identifier
   description: "Path of Exile 2 companion: a loot filter that follows live prices" # The application description
   copyright: "Copyright (c) 2026 kadircelebi, jy1655" # Copyright text
   comments: "Korean fork of MrW Overlay; built on NeverSink's loot filter (MIT)" # Comments

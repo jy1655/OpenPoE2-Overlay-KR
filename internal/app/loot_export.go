@@ -29,7 +29,7 @@ func (s *AppService) ExportLootCSV() (string, error) {
 	if err := lootlog.WriteMapsCSV(&buf, list, func(id string) string { return lootMapName(id, korean) }, divineEx, time.Local, korean); err != nil {
 		return "", err
 	}
-	name := "openpoe2-maps-" + time.Now().Format("2006-01-02") + ".csv"
+	name := "openpoe2-overlay-kr-maps-" + time.Now().Format("2006-01-02") + ".csv"
 	return s.saveToFile(name, "CSV", "*.csv", buf.Bytes())
 }
 

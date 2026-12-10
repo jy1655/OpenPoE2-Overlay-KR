@@ -9,8 +9,8 @@ export async function loadPackModifiers() {
     if (Array.isArray(data)) catalog = data
   }
 }
-export const dangerKey = 'openpoe2.regex.danger.v1'
-export const presetsKey = 'openpoe2.regex.favourites.v1'
+export const dangerKey = 'openpoe2-overlay-kr.regex.danger.v1'
+export const presetsKey = 'openpoe2-overlay-kr.regex.favourites.v1'
 export interface Preset {
   name: string
   category: Category

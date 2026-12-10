@@ -1,6 +1,6 @@
-// Package updatesign signs and verifies OpenPoE2 release executables.
+// Package updatesign signs and verifies OpenPoE2 Overlay KR release executables.
 //
-// A release carries openpoe2-windows-amd64.exe and a .sig file beside it. The
+// A release carries openpoe2-overlay-kr-windows-amd64.exe and a .sig file beside it. The
 // signature is Ed25519 over a message that binds the release version to the
 // executable's SHA-256, so a valid signature for one version cannot be reused
 // to push another (older) file. The private key lives only in the

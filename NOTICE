@@ -87,7 +87,7 @@ internal/campaign/guide.json
     internal/campaign/LICENSE.path-of-levelling-2. Area ids and names are the
     ones the game writes in its log.
 
-    The Korean translations of the notes and act names are by OpenPoE2
+    The Korean translations of the notes and act names are by OpenPoE2 Overlay KR
     contributors. The Korean area names ("ko" of each area) are the game's
     own text, as the Korean client shows them on its loading screens, and
     belong to Grinding Gear Games; so do the Korean item, currency, gem and
@@ -166,7 +166,7 @@ frontend/public/layouts/* and internal/campaign/layouts.json
 Crafting route optimizer (frontend/public/craft/optimizer*.mjs)
 Clean-room implementation of finite Markov decision processes, policy iteration
 and budget-constrained optimization. Implemented from general techniques and
-OpenPoE2 simulator rules without consulting POE2_HTC code or data.
+OpenPoE2 Overlay KR simulator rules without consulting POE2_HTC code or data.
 The optimizer uses the bundled PoE2DB tables (CC BY-NC-SA 3.0), supplementary
 Craft of Exile weights including Krakenbul / Prohibited Library measurements,
 and the application's price snapshot. See frontend/public/craft/data/LICENSE.txt.
@@ -183,7 +183,7 @@ measurements in internal/invscan/ritual.go and special.go
     reproduced above. The slot names come from the game's StashTabLayout
     tables and belong to Grinding Gear Games. No pictures of the game are
     taken from it; the tab is told by comparing its filled slots with the
-    item icons OpenPoE2 already downloads.
+    item icons OpenPoE2 Overlay KR already downloads.
 
 Ideas from other MIT-licensed Path of Exile tools
 These features follow the ideas of the tools named; no code or data of

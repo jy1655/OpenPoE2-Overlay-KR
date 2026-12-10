@@ -19,7 +19,7 @@ import (
 )
 
 // Bug reports and feature requests (Settings > App > 버그·제안). There is
-// no server: the form becomes a GitHub issue of jy1655/openpoe2 that the
+// no server: the form becomes a GitHub issue of jy1655/OpenPoE2-Overlay-KR that the
 // player sends from the browser. PreviewFeedback builds the title and body,
 // the player reads them, and SendFeedback opens the issue page with exactly
 // that text (on the clipboard instead when the address would be too long).
@@ -228,7 +228,7 @@ func (s *AppService) SaveGameScreenshot() (ScreenshotResult, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return ScreenshotResult{}, err
 	}
-	path := filepath.Join(dir, "openpoe2-"+time.Now().Format("20060102-150405")+".png")
+	path := filepath.Join(dir, "openpoe2-overlay-kr-"+time.Now().Format("20060102-150405")+".png")
 	f, err := os.Create(path)
 	if err != nil {
 		return ScreenshotResult{}, err

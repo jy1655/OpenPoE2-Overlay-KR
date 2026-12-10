@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument("output", type=Path)
+parser.add_argument("output", type=Path, nargs="?", default=Path("OpenPoE2-Overlay-KR-data.zip"))
 args = parser.parse_args()
 manifest = root / "internal/datapack/manifest.json"
 with ZipFile(args.output, "x", ZIP_DEFLATED) as pack:

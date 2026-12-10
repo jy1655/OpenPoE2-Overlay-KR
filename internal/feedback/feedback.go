@@ -14,7 +14,7 @@ import (
 )
 
 // NewIssueURL is the repository's "new issue" page.
-const NewIssueURL = "https://github.com/jy1655/openpoe2/issues/new"
+const NewIssueURL = "https://github.com/jy1655/OpenPoE2-Overlay-KR/issues/new"
 
 // MaxURLLen is the longest prefilled address the app opens; GitHub and
 // browsers refuse or cut much longer ones (GitHub answers 414 past ~8 KB).
@@ -187,7 +187,7 @@ func Body(r Report, red Redactor) string {
 		}
 		b.WriteString("```\n")
 	}
-	b.WriteString("\n_OpenPoE2 앱의 버그·제안 양식으로 작성했습니다. 스크린샷은 직접 첨부해 주세요._\n")
+	b.WriteString("\n_OpenPoE2 Overlay KR 앱의 버그·제안 양식으로 작성했습니다. 스크린샷은 직접 첨부해 주세요._\n")
 	return b.String()
 }
 
@@ -214,4 +214,4 @@ func IssueURL(kind, title, body string) (string, bool) {
 }
 
 // PasteNote stands in for a body too long for the address.
-const PasteNote = "본문이 길어 주소에 담지 못했습니다. OpenPoE2가 본문을 클립보드에 복사했으니 여기에 붙여넣어 주세요(Ctrl+V)."
+const PasteNote = "본문이 길어 주소에 담지 못했습니다. OpenPoE2 Overlay KR이 본문을 클립보드에 복사했으니 여기에 붙여넣어 주세요(Ctrl+V)."

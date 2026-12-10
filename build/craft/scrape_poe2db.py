@@ -94,7 +94,7 @@ class LiteralParser:
         return float(match[0]) if any(c in match[0] for c in '.eE') else int(match[0])
 
 
-USER_AGENT = 'OpenPoE2/dev (contact: https://github.com/jy1655/openpoe2)'
+USER_AGENT = 'OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)'
 # PoE2DB's language editions this scraper reads.
 LANGS = ('us', 'kr')
 

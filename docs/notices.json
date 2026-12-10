@@ -2,11 +2,11 @@
   "notices": [
     {
       "id": "2026-12-test-build",
-      "title": "OpenPoE2 테스트 빌드 안내",
+      "title": "OpenPoE2 Overlay KR 테스트 빌드 안내",
       "body": "지금 쓰고 계신 버전은 카카오게임즈판 패스 오브 엑자일 2에 맞춰 고치고 있는 **테스트 빌드**입니다.\n\n- 시세 조회, 캠페인 상자, 거래 귓속말 패널 등 여러 기능을 실제 게임에서 아직 확인하는 중입니다.\n- 이상한 점이 보이면 메인 창의 \"버그·제안\" 버튼(설정 → 앱 → 버그·제안)에서 알려 주세요. 보내기 전에 내용을 직접 확인할 수 있습니다.\n\n계정 정보(POESESSID)는 어디에도 보내지 않습니다.",
       "pinned": true,
       "since": "2026-12-10",
-      "link": "https://github.com/jy1655/openpoe2/issues"
+      "link": "https://github.com/jy1655/OpenPoE2-Overlay-KR/issues"
     }
   ]
 }

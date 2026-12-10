@@ -15,7 +15,7 @@ import (
 	"poe2filter/internal/useragent"
 )
 
-const repo = "https://github.com/jy1655/openpoe2"
+const repo = "https://github.com/jy1655/OpenPoE2-Overlay-KR"
 
 var updateMu sync.Mutex
 
@@ -47,7 +47,7 @@ func Check(ctx context.Context, dir string) (pending string, err error) {
 	defer cancel()
 	latest := ""
 	for page := 1; ; page++ {
-		url := fmt.Sprintf("https://api.github.com/repos/jy1655/openpoe2/releases?per_page=100&page=%d", page)
+		url := fmt.Sprintf("https://api.github.com/repos/jy1655/OpenPoE2-Overlay-KR/releases?per_page=100&page=%d", page)
 		data, e := fetch(ctx, url, 16<<20)
 		if e != nil {
 			return "", e
@@ -75,7 +75,7 @@ func Check(ctx context.Context, dir string) (pending string, err error) {
 	if _, err := readSnapshot(folder, latest); err == nil {
 		return latest, nil
 	}
-	url := repo + "/releases/download/" + latest + "/OpenPoE2-data.zip"
+	url := repo + "/releases/download/" + latest + "/OpenPoE2-Overlay-KR-data.zip"
 	sig, err := fetch(ctx, url+".sig", 128)
 	if err != nil {
 		return "", err

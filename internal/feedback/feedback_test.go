@@ -9,7 +9,7 @@ import (
 func TestRedact(t *testing.T) {
 	red := Redactor{Home: `C:\Users\홍길동`, Names: []string{"MyAccount#1234", "BladeQueen", "x"}, Secrets: []string{"s3cr3t-session-value"}}
 	in := strings.Join([]string{
-		`open C:\Users\홍길동\AppData\Roaming\OpenPoE2\config.json: denied`,
+		`open C:\Users\홍길동\AppData\Roaming\OpenPoE2-Overlay-KR\config.json: denied`,
 		`log c:/users/홍길동/Documents/My Games/Path of Exile 2/Client.txt`,
 		`other D:\x and C:\Users\someone\Desktop\a.png`,
 		`POESESSID=0123456789abcdef0123456789abcdef; path=/`,
@@ -25,7 +25,7 @@ func TestRedact(t *testing.T) {
 			t.Errorf("%q left in:\n%s", bad, out)
 		}
 	}
-	for _, want := range []string{`%USERPROFILE%\AppData\Roaming\OpenPoE2`, `%USERPROFILE%/Documents/My Games`, `D:\x`, "[이름]", "[이메일]", "POESESSID=[삭제됨]"} {
+	for _, want := range []string{`%USERPROFILE%\AppData\Roaming\OpenPoE2-Overlay-KR`, `%USERPROFILE%/Documents/My Games`, `D:\x`, "[이름]", "[이메일]", "POESESSID=[삭제됨]"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in:\n%s", want, out)
 		}
@@ -89,7 +89,7 @@ func TestBodyAndURL(t *testing.T) {
 		t.Fatalf("short body does not fit: %d", len(u))
 	}
 	p, err := url.Parse(u)
-	if err != nil || p.Host != "github.com" || p.Path != "/jy1655/openpoe2/issues/new" {
+	if err != nil || p.Host != "github.com" || p.Path != "/jy1655/OpenPoE2-Overlay-KR/issues/new" {
 		t.Fatalf("url = %s", u)
 	}
 	if p.Query().Get("body") != body || p.Query().Get("title") != title || p.Query().Get("labels") != "bug" {

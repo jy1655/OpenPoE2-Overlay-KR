@@ -3,12 +3,12 @@ package app
 import "errors"
 
 // Links in the main panel's community row. An empty URL hides its button, so
-// a link goes live by filling it in here. OpenPoE2 has no Discord or donation
+// a link goes live by filling it in here. OpenPoE2 Overlay KR has no Discord or donation
 // page of its own; questions and reports go to the GitHub issues.
 const (
 	discordURL = ""
 	supportURL = ""
-	contactURL = "https://github.com/jy1655/openpoe2/issues"
+	contactURL = "https://github.com/jy1655/OpenPoE2-Overlay-KR/issues"
 )
 
 // communityURL returns the fixed address behind a community button, or "" when

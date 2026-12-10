@@ -10,9 +10,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CACHE = Path(tempfile.gettempdir()) / "openpoe2-poe2db-regex"
+CACHE = Path(tempfile.gettempdir()) / "openpoe2-overlay-kr-poe2db-regex"
 OUT = ROOT / "frontend/src/lib/regex/modifiers.json"
-UA = "OpenPoE2/dev (contact: https://github.com/jy1655/openpoe2)"
+UA = "OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)"
 PAGES = {
     "waystone": [f"Waystones_{s}_tier" for s in ("low", "mid", "top")],
     "tablet": [s + "_Tablet" for s in "Breach Expedition Delirium Ritual Irradiated Overseer Abyss Temple".split()],

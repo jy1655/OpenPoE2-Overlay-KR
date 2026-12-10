@@ -1,12 +1,16 @@
-# OpenPoE2 — 한국어 Path of Exile 2 오버레이
+# OpenPoE2 Overlay KR — 한국어 Path of Exile 2 오버레이
 
 카카오게임즈판 Path of Exile 2를 플레이하는 한국 사용자를 위한 무료·오픈소스 Windows 오버레이입니다.
 [MrW Overlay for POE 2](https://github.com/kadircelebi/mrw-overlay-poe2) v2.26.1(MIT)을 기반으로 한 포크이며,
 앱 화면을 한국어로 옮기고 한국 공식 거래소·한국어 웹 도구로 바로 이어지도록 고치고 있습니다.
 
+## 이름 변경
+
+2026-12-11에 프로젝트 이름을 OpenPoE2에서 OpenPoE2 Overlay KR로 변경하고 GitHub 저장소 이름도 `OpenPoE2-Overlay-KR`로 변경했습니다.
+
 ## 설치 방법
 
-[릴리스](https://github.com/jy1655/openpoe2/releases/latest)에 설치 파일이 올라오면 `OpenPoE2-Setup.exe`를 실행하세요. 현재 Windows 사용자 전용으로 `%LOCALAPPDATA%\Programs\OpenPoE2`에 설치됩니다. 시작 메뉴에서 앱을 열 수 있고 바탕 화면 바로 가기와 Windows 시작 시 실행은 선택할 수 있습니다. 설치 없이 사용하려면 쓰기 가능한 폴더에 `openpoe2-windows-amd64.exe`를 저장하고 실행하세요. 설치판 제거 시 설정과 기록을 지울지 묻습니다. 기본값은 보관입니다.
+[릴리스](https://github.com/jy1655/OpenPoE2-Overlay-KR/releases/latest)에 설치 파일이 올라오면 `OpenPoE2-Overlay-KR-Setup.exe`를 실행하세요. 현재 Windows 사용자 전용으로 `%LOCALAPPDATA%\Programs\OpenPoE2-Overlay-KR`에 설치됩니다. 시작 메뉴에서 앱을 열 수 있고 바탕 화면 바로 가기와 Windows 시작 시 실행은 선택할 수 있습니다. 설치 없이 사용하려면 쓰기 가능한 폴더에 `openpoe2-overlay-kr-windows-amd64.exe`를 저장하고 실행하세요. 설치판 제거 시 설정과 기록을 지울지 묻습니다. 기본값은 보관입니다.
 
 ## 업데이트와 패치 확인
 
@@ -28,12 +32,12 @@
 
 ## 원본과 다른 점
 
-| 항목 | OpenPoE2 |
+| 항목 | OpenPoE2 Overlay KR |
 | --- | --- |
 | 앱 언어 | 한국어 추가, Windows 언어가 한국어이면 자동 선택 |
 | 거래소 링크 | 카카오게임즈판은 poe.kakaogames.com에서 열기 |
 | 앱 업데이트 | 이 저장소의 릴리스만 확인 (원본 업데이트로 덮어쓰지 않음) |
-| 데이터 폴더 | `%APPDATA%\OpenPoE2` (원본과 동시에 설치해도 설정이 섞이지 않음) |
+| 데이터 폴더 | `%APPDATA%\OpenPoE2-Overlay-KR` (원본과 동시에 설치해도 설정이 섞이지 않음) |
 
 ## 직접 빌드하기
 
@@ -42,7 +46,7 @@
 ```powershell
 cd frontend; npm ci; npm run build; cd ..
 go test ./...
-go build -tags production -trimpath -ldflags "-H windowsgui" -o openpoe2.exe .
+go build -tags production -trimpath -ldflags "-H windowsgui" -o OpenPoE2-Overlay-KR.exe .
 ```
 
 ## 출처와 라이선스
@@ -54,7 +58,7 @@ go build -tags production -trimpath -ldflags "-H windowsgui" -o openpoe2.exe .
 
 ## 카카오게임즈판
 
-OpenPoE2의 주요 대상은 카카오게임즈판을 사용하는 한국 플레이어입니다. 기본값인 **자동 (카카오 우선)**은 처음부터 카카오 거래소와 계정 연결 화면을 사용합니다. 국제판 게임 창을 감지하면 국제 거래소로, 카카오판 게임 창을 다시 감지하면 카카오 거래소로 전환합니다. 설정 → 계정에서 에디션을 고정할 수 있습니다. 한국어 Windows에서는 기본 UI가 한국어로 표시됩니다.
+OpenPoE2 Overlay KR의 주요 대상은 카카오게임즈판을 사용하는 한국 플레이어입니다. 기본값인 **자동 (카카오 우선)**은 처음부터 카카오 거래소와 계정 연결 화면을 사용합니다. 국제판 게임 창을 감지하면 국제 거래소로, 카카오판 게임 창을 다시 감지하면 카카오 거래소로 전환합니다. 설정 → 계정에서 에디션을 고정할 수 있습니다. 한국어 Windows에서는 기본 UI가 한국어로 표시됩니다.
 
 [카카오 거래소에 로그인](https://poe.kakaogames.com/login/kakao)한 뒤 계정 설정에 POESESSID를 입력하면 거래 내역 요청 한 번으로 확인합니다. 계정 접근 권한이 있는 값입니다. Windows 사용자별로 암호화해 국제판 세션과 별도로 저장하며, 연결 해제로 삭제할 수 있습니다.
 

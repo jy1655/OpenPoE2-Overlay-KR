@@ -28,7 +28,7 @@ func WritePlanner(dir string, data json.RawMessage) (string, error) {
 	}
 	// The game reads the build name from JSON. A unique filename also protects
 	// earlier exports and the player's own planner files.
-	f, err := os.CreateTemp(dir, "OpenPoE2-*.build")
+	f, err := os.CreateTemp(dir, "OpenPoE2-Overlay-KR-*.build")
 	if err != nil {
 		return "", err
 	}

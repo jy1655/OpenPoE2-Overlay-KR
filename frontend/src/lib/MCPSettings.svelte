@@ -9,8 +9,8 @@
   let pending = $state(false)
   let feedback = $state('')
   const args = $derived(config?.args ?? [])
-  const claude = $derived(JSON.stringify({ mcpServers: { openpoe2: { command: config?.command, args } } }, null, 2))
-  const codex = $derived(`[mcp_servers.openpoe2]\ncommand = ${JSON.stringify(config?.command)}\nargs = ${JSON.stringify(args)}`)
+  const claude = $derived(JSON.stringify({ mcpServers: { "openpoe2-overlay-kr": { command: config?.command, args } } }, null, 2))
+  const codex = $derived(`[mcp_servers.openpoe2-overlay-kr]\ncommand = ${JSON.stringify(config?.command)}\nargs = ${JSON.stringify(args)}`)
 
   async function load() {
     try { config = await AppService.GetMCPConfig() }

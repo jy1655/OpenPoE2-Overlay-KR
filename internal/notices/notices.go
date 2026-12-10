@@ -20,7 +20,7 @@ import (
 )
 
 // SourceURL is where the notices are fetched from.
-const SourceURL = "https://raw.githubusercontent.com/jy1655/openpoe2/main/docs/notices.json"
+const SourceURL = "https://raw.githubusercontent.com/jy1655/OpenPoE2-Overlay-KR/main/docs/notices.json"
 
 // Limits on what a notice may hold; longer text is cut, a longer file is
 // refused.
@@ -182,7 +182,7 @@ func AllowedLink(u string) bool {
 		return true
 	case "github.com":
 		path := strings.ToLower(p.EscapedPath())
-		return path == "/jy1655/openpoe2" || strings.HasPrefix(path, "/jy1655/openpoe2/")
+		return path == "/jy1655/openpoe2-overlay-kr" || strings.HasPrefix(path, "/jy1655/openpoe2-overlay-kr/")
 	}
 	return false
 }

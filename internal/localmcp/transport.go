@@ -23,7 +23,7 @@ const keyFile = "mcp.key"
 const portFile = "mcp.port"
 const keySize = 32
 
-var ErrUnavailable = errors.New("OpenPoE2 MCP is unavailable")
+var ErrUnavailable = errors.New("OpenPoE2 Overlay KR MCP is unavailable")
 
 func Enabled(dir string) bool {
 	_, err := os.Stat(filepath.Join(dir, keyFile))

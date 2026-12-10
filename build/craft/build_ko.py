@@ -21,11 +21,11 @@ internal/overlay/data/locale/ko.json (Exiled Exchange 2's game strings) for
 base names, checked against the Korean trade site's base list, and the item
 card's fixed words.
 
-    python build/craft/scrape_poe2db.py --lang us --pages-only --pages <manifest scope> --output %TEMP%/openpoe2-craft-kr/us
-    python build/craft/scrape_poe2db.py --lang kr --pages <manifest scope> --output %TEMP%/openpoe2-craft-kr/kr
-    python build/craft/scrape_poe2db.py --lang kr --pages --trade-data --output %TEMP%/openpoe2-craft-kr/trade
-    python build/craft/build_ko.py --us %TEMP%/openpoe2-craft-kr/us --kr %TEMP%/openpoe2-craft-kr/kr \
-        --trade %TEMP%/openpoe2-craft-kr/trade
+    python build/craft/scrape_poe2db.py --lang us --pages-only --pages <manifest scope> --output %TEMP%/openpoe2-overlay-kr-craft-kr/us
+    python build/craft/scrape_poe2db.py --lang kr --pages <manifest scope> --output %TEMP%/openpoe2-overlay-kr-craft-kr/kr
+    python build/craft/scrape_poe2db.py --lang kr --pages --trade-data --output %TEMP%/openpoe2-overlay-kr-craft-kr/trade
+    python build/craft/build_ko.py --us %TEMP%/openpoe2-overlay-kr-craft-kr/us --kr %TEMP%/openpoe2-overlay-kr-craft-kr/kr \
+        --trade %TEMP%/openpoe2-overlay-kr-craft-kr/trade
 
 Rows it cannot translate keep English in the window (one entry at a time);
 they are listed in the summary it prints. A Korean text is used only when its

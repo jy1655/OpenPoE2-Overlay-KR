@@ -10,8 +10,8 @@ The table comes from PoE2DB's pages:
   - each boss's English page (/us/<Boss>): its skills' "Deals A to B
     <Type> Damage" lines, from which the boss's damage types are taken.
 
-Requests go one at a time with a delay, under an OpenPoE2 user agent, and
-every page is cached in %TEMP%/openpoe2/poe2db-atlas (outside the repo), so
+Requests go one at a time with a delay, under an OpenPoE2 Overlay KR user agent, and
+every page is cached in %TEMP%/openpoe2-overlay-kr/poe2db-atlas (outside the repo), so
 running the script again downloads nothing that is cached.
 
     python build/atlas/build_atlas.py            # fetch what is missing, build
@@ -37,8 +37,8 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'internal' / 'atlas' / 'maps.json'
 BASE = 'https://poe2db.tw'
-USER_AGENT = 'OpenPoE2/dev (contact: https://github.com/jy1655/openpoe2)'
-CACHE = pathlib.Path(os.environ.get('TEMP') or tempfile.gettempdir()) / 'openpoe2' / 'poe2db-atlas'
+USER_AGENT = 'OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)'
+CACHE = pathlib.Path(os.environ.get('TEMP') or tempfile.gettempdir()) / 'openpoe2-overlay-kr' / 'poe2db-atlas'
 
 DAMAGE_TYPES = ['Physical', 'Fire', 'Cold', 'Lightning', 'Chaos']
 DEALS_RE = re.compile(r'Deals (?:([\d.,]+) to ([\d.,]+) )?(?:to )?(Physical|Fire|Cold|Lightning|Chaos) Damage')

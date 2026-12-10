@@ -14,7 +14,7 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
-UA = "OpenPoE2/dev (contact: https://github.com/jy1655/openpoe2)"
+UA = "OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)"
 HOSTS = {"en": "https://www.pathofexile.com", "ko": "https://poe.kakaogames.com"}
 
 

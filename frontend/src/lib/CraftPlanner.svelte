@@ -8,7 +8,7 @@
     probability?: number, attempts?: number, cost?: number, reason?: string,
     parts?: { ids: string[], count: number, cost: number | null }[] }
   type Guide = { title: string, lines: string[], assumptions: string, alternatives: string[] }
-  const storagePrefix = 'openpoe2.craft.guide.v1.'
+  const storagePrefix = 'openpoe2-overlay-kr.craft.guide.v1.'
 </script>
 
 <script lang="ts">

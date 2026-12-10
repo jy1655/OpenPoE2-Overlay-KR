@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "internal/guides"
 VERSION = "0.5"
-UA = "OpenPoE2/dev (contact: https://github.com/jy1655/openpoe2)"
+UA = "OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)"
 
 
 def nodes(tree, lang):

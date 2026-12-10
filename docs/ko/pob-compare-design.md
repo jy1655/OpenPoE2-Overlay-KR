@@ -8,7 +8,7 @@
 OverlayApp (Svelte) ── AppService.CompareWithBuild(itemText) ──► internal/pob (Go)
                                                                   │  stdin/stdout JSON lines
                                                                   ▼
-                                    openpoe2.exe --pob-worker  (같은 exe, 별도 프로세스)
+                                    OpenPoE2-Overlay-KR.exe --pob-worker  (같은 exe, 별도 프로세스)
                                       └ lua51.dll (사용자가 설치한 PoB 폴더의 LuaJIT)를 syscall로 로드
                                         └ HeadlessWrapper + compare.lua 실행, 작업 폴더 = PoB 설치 폴더
 ```

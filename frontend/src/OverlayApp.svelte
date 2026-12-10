@@ -452,7 +452,7 @@
 <main class="overlay-shell">
   <header>
     <img class="mark" src="/emblem.png" alt="" />
-    <strong>OpenPoE2</strong>
+    <strong>OpenPoE2 Overlay KR</strong>
     {#if item}<span class="league">{mode === 'quick' ? t('quick.title') : mode === 'hide' ? t('hide.title') : mode === 'info' ? t('ii.title') : t('ov.priceCheck', item.rarity)}</span>{/if}
     <QuotaBadge />
     {#if mode !== 'quick'}

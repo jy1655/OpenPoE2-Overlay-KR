@@ -17,12 +17,12 @@ jobs:
       - name: Build and check data
         run: |
           [[ "$TAG" =~ ^data-[0-9]{8}$ ]]
-          python3 build/data_pack.py OpenPoE2-data.zip
-          OPENPOE2_TEST_PACK="$PWD/OpenPoE2-data.zip" go test ./internal/datapack ./internal/updatesign
+          python3 build/data_pack.py OpenPoE2-Overlay-KR-data.zip
+          OPENPOE2_TEST_PACK="$PWD/OpenPoE2-Overlay-KR-data.zip" go test ./internal/datapack ./internal/updatesign
       - name: Sign data pack
         env:
           OPENPOE2_UPDATE_SIGNING_KEY: ${{ secrets.OPENPOE2_UPDATE_SIGNING_KEY }}
-        run: go run ./build/sign -data-pack -version "$TAG" -in OpenPoE2-data.zip -out OpenPoE2-data.zip.sig
+        run: go run ./build/sign -data-pack -version "$TAG" -in OpenPoE2-Overlay-KR-data.zip -out OpenPoE2-Overlay-KR-data.zip.sig
       - name: Publish without changing the latest application release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -30,4 +30,4 @@ jobs:
           commit=$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)
           if [ -z "$commit" ]; then commit=$(git ls-remote origin "refs/tags/$TAG" | cut -f1); fi
           test "$commit" = "$(git rev-parse HEAD)"
-          gh release create "$TAG" OpenPoE2-data.zip OpenPoE2-data.zip.sig --verify-tag --prerelease --latest=false --title "$TAG" --notes "$TAG"
+          gh release create "$TAG" OpenPoE2-Overlay-KR-data.zip OpenPoE2-Overlay-KR-data.zip.sig --verify-tag --prerelease --latest=false --title "$TAG" --notes "$TAG"

@@ -12,7 +12,7 @@ GGG 원문은 저장소에 넣지 않고, 앱이 실행 중에 공식 사이트�
 | 영어 | `pathofexile2.com/internal-api/community/posts?tags[]=patch-notes` | `www.pathofexile.com/forum/view-forum/2212` |
 
 - 2026-12-08 GGG가 패치 노트를 새 커뮤니티 게시판으로 옮겼다. 기존 포럼의 1.0.0 글은 새 게시판으로 안내하는 글이라, 같은 버전이면 커뮤니티 글을 쓴다.
-- 요청은 한 번에 하나씩, 1.5초 간격, User-Agent `OpenPoE2/<버전> (contact: https://github.com/jy1655/openpoe2)`로 보낸다.
+- 요청은 한 번에 하나씩, 1.5초 간격, User-Agent `OpenPoE2-Overlay-KR/<버전> (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)`로 보낸다.
 - 목록은 3시간, 본문은 6시간 동안 다시 받지 않는다(새로 고침 버튼은 예외). 커뮤니티 목록은 본문을 함께 주므로 목록 요청 하나로 최근 글 6개의 본문까지 저장한다. 사이트를 읽지 못하면 마지막 캐시를 보여 주고 오류를 함께 표시한다.
 - 한국어·영어 글은 제목의 버전과 종류(패치, 핫픽스 N, 통합 안내)로 짝을 짓는다. 서버 재시작·점검 글은 목록에서 뺀다. 두 언어의 줄 구성이 달라(예: 1.0.0 한국어판에는 스톰위버 절이 없다) 줄 단위가 아니라 글 단위로 전환한다.
 

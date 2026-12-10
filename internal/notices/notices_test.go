@@ -78,20 +78,20 @@ func TestParseCleansText(t *testing.T) {
 
 func TestAllowedLink(t *testing.T) {
 	for u, ok := range map[string]bool{
-		"https://github.com/jy1655/openpoe2":                    true,
-		"https://github.com/jy1655/openpoe2/releases/tag/v2.27": true,
-		"https://github.com/JY1655/OpenPoE2/issues":             true,
-		"https://poe.kakaogames.com/forum":                      true,
-		"https://poe2.kakaogames.com/":                          true,
-		"http://github.com/jy1655/openpoe2":                     false,
-		"https://github.com/jy1655/openpoe2-evil":               false,
-		"https://github.com/someone/openpoe2":                   false,
-		"https://github.com.evil.com/jy1655/openpoe2":           false,
-		"https://evil.kakaogames.com/":                          false,
-		"https://user@github.com/jy1655/openpoe2":               false,
-		"https://github.com:444/jy1655/openpoe2":                false,
-		"javascript:alert(1)":                                   false,
-		"":                                                      false,
+		"https://github.com/jy1655/OpenPoE2-Overlay-KR":                    true,
+		"https://github.com/jy1655/OpenPoE2-Overlay-KR/releases/tag/v2.27": true,
+		"https://github.com/JY1655/OpenPoE2-Overlay-KR/issues":             true,
+		"https://poe.kakaogames.com/forum":                                 true,
+		"https://poe2.kakaogames.com/":                                     true,
+		"http://github.com/jy1655/OpenPoE2-Overlay-KR":                     false,
+		"https://github.com/jy1655/OpenPoE2-Overlay-KR-evil":               false,
+		"https://github.com/someone/OpenPoE2-Overlay-KR":                   false,
+		"https://github.com.evil.com/jy1655/OpenPoE2-Overlay-KR":           false,
+		"https://evil.kakaogames.com/":                                     false,
+		"https://user@github.com/jy1655/OpenPoE2-Overlay-KR":               false,
+		"https://github.com:444/jy1655/OpenPoE2-Overlay-KR":                false,
+		"javascript:alert(1)":                                              false,
+		"":                                                                 false,
 	} {
 		if AllowedLink(u) != ok {
 			t.Errorf("AllowedLink(%q) = %v", u, !ok)

@@ -115,7 +115,7 @@ export function inDivine(exalted: number, divine: number): number {
 
 /** Colour scheme: Korean markets show rises in red and falls in blue. */
 export type Scheme = 'kr' | 'global'
-const schemeKey = 'openpoe2.economy.colors'
+const schemeKey = 'openpoe2-overlay-kr.economy.colors'
 export function loadScheme(): Scheme {
   try {
     return localStorage.getItem(schemeKey) === 'global' ? 'global' : 'kr'

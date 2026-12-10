@@ -15,8 +15,8 @@ import (
 	"golang.org/x/sys/windows/registry"
 )
 
-const startupTaskID = "OpenPoE2Startup"
-const startupRunName = "OpenPoE2"
+const startupTaskID = "OpenPoE2OverlayKRStartup"
+const startupRunName = "OpenPoE2OverlayKR"
 
 // Slots follow the Windows SDK IStartupTask and IAsyncOperation ABI.
 func startupCall(obj unsafe.Pointer, slot int, args ...uintptr) error {

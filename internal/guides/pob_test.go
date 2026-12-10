@@ -249,7 +249,7 @@ func TestLoadBuildXML(t *testing.T) {
 
 	// A share link is fetched through the client (here a test server).
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/abcDEF123/raw" || !strings.Contains(r.Header.Get("User-Agent"), "OpenPoE2/") {
+		if r.URL.Path != "/abcDEF123/raw" || !strings.Contains(r.Header.Get("User-Agent"), "OpenPoE2-Overlay-KR/") {
 			http.NotFound(w, r)
 			return
 		}

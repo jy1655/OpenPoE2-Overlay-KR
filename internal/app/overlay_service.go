@@ -402,7 +402,7 @@ func (s *AppService) travelToRecentSeller() {
 		message = err.Error()
 	}
 	if s.notify != nil {
-		s.notify("recent-seller", "OpenPoE2", message)
+		s.notify("recent-seller", "OpenPoE2 Overlay KR", message)
 	}
 }
 

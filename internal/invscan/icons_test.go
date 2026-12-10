@@ -32,7 +32,7 @@ func TestIconCacheDownloadsOnceAndGroupsSharedIcons(t *testing.T) {
 	var hits atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits.Add(1)
-		if !strings.HasPrefix(r.Header.Get("User-Agent"), "OpenPoE2/") {
+		if !strings.HasPrefix(r.Header.Get("User-Agent"), "OpenPoE2-Overlay-KR/") {
 			t.Errorf("User-Agent %q", r.Header.Get("User-Agent"))
 		}
 		switch r.URL.Path {

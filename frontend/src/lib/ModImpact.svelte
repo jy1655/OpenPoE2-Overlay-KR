@@ -19,7 +19,7 @@
   } = $props()
 
   type Row = { ratio: number; label: string }
-  const preference = 'openpoe2.autoModImpactRare'
+  const preference = 'openpoe2-overlay-kr.autoModImpactRare'
   let auto = $state(localStorage.getItem(preference) === 'true')
   let attempted = false
   let active = $state('')

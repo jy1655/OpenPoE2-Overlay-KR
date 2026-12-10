@@ -159,7 +159,7 @@ func readTool[I any](server *mcp.Server, name, description string, read func(I) 
 }
 
 func (s *AppService) mcpServer() *mcp.Server {
-	server := mcp.NewServer(&mcp.Implementation{Name: "openpoe2", Version: s.meta.Version}, nil)
+	server := mcp.NewServer(&mcp.Implementation{Name: "openpoe2-overlay-kr", Version: s.meta.Version}, nil)
 	card := func() MCPCard {
 		st := &s.mcpState
 		st.mu.Lock()

@@ -132,7 +132,7 @@
 
 <main class="craft-shell">
   <header style="--wails-draggable:drag" role="toolbar" tabindex="-1" ondblclick={(e) => { if (!(e.target as HTMLElement).closest('button')) void toggleSize() }}>
-    <img src="/emblem.png" alt="" /><strong>OpenPoE2 · {t('craft.open')}</strong>
+    <img src="/emblem.png" alt="" /><strong>OpenPoE2 Overlay KR · {t('craft.open')}</strong>
     <button class="plan" disabled={!frameReady} onclick={() => send({ type: 'craft-planner' })}>{t('planner.title')}</button>
     <button class="size" title={maximised ? t('craft.restoreSize') : t('craft.fullscreen')} aria-label={maximised ? t('craft.restoreSize') : t('craft.fullscreen')}
       aria-pressed={maximised} onclick={toggleSize}>{maximised ? '❐' : '□'}</button>

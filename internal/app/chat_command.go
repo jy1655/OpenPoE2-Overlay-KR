@@ -70,7 +70,7 @@ func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 		}
 		if pid := overlay.WindowPID(hwnd); admin && pid != s.adminWarnedPID && s.notify != nil {
 			s.adminWarnedPID = pid
-			s.notify("game-integrity", "OpenPoE2", "게임 단축키와 아이템 복사를 사용하려면 OpenPoE2를 관리자 권한으로 실행하세요.")
+			s.notify("game-integrity", "OpenPoE2 Overlay KR", "게임 단축키와 아이템 복사를 사용하려면 OpenPoE2 Overlay KR을 관리자 권한으로 실행하세요.")
 		}
 		path := overlay.GameLogPath(hwnd)
 		if path != "" {

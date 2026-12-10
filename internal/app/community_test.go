@@ -21,7 +21,7 @@ func TestCommunityLinksOnlyOpenFixedAddresses(t *testing.T) {
 	if !slices.Equal(links, []string{"contact"}) {
 		t.Errorf("community links = %v, want only contact", links)
 	}
-	if got := communityURL("contact"); got != "https://github.com/jy1655/openpoe2/issues" {
+	if got := communityURL("contact"); got != "https://github.com/jy1655/OpenPoE2-Overlay-KR/issues" {
 		t.Errorf("contact link = %q", got)
 	}
 }

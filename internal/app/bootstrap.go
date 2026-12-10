@@ -35,7 +35,7 @@ func init() {
 
 func DefaultDataDir() string {
 	if d, err := os.UserConfigDir(); err == nil {
-		return filepath.Join(d, "OpenPoE2")
+		return filepath.Join(d, "OpenPoE2-Overlay-KR")
 	}
 	return "."
 }
@@ -91,7 +91,7 @@ func Run(opt Options) {
 		return
 	}
 
-	useragent.Set("OpenPoE2", opt.Version)
+	useragent.Set("OpenPoE2-Overlay-KR", opt.Version)
 	svc := newAppService(Meta{
 		Version:  opt.Version,
 		DataDir:  opt.DataDir,
@@ -144,7 +144,7 @@ func Run(opt Options) {
 			AdditionalBrowserArgs: browserArgs,
 			WndProcInterceptor:    logQuitMessages,
 		},
-		Name:         "OpenPoE2",
+		Name:         "OpenPoE2 Overlay KR",
 		Description:  i18n.T("app.description"),
 		ErrorHandler: logAppError,
 		ShouldQuit:   logQuitRequest,
@@ -156,7 +156,7 @@ func Run(opt Options) {
 		},
 		Assets: application.AssetOptions{Handler: application.AssetFileServerFS(opt.Frontend), Middleware: sameOriginRuntime},
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID: "io.github.jy1655.openpoe2",
+			UniqueID: "io.github.jy1655.openpoe2-overlay-kr",
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
 				if tray != nil {
 					svc.showPanel()
@@ -167,7 +167,7 @@ func Run(opt Options) {
 
 	panel := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "panel",
-		Title:            "OpenPoE2",
+		Title:            "OpenPoE2 Overlay KR",
 		Width:            panelWidth,
 		Height:           panelHeight,
 		Frameless:        true,
@@ -188,7 +188,7 @@ func Run(opt Options) {
 
 	overlayWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "overlay",
-		Title:            "OpenPoE2",
+		Title:            "OpenPoE2 Overlay KR",
 		Width:            520,
 		Height:           760,
 		Frameless:        true,
@@ -213,7 +213,7 @@ func Run(opt Options) {
 
 	marketWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "market",
-		Title:            "OpenPoE2 · Market",
+		Title:            "OpenPoE2 Overlay KR · Market",
 		Width:            680,
 		Height:           840,
 		MinWidth:         560,
@@ -232,7 +232,7 @@ func Run(opt Options) {
 	})
 
 	craftWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "craft", Title: "OpenPoE2 · Craft", Width: 1120, Height: 820,
+		Name: "craft", Title: "OpenPoE2 Overlay KR · Craft", Width: 1120, Height: 820,
 		MinWidth: 760, MinHeight: 560, Frameless: true, AlwaysOnTop: true,
 		Hidden: !opt.ShowCraft, HideOnEscape: true,
 		BackgroundColour: svc.uiThemeBackground(),
@@ -248,7 +248,7 @@ func Run(opt Options) {
 	// what Wails sets for a click-through window), so the game keeps the keys.
 	const expeditionExStyle = 0x08000000 | 0x00080000 | 0x00010000 | 0x80 | 0x20 | 0x8 // NOACTIVATE, LAYERED, CONTROLPARENT, TOOLWINDOW, TRANSPARENT, TOPMOST
 	expeditionWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "expedition", Title: "OpenPoE2 · Expedition", Width: 800, Height: 600,
+		Name: "expedition", Title: "OpenPoE2 Overlay KR · Expedition", Width: 800, Height: 600,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType:    application.BackgroundTypeTransparent,
 		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
@@ -264,7 +264,7 @@ func Run(opt Options) {
 	// The earnings overlay: like the Expedition labels, a see-through window
 	// over the game that lets clicks through and never takes focus.
 	earningsWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "earnings", Title: "OpenPoE2 · Earnings", Width: earningsWidth, Height: earningsHeight,
+		Name: "earnings", Title: "OpenPoE2 Overlay KR · Earnings", Width: earningsWidth, Height: earningsHeight,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType:    application.BackgroundTypeTransparent,
 		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
@@ -279,7 +279,7 @@ func Run(opt Options) {
 
 	// The Expedition reward chosen in the current map, in a box of its own.
 	expeditionStripWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "expstrip", Title: "OpenPoE2 · Expedition", Width: expeditionStripNameWidth, Height: expeditionStripMaxHeight,
+		Name: "expstrip", Title: "OpenPoE2 Overlay KR · Expedition", Width: expeditionStripNameWidth, Height: expeditionStripMaxHeight,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType:    application.BackgroundTypeTransparent,
 		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
@@ -295,7 +295,7 @@ func Run(opt Options) {
 	// The inventory's currency worth: like the Expedition labels, a
 	// see-through window over the game that lets clicks through.
 	invScanWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "invscan", Title: "OpenPoE2 · Inventory", Width: 800, Height: 600,
+		Name: "invscan", Title: "OpenPoE2 Overlay KR · Inventory", Width: 800, Height: 600,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType:    application.BackgroundTypeTransparent,
 		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
@@ -304,7 +304,7 @@ func Run(opt Options) {
 		URL:               "/?view=invscan",
 	})
 	stashWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "stash", Title: "OpenPoE2 · Stash", Width: 800, Height: 600,
+		Name: "stash", Title: "OpenPoE2 Overlay KR · Stash", Width: 800, Height: 600,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType: application.BackgroundTypeTransparent, BackgroundColour: application.NewRGBA(0, 0, 0, 0),
 		IgnoreMouseEvents: true, Windows: application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle}, URL: "/?view=stash",
@@ -312,7 +312,7 @@ func Run(opt Options) {
 	stashWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) { stashWindow.Hide(); e.Cancel() })
 	svc.stashWindow = stashWindow
 	svc.saleCellWindow = app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "sale-cell", Title: "OpenPoE2", Width: 40, Height: 40,
+		Name: "sale-cell", Title: "OpenPoE2 Overlay KR", Width: 40, Height: 40,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType: application.BackgroundTypeTransparent, BackgroundColour: application.NewRGBA(0, 0, 0, 0),
 		IgnoreMouseEvents: true, Windows: application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle}, URL: "/sale-cell.html",
@@ -325,7 +325,7 @@ func Run(opt Options) {
 	// The inventory scan's state (the next map's base, the last map's
 	// gain), in a box of its own.
 	lootBoxWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "lootbox", Title: "OpenPoE2 · Map loot", Width: lootBoxWidth, Height: lootBoxMaxHeight,
+		Name: "lootbox", Title: "OpenPoE2 Overlay KR · Map loot", Width: lootBoxWidth, Height: lootBoxMaxHeight,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType:    application.BackgroundTypeTransparent,
 		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
@@ -340,7 +340,7 @@ func Run(opt Options) {
 
 	// What to watch for in the campaign area the player is in.
 	campaignBoxWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "campaignbox", Title: "OpenPoE2 · Campaign", Width: campaignBoxWidth, Height: campaignBoxHeight,
+		Name: "campaignbox", Title: "OpenPoE2 Overlay KR · Campaign", Width: campaignBoxWidth, Height: campaignBoxHeight,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType:    application.BackgroundTypeTransparent,
 		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
@@ -355,7 +355,7 @@ func Run(opt Options) {
 
 	// The campaign's run clock and splits.
 	speedrunBoxWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "speedrunbox", Title: "OpenPoE2 · Speedrun", Width: speedrunBoxWidth, Height: speedrunBoxHeight,
+		Name: "speedrunbox", Title: "OpenPoE2 Overlay KR · Speedrun", Width: speedrunBoxWidth, Height: speedrunBoxHeight,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType:    application.BackgroundTypeTransparent,
 		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
@@ -370,7 +370,7 @@ func Run(opt Options) {
 
 	// The cheat sheets the sheet shortcut shows over the game.
 	sheetWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "cheatsheet", Title: "OpenPoE2 · Cheat sheet", Width: sheetWidth, Height: sheetHeight,
+		Name: "cheatsheet", Title: "OpenPoE2 Overlay KR · Cheat sheet", Width: sheetWidth, Height: sheetHeight,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType:    application.BackgroundTypeTransparent,
 		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
@@ -387,7 +387,7 @@ func Run(opt Options) {
 	// Buyers' trade whispers: like a grip, the window takes the mouse for
 	// its buttons but never the focus, and is only as tall as its cards.
 	tradeWhisperWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "tradewhispers", Title: "OpenPoE2 · Whispers", Width: tradeWhisperWidth, Height: tradeWhisperCardH,
+		Name: "tradewhispers", Title: "OpenPoE2 Overlay KR · Whispers", Width: tradeWhisperWidth, Height: tradeWhisperCardH,
 		InitialPosition: application.WindowXY, X: -20000, Y: -20000,
 		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 		BackgroundType:   application.BackgroundTypeTransparent,
@@ -408,7 +408,7 @@ func Run(opt Options) {
 		// Made off the screen: a grip not shown yet still drew its blank
 		// page in the middle of the screen, over every window.
 		grip := app.Window.NewWithOptions(application.WebviewWindowOptions{
-			Name: "grip-" + box, Title: "OpenPoE2 · Grip", Width: gripWidth, Height: gripHeight,
+			Name: "grip-" + box, Title: "OpenPoE2 Overlay KR · Grip", Width: gripWidth, Height: gripHeight,
 			InitialPosition: application.WindowXY, X: -20000, Y: -20000,
 			Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
 			BackgroundType:   application.BackgroundTypeTransparent,
@@ -427,7 +427,7 @@ func Run(opt Options) {
 	// (another monitor), its tabs filled by the logs and the trade site.
 	trackerWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "tracker",
-		Title:            "OpenPoE2 · Tracker",
+		Title:            "OpenPoE2 Overlay KR · Tracker",
 		Width:            1080,
 		Height:           760,
 		MinWidth:         720,
@@ -447,7 +447,7 @@ func Run(opt Options) {
 	// without the panel vanishing on every click in between.
 	settingsWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:             "settings",
-		Title:            "OpenPoE2",
+		Title:            "OpenPoE2 Overlay KR",
 		Width:            980,
 		Height:           700,
 		MinWidth:         760,
@@ -464,7 +464,7 @@ func Run(opt Options) {
 	})
 
 	svc.linksWindow = app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name: "quicklinks", Title: "OpenPoE2", Width: 310, Height: 440, AlwaysOnTop: true, Hidden: true, Frameless: true,
+		Name: "quicklinks", Title: "OpenPoE2 Overlay KR", Width: 310, Height: 440, AlwaysOnTop: true, Hidden: true, Frameless: true,
 		BackgroundColour: svc.uiThemeBackground(), Windows: application.WindowsWindow{HiddenOnTaskbar: true}, URL: "/?view=quicklinks",
 	})
 	svc.linksWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) { svc.linksWindow.Hide(); e.Cancel() })
@@ -512,7 +512,7 @@ func Run(opt Options) {
 
 	tray = app.SystemTray.New()
 	tray.SetIcon(assets.Tray)
-	tray.SetTooltip("OpenPoE2")
+	tray.SetTooltip("OpenPoE2 Overlay KR")
 	tray.SetMenu(trayMenu())
 	svc.relabel = func() { tray.SetMenu(trayMenu()) }
 	tray.AttachWindow(panel).WindowOffset(8).OnClick(svc.togglePanel)

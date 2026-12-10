@@ -23,8 +23,10 @@ import (
 )
 
 const (
-	defaultAPIURL    = "https://api.github.com/repos/jy1655/openpoe2/releases/latest"
-	releaseAssetName = "openpoe2-windows-amd64.exe"
+	repository        = "jy1655/OpenPoE2-Overlay-KR"
+	defaultAPIURL     = "https://api.github.com/repos/" + repository + "/releases/latest"
+	ReleasePagePrefix = "https://github.com/" + repository + "/releases/"
+	releaseAssetName  = "openpoe2-overlay-kr-windows-amd64.exe"
 	// signatureSuffix names the release signature beside the executable
 	// (see internal/updatesign); a release without one is never installed.
 	signatureSuffix = ".sig"
@@ -210,7 +212,7 @@ func (m *Manager) Check(ctx context.Context) (State, error) {
 		return m.fail(fmt.Errorf("invalid release version %q", release.TagName))
 	}
 
-	asset := findReleaseAsset(release, latest)
+	asset := findReleaseAsset(release)
 	if compareVersions(latest, m.current) > 0 {
 		// Validate the candidate before it replaces anything: a newer release
 		// that is incomplete or unsigned must not leave a mix of old state and
@@ -466,7 +468,7 @@ func (m *Manager) loadCache() {
 	}
 	m.release = m.cache.Release
 	latest := normaliseVersion(m.release.TagName)
-	m.asset = findReleaseAsset(m.release, latest)
+	m.asset = findReleaseAsset(m.release)
 	m.state.LatestVersion = latest
 	m.state.ReleaseNotes = m.release.Body
 	m.state.ReleaseURL = m.release.HTMLURL
@@ -488,15 +490,10 @@ func (m *Manager) loadCache() {
 	}
 }
 
-// findReleaseAsset prefers the stable filename used by current releases. The
-// versioned form keeps cached metadata and transition releases compatible.
-func findReleaseAsset(release githubRelease, version string) githubAsset {
-	names := []string{releaseAssetName, "openpoe2-v" + version + "-windows-amd64.exe"}
-	for _, name := range names {
-		for _, asset := range release.Assets {
-			if asset.Name == name {
-				return asset
-			}
+func findReleaseAsset(release githubRelease) githubAsset {
+	for _, asset := range release.Assets {
+		if asset.Name == releaseAssetName {
+			return asset
 		}
 	}
 	return githubAsset{}
