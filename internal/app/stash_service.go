@@ -18,10 +18,12 @@ type stashItem struct {
 	Value float64
 }
 type stashMark struct {
-	Col, Row int
-	Value    float64
+	Col, Row, W, H int
+	Value          float64
 }
 type StashView struct {
+	Recorded      int64
+	Tabs          []stashItem
 	Items         []stashItem
 	Marks         []stashMark
 	Grid          invscan.Grid
@@ -42,6 +44,7 @@ type stashRecord struct {
 	ex float64
 }
 type stashState struct {
+	tabHash                      uint64
 	mu                           sync.Mutex
 	next, expires                time.Time
 	heading                      uint64
@@ -76,6 +79,7 @@ func (s *AppService) stashLoop(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-tick.C:
+			s.stashSchedule(time.Now())
 			s.scanStash(false)
 		}
 	}
@@ -113,17 +117,27 @@ func (s *AppService) scanStash(manual bool) {
 		}
 		return
 	}
-	if !manual && !settings.StashAuto {
-		if w.IsVisible() && (st.expires.IsZero() || now.After(st.expires) || !stashAtHome(hwnd)) {
-			w.Hide()
+	checkVisible := !manual && !settings.StashAuto
+	if checkVisible {
+		if !w.IsVisible() {
+			return
 		}
-		return
+		if st.expires.IsZero() || now.After(st.expires) || !stashAtHome(hwnd) {
+			w.Hide()
+			return
+		}
+		if st.view.Grid.Cols == 0 {
+			return
+		}
 	}
-	if !st.due(now, manual) {
+	if !checkVisible && !st.due(now, manual) {
 		return
 	}
 	client, ok := overlay.GameClient()
 	if !ok {
+		if w.IsVisible() {
+			w.Hide()
+		}
 		return
 	}
 	publish := func(v StashView) {
@@ -168,6 +182,15 @@ func (s *AppService) scanStash(manual bool) {
 	}
 	pic := invscan.FromImage(img, img.Bounds())
 	g, ok := invscan.DetectStash(pic, height)
+	if checkVisible {
+		if !ok || g.Cols != st.view.Grid.Cols || st.tabHash != invscan.StashTabHash(pic, height) || overlay.ForegroundWindow() != hwnd {
+			w.Hide()
+		} else if !w.IsVisible() {
+			showOver(w, client)
+			giveFocusBack(w)
+		}
+		return
+	}
 	heading := invscan.StashHeadingHash(pic, height)
 	if heading != st.heading {
 		st.headingChecked = false
@@ -189,6 +212,11 @@ func (s *AppService) scanStash(manual bool) {
 		return
 	}
 	st.heading, st.headingKnown, st.headingChecked = heading, true, true
+	st.tabHash = invscan.StashTabHash(pic, height)
+	if v, ok := s.publicStashView(settings, g, st.tabHash, manual); ok {
+		publish(v)
+		return
+	}
 	cell := int(g.Cell + .5)
 	m := s.invScanMatcher(cell)
 	if m == nil {
@@ -288,7 +316,7 @@ func stashValue(cells []invscan.Cell, snap *prices.Snapshot, unit string, thresh
 		item.Value += value
 		items[e.Name] = item
 		if threshold > 0 && value >= threshold {
-			v.Marks = append(v.Marks, stashMark{c.Col, c.Row, value})
+			v.Marks = append(v.Marks, stashMark{Col: c.Col, Row: c.Row, W: 1, H: 1, Value: value})
 		}
 	}
 	for _, item := range items {

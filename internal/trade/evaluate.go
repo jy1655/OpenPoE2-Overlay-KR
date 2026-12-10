@@ -129,10 +129,13 @@ type EvaluatedItem struct {
 	// StatHashes are the stat numbers ("stat_1050105434") GGG reports for the
 	// item. They do not line up with the mod lines, but they settle which of
 	// two stats with the same wording (local or global) a line is.
-	StatHashes []string `json:"-"`
+	ExplicitStats []string `json:"-"`
+	StatHashes    []string `json:"-"`
 }
 
 type EvaluatedListing struct {
+	Stash        StashPosition `json:"-"`
+	W, H, Stack  int           `json:"-"`
 	ID           string        `json:"id"`
 	Amount       float64       `json:"amount"`
 	Currency     string        `json:"currency"`
@@ -185,8 +188,9 @@ type evaluatedFetchResponse struct {
 	Result []struct {
 		ID      string `json:"id"`
 		Listing struct {
-			Indexed      string `json:"indexed"`
-			HideoutToken string `json:"hideout_token"`
+			Stash        StashPosition `json:"stash"`
+			Indexed      string        `json:"indexed"`
+			HideoutToken string        `json:"hideout_token"`
 			Account      struct {
 				Name              string `json:"name"`
 				LastCharacterName string `json:"lastCharacterName"`
@@ -197,6 +201,9 @@ type evaluatedFetchResponse struct {
 			} `json:"price"`
 		} `json:"listing"`
 		Item struct {
+			W               int    `json:"w"`
+			H               int    `json:"h"`
+			Stack           int    `json:"stackSize"`
 			Name            string `json:"name"`
 			TypeLine        string `json:"typeLine"`
 			BaseType        string `json:"baseType"`
@@ -412,6 +419,7 @@ func evaluatedListings(fetched evaluatedFetchResponse, lang string) []EvaluatedL
 		}
 		entry := EvaluatedListing{
 			ID: row.ID, Amount: row.Listing.Price.Amount, Currency: row.Listing.Price.Currency,
+			Stash: row.Listing.Stash, W: row.Item.W, H: row.Item.H, Stack: max(1, row.Item.Stack),
 			Account: account, HideoutToken: row.Listing.HideoutToken, Listed: row.Listing.Indexed,
 			Item: EvaluatedItem{Name: row.Item.Name, BaseType: row.Item.BaseType, Rarity: row.Item.Rarity, ItemLevel: row.Item.Ilvl, Icon: row.Item.Icon, Unidentified: !row.Item.Identified, Fractured: row.Item.Fractured, Corrupted: row.Item.Corrupted, TwiceCorrupted: row.Item.DoubleCorrupted, Mirrored: row.Item.Duplicated, Sanctified: row.Item.Sanctified, Properties: []EvaluatedProperty{}, Mods: []EvaluatedMod{}},
 		}
@@ -459,10 +467,13 @@ func evaluatedListings(fetched evaluatedFetchResponse, lang string) []EvaluatedL
 			entry.Item.Properties = append(entry.Item.Properties, EvaluatedProperty{Name: name, Value: cleanTradeDescription(value), key: name})
 		}
 		addWeaponDPS(&entry.Item)
-		for _, hashes := range row.Item.Extended.Hashes {
+		for domain, hashes := range row.Item.Extended.Hashes {
 			for _, pair := range hashes {
 				var id string
 				if len(pair) > 0 && json.Unmarshal(pair[0], &id) == nil {
+					if domain == "explicit" && strings.HasPrefix(id, "explicit.stat_") {
+						entry.Item.ExplicitStats = append(entry.Item.ExplicitStats, id)
+					}
 					if dot := strings.IndexByte(id, '.'); dot >= 0 {
 						id = id[dot+1:]
 					}

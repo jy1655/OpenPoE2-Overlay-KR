@@ -92,6 +92,12 @@ type Settings struct {
 	// demand.
 	InventoryScan       string  `json:"inventory_scan,omitempty"`
 	InventoryScanHotkey string  `json:"inventory_scan_hotkey"`
+	StashAccount        string  `json:"stash_account"`
+	StashAmount         int     `json:"stash_amount"`
+	StashCurrency       string  `json:"stash_currency"`
+	StashTabs           string  `json:"stash_tabs"`
+	StashMinutes        int     `json:"stash_minutes"`
+	StashScreenOnly     bool    `json:"stash_screen_only"`
 	StashHotkey         string  `json:"stash_hotkey"`
 	StashAuto           bool    `json:"stash_auto"`
 	StashThreshold      float64 `json:"stash_threshold"`
@@ -192,7 +198,7 @@ const DefaultExpeditionCorner = "top-left"
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
+	return Settings{GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 99, StashCurrency: "alch", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
 }
 
 // DefaultLiveSound is a short chime distinct from the loot filter's drops.
@@ -316,6 +322,13 @@ func (s *Settings) Normalize() {
 	if !slices.Contains(InventoryScanModes, s.InventoryScan) {
 		s.InventoryScan = ScanOff
 	}
+	if s.StashAmount <= 0 {
+		s.StashAmount = 99
+	}
+	if s.StashCurrency == "" {
+		s.StashCurrency = "alch"
+	}
+	s.StashAccount = strings.TrimSpace(s.StashAccount)
 	s.StashHotkey = strings.TrimSpace(s.StashHotkey)
 	s.StashThreshold = max(0, s.StashThreshold)
 	s.InventoryScanHotkey = strings.TrimSpace(s.InventoryScanHotkey)

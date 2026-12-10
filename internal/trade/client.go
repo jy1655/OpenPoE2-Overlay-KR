@@ -38,10 +38,11 @@ type Client struct {
 	// session is the player's pathofexile.com session (POESESSID). Only the
 	// interactive client gets one, and it is sent only to pathofexile.com.
 	// Signed-in searches get GGG's higher limits (e.g. Weighted Sum groups).
-	sessionMu    sync.RWMutex
-	session      string
-	kakaoSession string
-	kakao        bool
+	sessionMu        sync.RWMutex
+	session          string
+	kakaoSession     string
+	kakao            bool
+	retryPublicReads bool
 }
 
 // League is the league searches go to when a request names none.
@@ -252,6 +253,29 @@ func (e *APIError) Blocked() bool {
 }
 
 func (c *Client) do(ctx context.Context, lim *Limiter, req *http.Request, out any) error {
+	err := c.doOnce(ctx, lim, req, out)
+	// The limiter has already observed Retry-After. Only anonymous stash
+	// reads opt in to a retry, including their read-only search POSTs.
+	if c.retryPublicReads && ctx.Err() == nil {
+		if api, ok := err.(*APIError); ok && api.Status == http.StatusTooManyRequests {
+			retry := req.Clone(ctx)
+			if req.Body != nil {
+				if req.GetBody == nil {
+					return err
+				}
+				body, bodyErr := req.GetBody()
+				if bodyErr != nil {
+					return bodyErr
+				}
+				retry.Body = body
+			}
+			return c.doOnce(ctx, lim, retry, out)
+		}
+	}
+	return err
+}
+
+func (c *Client) doOnce(ctx context.Context, lim *Limiter, req *http.Request, out any) error {
 	if err := lim.Wait(ctx); err != nil {
 		return err
 	}

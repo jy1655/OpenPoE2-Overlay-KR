@@ -6,10 +6,11 @@
   import { followAppLanguage } from './lib/windowLang'
 
   interface View {
+    Recorded:number; Tabs:{Name:string;Value:number}[] | null
     At: number; Unit: string; Total: number; Unknown: number; Delta: number | null; Message: string
     Grid: { X: number; Y: number; Cell: number; Cols: number }
     Items: { Name: string; Count: number; Value: number }[] | null
-    Marks: { Col: number; Row: number; Value: number }[] | null
+    Marks: { Col: number; Row: number; W:number; H:number; Value: number }[] | null
   }
   let view = $state<View>()
   let dpr = $state(1)
@@ -37,16 +38,18 @@
   {#each view.Marks ?? [] as mark}
     <div class="mark" style:left={(view.Grid.X + mark.Col * view.Grid.Cell) / dpr + 'px'}
       style:top={(view.Grid.Y + mark.Row * view.Grid.Cell) / dpr + 'px'}
-      style:width={view.Grid.Cell / dpr + 'px'} style:height={view.Grid.Cell / dpr + 'px'}>
+      style:width={mark.W * view.Grid.Cell / dpr + 'px'} style:height={mark.H * view.Grid.Cell / dpr + 'px'}>
       <span>{Number(mark.Value.toFixed(1))}</span>
     </div>
   {/each}
   <aside style:left={view.Grid.Cols ? (view.Grid.X + (view.Grid.Cols + 0.3) * view.Grid.Cell) / dpr + 'px' : '36%'}>
-    <header>{t('stash.title')} <time>{clock(view.At)}</time></header>
+    <header>{t('stash.title')} <time>{clock(view.Recorded || view.At)}</time></header>
     {#if view.Message}
       <p>{t((['loading','error'].includes(view.Message) ? 'invscan.' : 'stash.') + view.Message)}</p>
     {:else}
+      {#if view.Recorded}<small>{t('publicStash.source')}</small>{/if}
       <strong>{amount(view.Total)}</strong>
+      {#each view.Tabs??[] as tab}<div class="item"><span>{tab.Name}</span><b>{amount(tab.Value)}</b></div>{/each}
       {#if view.Delta != null}<p>{t('stash.delta', (view.Delta >= 0 ? '+' : '') + amount(view.Delta))}</p>{/if}
       {#each view.Items ?? [] as item}
         <div class="item"><span>{item.Name} ×{item.Count}</span><b>{amount(item.Value)}</b></div>

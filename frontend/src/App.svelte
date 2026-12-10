@@ -28,6 +28,7 @@
   import type { LanguageOption } from '../bindings/poe2filter/internal/app/models'
   import type { ProfileInfo } from '../bindings/poe2filter/internal/engine/models'
   import type { State as AppUpdateState } from '../bindings/poe2filter/internal/appupdate/models'
+  import PublicStashSettings from './PublicStashSettings.svelte'
   import type { Settings as OverlaySettings } from '../bindings/poe2filter/internal/overlay/models'
 
   // The same component drives two windows: the small tray panel and the
@@ -1998,6 +1999,7 @@
                     {#if section === 'tracker'}
                       <section class="card">
                         <h2>{t('stash.title')}</h2>
+                        <PublicStashSettings settings={overlaySettings} save={queueOverlaySave} saving={overlaySaveState==='saving' || overlaySaveState==='error'} />
                         {@render hkRow('stash_hotkey', 'stash.title', 'stash.hint')}
                         <Toggle bind:checked={overlaySettings.stash_auto} label={t('stash.auto')} onchange={queueOverlaySave} />
                         <label class="field"><span>{t('stash.threshold')}</span><input type="number" min="0" step="any" bind:value={overlaySettings.stash_threshold} onchange={queueOverlaySave} /></label>

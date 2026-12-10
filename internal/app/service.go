@@ -183,6 +183,7 @@ type AppService struct {
 	invScan       invScanState
 	stashWindow   application.Window
 	stash         stashState
+	publicStash   publicStashState
 	lootLog       *lootlog.Store
 	// farmFollow keeps one read of the game's log into the loot log's
 	// session at a time.
@@ -314,6 +315,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 
 // ServiceShutdown stops background work.
 func (s *AppService) ServiceShutdown() error {
+	s.CancelStashRecord()
 	s.pobClient.Close()
 	if s.updateCancel != nil {
 		s.updateCancel()
