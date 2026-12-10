@@ -693,6 +693,8 @@ func (m *Manager) invalidate(version string) {
 	if m.state.LatestVersion == version || normaliseVersion(m.release.TagName) == version {
 		m.release, m.asset = githubRelease{}, githubAsset{}
 		m.cache.Release = githubRelease{}
+		// Look again on the next start instead of waiting out the interval.
+		m.cache.CheckedAt = time.Time{}
 		m.fallback = State{}
 	}
 	cache := m.cache

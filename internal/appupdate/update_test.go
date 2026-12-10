@@ -313,12 +313,32 @@ func TestLegacyUnsignedCacheIsRecheckedImmediately(t *testing.T) {
 	}
 }
 
+// A staged signature padded past the size limit is refused by the same
+// check the app uses before installing (validDownloaded), not only by a
+// helper.
 func TestOversizedStoredSignatureRejected(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "x.sig")
-	if err := os.WriteFile(path, make([]byte, maxSignature+1), 0o644); err != nil {
+	payload := []byte("staged exe")
+	sum := sha256.Sum256(payload)
+	digest := hex.EncodeToString(sum[:])
+	sign := testSigner(t)
+	dir := t.TempDir()
+	path := filepath.Join(dir, releaseAssetName)
+	if err := os.WriteFile(path, payload, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := readSignatureFile(path); err == nil {
-		t.Fatal("oversized signature file accepted")
+	asset := githubAsset{Name: releaseAssetName, Size: int64(len(payload)), Digest: "sha256:" + digest}
+	sig := sign("v1.8.0", digest)
+	if err := os.WriteFile(path+signatureSuffix, []byte(sig), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if !validDownloaded(path, asset, "1.8.0") {
+		t.Fatal("valid staged signature rejected")
+	}
+	padded := sig + strings.Repeat(" ", maxSignature)
+	if err := os.WriteFile(path+signatureSuffix, []byte(padded), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if validDownloaded(path, asset, "1.8.0") {
+		t.Fatal("oversized staged signature accepted")
 	}
 }

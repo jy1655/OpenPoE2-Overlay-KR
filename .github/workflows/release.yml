@@ -43,22 +43,29 @@ jobs:
         env:
           RAW_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          if ! printf '%s' "$RAW_TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+          # Bash matches the whole string, so a value with a newline cannot
+          # pass by having one valid line.
+          if [[ ! "$RAW_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Release tag must look like v1.2.3" >&2; exit 1
           fi
           echo "tag=$RAW_TAG" >> "$GITHUB_OUTPUT"
           echo "version=${RAW_TAG#v}" >> "$GITHUB_OUTPUT"
 
-      # A manual run for a tag that already exists must build exactly that
-      # tag's commit, or it would sign a different exe under an old version.
-      - name: Make sure an existing tag points at this commit
+      # The release tag must point at the commit being built and signed. A
+      # manual run creates the tag on the remote first (never forced), so two
+      # concurrent runs cannot both publish under the same tag: the loser sees
+      # a tag at another commit and stops before building.
+      - name: Pin the release tag to this commit
         env:
           TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            if [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
-              echo "Tag $TAG points at another commit; run the workflow on that tag" >&2; exit 1
-            fi
+          head="$(git rev-parse HEAD)"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            git push origin "$head:refs/tags/$TAG" || true
+          fi
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          if [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$head" ]; then
+            echo "Tag $TAG points at another commit; run the workflow on that tag" >&2; exit 1
           fi
 
       - name: Arayüzü derle
