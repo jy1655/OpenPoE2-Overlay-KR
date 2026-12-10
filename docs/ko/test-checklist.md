@@ -2,7 +2,7 @@
 
 2026-12-10까지 구현한 기능 중 실제 게임·계정이 있어야 확인할 수 있는 것을 모았습니다. 단위 테스트와 빌드는 모두 통과한 상태입니다. 결과는 항목 옆에 ✅/❌와 짧은 메모로 남기고, 문제가 있으면 스크린샷과 `%APPDATA%\OpenPoE2-Overlay-KR`의 로그를 함께 GitHub Issue로 올려 주세요.
 
-테스트 빌드: `bin\openpoe2-overlay-kr-test.exe` (버전 0.1.0-test, 서명 없음). 데이터 폴더는 `%APPDATA%\OpenPoE2-Overlay-KR`라 원본 MrW와 섞이지 않습니다.
+테스트 빌드: `bin\openpoe2-overlay-kr-test.exe` (버전 0.1.0, 서명 없음). 데이터 폴더는 `%APPDATA%\OpenPoE2-Overlay-KR`라 원본 MrW와 섞이지 않습니다.
 
 ## 0. 시작
 - [ ] 실행 시 한국어 화면, 판본이 "자동(카카오 우선)"으로 표시
