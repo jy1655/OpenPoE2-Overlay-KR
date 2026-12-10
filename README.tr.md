@@ -126,7 +126,7 @@ Her karakterin Campaign'i oyunun log dosyasından Act Act ölçülür: bölgeler
 <p align="center"><img src="docs/speedrun-times.png" alt="Takip penceresinde Campaign koşu süreleri" width="480"> <img src="docs/speedrun-box.png" alt="Oyunun üstünde speedrun kutusu, her Act'in split'iyle" width="320"></p>
 
 ### Filtre profilleri: şablonlar ve paylaşılan profiller
-League start, Expedition farmı ya da sıkı bir endgame filtresi için ayrı ayarlar tut, tek tıkla aralarında geçiş yap; hangisinin etkin olduğu panelin başlığında yazar. Yeni profili bir şablondan başlatabilirsin: act'ler için Campaign, endgame için Mapping Soft, Strict ya da Uber Strict; her biri NeverSink tabanı, değer eşiği ve değer grupları hazır gelir. Yeni kurulumda panel oyunun neresinde olduğunu sorar ve aynı şablonları sunar.
+League start, Expedition farmı ya da sıkı bir endgame filtresi için ayrı ayarlar tut, tek tıkla aralarında geçiş yap; hangisinin etkin olduğu panelin başlığında yazar. Yeni profili bir şablondan başlatabilirsin: act'ler için Campaign, ilk map'ler için Endgame Start ya da Endgame Middle (Middle T6 altındaki waystone'ları gizler), sonrası için Mapping Soft, Strict ya da Uber Strict; her biri NeverSink tabanı, değer eşiği ve değer grupları hazır gelir. Yeni kurulumda panel oyunun neresinde olduğunu sorar ve aynı şablonları sunar.
 
 <p align="center"><img src="docs/start-card.png" alt="Yeni kurulumda başlangıç kartı" width="330"> <img src="docs/profile-templates.png" alt="Ayarlar'da profil şablonları" width="560"></p>
 

@@ -466,15 +466,16 @@ export const en: Record<string, string> = {
   'profile.created': 'New profile {0} created at the default settings.',
   'profile.templates': 'Start from a template',
   'profile.templatesDesc':
-    'Each one opens a new profile with a NeverSink base, a value threshold and a set of value groups already set. Campaign is for the acts; the Mapping ones are for the endgame, each hiding more. The current profile keeps its settings, and the new one is yours to change.',
+    'Each one opens a new profile with a NeverSink base, a value threshold and a set of value groups already set. Campaign is for the acts; Endgame Start and Endgame Middle are for your first maps; the Mapping ones come after, each hiding more. The current profile keeps its settings, and the new one is yours to change.',
   'profile.tplThreshold': 'NeverSink {0} base. Drops worth less than {1} ex are hidden.',
   'profile.tplNoThreshold': 'NeverSink {0} base. The value threshold is off: nothing is hidden for its price.',
+  'profile.tplWaystones': 'Waystones below T{0} are hidden.',
   'profile.tplCreate': 'Open a new profile from the {0} template',
   'profile.tplGroups': 'Value groups: {0}.',
   'profile.tplExamples': 'Plus an empty Show group and an empty Hide group to fill in.',
   'start.title': 'Where are you in the game?',
   'start.body':
-    'Pick a template to start from: Campaign for the acts, a Mapping one for the endgame. Each sets the NeverSink base, the value threshold and a set of value groups with their own colours and sounds. It opens as a new profile you can change.',
+    'Pick a template to start from: Campaign for the acts, Endgame Start or Endgame Middle for your first maps, a Mapping one after that. Each sets the NeverSink base, the value threshold and a set of value groups with their own colours and sounds. It opens as a new profile you can change.',
   'start.note': 'The templates stay in Settings → Profiles.',
   'start.hideHint': 'Hide this card and keep the default settings',
   'profile.createdFrom': 'New profile {0} created from the {1} template.',

@@ -126,7 +126,7 @@ Every character's campaign is timed from the game's log, act by act: time in are
 <p align="center"><img src="docs/speedrun-times.png" alt="Campaign run times in the tracker" width="480"> <img src="docs/speedrun-box.png" alt="Speedrun box over the game with every act's split" width="320"></p>
 
 ### Filter profiles: templates and public profiles
-Keep separate setups for league start, Expedition farming or a strict endgame filter, and switch with one click; the panel's header shows which one is in use. A new profile can start from a template: Campaign for the acts, or Mapping Soft, Strict or Uber Strict for the endgame, each with its NeverSink base, value threshold and value groups already set. On a new install the panel asks where you are in the game and offers the same templates.
+Keep separate setups for league start, Expedition farming or a strict endgame filter, and switch with one click; the panel's header shows which one is in use. A new profile can start from a template: Campaign for the acts, Endgame Start or Endgame Middle for the first maps (Middle hides waystones below T6), then Mapping Soft, Strict or Uber Strict, each with its NeverSink base, value threshold and value groups already set. On a new install the panel asks where you are in the game and offers the same templates.
 
 <p align="center"><img src="docs/start-card.png" alt="The start card on a new install" width="330"> <img src="docs/profile-templates.png" alt="Profile templates in Settings" width="560"></p>
 
