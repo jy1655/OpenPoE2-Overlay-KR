@@ -297,6 +297,9 @@ func wordBounded(text string, from, to int) bool {
 // Annotate tags each line and finds the gems it names.
 func Annotate(lines []PatchLine, gems *GemMatcher) []PatchLine {
 	for i := range lines {
+		if lines[i].Kind == "image" {
+			continue
+		}
 		lines[i].Tags = Classify(lines[i])
 		if lines[i].Kind != "heading" {
 			lines[i].Refs = gems.Find(lines[i].Text)

@@ -191,7 +191,7 @@ export interface PatchIndex {
  */
 export interface PatchLine {
     /**
-     * "heading", "item", "text"
+     * "heading", "item", "text", "image"
      */
     "kind": string;
 
@@ -200,6 +200,7 @@ export interface PatchLine {
      */
     "level": number;
     "text": string;
+    "imageUrl"?: string;
 
     /**
      * the heading it is under

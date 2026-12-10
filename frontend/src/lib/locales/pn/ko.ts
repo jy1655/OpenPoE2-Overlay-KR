@@ -37,4 +37,10 @@ export default {
   'pn.ref.item': "아이템",
   'pn.ref.passive': "패시브 스킬",
   'pn.question': "이 변경 사항에 대해 궁금한 점을 입력하세요",
+  'pn.image': "패치노트 그림",
+  'pn.imageRead': "영문 읽기 · 게임 용어 한글로 보기",
+  'pn.imageReading': "그림 읽는 중…",
+  'pn.imageEmpty': "인식한 영문이 없습니다.",
+  'pn.imageError': "그림을 읽지 못했습니다. 다시 시도하세요.",
+  'pn.imageLanguage': "Windows 설정 → 시간 및 언어 → 언어 옵션에서 영어 기본 입력(광학 문자 인식)을 설치하세요.",
 }

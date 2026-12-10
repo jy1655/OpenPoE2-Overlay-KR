@@ -52,6 +52,10 @@ func NewFetcher(dir string) *Fetcher {
 }
 
 func (f *Fetcher) get(ctx context.Context, rawURL string, accept string) ([]byte, error) {
+	return f.getWithClient(ctx, f.Client, rawURL, accept)
+}
+
+func (f *Fetcher) getWithClient(ctx context.Context, client *http.Client, rawURL string, accept string) ([]byte, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if wait := f.Gap - time.Since(f.last); wait > 0 && !f.last.IsZero() {
@@ -70,7 +74,7 @@ func (f *Fetcher) get(ctx context.Context, rawURL string, accept string) ([]byte
 	if accept != "" {
 		req.Header.Set("Accept", accept)
 	}
-	resp, err := f.Client.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
 	}

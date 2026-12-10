@@ -16,8 +16,8 @@ type Entry struct {
 	Group string
 }
 
-var Load = sync.OnceValue(func() struct{ Items, Stats map[string]Entry } {
-	var terms struct{ Items, Stats map[string]Entry }
+var Load = sync.OnceValue(func() struct{ Items, Stats, Currency, Filters map[string]Entry } {
+	var terms struct{ Items, Stats, Currency, Filters map[string]Entry }
 	if err := datapack.Decode("docs/ko/glossary.json", data, &terms); err != nil {
 		panic(err)
 	}

@@ -9,6 +9,7 @@
   import type { PatchDoc, PatchEntry, PatchIndex, PatchLine, GemRef } from '../../bindings/poe2filter/internal/guides/models'
   import { t, locale } from './i18n.svelte'
   import { Call } from '@wailsio/runtime'
+  import PatchImage from './PatchImage.svelte'
   import { reorder } from './patchCards'
   import { relative } from './format'
 
@@ -252,6 +253,8 @@
       {#each visible as l, i (i)}
         {#if l.kind === 'heading'}
           <div class="h h{Math.min(l.level, 4)}">{#each parts(l.text) as p}{#if p.hit}<mark>{p.s}</mark>{:else}{p.s}{/if}{/each}</div>
+        {:else if l.kind === 'image' && l.imageUrl}
+          {#key l.imageUrl}<PatchImage url={l.imageUrl} caption={l.text} />{/key}
         {:else}
           <div class="line" class:item={l.kind === 'item'} style:padding-left="{l.kind === 'item' ? 6 + (l.level - 1) * 16 : 0}px">
             <span class="text">{#each parts(l.text) as p}{#if p.hit}<mark>{p.s}</mark>{:else}{p.s}{/if}{/each}</span>
