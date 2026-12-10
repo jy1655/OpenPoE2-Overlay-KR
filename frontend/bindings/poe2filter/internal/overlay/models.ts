@@ -421,6 +421,12 @@ export interface Settings {
     "campaign_y"?: number;
 
     /**
+     * CampaignOverPanels keeps the campaign box shown while the inventory
+     * (and with it the stash or a vendor) is open; by default it gives way.
+     */
+    "campaign_over_panels"?: boolean;
+
+    /**
      * SpeedrunBox shows the campaign's run clock and its splits over the
      * game; it starts off. SpeedrunExpanded lists every act's split, else
      * only the clock and the current act; SpeedrunHotkey switches between

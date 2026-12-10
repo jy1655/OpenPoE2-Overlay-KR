@@ -147,10 +147,7 @@ func (s *AppService) autoScanTick() time.Duration {
 		return wait
 	}
 	guess := invscan.InventoryGuess(client.Dx(), client.Dy())
-	margin := guess.Cell * 0.3
-	area := image.Rect(
-		client.Min.X+int(guess.X-margin), client.Min.Y+int(guess.Y-margin),
-		client.Min.X+int(guess.X+float64(guess.Cols)*guess.Cell+margin), client.Min.Y+int(guess.Y+float64(guess.Rows)*guess.Cell+margin))
+	area, local := inventoryReadArea(client)
 	cx, cy, _ := overlay.CursorPosition()
 	panelLeft := client.Min.X + int(guess.X-0.05*float64(client.Dy()))
 	overPanel := image.Pt(cx, cy).In(image.Rect(panelLeft, client.Min.Y, client.Max.X, client.Max.Y))
@@ -165,8 +162,6 @@ func (s *AppService) autoScanTick() time.Duration {
 		return wait
 	}
 	pic := invscan.FromImage(img, img.Bounds())
-	local := guess
-	local.X, local.Y = margin, margin
 	g := invscan.Align(pic, local)
 	if !invscan.Shown(pic, g) {
 		st.last, st.gridSeen = nil, false

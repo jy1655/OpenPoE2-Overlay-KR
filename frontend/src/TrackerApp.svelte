@@ -316,6 +316,10 @@
   async function placeCampaign() {
     campaignPlaceError = (await AppService.PlaceCampaignBox()) ?? ''
   }
+  async function setCampaignOverPanels(on: boolean) {
+    await AppService.SetCampaignOverPanels(on)
+    settings = await AppService.GetOverlaySettings()
+  }
   async function setCampaignBox(on: boolean) {
     await AppService.SetCampaignBox(on)
     settings = await AppService.GetOverlaySettings()
@@ -432,8 +436,9 @@
       {:else}
         <div class="card overlay-row">
           <p class="muted small">{t('campaign.intro')}</p>
-          <Toggle checked={!!settings?.campaign_box} label={t('campaign.box')} hint={t('campaign.boxHint')} onchange={(v) => setCampaignBox(v)} />
+          <Toggle checked={!!settings?.campaign_box} label={t('campaign.box')} hint={t('campaign.boxHintAtlas')} onchange={(v) => setCampaignBox(v)} />
           {#if settings?.campaign_box}
+            <Toggle checked={!settings?.campaign_over_panels} label={t('campaign.hideOnPanels')} hint={t('campaign.hideOnPanelsHint')} onchange={(v) => setCampaignOverPanels(!v)} />
             <div class="place">
               {#if campaign?.placing}
                 <span class="muted small">{t('tracker.placeHint')}</span>
@@ -466,6 +471,7 @@
             <summary>{t('campaign.credit')}</summary>
             <pre>{guide.credit}</pre>
           </details>
+          <p class="muted small">{t('atlas.credit')}</p>
         {/if}
       {/if}
     {:else if tab === 'loot'}

@@ -987,6 +987,14 @@ export function SetCampaignBox(on: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * SetCampaignOverPanels keeps the campaign box shown over the inventory and
+ * stash panels (on), or lets it give way to them (off, the default).
+ */
+export function SetCampaignOverPanels(on: boolean): $CancellablePromise<void> {
+    return $Call.ByID(4034674852, on);
+}
+
+/**
  * SetExpeditionStrip shows or hides the chosen reward over the game.
  */
 export function SetExpeditionStrip(on: boolean): $CancellablePromise<$models.ExpeditionHistoryView> {
