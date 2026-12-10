@@ -9,7 +9,7 @@ export function summarize(history) {
   const rows = new Map(); let total = 0, unknown = 0;
   for (const entry of history) for (const usage of entry.usages || (entry.usage ? [entry.usage] : [])) {
     if (!usage) continue;
-    const current = rows.get(usage.id) || {name:usage.name,quantity:0,cost_ex:0,unknown:0};
+    const current = rows.get(usage.id) || {id:usage.id,name:usage.name,quantity:0,cost_ex:0,unknown:0};
     current.quantity += usage.quantity;
     if (usage.unit_ex === null) { current.unknown += usage.quantity; unknown += usage.quantity; }
     else { const cost = usage.quantity*usage.unit_ex; current.cost_ex += cost; total += cost; }

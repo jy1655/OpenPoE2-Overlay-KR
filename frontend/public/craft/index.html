@@ -22,15 +22,15 @@
           <div id="base-pop" class="base-pop" hidden><input id="base-search" type="search" autocomplete="off" role="combobox" aria-controls="base-list" aria-expanded="true" data-i18n-placeholder="base.search"><ul id="base-list" role="listbox"></ul></div></div></div>
         <div id="socket-field" hidden><div class="item-settings"><div><label for="sockets" data-i18n="sockets"></label><select id="sockets" disabled></select></div></div>
           <div id="socket-slots" class="item-settings socket-slots"></div><p id="rune-hint" class="field-hint"></p></div>
-        <div class="item-settings three"><div><label for="ilvl">Item Level</label><input id="ilvl" type="number" min="1" max="100" value="81" disabled></div>
-          <div><label for="quality">Quality</label><input id="quality" type="number" min="0" max="20" value="20" disabled></div>
-          <div><label for="rarity">Rarity</label><select id="rarity" disabled><option>Normal</option><option>Magic</option><option>Rare</option></select></div></div>
+        <div class="item-settings three"><div><label for="ilvl" data-game="ITEM_LEVEL">Item Level</label><input id="ilvl" type="number" min="1" max="100" value="81" disabled></div>
+          <div><label for="quality" data-game="QUALITY">Quality</label><input id="quality" type="number" min="0" max="20" value="20" disabled></div>
+          <div><label for="rarity" data-game="RARITY">Rarity</label><select id="rarity" disabled><option value="Normal" data-game="RARITY_NORMAL">Normal</option><option value="Magic" data-game="RARITY_MAGIC">Magic</option><option value="Rare" data-game="RARITY_RARE">Rare</option></select></div></div>
       </section>
       <article id="item-card" class="item-card Normal" data-i18n-aria-label="item.aria">
         <div class="item-heading"><span id="rarity-label">Normal</span><h2 id="item-name"></h2><p id="item-class-label" class="item-class-label"></p></div>
         <div id="item-props" class="item-props"></div>
         <div id="item-runes" class="item-runes"></div>
-        <div class="slot-summary"><span>Prefix <b id="prefix-count">0 / 0</b></span><span id="crafted-summary">Crafted <b id="crafted-count">0 / 1</b></span><span>Suffix <b id="suffix-count">0 / 0</b></span></div>
+        <div class="slot-summary"><span><span data-game="Prefix">Prefix</span> <b id="prefix-count">0 / 0</b></span><span id="crafted-summary"><span data-game="CRAFTED_MODIFIER">Crafted</span> <b id="crafted-count">0 / 1</b></span><span><span data-game="Suffix">Suffix</span> <b id="suffix-count">0 / 0</b></span></div>
         <div id="item-mods"><p class="empty-item" data-i18n="loading"></p></div>
         <p id="item-state" class="item-state" hidden></p>
         <div class="item-tools"><button id="clear" data-i18n="clear" disabled></button><button id="reset" data-i18n="reset" disabled></button></div>
@@ -80,7 +80,7 @@
         <p id="pool-hint" class="pool-note" hidden></p>
         <p id="odds-note" class="pool-note"></p>
         <p id="weight-note" class="pool-note weight-note"></p>
-        <div class="affix-columns"><section><div class="affix-head"><h3>Prefix</h3><span id="prefix-total"></span></div><div id="prefix-list"></div></section><section><div class="affix-head"><h3>Suffix</h3><span id="suffix-total"></span></div><div id="suffix-list"></div></section></div>
+        <div class="affix-columns"><section><div class="affix-head"><h3 data-game="Prefix">Prefix</h3><span id="prefix-total"></span></div><div id="prefix-list"></div></section><section><div class="affix-head"><h3 data-game="Suffix">Suffix</h3><span id="suffix-total"></span></div><div id="suffix-list"></div></section></div>
       </section>
       <section class="next-step"><div><strong data-i18n="price.title"></strong><p data-i18n="price.lead"></p></div><button id="price-check" data-i18n="price.check" disabled></button></section>
     </div>
