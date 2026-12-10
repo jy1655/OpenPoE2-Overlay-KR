@@ -907,7 +907,7 @@
 
 <main class="market-shell">
   <header>
-    <img class="mark" src="/emblem.png" alt="" /><strong>MrW Overlay · Market</strong>
+    <img class="mark" src="/emblem.png" alt="" /><strong>OpenPoE2 · Market</strong>
     <span class="league">{currentLabel() || t('mk.advancedSearch')}</span>
     <QuotaBadge />
     <button title={t('window.close')} onclick={() => AppService.HideMarket()}>×</button>

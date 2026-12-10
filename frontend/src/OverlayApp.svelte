@@ -361,7 +361,7 @@
 <main class="overlay-shell">
   <header>
     <img class="mark" src="/emblem.png" alt="" />
-    <strong>MrW Overlay</strong>
+    <strong>OpenPoE2</strong>
     {#if item}<span class="league">{mode === 'hide' ? t('hide.title') : t('ov.priceCheck', item.rarity)}</span>{/if}
     <QuotaBadge />
     <button title={t('craft.open')} aria-label={t('craft.open')} onclick={() => AppService.ShowCraftFromOverlay()}>⚒</button>

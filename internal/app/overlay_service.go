@@ -490,10 +490,11 @@ func (s *AppService) PreviewOverlay() {
 }
 
 func (s *AppService) OpenTradePage(rawURL string) error {
-	if !strings.HasPrefix(rawURL, "https://www.pathofexile.com/trade2/search/poe2/") {
+	if !trade.IsSearchURL(rawURL) {
 		return errors.New("invalid Path of Exile trade URL")
 	}
-	return s.app.Browser.OpenURL(rawURL)
+	// Korean players read the same search on the Korean trade site.
+	return s.app.Browser.OpenURL(trade.SiteURL(rawURL, i18n.Current() == "ko"))
 }
 
 func (s *AppService) captureOverlay() { s.captureItem("") }

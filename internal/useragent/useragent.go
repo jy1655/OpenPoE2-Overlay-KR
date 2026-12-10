@@ -6,11 +6,11 @@ package useragent
 import "sync"
 
 // Contact is where GGG (or anyone else) can reach the author.
-const Contact = "https://github.com/kadircelebi/mrw-overlay-poe2"
+const Contact = "https://github.com/jy1655/openpoe2"
 
 var (
 	mu    sync.RWMutex
-	value = build("MrW-Overlay", "dev")
+	value = build("OpenPoE2", "dev")
 )
 
 func build(product, version string) string {

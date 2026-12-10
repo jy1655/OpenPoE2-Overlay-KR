@@ -22,8 +22,8 @@ import (
 )
 
 const (
-	defaultAPIURL    = "https://api.github.com/repos/kadircelebi/mrw-overlay-poe2/releases/latest"
-	releaseAssetName = "poe2filtre-windows-amd64.exe"
+	defaultAPIURL    = "https://api.github.com/repos/jy1655/openpoe2/releases/latest"
+	releaseAssetName = "openpoe2-windows-amd64.exe"
 	maxMetadata      = 1 << 20
 	maxAssetSize     = 200 << 20
 	checkInterval    = 24 * time.Hour
@@ -437,7 +437,7 @@ func (m *Manager) loadCache() {
 // findReleaseAsset prefers the stable filename used by current releases. The
 // versioned form keeps cached metadata and transition releases compatible.
 func findReleaseAsset(release githubRelease, version string) githubAsset {
-	names := []string{releaseAssetName, "poe2filtre-v" + version + "-windows-amd64.exe"}
+	names := []string{releaseAssetName, "openpoe2-v" + version + "-windows-amd64.exe"}
 	for _, name := range names {
 		for _, asset := range release.Assets {
 			if asset.Name == name {

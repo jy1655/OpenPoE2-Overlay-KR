@@ -128,7 +128,7 @@
 
 <main class="craft-shell">
   <header style="--wails-draggable:drag" role="toolbar" tabindex="-1" ondblclick={(e) => { if (!(e.target as HTMLElement).closest('button')) void toggleSize() }}>
-    <img src="/emblem.png" alt="" /><strong>MrW Overlay · {t('craft.open')}</strong>
+    <img src="/emblem.png" alt="" /><strong>OpenPoE2 · {t('craft.open')}</strong>
     <button class="size" title={maximised ? t('craft.restoreSize') : t('craft.fullscreen')} aria-label={maximised ? t('craft.restoreSize') : t('craft.fullscreen')}
       aria-pressed={maximised} onclick={toggleSize}>{maximised ? '❐' : '□'}</button>
     <button title={t('window.close')} aria-label={t('window.close')} onclick={() => AppService.HideCraft()}>×</button>

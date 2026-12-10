@@ -5,12 +5,12 @@
   },
   "info": {
     "0409": {
-      "ProductName": "MrW Overlay for POE 2",
+      "ProductName": "OpenPoE2",
       "ProductVersion": "2.26.1",
       "FileVersion": "2.26.1",
-      "CompanyName": "kadircelebi",
-      "FileDescription": "MrW Overlay for POE 2",
-      "LegalCopyright": "Copyright (c) 2026 kadircelebi",
+      "CompanyName": "jy1655",
+      "FileDescription": "OpenPoE2",
+      "LegalCopyright": "Copyright (c) 2026 kadircelebi, jy1655",
       "Comments": "Path of Exile 2 companion: a loot filter that follows live prices"
     }
   }

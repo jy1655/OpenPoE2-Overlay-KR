@@ -1,22 +1,18 @@
 package app
 
-import (
-	"errors"
-
-	"poe2filter/internal/i18n"
-)
+import "errors"
 
 // Links in the main panel's community row. An empty URL hides its button, so
-// a link goes live by filling it in here. Support goes to Buy Me a Coffee:
-// players can give without any account (GitHub Sponsors needs a GitHub one).
+// a link goes live by filling it in here. OpenPoE2 has no Discord or donation
+// page of its own; questions and reports go to the GitHub issues.
 const (
-	discordURL = "https://discord.gg/835k5r4k8k"
-	supportURL = "https://buymeacoffee.com/mrworth"
-	siteURL    = "https://poe2.mrwproject.com/"
+	discordURL = ""
+	supportURL = ""
+	contactURL = "https://github.com/jy1655/openpoe2/issues"
 )
 
 // communityURL returns the fixed address behind a community button, or "" when
-// that button is not shown. The contact page follows the interface language.
+// that button is not shown.
 func communityURL(kind string) string {
 	switch kind {
 	case "discord":
@@ -24,10 +20,7 @@ func communityURL(kind string) string {
 	case "support":
 		return supportURL
 	case "contact":
-		if i18n.Current() == i18n.TR {
-			return siteURL + "tr/contact/"
-		}
-		return siteURL + "contact/"
+		return contactURL
 	}
 	return ""
 }

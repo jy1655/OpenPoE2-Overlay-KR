@@ -1,6 +1,7 @@
 name: release
 
-# Bir vX.Y.Z etiketi push edildiğinde Windows exe'sini derler ve release'e koyar.
+# Builds the Windows exe when a vX.Y.Z tag is pushed and attaches it to the release.
+# The exe is unsigned; the release notes carry its SHA-256.
 on:
   push:
     tags: ["v*"]
@@ -16,12 +17,6 @@ permissions:
 jobs:
   windows-exe:
     runs-on: ubuntu-latest
-    # İmzalama adımları yalnızca bu gizli değerler tanımlıysa çalışır. SignPath
-    # Foundation başvurusu onaylanana kadar exe imzasız yayınlanır ve akış
-    # aynen tamamlanır.
-    env:
-      SIGNPATH_ORGANIZATION_ID: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
-      DISCORD_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
     steps:
       # Etiketten tetiklendiyse etiketli commit, elle tetiklendiyse workflow'un
       # çalıştığı dal (etiket henüz yoksa release onu bu commit'te oluşturur).
@@ -74,39 +69,7 @@ jobs:
         run: |
           go build -tags production -trimpath \
             -ldflags "-w -s -H windowsgui -X main.version=${{ steps.ver.outputs.version }}" \
-            -o "poe2filtre-windows-amd64.exe" .
-
-      # SignPath imzalanacak dosyayı GitHub Actions artefaktından alır, bu yüzden
-      # exe'yi önce artefakt olarak yüklüyoruz.
-      - name: İmzalanacak exe'yi artefakt olarak yükle
-        id: unsigned
-        if: env.SIGNPATH_ORGANIZATION_ID != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: unsigned-exe
-          path: poe2filtre-windows-amd64.exe
-          if-no-files-found: error
-
-      - name: SignPath ile imzala
-        if: env.SIGNPATH_ORGANIZATION_ID != ''
-        uses: signpath/github-action-submit-signing-request@v1
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: poe2-filtre
-          signing-policy-slug: release-signing
-          artifact-configuration-slug: exe
-          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
-          wait-for-completion: true
-          output-artifact-directory: signed
-
-      # İmzalı dosya release'e giden dosyanın yerini alır; özet de ondan alınır.
-      - name: İmzalı exe'yi kullan
-        if: env.SIGNPATH_ORGANIZATION_ID != ''
-        run: |
-          EXE="poe2filtre-windows-amd64.exe"
-          test -f "signed/$EXE" || { echo "imzali dosya bulunamadi" >&2; ls -la signed; exit 1; }
-          mv "signed/$EXE" "$EXE"
+            -o "openpoe2-windows-amd64.exe" .
 
       - name: Release'i yayınla
         id: publish
@@ -114,7 +77,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ steps.ver.outputs.tag }}"
-          EXE="poe2filtre-windows-amd64.exe"
+          EXE="openpoe2-windows-amd64.exe"
           SHA=$(sha256sum "$EXE" | cut -d' ' -f1)
           NOTES=.github/release-notes/$TAG.md
           BODY=$(mktemp)
@@ -126,31 +89,7 @@ jobs:
             gh release upload "$TAG" "$EXE" --clobber
             gh release edit "$TAG" --notes-file "$BODY"
           else
-            gh release create "$TAG" "$EXE" --title "MrW Overlay for POE 2 $TAG" \
+            gh release create "$TAG" "$EXE" --title "OpenPoE2 $TAG" \
               --target "${{ github.sha }}" --notes-file "$BODY"
             echo "created=true" >> "$GITHUB_OUTPUT"
           fi
-
-      # Yeni release Discord'daki duyuru kanalına gider (yalnız ilk yayında;
-      # aynı etiketin yeniden derlenmesi tekrar duyurmaz). Not dosyasının
-      # başlığı çıkar, ## başlıklar kalın satıra döner. Sona Store sürümünün
-      # neden daha geç gelebildiğini anlatan not eklenir; "here" Discord
-      # kanalı olduğu için not yalnız duyuruda, release sayfasında değil.
-      # Kısaltmadan sonra eklenir ki uzun notlarda da kesilmesin (sınır 4096).
-      - name: Discord'a duyur
-        if: steps.publish.outputs.created == 'true' && env.DISCORD_WEBHOOK != ''
-        run: |
-          TAG="${{ steps.ver.outputs.tag }}"
-          NOTES=".github/release-notes/$TAG.md"
-          touch "$NOTES"
-          grep -v '^# ' "$NOTES" | sed -E 's/^## (.*)/**\1**/' | head -c 3500 | iconv -c -f utf-8 -t utf-8 > discord-notes.md
-          BODY=$(cat discord-notes.md)
-          printf "%s\n\nP.S. Store updates can arrive later than GitHub releases: every version goes through Microsoft's certification, which takes anywhere from a few hours to 3 business days. The Store version is announced here once it is approved.\n" "$BODY" > discord-notes.md
-          jq -n --arg tag "$TAG" --rawfile notes discord-notes.md \
-            --arg url "https://github.com/${{ github.repository }}/releases/tag/$TAG" \
-            --arg logo "https://raw.githubusercontent.com/${{ github.repository }}/main/docs/logo.png" '{
-              username: "MrW Overlay",
-              embeds: [{ title: ("MrW Overlay for POE 2 " + $tag), url: $url, color: 13150830,
-                         description: $notes, thumbnail: { url: $logo } }]
-            }' > discord.json
-          curl -fsS --retry 3 -H "Content-Type: application/json" -d @discord.json "$DISCORD_WEBHOOK" > /dev/null

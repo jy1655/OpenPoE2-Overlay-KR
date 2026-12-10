@@ -41,7 +41,7 @@ func TestCheckAndVerifiedDownload(t *testing.T) {
 		case "/latest":
 			_ = json.NewEncoder(w).Encode(githubRelease{
 				TagName: "v1.8.0",
-				HTMLURL: "https://github.com/kadircelebi/mrw-overlay-poe2/releases/tag/v1.8.0",
+				HTMLURL: "https://github.com/jy1655/openpoe2/releases/tag/v1.8.0",
 				Assets: []githubAsset{{
 					Name:               releaseAssetName,
 					Size:               int64(len(payload)),
@@ -168,7 +168,7 @@ func TestWaitForCurrentProcessTimesOut(t *testing.T) {
 }
 
 func TestFindReleaseAssetAcceptsLegacyVersionedName(t *testing.T) {
-	legacy := "poe2filtre-v1.8.0-windows-amd64.exe"
+	legacy := "openpoe2-v1.8.0-windows-amd64.exe"
 	got := findReleaseAsset(githubRelease{Assets: []githubAsset{{Name: legacy}}}, "1.8.0")
 	if got.Name != legacy {
 		t.Fatalf("legacy release asset was not found: %+v", got)
