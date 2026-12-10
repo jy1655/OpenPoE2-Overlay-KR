@@ -14,8 +14,9 @@ import (
 )
 
 type Request struct {
-	Item  string `json:"item"`
-	Skill string `json:"skill"`
+	Planner bool   `json:"planner,omitempty"`
+	Item    string `json:"item"`
+	Skill   string `json:"skill"`
 }
 type Stats struct {
 	Mana            float64 `json:"Mana"`
@@ -46,6 +47,7 @@ type Slot struct {
 	After  Stats  `json:"after"`
 }
 type Result struct {
+	Planner       string   `json:"planner,omitempty"`
 	ItemClass     string   `json:"itemClass"`
 	Skills        []Skill  `json:"skills"`
 	SelectedSkill string   `json:"selectedSkill"`
@@ -67,7 +69,7 @@ func serve(in io.Reader, out io.Writer, compare func(Request) (*Result, error)) 
 		var req Request
 		var res reply
 		err := json.Unmarshal(scan.Bytes(), &req)
-		if err == nil && strings.TrimSpace(req.Item) == "" {
+		if err == nil && !req.Planner && strings.TrimSpace(req.Item) == "" {
 			err = fmt.Errorf("empty item")
 		}
 		if err == nil {
@@ -160,6 +162,16 @@ func Worker(buildPath string, in io.Reader, out io.Writer) error {
 		return err
 	}
 	return serve(in, out, func(req Request) (*Result, error) {
+		if req.Planner {
+			raw, err := h.invoke("exportPlanner")
+			if err != nil {
+				return nil, err
+			}
+			if !json.Valid([]byte(raw)) {
+				return nil, fmt.Errorf("invalid planner export")
+			}
+			return &Result{Planner: raw}, nil
+		}
 		skill := layout.selectSkill(req.Skill)
 		raw, err := h.invoke("compare", req.Item, string(candidates), fmt.Sprint(skill.Group), fmt.Sprint(skill.Active))
 		if err != nil {

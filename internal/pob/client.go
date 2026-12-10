@@ -51,6 +51,9 @@ func (c *Client) Close() {
 }
 
 func (c *Client) Compare(folder, build, item, skill string) (*Result, error) {
+	return c.request(folder, build, Request{Item: item, Skill: skill})
+}
+func (c *Client) request(folder, build string, req Request) (*Result, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	info, err := os.Stat(build)
@@ -100,7 +103,7 @@ func (c *Client) Compare(folder, build, item, skill string) (*Result, error) {
 	done := make(chan error, 1)
 	var res reply
 	go func() {
-		err := json.NewEncoder(c.input).Encode(Request{Item: item, Skill: skill})
+		err := json.NewEncoder(c.input).Encode(req)
 		if err == nil {
 			err = c.output.Decode(&res)
 		}

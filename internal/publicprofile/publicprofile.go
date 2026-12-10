@@ -131,7 +131,7 @@ func FromConfig(cfg filter.Config) (Document, []SoundSwap) {
 		IncludeGear: cfg.IncludeGear, T5RareTier: cfg.T5RareTier, RareJewelTier: cfg.RareJewelTier,
 		QualityThreshold: cfg.QualityThreshold, WaystoneTier: cfg.WaystoneTier, UncutGemLevel: cfg.UncutGemLevel,
 		UncutSupportLevel: cfg.UncutSupportLevel, PinnacleKeys: cfg.PinnacleKeys, HideExalt: cfg.HideExalt, HideGold: cfg.HideGold,
-		ItemGroups: cfg.ItemGroups, Exotic: cfg.Exotic, ShowExotics: cfg.ShowExotics,
+		ItemGroups: cloneGroups(cfg.ItemGroups), Exotic: cfg.Exotic, ShowExotics: cfg.ShowExotics,
 		HiddenItems: cfg.HiddenItems, HiddenOff: cfg.HiddenOff,
 		Styles: cfg.Styles, CustomStyles: cfg.CustomStyles, Sounds: map[string]string{},
 		FontSizes: cfg.FontSizes, Volumes: cfg.Volumes,
@@ -302,6 +302,7 @@ func clean(f Filter) Filter {
 
 // applyRaw copies f into c without normalising; clean and Apply build on it.
 func applyRaw(f Filter, c filter.Config) filter.Config {
+	c.BuildMatch = nil // local build previews never apply to a followed profile
 	c.MinValue, c.MinValueUnit, c.FilterMode, c.Strictness = f.MinValue, f.MinValueUnit, f.FilterMode, f.Strictness
 	c.IncludeGear, c.T5RareTier, c.RareJewelTier = f.IncludeGear, f.T5RareTier, f.RareJewelTier
 	c.QualityThreshold, c.WaystoneTier, c.UncutGemLevel = f.QualityThreshold, f.WaystoneTier, f.UncutGemLevel
@@ -464,6 +465,8 @@ func cloneGroups(in []filter.ItemGroup) []filter.ItemGroup {
 	out := make([]filter.ItemGroup, len(in))
 	for i, g := range in {
 		g.Items = append([]string(nil), g.Items...)
+		g.QuickRules = append([]filter.QuickRule(nil), g.QuickRules...)
+		g.PreviousQuick, g.CanUndo = nil, false
 		out[i] = g
 	}
 	return out

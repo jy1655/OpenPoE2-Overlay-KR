@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log"
 	"os"
@@ -68,15 +69,16 @@ type Meta struct {
 // AppService is the API the panel calls. Its methods are exposed to the
 // frontend through generated bindings.
 type AppService struct {
-	mcpState    mcpState
-	economyMu   sync.Mutex
-	economyNext time.Time
-	uiThemes    *uitheme.Store
-	uiThemeMu   sync.Mutex // serializes persisted changes and window broadcasts
-	eng         *engine.Engine
-	updater     *appupdate.Manager
-	app         *application.App
-	tray        *application.SystemTray
+	filterEditMu sync.Mutex
+	mcpState     mcpState
+	economyMu    sync.Mutex
+	economyNext  time.Time
+	uiThemes     *uitheme.Store
+	uiThemeMu    sync.Mutex // serializes persisted changes and window broadcasts
+	eng          *engine.Engine
+	updater      *appupdate.Manager
+	app          *application.App
+	tray         *application.SystemTray
 	// panel is the tray window; file dialogs attach to it so the panel does not
 	// disappear behind them when it loses focus.
 	panel   application.Window
@@ -407,6 +409,41 @@ func (s *AppService) GetConfig() filter.Config { return s.eng.Config() }
 
 // SaveConfig stores new settings and returns them normalised.
 func (s *AppService) SaveConfig(c filter.Config) (filter.Config, error) {
+	s.filterEditMu.Lock()
+	defer s.filterEditMu.Unlock()
+	// A settings window may have queued this whole-config save before an overlay
+	// edit landed. Only the dedicated controls write these fields.
+	current := s.eng.Config()
+	c.BuildMatch = current.BuildMatch
+	var quick *filter.ItemGroup
+	for i := range current.ItemGroups {
+		if current.ItemGroups[i].ID == filter.QuickGroupID {
+			quick = &current.ItemGroups[i]
+			break
+		}
+	}
+	groups := make([]filter.ItemGroup, 0, len(c.ItemGroups)+1)
+	for _, g := range c.ItemGroups {
+		if g.ID != filter.QuickGroupID {
+			groups = append(groups, g)
+			continue
+		}
+		if quick != nil {
+			groups = append(groups, *quick)
+			quick = nil
+		}
+	}
+	if quick != nil {
+		if len(groups) >= filter.MaxItemGroups {
+			return current, fmt.Errorf("maximum %d groups", filter.MaxItemGroups)
+		}
+		groups = append(groups, *quick)
+	}
+	c.ItemGroups = groups
+	return s.saveConfig(c)
+}
+
+func (s *AppService) saveConfig(c filter.Config) (filter.Config, error) {
 	before := i18n.Current()
 	saved, err := s.eng.SetConfig(c)
 	if err != nil {

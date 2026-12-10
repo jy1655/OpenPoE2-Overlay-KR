@@ -1,4 +1,9 @@
 local json = require("dkjson")
+function exportPlanner()
+    local selection = {specIndex=build.treeTab.activeSpec, skillSetId=build.skillsTab.activeSkillSetId, itemSetId=build.itemsTab.activeItemSetId}
+    return assert(require("Modules.BuildExportPoE2").Export(build, {}, selection))
+end
+
 function openBuild(xml, name)
     local parsed, err = require("xml").ParseXML(xml)
     assert(parsed and parsed[1] and parsed[1].elem == "PathOfBuilding2", err or "Invalid build XML")

@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"poe2filter/internal/collector"
@@ -111,7 +112,8 @@ type Engine struct {
 	// written with (kept in datailter_key so it survives a restart).
 	writtenKey string
 
-	runMu sync.Mutex // held for the duration of a run
+	regenQueued atomic.Bool
+	runMu       sync.Mutex // held for the duration of a run
 
 	stMu      sync.Mutex
 	st        State
@@ -553,6 +555,30 @@ func (e *Engine) run(ctx context.Context) (err error) {
 		return errors.New(i18n.T("err.updateRunning"))
 	}
 	defer e.runMu.Unlock()
+	return e.runLocked(ctx)
+}
+
+// Regenerate waits for an in-flight price refresh before reading the edited config.
+func (e *Engine) Regenerate() {
+	if e.regenQueued.Swap(true) {
+		return
+	}
+	go func() {
+		e.runMu.Lock()
+		defer e.runMu.Unlock()
+		e.regenQueued.Store(false)
+		select {
+		case <-e.stop:
+			return
+		default:
+		}
+		if err := e.runLocked(context.Background()); err != nil {
+			e.logf("[HATA] %v", err)
+		}
+	}()
+}
+
+func (e *Engine) runLocked(ctx context.Context) (err error) {
 
 	e.stMu.Lock()
 	e.st.Running, e.st.LastError = true, ""

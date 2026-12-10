@@ -1,4 +1,6 @@
 <script lang="ts">
+  import QuickRules from './lib/QuickRules.svelte'
+  import BuildFilter from './lib/BuildFilter.svelte'
   import { onMount } from 'svelte'
   import MCPSettings from './lib/MCPSettings.svelte'
   import { Events, Window } from '@wailsio/runtime'
@@ -554,7 +556,7 @@
   // Each overlay feature has its own page: what it does, pictures, buttons
   // that open its window, and its shortcuts.
   type HotkeyField =
-    | 'guide_hotkey' | 'seller_hotkey' | 'db_hotkey' | 'links_hotkey' | 'ai_hotkey' | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
+    | 'guide_hotkey' | 'seller_hotkey' | 'db_hotkey' | 'links_hotkey' | 'ai_hotkey' | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'quick_filter_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
     | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'stash_hotkey' | 'inventory_scan_hotkey'
   const overlayPages: Record<OverlayPage, { points: string[]; images: string[]; open: { label: string; run: () => unknown }[] }> = {
     priceCheck: {
@@ -1567,6 +1569,7 @@
               <div class="ld-list" role="list">
                 <!-- Built-in groups: always present, never deleted. The two lists
                      come first (they used to be a page of their own). -->
+                <button class="ld-pick" onclick={() => groupSel = -5}>{t('buildMatch.title')}</button>
                 {@render fixedList(-3, t('lists.showTop'), cfg.whitelist)}
                 {@render fixedList(-4, t('lists.chance'), cfg.chance_bases)}
                 <div class="ld-item fixed exotic" class:on={groupSel === -2} role="listitem">
@@ -1628,7 +1631,7 @@
                       </span>
                       <span class="ld-text">
                         <span class="ld-name">{g.name || t('groups.unnamed')}</span>
-                        <small class="num">{itemCount(g)}</small>
+                        <small class="num">{g.id === 'quick-filter' ? g.quick_rules?.length ?? 0 : itemCount(g)}</small>
                       </span>
                     </button>
                   </div>
@@ -1647,7 +1650,9 @@
               </div>
 
               <div class="ld-detail page">
-                {#if groupSel === -3}
+                {#if groupSel === -5}
+                  <BuildFilter active={cfg.build_match} path={overlaySettings?.pob_build ?? ''} />
+                {:else if groupSel === -3}
                   <div class="group-head">
                     <h2 class="hidden-title">{t('lists.showTop')} <span class="h3-note">{t('lists.showTopNote')}</span></h2>
                   </div>
@@ -1703,6 +1708,8 @@
                       <p class="desc hint">{t('hidden.empty', overlaySettings?.hide_hotkey || 'Alt+H')}</p>
                     {/each}
                   </section>
+                {:else if cfg.item_groups?.[groupSel]?.id === 'quick-filter'}
+                  <QuickRules group={cfg.item_groups[groupSel]} />
                 {:else if cfg.item_groups?.[groupSel]}
                   {@const i = groupSel}
                   {@const g = cfg.item_groups[groupSel]}
@@ -2075,6 +2082,7 @@
                         {@render hkRow('db_hotkey', 'links.dbAction', 'links.dbHint')}
                         {@render hkRow('links_hotkey', 'links.title', 'links.menuHint')}
                         {@render hkRow('market_hotkey', 'hk.market', 'hk.marketHint')}
+                        {@render hkRow('quick_filter_hotkey', 'quick.title', 'quick.hotkey')}
                         {@render hkRow('hide_hotkey', 'hk.hide', 'hk.hideHint')}
                       {:else if section === 'craft'}
                         {@render hkRow('craft_hotkey', 'hk.craftKey', 'hk.craftKeyHint')}
