@@ -5,7 +5,7 @@
     onchange,
     small = false,
   }: {
-    options: { value: T; label: string }[]
+    options: { value: T; label: string; dot?: boolean }[]
     value: T
     onchange?: (v: T) => void
     small?: boolean
@@ -22,7 +22,7 @@
       onclick={() => {
         value = o.value
         onchange?.(o.value)
-      }}>{o.label}</button
+      }}>{o.label}{#if o.dot}<span class="dot" role="img" aria-label="new"></span>{/if}</button
     >
   {/each}
 </div>
@@ -46,6 +46,15 @@
     font-weight: 500;
     white-space: nowrap;
     transition: background 0.12s, color 0.12s;
+  }
+  .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 4px;
+    border-radius: 50%;
+    background: #e5484d;
+    vertical-align: middle;
   }
   button:last-child {
     border-right: 0;

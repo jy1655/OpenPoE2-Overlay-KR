@@ -36,6 +36,10 @@
   import TradeWhisperSettings from './lib/TradeWhisperSettings.svelte'
   import PatchNotes from './lib/PatchNotes.svelte'
   import BuildGuide from './lib/BuildGuide.svelte'
+  import Notices from './lib/Notices.svelte'
+  import Feedback from './lib/Feedback.svelte'
+  import NewDot from './lib/NewDot.svelte'
+  import { isNew, opened } from './lib/home.svelte'
   import type { Settings as OverlaySettings } from '../bindings/poe2filter/internal/overlay/models'
 
   // The same component drives two windows: the small tray panel and the
@@ -45,7 +49,7 @@
 
   type OverlayPage = 'priceCheck' | 'craft' | 'expedition' | 'tracker' | 'campaign'
   type GuidePage = 'patchNotes' | 'buildGuide'
-  type Section = 'rules' | 'groups' | 'look' | OverlayPage | GuidePage | 'account' | 'profiles' | 'updates' | 'trade' | 'commands' | 'general'
+  type Section = 'rules' | 'groups' | 'look' | OverlayPage | GuidePage | 'account' | 'profiles' | 'updates' | 'trade' | 'commands' | 'general' | 'feedback'
   const sections: { head: string; items: { id: Section; label: string }[] }[] = $derived([
     {
       head: t('nav.filter'),
@@ -81,6 +85,7 @@
         { id: 'commands', label: t('chat.title') },
         { id: 'general', label: t('general.title') },
         { id: 'account', label: t('nav.account') },
+        { id: 'feedback', label: t('fb.nav') },
       ],
     },
   ])
@@ -101,9 +106,24 @@
     trade: 'page.trade',
     commands: 'page.commands',
     general: 'page.general',
+    feedback: 'page.feedback',
+  }
+  // Menu entries that wear a "new" dot until opened (internal/notices).
+  const sectionFeature: Partial<Record<Section, string>> = {
+    patchNotes: 'settings.patchNotes',
+    buildGuide: 'settings.buildGuide',
+    feedback: 'settings.feedback',
   }
   let section = $state<Section>('rules')
   let panelTab = $state<'filter' | 'economy' | 'regex'>('filter')
+  // Opening a page or a panel tab takes its "new" dot off.
+  $effect(() => {
+    const f = win === 'settings' ? sectionFeature[section] : undefined
+    if (f) opened(f)
+  })
+  $effect(() => {
+    if (win === 'panel' && panelTab !== 'filter') opened('panel.' + panelTab)
+  })
   const sectionLabel = $derived(sections.flatMap((s) => s.items).find((s) => s.id === section)?.label ?? '')
   // Index of the user group open in the Groups page.
   let groupSel = $state(0)
@@ -1288,8 +1308,8 @@
       <div class="panel-tabs">
         <Segmented small bind:value={panelTab} options={[
           { value: 'filter', label: t('nav.filter') },
-          { value: 'economy', label: t('economy.title') },
-          { value: 'regex', label: t('rx.title') },
+          { value: 'economy', label: t('economy.title'), dot: isNew('panel.economy') },
+          { value: 'regex', label: t('rx.title'), dot: isNew('panel.regex') },
         ]} />
       </div>
       {#if panelTab === 'regex'}
@@ -1299,6 +1319,7 @@
       {:else}
       <div class="scroll panel-content">
         <div class="panel-column">
+        <Notices />
         <!-- Status -->
         <section class="card status {status.tone}">
           {@render statusHead()}
@@ -1473,6 +1494,11 @@
                   <span>{t('community.' + kind)}</span>
                 </button>
               {/each}
+              <button class="feedback" onclick={() => AppService.ShowSettings('feedback')}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4V4Zm7 3v4h2V7h-2Zm0 6v2h2v-2h-2Z" /></svg>
+                <span>{t('fb.nav')}</span>
+                {#if isNew('settings.feedback')}<NewDot />{/if}
+              </button>
             </div>
           </section>
         {/if}
@@ -1510,6 +1536,7 @@
               {#each s.items as it (it.id)}
                 <button class:on={section === it.id} aria-current={section === it.id ? 'page' : undefined} onclick={() => openSection(it.id)}>
                   <span>{it.label}</span>
+                  {#if sectionFeature[it.id] && isNew(sectionFeature[it.id] ?? '')}<NewDot />{/if}
                   {#if it.id === 'groups' && cfg.item_groups?.length}<span class="count num">{cfg.item_groups.length}</span>{/if}
                 </button>
               {/each}
@@ -2100,6 +2127,8 @@
                 {/if}
               {:else if section === 'patchNotes'}
                 <PatchNotes />
+              {:else if section === 'feedback'}
+                <div class="narrow"><Feedback /></div>
               {:else if section === 'buildGuide'}
                 <BuildGuide savedBuild={overlaySettings?.pob_build ?? ''} />
               {:else if section === 'account'}

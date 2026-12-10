@@ -7,7 +7,7 @@
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
   import { AppService } from '../bindings/poe2filter/internal/app'
-  import type { CampaignStatusView } from '../bindings/poe2filter/internal/app/models'
+  import type { CampaignProgressView, CampaignStatusView } from '../bindings/poe2filter/internal/app/models'
   import { boxDrag } from './lib/boxDrag'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
@@ -17,6 +17,19 @@
   const placing = $derived(!!view?.placing)
   const area = $derived(view?.area ?? null)
   const map = $derived(view?.map ?? null)
+  // The shown character's checklist (tracker > campaign > 진행 기록): its
+  // share done and which of this area's rewards are done.
+  let progress = $state<CampaignProgressView | null>(null)
+  const doneNotes = $derived.by(() => {
+    const out = new Set<number>()
+    if (!progress || !area) return out
+    const done = new Set(progress.doneKeys ?? [])
+    for (const r of progress.rewards ?? []) if (r.area === area.id && done.has(r.key)) out.add(r.note)
+    return out
+  })
+  function loadProgress() {
+    AppService.GetCampaignProgress().then((p) => (progress = p)).catch(() => {})
+  }
 
   onMount(() => {
     for (const el of [document.documentElement, document.body]) {
@@ -25,10 +38,16 @@
       el.style.userSelect = 'none'
     }
     AppService.GetCampaignStatus().then((v) => (view = v)).catch(() => {})
-    const off = Events.On('campaign-status', (event) => (view = event.data as CampaignStatusView))
+    loadProgress()
+    const off = Events.On('campaign-status', (event) => {
+      view = event.data as CampaignStatusView
+      loadProgress()
+    })
+    const offProgress = Events.On('campaign-progress', (event) => (progress = event.data as CampaignProgressView))
     const offLang = followAppLanguage()
     return () => {
       off()
+      offProgress()
       offLang()
     }
   })
@@ -51,11 +70,11 @@
   <div class="box">
     <div class="head">
       <span class="name" lang={areaLang(area)}>{areaName(area)}</span>
-      {#if view}<span class="act">{say({ en: view.actEn, tr: view.actTr, ko: view.actKo })}</span>{/if}
+      {#if view}<span class="act">{say({ en: view.actEn, tr: view.actTr, ko: view.actKo })}{#if progress?.character && progress.total} · <span class="num" title={t('cp.boxHint', progress.character)}>{progress.percent}%</span>{/if}</span>{/if}
     </div>
     <ul>
       {#each area.notes as note, i (i)}
-        <li class={note.kind}><span class="mark">{noteMark(note.kind)}</span><span>{say(note)}</span></li>
+        <li class={note.kind} class:done={doneNotes.has(i)}><span class="mark">{doneNotes.has(i) ? '✓' : noteMark(note.kind)}</span><span>{say(note)}</span></li>
       {/each}
     </ul>
   </div>
@@ -144,6 +163,11 @@
   li.must {
     color: #f3d38a;
     font-weight: 600;
+  }
+  li.must.done {
+    color: #a89a7c;
+    font-weight: 400;
+    text-decoration: line-through;
   }
   li.optional {
     color: #b9c9a8;

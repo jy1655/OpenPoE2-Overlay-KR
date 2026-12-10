@@ -42,3 +42,17 @@ export interface Note {
     "tr": string;
     "ko"?: string;
 }
+
+/**
+ * Reward is one checklist entry: a "must" note, by its key.
+ */
+export interface Reward {
+    "key": string;
+    "area": string;
+    "act": string;
+
+    /**
+     * index in the area's notes
+     */
+    "note": number;
+}

@@ -17,12 +17,14 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"poe2filter/internal/appupdate"
+	"poe2filter/internal/campaign"
 	"poe2filter/internal/engine"
 	"poe2filter/internal/expeditionhistory"
 	"poe2filter/internal/filter"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/insights"
 	"poe2filter/internal/lootlog"
+	"poe2filter/internal/notices"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/pob"
 	"poe2filter/internal/profileclient"
@@ -211,6 +213,10 @@ type AppService struct {
 	speedrun          *speedrun.Store
 	speedrunBoxWindow application.Window
 	speedrunPlacing   atomic.Bool
+	// notices are the home panel's notices and "new" marks (home_service.go);
+	// progress is each character's campaign checklist and memos.
+	notices  *notices.Store
+	progress *campaign.ProgressStore
 	// tradeWhisperWindow shows buyers' trade whispers over the game, the
 	// cards in tradeWhisper (trade_whisper_service.go).
 	tradeWhisperWindow application.Window
@@ -250,6 +256,8 @@ func newAppService(meta Meta) *AppService {
 		expeditionLog: expeditionhistory.New(meta.DataDir),
 		lootLog:       lootlog.New(meta.DataDir),
 		speedrun:      speedrun.NewStore(meta.DataDir),
+		notices:       notices.NewStore(meta.DataDir),
+		progress:      campaign.NewProgressStore(meta.DataDir),
 	}
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.

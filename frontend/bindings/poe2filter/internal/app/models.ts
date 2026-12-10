@@ -24,6 +24,9 @@ import * as invscan$0 from "../invscan/models.js";
 import * as lootlog$0 from "../lootlog/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as notices$0 from "../notices/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as overlay$0 from "../overlay/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -88,6 +91,45 @@ export interface BrowserLinkStatus {
      * browser needs "Reload" on its extensions page to pick it up.
      */
     "extensionOutdated"?: boolean;
+}
+
+/**
+ * CampaignCharacterView is one character of the picker.
+ */
+export interface CampaignCharacterView {
+    "name": string;
+    "manual": boolean;
+    "done": number;
+
+    /**
+     * FromLog: the game's log named this character (it may have no
+     * progress kept yet).
+     */
+    "fromLog": boolean;
+}
+
+/**
+ * CampaignProgressView is the progress of the character shown.
+ */
+export interface CampaignProgressView {
+    /**
+     * Character is the character shown ("" when there is none yet);
+     * Following tells that it is the log's character, not one picked.
+     */
+    "character": string;
+    "following": boolean;
+    "logChar": string;
+    "characters": CampaignCharacterView[] | null;
+    "total": number;
+    "done": number;
+    "percent": number;
+    "doneKeys": string[] | null;
+    "memos": { [_ in string]?: string } | null;
+
+    /**
+     * Rewards is the checklist: which note of which area each key marks.
+     */
+    "rewards": campaign$0.Reward[] | null;
 }
 
 /**
@@ -343,6 +385,36 @@ export interface FarmView {
 }
 
 /**
+ * FeedbackPreview is what will be sent; Fits is false when the body is too
+ * long for the address and goes by the clipboard.
+ */
+export interface FeedbackPreview {
+    "title": string;
+    "body": string;
+    "fits": boolean;
+}
+
+/**
+ * FeedbackRequest is the form.
+ */
+export interface FeedbackRequest {
+    "kind": string;
+    "title": string;
+    "description": string;
+    "diagnostics": boolean;
+}
+
+/**
+ * FeedbackResult tells how the issue page was opened.
+ */
+export interface FeedbackResult {
+    /**
+     * Copied: the body was put on the clipboard to paste.
+     */
+    "copied": boolean;
+}
+
+/**
  * FilterExplanation is what the written filter does with an item and why.
  */
 export interface FilterExplanation {
@@ -400,6 +472,23 @@ export interface HideResult {
      * update was already running (the entry applies with the next one).
      */
     "updating": boolean;
+}
+
+/**
+ * HomeView is what the panel shows of the notices and new features.
+ */
+export interface HomeView {
+    "notices": notices$0.View[] | null;
+
+    /**
+     * Unread counts the notices not read yet.
+     */
+    "unread": number;
+
+    /**
+     * NewFeatures are the ids of the features that wear a "new" dot.
+     */
+    "newFeatures": string[] | null;
 }
 
 export interface ImpactRow {
@@ -664,6 +753,15 @@ export interface PublishInfo {
      * Followed is true for a followed profile, which cannot be published.
      */
     "followed": boolean;
+}
+
+/**
+ * ScreenshotResult is a saved screenshot: Shown is its path with the user's
+ * folder written as %USERPROFILE%.
+ */
+export interface ScreenshotResult {
+    "path": string;
+    "shown": string;
 }
 
 /**
