@@ -517,13 +517,6 @@ export function OpenQuickLink(id: string): $CancellablePromise<void> {
     return $Call.ByID(1319796144, id);
 }
 
-/**
- * OpenScreenshotFolder shows the screenshots' folder in Explorer.
- */
-export function OpenScreenshotFolder(): $CancellablePromise<void> {
-    return $Call.ByID(3786874197);
-}
-
 export function OpenStartupSettings(): $CancellablePromise<void> {
     return $Call.ByID(2641595979);
 }
@@ -565,13 +558,6 @@ export function PrepareBrowserExtension(): $CancellablePromise<string> {
 
 export function PreviewBuildFilter(): $CancellablePromise<filter$0.BuildMatch | null> {
     return $Call.ByID(351064015);
-}
-
-/**
- * PreviewFeedback builds the issue from the form.
- */
-export function PreviewFeedback(req: $models.FeedbackRequest): $CancellablePromise<$models.FeedbackPreview> {
-    return $Call.ByID(865147276, req);
 }
 
 /**
@@ -691,15 +677,6 @@ export function SaveCustomLinks(links: overlay$0.QuickLink[] | null): $Cancellab
     return $Call.ByID(3439804060, links);
 }
 
-/**
- * SaveGameScreenshot saves the game window's picture as a PNG for the
- * player to attach to the issue by hand. The app's own windows over the
- * game are left out of the picture.
- */
-export function SaveGameScreenshot(): $CancellablePromise<$models.ScreenshotResult> {
-    return $Call.ByID(4327038);
-}
-
 export function SaveKakaoSession(value: string): $CancellablePromise<void> {
     return $Call.ByID(878155511, value);
 }
@@ -740,13 +717,6 @@ export function SelectUITheme(id: string): $CancellablePromise<uitheme$0.State> 
 
 export function SendAIQuestion(c: $models.AIContext, copyOnly: boolean): $CancellablePromise<string> {
     return $Call.ByID(3619197489, c, copyOnly);
-}
-
-/**
- * SendFeedback opens the new-issue page with the previewed title and body.
- */
-export function SendFeedback(kind: string, title: string, body: string): $CancellablePromise<$models.FeedbackResult> {
-    return $Call.ByID(2138693524, kind, title, body);
 }
 
 export function SetBuildFilter(m: filter$0.BuildMatch | null): $CancellablePromise<void> {

@@ -6,6 +6,7 @@ import * as CampaignService from "./campaignservice.js";
 import * as CheatSheetService from "./cheatsheetservice.js";
 import * as EconomyService from "./economyservice.js";
 import * as ExpeditionHistoryService from "./expeditionhistoryservice.js";
+import * as FeedbackService from "./feedbackservice.js";
 import * as HomeService from "./homeservice.js";
 import * as ItemInfoService from "./iteminfoservice.js";
 import * as LiveSearchService from "./livesearchservice.js";
@@ -22,6 +23,7 @@ export {
     CheatSheetService,
     EconomyService,
     ExpeditionHistoryService,
+    FeedbackService,
     HomeService,
     ItemInfoService,
     LiveSearchService,

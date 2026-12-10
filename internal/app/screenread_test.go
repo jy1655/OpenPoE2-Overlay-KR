@@ -277,7 +277,7 @@ func TestScreenFeedback(t *testing.T) {
 	s, src := featureScreen(t)
 	src.hwnd = 0
 	src.pixels.Set(20, 30, color.White)
-	result, err := s.SaveGameScreenshot()
+	result, err := s.feedback.SaveGameScreenshot()
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -25,6 +25,18 @@ import (
 // that text (on the clipboard instead when the address would be too long).
 // Screenshots are saved to a file to attach by hand; nothing is uploaded.
 
+type FeedbackService struct {
+	meta            Meta
+	settings        settingsAccess
+	gameLanguage    func() string
+	editionName     func() string
+	redact          func() feedback.Redactor
+	setClipboard    func(string) bool
+	openPage        func(string) error
+	capture         func() (*screenRead, error)
+	feedbackWindows func() []uintptr
+}
+
 // FeedbackRequest is the form.
 type FeedbackRequest struct {
 	Kind        string `json:"kind"`
@@ -55,7 +67,7 @@ type ScreenshotResult struct {
 }
 
 // PreviewFeedback builds the issue from the form.
-func (s *AppService) PreviewFeedback(req FeedbackRequest) (FeedbackPreview, error) {
+func (s *FeedbackService) PreviewFeedback(req FeedbackRequest) (FeedbackPreview, error) {
 	if req.Kind != feedback.KindBug && req.Kind != feedback.KindFeature {
 		return FeedbackPreview{}, errors.New("unknown kind")
 	}
@@ -67,7 +79,7 @@ func (s *AppService) PreviewFeedback(req FeedbackRequest) (FeedbackPreview, erro
 		d := s.feedbackDiagnostics()
 		r.Diag = &d
 	}
-	red := s.feedbackRedactor()
+	red := s.redact()
 	title := red.Redact(feedback.Title(r))
 	body := feedback.Body(r, red)
 	_, fits := feedback.IssueURL(req.Kind, title, body)
@@ -75,7 +87,7 @@ func (s *AppService) PreviewFeedback(req FeedbackRequest) (FeedbackPreview, erro
 }
 
 // SendFeedback opens the new-issue page with the previewed title and body.
-func (s *AppService) SendFeedback(kind, title, body string) (FeedbackResult, error) {
+func (s *FeedbackService) SendFeedback(kind, title, body string) (FeedbackResult, error) {
 	if kind != feedback.KindBug && kind != feedback.KindFeature {
 		return FeedbackResult{}, errors.New("unknown kind")
 	}
@@ -85,12 +97,12 @@ func (s *AppService) SendFeedback(kind, title, body string) (FeedbackResult, err
 	u, fits := feedback.IssueURL(kind, title, body)
 	res := FeedbackResult{}
 	if !fits {
-		if !s.app.Clipboard.SetText(body) {
+		if !s.setClipboard(body) {
 			return res, errors.New("clipboard")
 		}
 		res.Copied = true
 	}
-	return res, s.app.Browser.OpenURL(u)
+	return res, s.openPage(u)
 }
 
 // feedbackRedactor takes the user's folder, the account and character
@@ -129,12 +141,9 @@ func (s *AppService) feedbackRedactor() feedback.Redactor {
 }
 
 // feedbackDiagnostics gathers "진단 정보 포함".
-func (s *AppService) feedbackDiagnostics() feedback.Diagnostics {
-	st := s.GetOverlaySettings()
-	effective := edition.International().DisplayName()
-	if s.overlayClient != nil {
-		effective = s.overlayClient.Edition().DisplayName()
-	}
+func (s *FeedbackService) feedbackDiagnostics() feedback.Diagnostics {
+	st := s.settings.Get()
+	effective := s.editionName()
 	setting := map[string]string{edition.Kakao().ID(): edition.Kakao().DisplayName(), edition.International().ID(): edition.International().DisplayName()}[st.GameEdition]
 	if setting == "" {
 		setting = "자동"
@@ -195,15 +204,15 @@ func readTail(path string, max int64) string {
 }
 
 // screenshotDir is where screenshots for reports are saved.
-func (s *AppService) screenshotDir() string {
+func (s *FeedbackService) screenshotDir() string {
 	return filepath.Join(s.meta.DataDir, "screenshots")
 }
 
 // SaveGameScreenshot saves the game window's picture as a PNG for the
 // player to attach to the issue by hand. The app's own windows over the
 // game are left out of the picture.
-func (s *AppService) SaveGameScreenshot() (ScreenshotResult, error) {
-	frame, err := s.beginRead(&s.screen.feedback, readOptions{})
+func (s *FeedbackService) SaveGameScreenshot() (ScreenshotResult, error) {
+	frame, err := s.capture()
 	if err != nil {
 		return ScreenshotResult{}, err
 	}
@@ -262,7 +271,7 @@ func (s *AppService) feedbackWindows() []uintptr {
 }
 
 // OpenScreenshotFolder shows the screenshots' folder in Explorer.
-func (s *AppService) OpenScreenshotFolder() error {
+func (s *FeedbackService) OpenScreenshotFolder() error {
 	dir := s.screenshotDir()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err

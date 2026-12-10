@@ -169,6 +169,7 @@ type AppService struct {
 	// itemInfo holds the item info card's tables and the item alert rules
 	// (iteminfo_service.go); sheets the cheat sheets over the game
 	// (cheatsheet_service.go).
+	feedback FeedbackService
 	itemInfo ItemInfoService
 	sheets   CheatSheetService
 
