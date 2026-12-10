@@ -46,7 +46,7 @@
   import Feedback from './lib/Feedback.svelte'
   import NewDot from './lib/NewDot.svelte'
   import { isNew, opened } from './lib/home.svelte'
-  import type { Settings as OverlaySettings } from '../bindings/poe2filter/internal/overlay/models'
+  import type { HotkeySpec, Settings as OverlaySettings } from '../bindings/poe2filter/internal/overlay/models'
 
   // The same component drives two windows: the small tray panel and the
   // settings window. Each keeps its own copy of the config; the "config"
@@ -177,6 +177,7 @@
   let dragFrom = $state<number | null>(null)
   let dragOver = $state<number | null>(null)
   let appUpdate = $state<AppUpdateState | null>(null)
+  let hotkeys = $state<HotkeySpec[]>([])
   let overlaySettings = $state<OverlaySettings | null>(null)
   // The Automatic inventory scan is turned on only after its warning is
   // accepted: scanAutoAsk shows the question, and scanModeAsked draws the
@@ -271,6 +272,7 @@
       languages = (await AppService.Languages()) ?? []
       profiles = (await AppService.Profiles()) ?? []
       profileTemplates = (await AppService.ProfileTemplates()) ?? []
+      hotkeys = (await AppService.GetHotkeyTable()) ?? []
       overlaySettings = await AppService.GetOverlaySettings()
       community = (await AppService.CommunityLinks()) ?? []
       cfg = await AppService.GetConfig()
@@ -564,10 +566,6 @@
 
   // Each overlay feature has its own page: what it does, pictures, buttons
   // that open its window, and its shortcuts.
-  type HotkeyField =
-    | 'guide_hotkey' | 'seller_hotkey' | 'db_hotkey' | 'links_hotkey' | 'ai_hotkey' | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'quick_filter_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
-    | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'stash_hotkey' | 'inventory_scan_hotkey' | 'ritual_hotkey'
-    | 'info_hotkey' | 'sheet_hotkey'
   const overlayPages: Record<OverlayPage, { points: string[]; images: string[]; open: { label: string; run: () => unknown }[] }> = {
     priceCheck: {
       points: ['ovp.price.1', 'ovp.price.2', 'ovp.price.3', 'ovp.price.4', 'ovp.price.5'],
@@ -1211,16 +1209,17 @@
 {/snippet}
 
 <!-- One shortcut on the Hotkeys page: what it does, and its key. -->
-{#snippet hkRow(key: HotkeyField, label: string, hint: string)}
+{#snippet hkRow(row: HotkeySpec)}
+  {@const key = row.jsonKey as Extract<keyof OverlaySettings, `${string}hotkey`>}
   <div class="hk-row">
     <div class="hk-text">
-      <strong>{t(label)}</strong>
-      <span class="desc hint">{t(hint)}</span>
+      <strong>{t(row.labelKey)}</strong>
+      <span class="desc hint">{t(row.hintKey)}</span>
     </div>
     <div class="hk-input">
       <HotkeyInput
         compact
-        label={t(label)}
+        label={t(row.labelKey)}
         bind:value={() => overlaySettings?.[key] ?? '', (v) => { if (overlaySettings) overlaySettings[key] = v }}
         onchange={queueOverlaySave}
       />
@@ -2082,44 +2081,26 @@
                     {/if}
                     <section class="card">
                       <h2>{t('hk.keys')}</h2>
-                      {#if section === 'priceCheck'}
-                        {@render hkRow('hotkey', 'hk.check', 'hk.checkHint')}
-                        <label class="field"><span>{t('overlay.closeMode')}</span>
-                          <select bind:value={overlaySettings.close_mode} onchange={queueOverlaySave}>
-                            <option value="click">{t('overlay.closeClick')}</option>
-                            <option value="movement">{t('overlay.closeMovement')}</option>
-                            <option value="manual">{t('overlay.closeManual')}</option>
-                          </select>
-                        </label>
-                        {@render hkRow('seller_hotkey', 'hk.seller', 'hk.sellerHint')}
-                        {@render hkRow('ai_hotkey', 'ai.ask', 'ai.hint')}
-                        <label class="field"><span>{t('ai.delivery')}</span>
-                          <select bind:value={overlaySettings.ai_delivery} onchange={queueOverlaySave}>
-                            <option value="clipboard">{t('ai.copy')}</option>
-                            <option value="claude">Claude Code</option>
-                            <option value="codex">Codex CLI</option>
-                          </select>
-                        </label>
-                        {@render hkRow('db_hotkey', 'links.dbAction', 'links.dbHint')}
-                        {@render hkRow('links_hotkey', 'links.title', 'links.menuHint')}
-                        {@render hkRow('market_hotkey', 'hk.market', 'hk.marketHint')}
-                        {@render hkRow('quick_filter_hotkey', 'quick.title', 'quick.hotkey')}
-                        {@render hkRow('hide_hotkey', 'hk.hide', 'hk.hideHint')}
-                        {@render hkRow('info_hotkey', 'ii.key', 'ii.keyHint')}
-                      {:else if section === 'craft'}
-                        {@render hkRow('craft_hotkey', 'hk.craftKey', 'hk.craftKeyHint')}
-                      {:else if section === 'expedition'}
-                        {@render hkRow('expedition_hotkey', 'hk.read', 'hk.readHint')}
-                        {@render hkRow('expedition_undo_hotkey', 'hk.undo', 'expedition.undoHotkeyHint')}
-                        {@render hkRow('expedition_reset_hotkey', 'hk.reset', 'expedition.resetHotkeyHint')}
-                        {@render hkRow('ritual_hotkey', 'ritual.hotkey', 'ritual.hotkeyHint')}
-                      {:else if section === 'tracker'}
-                        {@render hkRow('tracker_hotkey', 'hk.trackerKey', 'tracker.hotkeyHint')}
-                      {:else}
-                        {@render hkRow('guide_hotkey', 'hk.guide', 'hk.guideHint')}
-                        {@render hkRow('speedrun_hotkey', 'hk.speedrunKey', 'speedrun.hotkeyHint')}
-                        {@render hkRow('sheet_hotkey', 'sheet.key', 'sheet.keyHint')}
-                      {/if}
+                      {#each hotkeys.filter(row => row.group === section) as row (row.id)}
+                        {@render hkRow(row)}
+                        {#if row.id === 'check'}
+                          <label class="field"><span>{t('overlay.closeMode')}</span>
+                            <select bind:value={overlaySettings.close_mode} onchange={queueOverlaySave}>
+                              <option value="click">{t('overlay.closeClick')}</option>
+                              <option value="movement">{t('overlay.closeMovement')}</option>
+                              <option value="manual">{t('overlay.closeManual')}</option>
+                            </select>
+                          </label>
+                        {:else if row.id === 'ai'}
+                          <label class="field"><span>{t('ai.delivery')}</span>
+                            <select bind:value={overlaySettings.ai_delivery} onchange={queueOverlaySave}>
+                              <option value="clipboard">{t('ai.copy')}</option>
+                              <option value="claude">Claude Code</option>
+                              <option value="codex">Codex CLI</option>
+                            </select>
+                          </label>
+                        {/if}
+                      {/each}
                     </section>
                     {#if section === 'priceCheck'}
                       <section class="card"><ItemAlertSettings /></section>
@@ -2130,7 +2111,9 @@
                       <section class="card">
                         <h2>{t('stash.title')}</h2>
                         <PublicStashSettings settings={overlaySettings} save={queueOverlaySave} saving={overlaySaveState==='saving' || overlaySaveState==='error'} />
-                        {@render hkRow('stash_hotkey', 'stash.title', 'stash.hint')}
+                        {#each hotkeys.filter(row => row.group === 'stash') as row (row.id)}
+                          {@render hkRow(row)}
+                        {/each}
                         <p class="desc">{t('stash.specialHint')}</p>
                         <Toggle bind:checked={overlaySettings.stash_auto} label={t('stash.auto')} onchange={queueOverlaySave} />
                         <label class="field"><span>{t('stash.threshold')}</span><input type="number" min="0" step="any" bind:value={overlaySettings.stash_threshold} onchange={queueOverlaySave} /></label>
@@ -2165,7 +2148,9 @@
                         <p class="desc hint">{t('invscan.modeHint')}</p>
                         {#if overlaySettings.inventory_scan === 'auto'}<p class="desc hint">{t('invscan.autoHint')}</p><p class="desc warn">{t('invscan.autoWarn')}</p>{/if}
                         {#if overlaySettings.inventory_scan && overlaySettings.inventory_scan !== 'off'}
-                          {@render hkRow('inventory_scan_hotkey', 'invscan.hotkey', 'invscan.hotkeyHint')}
+                          {#each hotkeys.filter(row => row.group === 'inventory') as row (row.id)}
+                            {@render hkRow(row)}
+                          {/each}
                           <Toggle bind:checked={overlaySettings.loot_exp} label={t('invscan.readExp')} hint={t('invscan.readExpHint')} onchange={queueOverlaySave} />
                           <Toggle bind:checked={overlaySettings.loot_gold} label={t('invscan.readGold')} hint={t('invscan.readGoldHint')} onchange={queueOverlaySave} />
                         {/if}

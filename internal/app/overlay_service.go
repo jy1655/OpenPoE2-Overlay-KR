@@ -36,6 +36,8 @@ func (s *AppService) DefaultChatCommands() []overlay.ChatCommand {
 	return overlay.DefaultChatCommands()
 }
 
+func (s *AppService) GetHotkeyTable() []overlay.HotkeySpec { return overlay.HotkeySettingsRows() }
+
 func (s *AppService) GetOverlaySettings() overlay.Settings {
 	s.overlayMu.RLock()
 	defer s.overlayMu.RUnlock()

@@ -114,6 +114,18 @@ export interface FilterInput {
     "placeholder": string;
 }
 
+/**
+ * HotkeySpec also supplies the public metadata used by the settings UI.
+ */
+export interface HotkeySpec {
+    "id": string;
+    "jsonKey": string;
+    "default": string;
+    "group": string;
+    "labelKey": string;
+    "hintKey": string;
+}
+
 export interface Item {
     "raw": string;
 

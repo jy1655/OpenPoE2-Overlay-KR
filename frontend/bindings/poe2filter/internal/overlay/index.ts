@@ -12,6 +12,7 @@ export type {
     CurrencyQuote,
     FilterGroup,
     FilterInput,
+    HotkeySpec,
     Item,
     ItemEntry,
     ItemGroup,

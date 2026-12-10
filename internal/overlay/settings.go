@@ -261,7 +261,30 @@ const DefaultExpeditionCorner = "top-left"
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{MainScale: 100, CloseMode: CloseOnClick, GuideHotkey: "Alt+G", SellerHotkey: "Ctrl+End", DBHotkey: "Alt+D", LinksHotkey: "Alt+L", ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", QuickFilterHotkey: "Alt+Shift+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), AIHotkey: "Alt+V", AIDelivery: "clipboard", PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T", RitualHotkey: "Alt+R", InfoHotkey: "Alt+W", SheetHotkey: "Alt+C", SheetIDs: slices.Clone(DefaultSheetIDs), SheetScale: 100}
+	s := Settings{
+		MainScale:       100,
+		CloseMode:       CloseOnClick,
+		ObserveListings: true,
+		GameEdition:     "auto",
+		Enabled:         false,
+		Commands:        DefaultChatCommands(),
+		AIDelivery:      "clipboard",
+		PanelHotkey:     "F9",
+		AutoScale:       true,
+		UIScale:         100,
+		LiveSound:       DefaultLiveSound,
+		LiveNotify:      true,
+		EarningsCorner:  DefaultEarningsCorner,
+		InventoryScan:   ScanOff,
+		StashAmount:     999,
+		StashCurrency:   "divine",
+		SheetIDs:        slices.Clone(DefaultSheetIDs),
+		SheetScale:      100,
+	}
+	for _, h := range hotkeys {
+		*h.field(&s) = h.Default
+	}
+	return s
 }
 
 // DefaultSheetIDs are the cheat sheets the sheet shortcut steps through on
@@ -273,40 +296,6 @@ const DefaultLiveSound = "ShExalted"
 
 // ErrSameHotkey is returned when two of the overlay's shortcuts are the same.
 var ErrSameHotkey = errors.New("each overlay shortcut must be different")
-
-// uses reports whether another shortcut already takes key.
-func (s Settings) uses(key string) bool {
-	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.PanelHotkey, s.HideoutHotkey}
-	for _, c := range s.Commands {
-		keys = append(keys, c.Hotkey)
-	}
-	for _, k := range keys {
-		if strings.EqualFold(strings.TrimSpace(k), key) {
-			return true
-		}
-	}
-	return false
-}
-
-// DistinctHotkeys reports whether every shortcut differs from the others.
-func (s Settings) DistinctHotkeys() error {
-	seen := map[string]bool{}
-	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.QuickFilterHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.RitualHotkey, s.SpeedrunHotkey, s.PanelHotkey, s.AIHotkey, s.DBHotkey, s.LinksHotkey, s.GuideHotkey, s.SellerHotkey, s.InfoHotkey, s.SheetHotkey}
-	for _, c := range s.Commands {
-		keys = append(keys, c.Hotkey)
-	}
-	for _, k := range keys {
-		k = strings.ToLower(strings.TrimSpace(k))
-		if k == "" {
-			continue
-		}
-		if seen[k] {
-			return ErrSameHotkey
-		}
-		seen[k] = true
-	}
-	return nil
-}
 
 // ChatCommand is a shortcut and the chat line it sends. In Text, {last}
 // stands for the player who whispered last.
@@ -350,51 +339,14 @@ func (s Settings) ChatCommands() []ChatCommand {
 }
 
 func (s *Settings) Normalize() {
-	s.AIHotkey = strings.TrimSpace(s.AIHotkey)
 	if s.AIDelivery != "claude" && s.AIDelivery != "codex" {
 		s.AIDelivery = "clipboard"
 	}
 	if s.GameEdition != "kakao" && s.GameEdition != "international" {
 		s.GameEdition = "auto"
 	}
-	s.Hotkey = strings.TrimSpace(s.Hotkey)
-	if s.Hotkey == "" {
-		s.Hotkey = "Alt+E"
-	}
-	s.MarketHotkey = strings.TrimSpace(s.MarketHotkey)
-	if s.MarketHotkey == "" {
-		s.MarketHotkey = "Alt+M"
-	}
+	s.normalizeHotkeys()
 	s.LiveSound = strings.TrimSpace(s.LiveSound)
-	s.CraftHotkey = strings.TrimSpace(s.CraftHotkey)
-	if s.CraftHotkey == "" {
-		s.CraftHotkey = "Alt+F"
-	}
-	s.HideHotkey = strings.TrimSpace(s.HideHotkey)
-	if s.HideHotkey == "" && !s.uses("Alt+H") {
-		// A player who already gave Alt+H to something else keeps it; the
-		// hide shortcut then stays off until they pick one.
-		s.HideHotkey = "Alt+H"
-	}
-	s.ExpeditionHotkey = strings.TrimSpace(s.ExpeditionHotkey)
-	if strings.EqualFold(s.ExpeditionHotkey, "Alt+Q") && s.uses("Alt+Q") {
-		// The default arrives with an overlay.json written before it; a
-		// player who already gave Alt+Q to something else keeps it.
-		s.ExpeditionHotkey = ""
-	}
-	s.TrackerHotkey = strings.TrimSpace(s.TrackerHotkey)
-	if strings.EqualFold(s.TrackerHotkey, "Alt+K") && (s.uses("Alt+K") || strings.EqualFold(s.ExpeditionHotkey, "Alt+K")) {
-		// As with Alt+Q: a player who already gave Alt+K to something else
-		// keeps it.
-		s.TrackerHotkey = ""
-	}
-	s.ExpeditionUndoHotkey = strings.TrimSpace(s.ExpeditionUndoHotkey)
-	if strings.EqualFold(s.ExpeditionUndoHotkey, "Alt+Shift+Q") && s.uses("Alt+Shift+Q") {
-		// As with Alt+Q: a player who already gave the key to something else
-		// keeps it.
-		s.ExpeditionUndoHotkey = ""
-	}
-	s.ExpeditionResetHotkey = strings.TrimSpace(s.ExpeditionResetHotkey)
 	if !slices.Contains(InventoryScanModes, s.InventoryScan) {
 		s.InventoryScan = ScanOff
 	}
@@ -405,21 +357,7 @@ func (s *Settings) Normalize() {
 		s.StashCurrency = "divine"
 	}
 	s.StashAccount = strings.TrimSpace(s.StashAccount)
-	s.StashHotkey = strings.TrimSpace(s.StashHotkey)
-	s.RitualHotkey = strings.TrimSpace(s.RitualHotkey)
 	s.StashThreshold = max(0, s.StashThreshold)
-	s.InventoryScanHotkey = strings.TrimSpace(s.InventoryScanHotkey)
-	if strings.EqualFold(s.InventoryScanHotkey, "Alt+I") && (s.uses("Alt+I") || slices.ContainsFunc([]string{s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey}, func(k string) bool { return strings.EqualFold(k, "Alt+I") })) {
-		// As with Alt+Q: a player who already gave Alt+I to something else
-		// keeps it.
-		s.InventoryScanHotkey = ""
-	}
-	s.SpeedrunHotkey = strings.TrimSpace(s.SpeedrunHotkey)
-	if strings.EqualFold(s.SpeedrunHotkey, "Alt+T") && (s.uses("Alt+T") || slices.ContainsFunc([]string{s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey}, func(k string) bool { return strings.EqualFold(k, "Alt+T") })) {
-		// As with Alt+Q: a player who already gave Alt+T to something else
-		// keeps it.
-		s.SpeedrunHotkey = ""
-	}
 	if s.Commands == nil {
 		s.Commands = DefaultChatCommands()
 		if k := strings.TrimSpace(s.HideoutHotkey); k != "" {
@@ -450,8 +388,6 @@ func (s *Settings) Normalize() {
 	if s.LiveSound == "" {
 		s.LiveSound = DefaultLiveSound
 	}
-	s.GuideHotkey = strings.TrimSpace(s.GuideHotkey)
-	s.SellerHotkey = strings.TrimSpace(s.SellerHotkey)
 	if s.CloseMode != CloseOnMovement && s.CloseMode != CloseManually {
 		s.CloseMode = CloseOnClick
 	}
@@ -489,8 +425,6 @@ func (s *Settings) Normalize() {
 	s.SpeedrunX = min(max(s.SpeedrunX, 0), 1)
 	s.SpeedrunY = min(max(s.SpeedrunY, 0), 1)
 	s.TradeWhispers.Normalize()
-	s.InfoHotkey = strings.TrimSpace(s.InfoHotkey)
-	s.SheetHotkey = strings.TrimSpace(s.SheetHotkey)
 	if s.SheetScale == 0 {
 		s.SheetScale = 100
 	}
@@ -531,101 +465,7 @@ func LoadSettings(path string) Settings {
 		// Older settings take priority over the newly introduced defaults.
 		var fields map[string]json.RawMessage
 		_ = json.Unmarshal(raw, &fields)
-		if fields["quick_filter_hotkey"] == nil {
-			s.QuickFilterHotkey = ""
-		}
-		if fields["guide_hotkey"] == nil {
-			s.GuideHotkey = ""
-		}
-		if fields["info_hotkey"] == nil {
-			s.InfoHotkey = ""
-		}
-		if fields["sheet_hotkey"] == nil {
-			s.SheetHotkey = ""
-		}
-		if fields["seller_hotkey"] == nil {
-			s.SellerHotkey = ""
-		}
-		if fields["db_hotkey"] == nil {
-			s.DBHotkey = ""
-		}
-		if fields["links_hotkey"] == nil {
-			s.LinksHotkey = ""
-		}
-		if fields["ritual_hotkey"] == nil {
-			s.RitualHotkey = ""
-		}
-		if fields["ai_hotkey"] == nil {
-			s.AIHotkey = ""
-			candidate := s
-			candidate.AIHotkey = "Alt+V"
-			if candidate.DistinctHotkeys() == nil {
-				s.AIHotkey = candidate.AIHotkey
-			}
-		}
-		if fields != nil && fields["stash_hotkey"] == nil {
-			// Reconstruct the old speedrun default before testing availability.
-			if fields["speedrun_hotkey"] == nil {
-				s.SpeedrunHotkey = "Alt+T"
-			}
-			s.Normalize()
-			if s.DistinctHotkeys() != nil {
-				s.StashHotkey = ""
-			}
-		}
-		s.Normalize()
-		if fields["db_hotkey"] == nil {
-			s.DBHotkey = "Alt+D"
-			if s.DistinctHotkeys() != nil {
-				s.DBHotkey = ""
-			}
-		}
-		if fields["ritual_hotkey"] == nil {
-			// An overlay.json from before the Ritual reader gets Alt+R unless
-			// another shortcut has it.
-			s.RitualHotkey = "Alt+R"
-			if s.DistinctHotkeys() != nil {
-				s.RitualHotkey = ""
-			}
-		}
-		if fields["links_hotkey"] == nil {
-			s.LinksHotkey = "Alt+L"
-			if s.DistinctHotkeys() != nil {
-				s.LinksHotkey = ""
-			}
-		}
-		if fields["guide_hotkey"] == nil {
-			s.GuideHotkey = "Alt+G"
-			if s.DistinctHotkeys() != nil {
-				s.GuideHotkey = ""
-			}
-		}
-		if fields["seller_hotkey"] == nil {
-			s.SellerHotkey = "Ctrl+End"
-			if s.DistinctHotkeys() != nil {
-				s.SellerHotkey = ""
-			}
-		}
-		if fields["quick_filter_hotkey"] == nil {
-			s.QuickFilterHotkey = "Alt+Shift+H"
-			if s.DistinctHotkeys() != nil {
-				s.QuickFilterHotkey = ""
-			}
-		}
-		// Shortcuts added later: a player who already gave the key to
-		// something else keeps it, and the new one starts without a key.
-		if fields["info_hotkey"] == nil {
-			s.InfoHotkey = "Alt+W"
-			if s.DistinctHotkeys() != nil {
-				s.InfoHotkey = ""
-			}
-		}
-		if fields["sheet_hotkey"] == nil {
-			s.SheetHotkey = "Alt+C"
-			if s.DistinctHotkeys() != nil {
-				s.SheetHotkey = ""
-			}
-		}
+		s.migrateHotkeys(fields)
 	}
 	s.Normalize()
 	return s

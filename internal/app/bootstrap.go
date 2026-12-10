@@ -528,83 +528,14 @@ func Run(opt Options) {
 	svc.speedrunBoxWindow = speedrunBoxWindow
 	svc.tradeWhisperWindow = tradeWhisperWindow
 	svc.grips = grips
-	// Price check (Alt+E), market (Alt+M) and craft (Alt+F) shortcuts
-	// exist only while the overlay is switched on.
-	shortcuts := func(s overlay.Settings) [][2]any {
-		if !s.Enabled {
-			return nil
-		}
-		list := [][2]any{{s.Hotkey, svc.captureOverlay}, {s.MarketHotkey, svc.toggleMarketFromHotkey}, {s.CraftHotkey, svc.toggleCraftFromHotkey}}
-		if s.GuideHotkey != "" {
-			list = append(list, [2]any{s.GuideHotkey, func() {
-				if err := svc.updateCampaignBox(nil); err != nil {
-					log.Printf("toggle guide: %v", err)
-				}
-			}})
-		}
-		if s.SellerHotkey != "" {
-			list = append(list, [2]any{s.SellerHotkey, svc.travelToRecentSeller})
-		}
-		if s.DBHotkey != "" {
-			list = append(list, [2]any{s.DBHotkey, func() { svc.captureItem("db") }})
-		}
-		if s.LinksHotkey != "" {
-			list = append(list, [2]any{s.LinksHotkey, func() {
-				if svc.linksWindow.IsVisible() {
-					svc.linksWindow.Hide()
-				} else {
-					svc.positionOverlayWindow(svc.linksWindow)
-					svc.linksWindow.Show()
-					svc.linksWindow.Focus()
-				}
-			}})
-		}
-		if s.QuickFilterHotkey != "" {
-			list = append(list, [2]any{s.QuickFilterHotkey, func() { svc.captureItem("quick") }})
-		}
-		if s.HideHotkey != "" {
-			list = append(list, [2]any{s.HideHotkey, svc.captureHide})
-		}
-		if s.InfoHotkey != "" {
-			list = append(list, [2]any{s.InfoHotkey, svc.captureInfo})
-		}
-		if s.SheetHotkey != "" {
-			list = append(list, [2]any{s.SheetHotkey, func() { go svc.stepCheatSheet() }})
-		}
-		if s.AIHotkey != "" {
-			list = append(list, [2]any{s.AIHotkey, svc.OpenAIQuestion})
-		}
-		if s.ExpeditionHotkey != "" {
-			list = append(list, [2]any{s.ExpeditionHotkey, svc.captureExpedition})
-		}
-		if s.TrackerHotkey != "" {
-			list = append(list, [2]any{s.TrackerHotkey, svc.toggleTracker})
-		}
-		if s.ExpeditionUndoHotkey != "" {
-			list = append(list, [2]any{s.ExpeditionUndoHotkey, func() { svc.UndoExpeditionChoice() }})
-		}
-		if s.ExpeditionResetHotkey != "" {
-			list = append(list, [2]any{s.ExpeditionResetHotkey, func() { svc.ResetExpeditionMap() }})
-		}
-		if s.StashHotkey != "" {
-			list = append(list, [2]any{s.StashHotkey, func() { go svc.scanStash(true) }})
-		}
-		if s.RitualHotkey != "" {
-			list = append(list, [2]any{s.RitualHotkey, func() { go svc.captureRitual() }})
-		}
-		if s.SpeedrunBox && s.SpeedrunHotkey != "" {
-			list = append(list, [2]any{s.SpeedrunHotkey, func() { go svc.ToggleSpeedrunExpanded() }})
-		}
-		if s.InventoryScan != overlay.ScanOff && s.InventoryScanHotkey != "" {
-			list = append(list, [2]any{s.InventoryScanHotkey, func() { go svc.captureInventory() }})
-		}
-		return list
-	}
-	register := func(list [][2]any) error {
+	// Chat commands and the panel hotkey have their own registration path.
+	actions := svc.hotkeyActions()
+	shortcuts := func(s overlay.Settings) []shortcut { return overlayShortcuts(s, actions) }
+	register := func(list []shortcut) error {
 		var done []string
 		for _, sc := range list {
-			key := sc[0].(string)
-			if err := svc.registerShortcut(key, sc[1].(func())); err != nil {
+			key := sc.key
+			if err := svc.registerShortcut(key, sc.action); err != nil {
 				for _, k := range done {
 					svc.unregisterShortcut(k)
 				}
@@ -619,7 +550,7 @@ func Run(opt Options) {
 			return err
 		}
 		for _, sc := range shortcuts(old) {
-			svc.unregisterShortcut(sc[0].(string))
+			svc.unregisterShortcut(sc.key)
 		}
 		svc.overlayHotkey = ""
 		if err := register(shortcuts(next)); err != nil {
@@ -665,5 +596,63 @@ func Run(opt Options) {
 	log.Printf("app.Run returned: %v", err)
 	if err != nil {
 		log.Fatal(err)
+	}
+}
+
+type shortcut struct {
+	key    string
+	action func()
+}
+
+func overlayShortcuts(s overlay.Settings, actions map[string]func()) []shortcut {
+	if !s.Enabled {
+		return nil
+	}
+	var list []shortcut
+	for _, h := range overlay.HotkeyTable() {
+		if h.ID == "speedrun" && !s.SpeedrunBox || h.ID == "inventory_scan" && s.InventoryScan == overlay.ScanOff {
+			continue
+		}
+		if key := h.Binding(&s); key != "" {
+			list = append(list, shortcut{key, actions[h.ID]})
+		}
+	}
+	return list
+}
+
+func (svc *AppService) hotkeyActions() map[string]func() {
+	return map[string]func(){
+		"check":  svc.captureOverlay,
+		"market": svc.toggleMarketFromHotkey,
+		"craft":  svc.toggleCraftFromHotkey,
+		"guide": func() {
+			if err := svc.updateCampaignBox(nil); err != nil {
+				log.Printf("toggle guide: %v", err)
+			}
+		},
+		"seller": svc.travelToRecentSeller,
+		"db":     func() { svc.captureItem("db") },
+		"links": func() {
+			if svc.linksWindow.IsVisible() {
+				svc.linksWindow.Hide()
+			} else {
+				svc.positionOverlayWindow(svc.linksWindow)
+				svc.linksWindow.Show()
+				svc.linksWindow.Focus()
+			}
+		},
+		"quick_filter":     func() { svc.captureItem("quick") },
+		"hide":             svc.captureHide,
+		"info":             svc.captureInfo,
+		"sheet":            func() { go svc.stepCheatSheet() },
+		"ai":               svc.OpenAIQuestion,
+		"expedition":       svc.captureExpedition,
+		"tracker":          svc.toggleTracker,
+		"expedition_undo":  func() { svc.UndoExpeditionChoice() },
+		"expedition_reset": func() { svc.ResetExpeditionMap() },
+		"stash":            func() { go svc.scanStash(true) },
+		"ritual":           func() { go svc.captureRitual() },
+		"speedrun":         func() { go svc.ToggleSpeedrunExpanded() },
+		"inventory_scan":   func() { go svc.captureInventory() },
 	}
 }

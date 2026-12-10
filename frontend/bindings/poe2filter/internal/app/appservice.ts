@@ -603,6 +603,10 @@ export function GetHome(): $CancellablePromise<$models.HomeView> {
     return $Call.ByID(1853846812);
 }
 
+export function GetHotkeyTable(): $CancellablePromise<overlay$0.HotkeySpec[] | null> {
+    return $Call.ByID(3253438599);
+}
+
 /**
  * GetInvScanView returns the card last read, for a window that opens after
  * the read.
