@@ -93,10 +93,10 @@ func FetchMarket(ctx context.Context, c *http.Client, league, category string, p
 			return MarketSnapshot{}, err
 		}
 		pages = append(pages, p)
-		if p.Pages <= page || len(p.Items) == 0 {
+		if p.Pages <= page {
 			break
 		}
-		if page == marketMaxPages {
+		if len(p.Items) == 0 || page == marketMaxPages {
 			truncated = true
 			break
 		}

@@ -46,3 +46,16 @@ test('foreign exchange comparison needs both dates and two positive endpoint pri
   assert.equal(divineChange(record, '2026-12-03', end), null)
   assert.equal(divineChange(record, end, end), null)
 })
+
+test('a successful fetch covers zero-trade days after the last trade, up to its own UTC date', () => {
+  const earlier = days.map(d => offsetDate(d, -1))
+  const quiet = { days: earlier, items: [item('omen', [0, 0, 0, 0, 0, 0, 0, 100])], coveredThrough: end }
+  const stale = { ...quiet, coveredThrough: earlier.at(-1) }
+  const currency = { days, items: [item('chaos', [0, 0, 0, 0, 0, 0, 0, 10])] }
+  const week = rankMarket({ currency, ritual: quiet, stale }, end, 7)
+  assert.deepEqual(week.categories.map(r => [r.entry, r.value]), [['ritual', 100], ['currency', 10]])
+  assert.equal(week.covered, 2)
+  const daily = rankMarket({ currency, ritual: quiet }, end)
+  assert.equal(daily.covered, 2)
+  assert.equal(daily.categories[0].delta, 100)
+})

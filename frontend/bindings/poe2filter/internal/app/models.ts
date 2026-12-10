@@ -293,6 +293,7 @@ export interface EconomyTimelineView {
     "basket": number[] | null;
     "volume": number[] | null;
     "volumeFull": boolean;
+    "historyTruncated": boolean;
     "replay": collector$0.MarketView;
 
     /**

@@ -3,6 +3,8 @@ import type { MarketItem } from './economyMarket'
 export type CategoryRecord = {
   days: string[] | null
   items: MarketItem[] | null
+  // Last successful category fetch (UTC day). Later days may still be unknown.
+  coveredThrough?: string
 }
 
 type RankedValue<T> = { entry: T; value: number; share: number; delta: number | null }
@@ -29,9 +31,13 @@ export function rankMarket(records: Record<string, CategoryRecord>, end: string,
   let comparable = true, covered = 0
   for (const [category, record] of Object.entries(records)) {
     const days = (record.days ?? []).map(date => date.slice(0, 10))
-    if (!days.includes(end) || !days.includes(start)) { comparable = false; continue }
+    const last = days.at(-1)
+    if (!last || start < days[0] || (end > last && end > (record.coveredThrough ?? last))) {
+      comparable = false
+      continue
+    }
     covered++
-    const fullBaseline = days.includes(prior)
+    const fullBaseline = prior >= days[0]
     comparable &&= fullBaseline
     const values = new Map<MarketItem, number>(), past = new Map<MarketItem, number>()
     for (const item of record.items ?? []) {

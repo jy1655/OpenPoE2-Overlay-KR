@@ -1,11 +1,33 @@
 package collector
 
 import (
+	"encoding/json"
 	"math"
 	"reflect"
 	"testing"
 	"time"
 )
+
+func TestTimelineReportsOlderDailyHistory(t *testing.T) {
+	items := []MarketItem{{Key: "divine"}, {Key: "chaos"}}
+	stats := []DailyStats{
+		{Stats: []DailyStat{{day(2), 100, 10}}},
+		{Stats: []DailyStat{{day(2), 5, 1}}, More: true},
+	}
+	b, err := json.Marshal(BuildTimeline(items, stats, MarketHours{Complete: true}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var view struct {
+		HistoryTruncated bool `json:"historyTruncated"`
+	}
+	if err := json.Unmarshal(b, &view); err != nil {
+		t.Fatal(err)
+	}
+	if !view.HistoryTruncated {
+		t.Fatal("older daily history missing from timeline response")
+	}
+}
 
 func day(d int) time.Time { return time.Date(2026, 6, d, 0, 0, 0, 0, time.UTC) }
 

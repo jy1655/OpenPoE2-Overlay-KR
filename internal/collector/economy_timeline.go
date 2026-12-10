@@ -221,12 +221,13 @@ func ChainIndex(prices [][]float64, days int) []float64 {
 // (as a snapshot, so a day can be replayed on the map), each one's price
 // index, their chained basket index and the exchange-wide traded value.
 type Timeline struct {
-	Start      time.Time      `json:"start"`
-	Market     MarketSnapshot `json:"market"`
-	Indices    [][]float64    `json:"indices"`
-	Basket     []float64      `json:"basket"`
-	Volume     []float64      `json:"volume"`
-	VolumeFull bool           `json:"volumeFull"`
+	Start            time.Time      `json:"start"`
+	Market           MarketSnapshot `json:"market"`
+	Indices          [][]float64    `json:"indices"`
+	Basket           []float64      `json:"basket"`
+	Volume           []float64      `json:"volume"`
+	VolumeFull       bool           `json:"volumeFull"`
+	HistoryTruncated bool           `json:"historyTruncated"`
 }
 
 // BuildTimeline aligns the items' daily records from the league start to the
@@ -235,6 +236,9 @@ func BuildTimeline(items []MarketItem, stats []DailyStats, hours MarketHours) Ti
 	var tl Timeline
 	var last time.Time
 	for i, it := range items {
+		if i < len(stats) && stats[i].More {
+			tl.HistoryTruncated = true
+		}
 		if it.Key == "divine" && i < len(stats) {
 			tl.Start = LeagueStart(stats[i].Stats)
 		}

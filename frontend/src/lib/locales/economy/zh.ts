@@ -104,6 +104,7 @@ export default {
   'economy.timelineFailure': "Could not load the league record.",
   'economy.timelineLoading': "Loading the league record… The first load takes up to half a minute.",
   'economy.leagueStart': "League start {0}",
+  'economy.historyPartial': "顯示自 {0} 起的紀錄。尚有更早的每日紀錄，因此部分較早的週次可能未顯示。",
   'economy.dayN': "Days recorded: {0}",
   'economy.basketNow': "Basket index {0}",
   'economy.dayLabel': "Day {0}",

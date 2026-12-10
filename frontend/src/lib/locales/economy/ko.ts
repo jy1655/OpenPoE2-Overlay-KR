@@ -104,6 +104,7 @@ export default {
   'economy.timelineFailure': "리그 기록을 불러오지 못했습니다.",
   'economy.timelineLoading': "리그 기록을 불러오는 중… 처음에는 30초 정도 걸릴 수 있습니다.",
   'economy.leagueStart': "리그 시작 {0}",
+  'economy.historyPartial': "{0}부터 표시합니다. 이보다 오래된 일별 기록이 있어 이전 주는 모두 표시되지 않을 수 있습니다.",
   'economy.dayN': "기록 일수 {0}일",
   'economy.basketNow': "바스켓 지수 {0}",
   'economy.dayLabel': "{0}일차",
