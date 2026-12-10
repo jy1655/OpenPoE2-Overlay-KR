@@ -185,7 +185,8 @@ func (s *AppService) keepBoxPlace(box string, hwnd uintptr) {
 func gripRect(box string, client, r image.Rectangle, dpi float64) image.Rectangle {
 	w, h, gap := int(gripWidth*dpi), int(gripHeight*dpi), int(gripGap*dpi)
 	if box == "campaign" {
-		w, h = int(80*dpi), int(20*dpi)
+		// Room for its buttons: the layout pictures (◀ 지형 ▶) and the AI question.
+		w, h = int(campaignGripWidth*dpi), int(20*dpi)
 	}
 	g := image.Rect(r.Max.X-w, r.Min.Y-gap-h, r.Max.X, r.Min.Y-gap)
 	if g.Min.Y >= client.Min.Y {

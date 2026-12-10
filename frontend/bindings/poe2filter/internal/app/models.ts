@@ -151,6 +151,15 @@ export interface CampaignStatusView {
     "actEn": string;
     "actTr": string;
     "actKo": string;
+
+    /**
+     * Layout is what is known of the area's or map's layout (pictures,
+     * pages), nil when nothing; LayoutOn says the box shows the pictures,
+     * LayoutAt which one (campaign_layout.go).
+     */
+    "layout": campaign$0.Layout | null;
+    "layoutOn": boolean;
+    "layoutAt": number;
 }
 
 /**

@@ -34,6 +34,28 @@ export interface Guide {
 }
 
 /**
+ * Layout is what the campaign box can show of an area's layout.
+ */
+export interface Layout {
+    /**
+     * Pictures are the area's pictures in the order of their clue paths.
+     */
+    "pictures"?: Picture[] | null;
+
+    /**
+     * Legend is the address of the pictures' legend ("" when none).
+     */
+    "legend"?: string;
+
+    /**
+     * Page is the area's page on PoE2DB in Korean, Wiki on poe2wiki; ""
+     * when not known.
+     */
+    "page"?: string;
+    "wiki"?: string;
+}
+
+/**
  * Note is one thing to watch for in an area, in English, Turkish and Korean.
  */
 export interface Note {
@@ -41,6 +63,16 @@ export interface Note {
     "en": string;
     "tr": string;
     "ko"?: string;
+}
+
+/**
+ * Picture is one layout picture. Path is its branch of clues: "2" is what
+ * the minimap shows at the entrance in the second case, "2_1" how the area
+ * lies (or the next clue) after it, "x" any case.
+ */
+export interface Picture {
+    "path": string;
+    "url": string;
 }
 
 /**

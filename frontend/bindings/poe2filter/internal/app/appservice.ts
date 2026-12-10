@@ -811,6 +811,14 @@ export function OpenBrowserExtensionFolder(): $CancellablePromise<string> {
 }
 
 /**
+ * OpenCampaignLayoutPage opens the page of the area or map the player is in
+ * on PoE2DB (poe2wiki when PoE2DB has none).
+ */
+export function OpenCampaignLayoutPage(): $CancellablePromise<string> {
+    return $Call.ByID(2301713830);
+}
+
+/**
  * OpenCardItemDB uses the displayed item, including a unique selected on the card.
  */
 export function OpenCardItemDB(rarity: string, name: string, base: string): $CancellablePromise<void> {
@@ -1230,10 +1238,27 @@ export function SetCampaignBox(on: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * SetCampaignLayout shows the area's layout pictures in the campaign box (on)
+ * or hides them.
+ */
+export function SetCampaignLayout(on: boolean): $CancellablePromise<void> {
+    return $Call.ByID(2817874167, on);
+}
+
+/**
  * SetCampaignMemo keeps a character's memo for an area ("" removes it).
  */
 export function SetCampaignMemo(character: string, area: string, memo: string): $CancellablePromise<void> {
     return $Call.ByID(979366779, character, area, memo);
+}
+
+/**
+ * SetCampaignOverPanel keeps the campaign box shown over one of the other
+ * panels ("character", "skills", "passives") (on), or lets it give way to it
+ * (off, the default).
+ */
+export function SetCampaignOverPanel(panel: string, on: boolean): $CancellablePromise<void> {
+    return $Call.ByID(4099322687, panel, on);
 }
 
 /**
@@ -1371,6 +1396,14 @@ export function StatTiers(baseType: string, itemClass: string): $CancellableProm
     return $Call.ByID(1744106300, baseType, itemClass);
 }
 
+/**
+ * StepCampaignLayout shows the next (delta 1) or previous (-1) picture of
+ * the area, going round.
+ */
+export function StepCampaignLayout(delta: number): $CancellablePromise<void> {
+    return $Call.ByID(3108419403, delta);
+}
+
 export function StopLiveSearch(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
     return $Call.ByID(2125919487, id);
 }
@@ -1402,6 +1435,15 @@ export function SwitchProfile(name: string): $CancellablePromise<filter$0.Config
  */
 export function Themes(): $CancellablePromise<filter$0.Theme[] | null> {
     return $Call.ByID(2599442291);
+}
+
+/**
+ * ToggleCampaignLayout is the grip's layout button: with pictures for the
+ * area it shows or hides them, and tells "pictures"; without, it opens the
+ * area's page and tells "page" (or "none" when there is no page either).
+ */
+export function ToggleCampaignLayout(): $CancellablePromise<string> {
+    return $Call.ByID(3340903449);
 }
 
 /**

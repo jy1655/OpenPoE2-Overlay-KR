@@ -4,6 +4,8 @@
   // its boss and the resistances the boss calls for. It lets clicks through and is only as
   // tall as its notes; while being placed it takes the mouse and shows the
   // whole room it may need, so it can be dragged clear of the game's panels.
+  // With the layout pictures on (the grip's 지형 button), a campaign area
+  // that has them shows one under its title, stepped through from the grip.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
   import { AppService } from '../bindings/poe2filter/internal/app'
@@ -17,6 +19,8 @@
   const placing = $derived(!!view?.placing)
   const area = $derived(view?.area ?? null)
   const map = $derived(view?.map ?? null)
+  const picture = $derived(view?.layoutOn ? (view.layout?.pictures?.[view.layoutAt] ?? null) : null)
+  const pictureCount = $derived(view?.layout?.pictures?.length ?? 0)
   // The shown character's checklist (tracker > campaign > 진행 기록): its
   // share done and which of this area's rewards are done.
   let progress = $state<CampaignProgressView | null>(null)
@@ -52,6 +56,14 @@
     }
   })
 
+  // A picture's branch of clues, "2_1" → "2 › 1" ("x": any).
+  function layoutPath(path: string) {
+    return path
+      .split('_')
+      .map((step) => (step === 'x' ? t('campaign.layoutAny') : step))
+      .join(' › ')
+  }
+
   // Clicks go through to the game except while placing.
   $effect(() => {
     for (const el of [document.documentElement, document.body]) el.style.pointerEvents = placing ? 'auto' : 'none'
@@ -72,6 +84,12 @@
       <span class="name" lang={areaLang(area)}>{areaName(area)}</span>
       {#if view}<span class="act">{say({ en: view.actEn, tr: view.actTr, ko: view.actKo })}{#if progress?.character && progress.total} · <span class="num" title={t('cp.boxHint', progress.character)}>{progress.percent}%</span>{/if}</span>{/if}
     </div>
+    {#if picture}
+      <figure class="layout">
+        <img src={picture.url} alt={t('campaign.layoutAlt', areaName(area))} />
+        <figcaption>{t('campaign.layoutCaption', layoutPath(picture.path), view!.layoutAt + 1, pictureCount)}</figcaption>
+      </figure>
+    {/if}
     <ul>
       {#each area.notes as note, i (i)}
         <li class={note.kind} class:done={doneNotes.has(i)}><span class="mark">{doneNotes.has(i) ? '✓' : noteMark(note.kind)}</span><span>{say(note)}</span></li>
@@ -145,6 +163,23 @@
     white-space: nowrap;
     color: #a89a7c;
     font-size: 11.5px;
+  }
+  .layout {
+    margin: 2px 0 4px;
+    text-align: center;
+  }
+  .layout img {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 3px;
+    background: #000;
+  }
+  .layout figcaption {
+    color: #a89a7c;
+    font-size: 11px;
+    line-height: 15px;
   }
   ul {
     margin: 0;

@@ -208,6 +208,9 @@ type AppService struct {
 	campaignPlacing   atomic.Bool
 	// campaignPanels hides the campaign box while the inventory is open.
 	campaignPanels panelHider
+	// campaignLayoutAt is the layout picture the campaign box shows, of the
+	// area's pictures (campaign_layout.go).
+	campaignLayoutAt atomic.Int32
 	// speedrun times each character's campaign from the game's log;
 	// speedrunBoxWindow shows the run's clock and splits over the game,
 	// speedrunPlacing is set while it is being dragged.

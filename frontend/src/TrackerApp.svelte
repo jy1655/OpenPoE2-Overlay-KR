@@ -325,6 +325,14 @@
     await AppService.SetCampaignOverPanels(on)
     settings = await AppService.GetOverlaySettings()
   }
+  async function setCampaignOverPanel(panel: string, on: boolean) {
+    await AppService.SetCampaignOverPanel(panel, on)
+    settings = await AppService.GetOverlaySettings()
+  }
+  async function setCampaignLayout(on: boolean) {
+    await AppService.SetCampaignLayout(on)
+    settings = await AppService.GetOverlaySettings()
+  }
   async function setCampaignBox(on: boolean) {
     await AppService.SetCampaignBox(on)
     settings = await AppService.GetOverlaySettings()
@@ -447,6 +455,15 @@
           <Toggle checked={!!settings?.campaign_box} label={t('campaign.box')} hint={t('campaign.boxHintAtlas')} onchange={(v) => setCampaignBox(v)} />
           {#if settings?.campaign_box}
             <Toggle checked={!settings?.campaign_over_panels} label={t('campaign.hideOnPanels')} hint={t('campaign.hideOnPanelsHint')} onchange={(v) => setCampaignOverPanels(!v)} />
+            {#if !settings?.campaign_over_panels}
+              <div class="panel-kinds">
+                <Toggle checked={!settings?.campaign_over_character} label={t('campaign.hideCharacter')} onchange={(v) => setCampaignOverPanel('character', !v)} />
+                <Toggle checked={!settings?.campaign_over_skills} label={t('campaign.hideSkills')} onchange={(v) => setCampaignOverPanel('skills', !v)} />
+                <Toggle checked={!settings?.campaign_over_passives} label={t('campaign.hidePassives')} onchange={(v) => setCampaignOverPanel('passives', !v)} />
+                <p class="muted small">{t('campaign.hidePanelsNote')}</p>
+              </div>
+            {/if}
+            <Toggle checked={!!settings?.campaign_layout} label={t('campaign.layoutSetting')} hint={t('campaign.layoutSettingHint')} onchange={(v) => setCampaignLayout(v)} />
             <div class="place">
               {#if campaign?.placing}
                 <span class="muted small">{t('tracker.placeHint')}</span>
@@ -480,6 +497,7 @@
             <pre>{guide.credit}</pre>
           </details>
           <p class="muted small">{t('atlas.credit')}</p>
+          <p class="muted small">{t('campaign.layoutCredit')}</p>
         {/if}
       {/if}
     {:else if tab === 'loot'}
@@ -1260,6 +1278,11 @@
   }
   .campaign-area li.next {
     color: var(--muted);
+  }
+  .panel-kinds {
+    margin-left: 14px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(175, 145, 90, 0.3);
   }
   .campaign-credit {
     margin-top: 12px;
