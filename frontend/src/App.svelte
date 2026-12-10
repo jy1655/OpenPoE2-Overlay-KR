@@ -30,6 +30,8 @@
   import type { ProfileInfo } from '../bindings/poe2filter/internal/engine/models'
   import type { State as AppUpdateState } from '../bindings/poe2filter/internal/appupdate/models'
   import PublicStashSettings from './PublicStashSettings.svelte'
+  import PatchNotes from './lib/PatchNotes.svelte'
+  import BuildGuide from './lib/BuildGuide.svelte'
   import type { Settings as OverlaySettings } from '../bindings/poe2filter/internal/overlay/models'
 
   // The same component drives two windows: the small tray panel and the
@@ -38,7 +40,8 @@
   let { win = 'panel' }: { win?: 'panel' | 'settings' } = $props()
 
   type OverlayPage = 'priceCheck' | 'craft' | 'expedition' | 'tracker' | 'campaign'
-  type Section = 'rules' | 'groups' | 'look' | OverlayPage | 'account' | 'profiles' | 'updates' | 'trade' | 'commands' | 'general'
+  type GuidePage = 'patchNotes' | 'buildGuide'
+  type Section = 'rules' | 'groups' | 'look' | OverlayPage | GuidePage | 'account' | 'profiles' | 'updates' | 'trade' | 'commands' | 'general'
   const sections: { head: string; items: { id: Section; label: string }[] }[] = $derived([
     {
       head: t('nav.filter'),
@@ -56,6 +59,13 @@
         { id: 'expedition', label: t('hk.expedition') },
         { id: 'tracker', label: t('hk.tracker') },
         { id: 'campaign', label: t('hk.campaign') },
+      ],
+    },
+    {
+      head: t('nav.guides'),
+      items: [
+        { id: 'patchNotes', label: t('pn.title') },
+        { id: 'buildGuide', label: t('bg.title') },
       ],
     },
     {
@@ -79,6 +89,8 @@
     expedition: 'page.expedition',
     tracker: 'page.tracker',
     campaign: 'page.campaign',
+    patchNotes: 'page.patchNotes',
+    buildGuide: 'page.buildGuide',
     account: 'page.account',
     profiles: 'page.profiles',
     updates: 'page.updates',
@@ -2056,6 +2068,10 @@
                     {#if overlayError}<p class="error">{overlayError}</p>{/if}
                   </div>
                 {/if}
+              {:else if section === 'patchNotes'}
+                <PatchNotes />
+              {:else if section === 'buildGuide'}
+                <BuildGuide savedBuild={overlaySettings?.pob_build ?? ''} />
               {:else if section === 'account'}
                 <div class="narrow">
                   {#if overlaySettings}

@@ -16,6 +16,7 @@ import (
 	"poe2filter/internal/assets"
 	"poe2filter/internal/engine"
 	"poe2filter/internal/filter"
+	"poe2filter/internal/guides"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/platform"
@@ -142,6 +143,7 @@ func Run(opt Options) {
 		Services: []application.Service{
 			application.NewService(svc),
 			application.NewService(notifier),
+			application.NewService(guides.NewService(opt.DataDir)),
 		},
 		Assets: application.AssetOptions{Handler: application.AssetFileServerFS(opt.Frontend), Middleware: sameOriginRuntime},
 		SingleInstance: &application.SingleInstanceOptions{
