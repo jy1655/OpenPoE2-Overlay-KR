@@ -8,10 +8,6 @@ import (
 	"strings"
 )
 
-// leaguesURL is the league list of the PoE2 trade site, the same API the
-// exceptional scanner already talks to.
-const leaguesURL = "https://www.pathofexile.com/api/trade2/data/leagues"
-
 // leaguesResponse covers the documented shape, {"result": [...]}, and accepts
 // a bare array as well, so a change in the wrapper does not cost the list.
 type leaguesResponse struct {
@@ -107,8 +103,8 @@ func AutoLeague(list, known []string, prev string) string {
 // order the API lists them. The response shape is read leniently: an upstream
 // change costs the list, never the app, because the caller keeps its previous
 // (or built-in) list on error.
-func FetchLeagues(ctx context.Context, c *http.Client) ([]string, error) {
-	return fetchLeaguesFrom(ctx, c, leaguesURL)
+func FetchLeagues(ctx context.Context, c *http.Client, host string) ([]string, error) {
+	return fetchLeaguesFrom(ctx, c, "https://"+host+"/api/trade2/data/leagues")
 }
 
 func fetchLeaguesFrom(ctx context.Context, c *http.Client, url string) ([]string, error) {

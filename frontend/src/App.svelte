@@ -2040,7 +2040,7 @@
                   {#if overlaySettings}
                     <label class="field"><span>{t('edition.label')}</span>
                       <select bind:value={overlaySettings.game_edition} onchange={queueOverlaySave}>
-                        {#each ['auto', 'international', 'kakao'] as edition}
+                        {#each ['auto', 'kakao', 'international'] as edition}
                           <option value={edition}>{t('edition.' + edition)}</option>
                         {/each}
                       </select>

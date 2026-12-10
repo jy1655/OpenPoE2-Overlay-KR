@@ -7,25 +7,7 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
-	"golang.org/x/sys/windows/registry"
 )
-
-func KakaoInstalled() bool {
-	for _, path := range []string{"Software\\DaumGames\\POE2", "Software\\Kakaogames\\POE2"} {
-		key, err := registry.OpenKey(registry.CURRENT_USER, path, registry.QUERY_VALUE)
-		if err != nil {
-			continue
-		}
-		dir, _, err := key.GetStringValue("InstallPath")
-		key.Close()
-		if err == nil && filepath.IsAbs(dir) {
-			if info, err := os.Stat(dir); err == nil && info.IsDir() {
-				return true
-			}
-		}
-	}
-	return false
-}
 
 // Toolhelp also identifies a game whose process handle we cannot open.
 func gameImage(pid uint32) string {
@@ -65,21 +47,27 @@ func logPathForExe(exe string) string {
 	return best
 }
 
-func GameEdition(hwnd uintptr) (kakao, needsAdmin bool) {
+func GameEdition(hwnd uintptr) (edition string, needsAdmin bool) {
 	pid := WindowPID(hwnd)
-	kakao = strings.HasSuffix(strings.ToLower(gameImage(pid)), "_kg.exe")
+	name := strings.ToLower(filepath.Base(gameImage(pid)))
+	if strings.HasPrefix(name, "pathofexile") && strings.HasSuffix(name, ".exe") {
+		edition = "international"
+		if strings.HasSuffix(name, "_kg.exe") {
+			edition = "kakao"
+		}
+	}
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
 	if err != nil {
-		return kakao, true
+		return edition, true
 	}
 	defer windows.CloseHandle(h)
 	var token windows.Token
 	if windows.OpenProcessToken(h, windows.TOKEN_QUERY, &token) != nil {
-		return kakao, false
+		return edition, false
 	}
 	defer token.Close()
 	game, own := integrityLevel(token), integrityLevel(windows.GetCurrentProcessToken())
-	return kakao, own != 0 && game > own
+	return edition, own != 0 && game > own
 }
 
 func integrityLevel(token windows.Token) uint32 {

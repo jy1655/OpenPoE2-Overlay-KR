@@ -60,9 +60,11 @@ func (s *AppService) syncChatShortcuts() {
 // is followed for the player who whispered last ({last}).
 func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 	if active {
-		kakao, admin := overlay.GameEdition(hwnd)
+		edition, admin := overlay.GameEdition(hwnd)
 		s.overlayMu.Lock()
-		s.kakaoDetected = kakao
+		if edition != "" {
+			s.observedEdition = edition
+		}
 		changed := s.applyEditionLocked()
 		s.overlayMu.Unlock()
 		if changed {

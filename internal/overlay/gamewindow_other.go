@@ -20,5 +20,4 @@ func MoveTo(uintptr, image.Rectangle)            {}
 func KeepSeeThrough(uintptr) bool                { return false }
 func Popup(uintptr)                              {}
 
-func KakaoInstalled() bool             { return false }
-func GameEdition(uintptr) (bool, bool) { return false, false }
+func GameEdition(uintptr) (string, bool) { return "", false }

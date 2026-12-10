@@ -201,7 +201,7 @@ export const ko: Record<string, string> = {
   'chatOff.body': "{0} 같은 단축키로 채팅 명령어를 입력해요. 게임 창이 활성화된 동안만 작동해요. 다른 오버레이와 단축키가 겹치지 않도록 기본값은 꺼짐이에요.",
   'chatOff.hideHint': "이 카드를 숨겨요. 나중에 설정에서 게임 명령어를 켤 수 있어요.",
   'edition.label': "게임 에디션",
-  'edition.auto': "자동 감지",
+  'edition.auto': "자동 (카카오 우선)",
   'edition.international': "국제판",
   'edition.kakao': "카카오게임즈판",
   'edition.risk': "poe.kakaogames.com에서 복사한 POESESSID를 입력하세요. 계정에 접근할 수 있는 세션이므로 공유하지 마세요. OpenPoE2는 이 PC에 암호화해 저장하며 poe.kakaogames.com에만 전송합니다.",

@@ -201,7 +201,7 @@ export const en: Record<string, string> = {
   'chatOff.body': 'Keys that type a chat command for you, like {0}. They work only while the game is the active window, and start off so they don\'t clash with another overlay.',
   'chatOff.hideHint': 'Hide this card. You can turn game commands on later in Settings.',
   'edition.label': "Game edition",
-  'edition.auto': "Automatic",
+  'edition.auto': "Automatic (Kakao first)",
   'edition.international': "International",
   'edition.kakao': "Kakao Games",
   'edition.risk': "Paste POESESSID from poe.kakaogames.com. It grants access to your account. OpenPoE2 encrypts it on this PC and sends it only to poe.kakaogames.com.",

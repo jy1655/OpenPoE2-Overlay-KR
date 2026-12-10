@@ -275,7 +275,11 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 	e.leagueMu.Lock()
 	e.leaguesTried = time.Now()
 	e.leagueMu.Unlock()
-	list, err := fetchLeagues(ctx, nil)
+	host := trade.KakaoHost
+	if !e.usesKakao() {
+		host = trade.GlobalHost
+	}
+	list, err := fetchLeagues(ctx, nil, host)
 	if err != nil {
 		e.logf("%s", i18n.T("log.leaguesFailed", err))
 		return false
@@ -496,10 +500,8 @@ func (e *Engine) ensureScanner(run bool) {
 			e.scanCancel = nil
 		}
 		client := trade.NewClient(cfg.LeagueName, float64(cfg.ScanBudgetPct)/100)
-		if e.opt.Kakao != nil {
-			client.SetKakao(e.opt.Kakao())
-			client.KakaoBaseClass = func(base string) string { return overlay.LocaleByLang("ko").BaseClass(base) }
-		}
+		client.SetKakao(e.usesKakao())
+		client.KakaoBaseClass = func(base string) string { return overlay.LocaleByLang("ko").BaseClass(base) }
 		e.scanner = trade.NewScanner(client, filepath.Join(e.dataDir, "exceptional_scan.json"),
 			func(s string) { e.logf("%s", s) })
 		e.scanner.SetOnChange(e.changed)
@@ -525,11 +527,13 @@ func (e *Engine) ensureScanner(run bool) {
 	}
 }
 
+func (e *Engine) usesKakao() bool { return e.opt.Kakao == nil || e.opt.Kakao() }
+
 func (e *Engine) UpdateTradeEdition() {
 	e.scanMu.Lock()
 	defer e.scanMu.Unlock()
-	if e.scanner != nil && e.opt.Kakao != nil {
-		e.scanner.SetKakao(e.opt.Kakao())
+	if e.scanner != nil {
+		e.scanner.SetKakao(e.usesKakao())
 	}
 }
 

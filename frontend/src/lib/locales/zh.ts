@@ -198,7 +198,7 @@ export const zh: Record<string, string> = {
   'chatOff.body': '替你在聊天中輸入指令的快捷鍵，例如 {0}。只在遊戲為作用中視窗時生效；預設為關閉，以免與其他 Overlay 的快捷鍵衝突。',
   'chatOff.hideHint': '隱藏此卡片。之後仍可在設定中開啟遊戲指令。',
   'edition.label': "Game edition",
-  'edition.auto': "Automatic",
+  'edition.auto': "Automatic (Kakao first)",
   'edition.international': "International",
   'edition.kakao': "Kakao Games",
   'edition.risk': "Paste POESESSID from poe.kakaogames.com. It grants access to your account. OpenPoE2 encrypts it on this PC and sends it only to poe.kakaogames.com.",

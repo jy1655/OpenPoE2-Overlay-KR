@@ -72,18 +72,18 @@
 </script>
 
 <section class="card overlay-settings-card account">
-  {#if status?.kakao}
+  {#if !status || status.kakao}
     <h2>{t('edition.kakao')}</h2>
     <p class="desc">{t('edition.risk')}</p>
-    <p>{status.connected ? t('account.connected') : t('account.notConnected')}</p>
+    <p>{status?.connected ? t('account.connected') : t('account.notConnected')}</p>
     <label>POESESSID <input type="password" bind:value={cookie} autocomplete="off" spellcheck="false" /></label>
-    <button disabled={saving || !cookie} onclick={async () => {
+    <button disabled={!status || saving || !cookie} onclick={async () => {
       saving = true
       const value = cookie.trim()
       cookie = ''
       try {await run(() => AppService.SaveKakaoSession(value))} finally {saving = false}
     }}>{t('edition.save')}</button>
-    <button disabled={saving || !status.connected} onclick={() => run(() => AppService.ClearKakaoSession())}>{t('account.disconnect')}</button>
+    <button disabled={saving || !status?.connected} onclick={() => run(() => AppService.ClearKakaoSession())}>{t('account.disconnect')}</button>
   {:else}
   <h2>{t('account.title')}</h2>
   <p class="desc">{t('account.desc')}</p>

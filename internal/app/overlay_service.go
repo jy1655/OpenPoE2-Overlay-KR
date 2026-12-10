@@ -549,7 +549,7 @@ func (s *AppService) captureItem(mode string) {
 		// Expedition reward; its text is read off the screen instead, only then.
 		text, ok := "", false
 		if err == nil {
-			text, shown, ok = itemFromScreen(catalog)
+			text, shown, ok = s.itemFromScreen(catalog)
 		}
 		if !ok {
 			s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
@@ -583,7 +583,7 @@ func (s *AppService) captureItem(mode string) {
 // recognizer, a gem tooltip or an Expedition reward row, and returns it as
 // copied item text, with the name as the game showed it when that was
 // not English.
-func itemFromScreen(catalog overlay.Catalog) (text, shown string, ok bool) {
+func (s *AppService) itemFromScreen(catalog overlay.Catalog) (text, shown string, ok bool) {
 	var gems, currencies []string
 	for _, group := range catalog.Items {
 		for _, entry := range group.Entries {
@@ -598,7 +598,7 @@ func itemFromScreen(catalog overlay.Catalog) (text, shown string, ok bool) {
 	if len(gems) == 0 && len(currencies) == 0 {
 		return "", "", false
 	}
-	loc := screenLocale()
+	loc := s.screenLocale()
 	lines, x, y, err := overlay.ReadGameText()
 	if err != nil {
 		log.Printf("overlay: screen text: %v", err)

@@ -203,7 +203,7 @@ export const ru: Record<string, string> = {
   'chatOff.body': 'Клавиши, которые набирают команду в чат за вас, например {0}. Работают, только когда игра — активное окно, и по умолчанию выключены, чтобы не конфликтовать с другим оверлеем.',
   'chatOff.hideHint': 'Скрыть эту карточку. Игровые команды можно включить позже в Настройках.',
   'edition.label': "Game edition",
-  'edition.auto': "Automatic",
+  'edition.auto': "Automatic (Kakao first)",
   'edition.international': "International",
   'edition.kakao': "Kakao Games",
   'edition.risk': "Paste POESESSID from poe.kakaogames.com. It grants access to your account. OpenPoE2 encrypts it on this PC and sends it only to poe.kakaogames.com.",

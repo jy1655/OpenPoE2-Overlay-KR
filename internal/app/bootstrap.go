@@ -78,7 +78,7 @@ func Run(opt Options) {
 
 	if opt.Headless {
 		setting := overlay.LoadSettings(filepath.Join(opt.DataDir, "overlay.json")).GameEdition
-		kakao := useKakao(setting, overlay.KakaoInstalled())
+		kakao := useKakao(setting, "")
 		eng := engine.New(engine.Options{Dir: opt.DataDir, OutPath: opt.OutPath, Kakao: func() bool { return kakao }})
 		if err := eng.RunOnce(context.Background()); err != nil {
 			fmt.Fprintln(os.Stderr, "HATA:", err)

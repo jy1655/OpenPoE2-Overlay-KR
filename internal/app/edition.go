@@ -9,12 +9,12 @@ import (
 	"poe2filter/internal/trade"
 )
 
-func useKakao(setting string, detected bool) bool {
-	return setting == "kakao" || (setting != "international" && detected)
+func useKakao(setting, observed string) bool {
+	return setting == "kakao" || (setting != "international" && observed != "international")
 }
 
 func (s *AppService) applyEditionLocked() bool {
-	on := useKakao(s.overlaySettings.GameEdition, s.kakaoDetected)
+	on := useKakao(s.overlaySettings.GameEdition, s.observedEdition)
 	if s.overlayClient == nil || (s.overlayClient.Host() == trade.KakaoHost) == on {
 		return false
 	}

@@ -198,7 +198,7 @@ export const tr: Record<string, string> = {
   'chatOff.body': 'Senin yerine sohbete komut yazan tuşlar, örneğin {0}. Yalnız oyun etkin penceredeyken çalışır; başka bir overlay ile tuşlar çakışmasın diye kapalı gelir.',
   'chatOff.hideHint': 'Bu kartı gizler. Oyun komutlarını daha sonra Ayarlar\'dan açabilirsin.',
   'edition.label': "Game edition",
-  'edition.auto': "Automatic",
+  'edition.auto': "Automatic (Kakao first)",
   'edition.international': "International",
   'edition.kakao': "Kakao Games",
   'edition.risk': "Paste POESESSID from poe.kakaogames.com. It grants access to your account. OpenPoE2 encrypts it on this PC and sends it only to poe.kakaogames.com.",
