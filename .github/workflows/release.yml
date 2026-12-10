@@ -36,13 +36,30 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Sürümü etiketten al
+      # The tag reaches the shell only through an environment variable and is
+      # checked against a strict pattern before anything else uses it.
+      - name: Read and check the release tag
         id: ver
+        env:
+          RAW_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
-          case "$TAG" in v*) ;; *) echo "Etiket v ile başlamalı: $TAG" >&2; exit 1;; esac
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          if ! printf '%s' "$RAW_TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Release tag must look like v1.2.3" >&2; exit 1
+          fi
+          echo "tag=$RAW_TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${RAW_TAG#v}" >> "$GITHUB_OUTPUT"
+
+      # A manual run for a tag that already exists must build exactly that
+      # tag's commit, or it would sign a different exe under an old version.
+      - name: Make sure an existing tag points at this commit
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            if [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+              echo "Tag $TAG points at another commit; run the workflow on that tag" >&2; exit 1
+            fi
+          fi
 
       - name: Arayüzü derle
         run: npm ci && npm run build
@@ -67,9 +84,10 @@ jobs:
           CGO_ENABLED: "0"
           GOOS: windows
           GOARCH: amd64
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
           go build -tags production -trimpath \
-            -ldflags "-w -s -H windowsgui -X main.version=${{ steps.ver.outputs.version }}" \
+            -ldflags "-w -s -H windowsgui -X main.version=$VERSION" \
             -o "openpoe2-windows-amd64.exe" .
 
       # The app installs only releases whose .sig verifies against the public
@@ -77,17 +95,19 @@ jobs:
       - name: Sign the exe
         env:
           OPENPOE2_UPDATE_SIGNING_KEY: ${{ secrets.OPENPOE2_UPDATE_SIGNING_KEY }}
+          TAG: ${{ steps.ver.outputs.tag }}
         run: |
           test -n "$OPENPOE2_UPDATE_SIGNING_KEY" || { echo "OPENPOE2_UPDATE_SIGNING_KEY is not set" >&2; exit 1; }
-          go run ./build/sign -version "${{ steps.ver.outputs.tag }}" \
+          go run ./build/sign -version "$TAG" \
             -in openpoe2-windows-amd64.exe -out openpoe2-windows-amd64.exe.sig
 
       - name: Release'i yayınla
         id: publish
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          TARGET_SHA: ${{ github.sha }}
         run: |
-          TAG="${{ steps.ver.outputs.tag }}"
           EXE="openpoe2-windows-amd64.exe"
           SHA=$(sha256sum "$EXE" | cut -d' ' -f1)
           NOTES=.github/release-notes/$TAG.md
@@ -101,6 +121,6 @@ jobs:
             gh release edit "$TAG" --notes-file "$BODY"
           else
             gh release create "$TAG" "$EXE" "$EXE.sig" --title "OpenPoE2 $TAG" \
-              --target "${{ github.sha }}" --notes-file "$BODY"
+              --target "$TARGET_SHA" --notes-file "$BODY"
             echo "created=true" >> "$GITHUB_OUTPUT"
           fi

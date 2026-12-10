@@ -244,3 +244,81 @@ func TestFailedRefreshKeepsReadyUpdate(t *testing.T) {
 		t.Fatalf("ready fallback was lost: %+v, %v", st, err)
 	}
 }
+
+// A release that was downloaded and ready, then lost its signature upstream,
+// must not stay installable after the next check.
+func TestCheckRevokesReadyReleaseWhoseSignatureVanished(t *testing.T) {
+	payload := []byte("was signed")
+	sum := sha256.Sum256(payload)
+	signer := testSigner(t)
+	signed := true
+	var server *httptest.Server
+	server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/latest":
+			assets := []githubAsset{{Name: releaseAssetName, Size: int64(len(payload)), Digest: "sha256:" + hex.EncodeToString(sum[:]), BrowserDownloadURL: server.URL + "/asset"}}
+			if signed {
+				assets = append(assets, githubAsset{Name: releaseAssetName + signatureSuffix, BrowserDownloadURL: server.URL + "/sig"})
+			}
+			_ = json.NewEncoder(w).Encode(githubRelease{TagName: "v1.8.0", Assets: assets})
+		case "/asset":
+			_, _ = w.Write(payload)
+		case "/sig":
+			_, _ = w.Write([]byte(signer("v1.8.0", hex.EncodeToString(sum[:]))))
+		}
+	}))
+	defer server.Close()
+	dir := t.TempDir()
+	m := New(Options{CurrentVersion: "1.7.0", DataDir: dir, APIURL: server.URL + "/latest", Client: server.Client()})
+	if _, err := m.Check(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if st, err := m.Download(context.Background()); err != nil || st.Status != "ready" {
+		t.Fatalf("download: %+v %v", st, err)
+	}
+	signed = false
+	st, err := m.Check(context.Background())
+	if err == nil || st.Status == "ready" || st.Status == "available" {
+		t.Fatalf("unsigned release still offered: %+v %v", st, err)
+	}
+	if m.LaunchInstaller() == nil {
+		t.Fatal("installer launched for a release that lost its signature")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "updates", "v1.8.0", releaseAssetName)); !os.IsNotExist(err) {
+		t.Fatal("staged files of the revoked release were kept")
+	}
+	if got := New(Options{CurrentVersion: "1.7.0", DataDir: dir}).State(); got.Status == "ready" || got.Status == "available" {
+		t.Fatalf("revoked release restored from cache: %+v", got)
+	}
+}
+
+// A cache written by a build without signature checks (exe asset only) is
+// not offered and is re-checked at once.
+func TestLegacyUnsignedCacheIsRecheckedImmediately(t *testing.T) {
+	dir := t.TempDir()
+	cache := cacheFile{CheckedAt: time.Now(), Release: githubRelease{TagName: "v1.8.0", Assets: []githubAsset{{Name: releaseAssetName, Size: 10, Digest: "sha256:" + strings.Repeat("a", 64)}}}}
+	data, _ := json.Marshal(cache)
+	if err := os.WriteFile(filepath.Join(dir, "update-state.json"), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m := New(Options{CurrentVersion: "1.7.0", DataDir: dir})
+	if st := m.State(); st.Status == "available" || st.Status == "ready" {
+		t.Fatalf("legacy unsigned cache offered an update: %+v", st)
+	}
+	m.mu.Lock()
+	due := time.Since(m.cache.CheckedAt) >= checkInterval
+	m.mu.Unlock()
+	if !due {
+		t.Fatal("legacy cache did not trigger an immediate re-check")
+	}
+}
+
+func TestOversizedStoredSignatureRejected(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "x.sig")
+	if err := os.WriteFile(path, make([]byte, maxSignature+1), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readSignatureFile(path); err == nil {
+		t.Fatal("oversized signature file accepted")
+	}
+}

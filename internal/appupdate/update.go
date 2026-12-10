@@ -209,6 +209,26 @@ func (m *Manager) Check(ctx context.Context) (State, error) {
 	}
 
 	asset := findReleaseAsset(release, latest)
+	if compareVersions(latest, m.current) > 0 {
+		// Validate the candidate before it replaces anything: a newer release
+		// that is incomplete or unsigned must not leave a mix of old state and
+		// new metadata, nor keep an earlier "ready" download of that release.
+		var invalid error
+		switch {
+		case asset.Name == "":
+			invalid = fmt.Errorf("release asset %q was not found", releaseAssetName)
+		case signatureAsset(release, asset).Name == "":
+			invalid = errors.New("release is not signed")
+		default:
+			if _, err := assetSHA256(asset); err != nil {
+				invalid = err
+			}
+		}
+		if invalid != nil {
+			m.invalidate(latest)
+			return m.fail(invalid)
+		}
+	}
 	now := time.Now()
 	m.mu.Lock()
 	m.release, m.asset = release, asset
@@ -221,18 +241,6 @@ func (m *Manager) Check(ctx context.Context) (State, error) {
 		CheckedAtMs:    now.UnixMilli(),
 	}
 	if compareVersions(latest, m.current) > 0 {
-		if asset.Name == "" {
-			m.mu.Unlock()
-			return m.fail(fmt.Errorf("release asset %q was not found", releaseAssetName))
-		}
-		if _, err := assetSHA256(asset); err != nil {
-			m.mu.Unlock()
-			return m.fail(err)
-		}
-		if signatureAsset(release, asset).Name == "" {
-			m.mu.Unlock()
-			return m.fail(errors.New("release is not signed"))
-		}
 		m.state.Status = "available"
 		m.state.CanInstall = canReplace(m.executable)
 		if path := m.downloadPathLocked(); validDownloaded(path, asset, latest) {
@@ -452,6 +460,13 @@ func (m *Manager) loadCache() {
 	m.state.ReleaseURL = m.release.HTMLURL
 	m.state.CheckedAtMs = m.cache.CheckedAt.UnixMilli()
 	m.state.Status = "up_to_date"
+	if compareVersions(latest, m.current) > 0 && m.asset.Name != "" && signatureAsset(m.release, m.asset).Name == "" {
+		// Cached by a build without signature checks: ask GitHub again now.
+		m.cache.CheckedAt = time.Time{}
+		m.state.CheckedAtMs = 0
+		m.release, m.asset = githubRelease{}, githubAsset{}
+		return
+	}
 	if compareVersions(latest, m.current) > 0 && m.asset.Name != "" {
 		m.state.Status = "available"
 		m.state.CanInstall = canReplace(m.executable)
@@ -527,7 +542,7 @@ func validDownloaded(path string, asset githubAsset, version string) bool {
 	if path == "" || asset.Name == "" || asset.Size <= 0 {
 		return false
 	}
-	sig, err := os.ReadFile(path + signatureSuffix)
+	sig, err := readSignatureFile(path + signatureSuffix)
 	if err != nil {
 		return false
 	}
@@ -651,4 +666,40 @@ func (m *Manager) fetchSignature(ctx context.Context, sig githubAsset) (string, 
 		return "", errors.New("application update signature is too large")
 	}
 	return strings.TrimSpace(string(data)), nil
+}
+
+// readSignatureFile reads a stored signature, refusing anything larger than a
+// signature can be.
+func readSignatureFile(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, maxSignature+1))
+	if err != nil {
+		return "", err
+	}
+	if len(data) > maxSignature {
+		return "", errors.New("stored update signature is too large")
+	}
+	return string(data), nil
+}
+
+// invalidate forgets a release that failed validation: its cached metadata,
+// any "ready" state and the files staged for it.
+func (m *Manager) invalidate(version string) {
+	m.mu.Lock()
+	if m.state.LatestVersion == version || normaliseVersion(m.release.TagName) == version {
+		m.release, m.asset = githubRelease{}, githubAsset{}
+		m.cache.Release = githubRelease{}
+		m.fallback = State{}
+	}
+	cache := m.cache
+	dir := filepath.Join(m.dataDir, "updates", "v"+version)
+	m.mu.Unlock()
+	m.saveCache(cache)
+	if version != "" {
+		_ = os.RemoveAll(dir)
+	}
 }
