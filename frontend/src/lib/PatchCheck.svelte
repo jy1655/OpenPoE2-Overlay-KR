@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { AppService, UpdateService } from '../../bindings/poe2filter/internal/app'
   import type { PatchStatus } from '../../bindings/poe2filter/internal/app/models'
   import { t } from './i18n.svelte'
 
@@ -12,7 +12,7 @@
   const stale = $derived((status?.stale ?? []).filter(id => !tools || tools.includes(id)))
   onMount(() => {
     let current = true
-    AppService.GetPatchStatus().then(s => { if (current) status = s }).catch(() => {})
+    UpdateService.GetPatchStatus().then(s => { if (current) status = s }).catch(() => {})
     const off = Events.On('game-patch', e => { current = false; status = e.data })
     return () => { current = false; off() }
   })
@@ -21,10 +21,10 @@
     result = ''
     try {
       if (data) {
-        const id = await AppService.CheckDataUpdate()
+        const id = await UpdateService.CheckDataUpdate()
         result = id ? t('patch.pending', id) : t('patch.latest')
       } else {
-        status = await AppService.CheckGamePatch()
+        status = await UpdateService.CheckGamePatch()
         if (!status.version) result = t('patch.none')
       }
     } catch (err) { result = String(err) }

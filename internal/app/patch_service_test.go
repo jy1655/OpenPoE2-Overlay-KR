@@ -4,7 +4,7 @@ import "testing"
 
 func TestPatchNotificationAndDownloadPreferenceAcrossStarts(t *testing.T) {
 	meta := Meta{DataDir: t.TempDir()}
-	first := &AppService{meta: meta}
+	first := &UpdateService{meta: meta}
 	first.initPatch()
 	calls := 0
 	notify := func(id, title, body string) {
@@ -22,7 +22,7 @@ func TestPatchNotificationAndDownloadPreferenceAcrossStarts(t *testing.T) {
 	if err := first.SetAutoDownloadUpdates(true); err != nil {
 		t.Fatal(err)
 	}
-	second := &AppService{meta: meta}
+	second := &UpdateService{meta: meta}
 	second.initPatch()
 	second.notify = notify
 	second.recordGamePatch("0.5.9", 2)

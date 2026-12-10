@@ -17,8 +17,6 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
-	"poe2filter/internal/appupdate"
-
 	"poe2filter/internal/edition"
 	"poe2filter/internal/engine"
 	"poe2filter/internal/expeditionhistory"
@@ -76,13 +74,12 @@ type AppService struct {
 	stashFeature  *StashService
 	economy       *EconomyService
 	screen        screenReads
-	patch         patchChecker
+	updates       *UpdateService
 	filterEditMu  sync.Mutex
 	mcpState      mcpState
 	uiThemes      *uitheme.Store
 	uiThemeMu     sync.Mutex // serializes persisted changes and window broadcasts
 	eng           *engine.Engine
-	updater       *appupdate.Manager
 	app           *application.App
 	tray          *application.SystemTray
 	// panel is the tray window; file dialogs attach to it so the panel does not
@@ -94,10 +91,6 @@ type AppService struct {
 	// relabel rebuilds the tray menu after a language change; the menu is
 	// created once at start, so its labels do not follow i18n on their own.
 	relabel func()
-	// notifyAppUpdate is supplied by main after the platform notification
-	// service exists. The manager remembers the last notified version.
-	notifyAppUpdate func(string)
-	updateCancel    context.CancelFunc
 
 	// Overlay preferences are application-wide and intentionally separate from
 	// filter profiles. The two windows share the latest captured item.
@@ -245,6 +238,7 @@ func newAppService(meta Meta) *AppService {
 		return nil
 	}
 	svc.pob = &PoBService{settings: &svc.settings, openFile: func() *application.OpenFileDialogStruct { return svc.app.Dialog.OpenFile() }, dialogOwner: svc.dialogOwner}
+	svc.updates = &UpdateService{meta: meta, speedrunLogPath: svc.speedrunLogPath}
 	svc.subscribeSettings()
 	svc.initFeatures()
 	return svc
@@ -295,11 +289,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		go s.sales.tradeHistoryLoop()
 		go s.restoreLiveSearches(ctx)
 		go s.followLoop(ctx)
-		if s.updater != nil {
-			var updateCtx context.Context
-			updateCtx, s.updateCancel = context.WithCancel(ctx)
-			go s.scheduledChecks(updateCtx)
-		}
+		s.updates.start(ctx)
 	})
 	return nil
 }
@@ -309,8 +299,8 @@ func (s *AppService) ServiceShutdown() error {
 	s.stopMCP()
 	s.stashFeature.CancelStashRecord()
 	s.pob.pobClient.Close()
-	if s.updateCancel != nil {
-		s.updateCancel()
+	if s.updates.cancel != nil {
+		s.updates.cancel()
 	}
 	s.live.StopAll()
 	s.eng.Stop()
@@ -318,24 +308,6 @@ func (s *AppService) ServiceShutdown() error {
 		log.Printf("speedrun: save: %v", err)
 	}
 	return nil
-}
-
-func (s *AppService) appUpdateChanged(st appupdate.State) {
-	if s.app != nil {
-		s.app.Event.Emit("app-update", st)
-		if s.relabel != nil && st.Status != "downloading" {
-			application.InvokeAsync(s.relabel)
-		}
-	}
-}
-
-func (s *AppService) notifyAvailableUpdate() {
-	if s.updater == nil || s.notifyAppUpdate == nil {
-		return
-	}
-	if version := s.updater.TakeNotification(); version != "" {
-		s.notifyAppUpdate(version)
-	}
 }
 
 // pump coalesces change signals and pushes state to the panel and tray.
@@ -801,68 +773,6 @@ func (s *AppService) Leagues() []string { return s.eng.Leagues() }
 
 // UpdateNow starts a filter update in the background.
 func (s *AppService) UpdateNow() error { return s.eng.UpdateNow() }
-
-// GetAppUpdateState returns the cached application-update status without doing
-// network work, so opening the settings panel stays instant.
-func (s *AppService) GetAppUpdateState() appupdate.State {
-	if s.updater == nil {
-		return appupdate.State{Status: "disabled", CurrentVersion: s.meta.Version}
-	}
-	return s.updater.State()
-}
-
-// CheckForAppUpdate checks GitHub Releases now, regardless of the daily timer.
-func (s *AppService) CheckForAppUpdate() (appupdate.State, error) {
-	if s.updater == nil {
-		return appupdate.State{}, errors.New("application updater is not available")
-	}
-	ctx := context.Background()
-	st, err := s.updater.Check(ctx)
-	if err == nil {
-		s.notifyAvailableUpdate()
-		if st.Status == "available" && st.CanInstall && s.AutoDownloadUpdates() {
-			return s.updater.Download(ctx)
-		}
-	}
-	return st, err
-}
-
-// DownloadAppUpdate downloads and verifies the release executable.
-func (s *AppService) DownloadAppUpdate() (appupdate.State, error) {
-	if s.updater == nil {
-		return appupdate.State{}, errors.New("application updater is not available")
-	}
-	return s.updater.Download(context.Background())
-}
-
-// InstallAppUpdate starts the staged updater and exits this process. The
-// updater waits until Windows releases this executable before replacing it.
-func (s *AppService) InstallAppUpdate() error {
-	if s.updater == nil {
-		return errors.New("application updater is not available")
-	}
-	if err := s.updater.LaunchInstaller(); err != nil {
-		return err
-	}
-	go func() {
-		time.Sleep(250 * time.Millisecond)
-		s.app.Quit()
-	}()
-	return nil
-}
-
-// OpenAppUpdatePage opens the trusted GitHub release page in the default
-// browser. Only URLs originating from the fixed GitHub API are accepted.
-func (s *AppService) OpenAppUpdatePage() error {
-	if s.updater == nil {
-		return errors.New("application updater is not available")
-	}
-	url := s.updater.State().ReleaseURL
-	if !strings.HasPrefix(url, appupdate.ReleasePagePrefix) {
-		return errors.New("invalid application update page")
-	}
-	return exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url).Start()
-}
 
 // SearchItems finds uniques, currency and bases for the custom lists.
 func (s *AppService) SearchItems(query string) []insights.SearchItem {

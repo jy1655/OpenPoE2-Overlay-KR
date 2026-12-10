@@ -100,7 +100,7 @@ func Run(opt Options) {
 		GameDir:  filter.GetPoE2GameDir(),
 		TestMode: opt.OutPath != "",
 	})
-	svc.initPatch()
+	svc.updates.initPatch()
 	svc.frontendFS = opt.Frontend
 	notifier := notifications.New()
 	notifier.OnNotificationResponse(func(result notifications.NotificationResult) {
@@ -108,11 +108,11 @@ func Run(opt Options) {
 			application.InvokeAsync(func() { svc.ShowSettings("patchNotes") })
 		}
 	})
-	svc.updater = appupdate.New(appupdate.Options{
+	svc.updates.updater = appupdate.New(appupdate.Options{
 		CurrentVersion: opt.Version,
 		DataDir:        opt.DataDir,
 		Disabled:       opt.OutPath != "" || platform.StoreBuild,
-		OnChange:       svc.appUpdateChanged,
+		OnChange:       svc.updates.appUpdateChanged,
 	})
 	aumid := platform.PackageAUMID()
 	toasts := newToastQueue(func(opt notifications.NotificationOptions) {
@@ -129,7 +129,8 @@ func Run(opt Options) {
 	svc.notify = func(id, title, body string) {
 		toasts.Push(notifications.NotificationOptions{ID: id, Title: title, Body: body})
 	}
-	svc.notifyAppUpdate = func(version string) {
+	svc.updates.notify = svc.notify
+	svc.updates.notifyAppUpdate = func(version string) {
 		toasts.Push(notifications.NotificationOptions{
 			ID: "application-update", Title: i18n.T("notify.appUpdateTitle"), Body: i18n.T("notify.appUpdateBody", version),
 		})
@@ -157,10 +158,11 @@ func Run(opt Options) {
 			application.NewService(svc.sales),
 			application.NewService(svc.stashFeature),
 			application.NewService(svc.economy),
+			application.NewService(svc.updates),
 			application.NewService(svc.pob),
 
 			application.NewService(notifier),
-			application.NewService(svc.patch.guides),
+			application.NewService(svc.updates.guides),
 		},
 		Assets: application.AssetOptions{Handler: application.AssetFileServerFS(opt.Frontend), Middleware: sameOriginRuntime},
 		SingleInstance: &application.SingleInstanceOptions{
@@ -304,27 +306,27 @@ func Run(opt Options) {
 		}
 		m.Add(i18n.T("tray.update")).OnClick(func(*application.Context) { _ = svc.UpdateNow() })
 		if !platform.StoreBuild {
-			st := svc.updater.State()
+			st := svc.updates.updater.State()
 			if st.Status == "available" || st.Status == "ready" {
 				menu := m.AddSubmenu(i18n.T("patch.newApp", st.LatestVersion))
-				menu.Add(i18n.T("patch.notes")).OnClick(func(*application.Context) { _ = svc.OpenAppUpdatePage() })
+				menu.Add(i18n.T("patch.notes")).OnClick(func(*application.Context) { _ = svc.updates.OpenAppUpdatePage() })
 				if st.CanInstall {
 					menu.Add(i18n.T("patch.install")).OnClick(func(*application.Context) {
 						svc.showPanel()
 						go func() {
-							if svc.updater.State().Status == "available" {
-								if _, err := svc.DownloadAppUpdate(); err != nil {
+							if svc.updates.updater.State().Status == "available" {
+								if _, err := svc.updates.DownloadAppUpdate(); err != nil {
 									return
 								}
 							}
-							_ = svc.InstallAppUpdate()
+							_ = svc.updates.InstallAppUpdate()
 						}()
 					})
 				}
 			}
 			m.Add(i18n.T("tray.appUpdate")).OnClick(func(*application.Context) {
 				svc.showPanel()
-				go func() { _, _ = svc.CheckForAppUpdate() }()
+				go func() { _, _ = svc.updates.CheckForAppUpdate() }()
 			})
 		}
 		m.AddSeparator()
@@ -341,6 +343,8 @@ func Run(opt Options) {
 	svc.relabel = func() { tray.SetMenu(trayMenu()) }
 	tray.AttachWindow(panel).WindowOffset(8).OnClick(svc.togglePanel)
 
+	svc.updates.app = app
+	svc.updates.relabel = svc.relabel
 	svc.app, svc.tray, svc.panel = app, tray, panel
 	svc.overlayWindow, svc.marketWindow, svc.settingsWindow = overlayWindow, marketWindow, settingsWindow
 	svc.craftWindow = craftWindow

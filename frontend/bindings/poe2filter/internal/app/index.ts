@@ -7,13 +7,15 @@ import * as EconomyService from "./economyservice.js";
 import * as PoBService from "./pobservice.js";
 import * as StashService from "./stashservice.js";
 import * as TradeService from "./tradeservice.js";
+import * as UpdateService from "./updateservice.js";
 export {
     AppService,
     CampaignService,
     EconomyService,
     PoBService,
     StashService,
-    TradeService
+    TradeService,
+    UpdateService
 };
 
 export type {

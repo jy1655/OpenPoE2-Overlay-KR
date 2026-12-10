@@ -13,9 +13,6 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as appupdate$0 from "../appupdate/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as engine$0 from "../engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -45,10 +42,6 @@ import * as uitheme$0 from "../uitheme/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
-
-export function ActiveDataPack(): $CancellablePromise<boolean> {
-    return $Call.ByID(686532322);
-}
 
 /**
  * AddCheatSheetImage asks for an image file and copies it in as a new
@@ -82,10 +75,6 @@ export function AnalyzeModImpact(run: string, queries: trade$0.EvaluateRequest[]
     return $Call.ByID(4119823443, run, queries);
 }
 
-export function AutoDownloadUpdates(): $CancellablePromise<boolean> {
-    return $Call.ByID(2696178588);
-}
-
 /**
  * BrowserLinkState is polled by Settings while a connection is in progress.
  */
@@ -116,21 +105,6 @@ export function CheatSheetImage(id: string): $CancellablePromise<string> {
  */
 export function CheatSheets(): $CancellablePromise<overlay$0.CheatSheet[] | null> {
     return $Call.ByID(401615876);
-}
-
-export function CheckDataUpdate(): $CancellablePromise<string> {
-    return $Call.ByID(1375049182);
-}
-
-/**
- * CheckForAppUpdate checks GitHub Releases now, regardless of the daily timer.
- */
-export function CheckForAppUpdate(): $CancellablePromise<appupdate$0.State> {
-    return $Call.ByID(2181989680);
-}
-
-export function CheckGamePatch(): $CancellablePromise<$models.PatchStatus> {
-    return $Call.ByID(3813017809);
 }
 
 /**
@@ -290,13 +264,6 @@ export function DisconnectBrowser(): $CancellablePromise<$models.BrowserLinkStat
 }
 
 /**
- * DownloadAppUpdate downloads and verifies the release executable.
- */
-export function DownloadAppUpdate(): $CancellablePromise<appupdate$0.State> {
-    return $Call.ByID(2346477993);
-}
-
-/**
  * DragBox moves box with the pointer, kept inside the game's client area,
  * until the mouse button is let go: while it is being placed, or by its
  * grip while it shows. Let go of by its grip, the box keeps its new place.
@@ -433,14 +400,6 @@ export function FollowProfile(id: string): $CancellablePromise<filter$0.Config> 
 }
 
 /**
- * GetAppUpdateState returns the cached application-update status without doing
- * network work, so opening the settings panel stays instant.
- */
-export function GetAppUpdateState(): $CancellablePromise<appupdate$0.State> {
-    return $Call.ByID(1207992012);
-}
-
-/**
  * GetConfig returns the current settings.
  */
 export function GetConfig(): $CancellablePromise<filter$0.Config> {
@@ -537,10 +496,6 @@ export function GetOverlaySnapshot(): $CancellablePromise<overlay$0.Snapshot> {
     return $Call.ByID(1981238389);
 }
 
-export function GetPatchStatus(): $CancellablePromise<$models.PatchStatus> {
-    return $Call.ByID(3227958701);
-}
-
 export function GetSavedOverlaySearches(): $CancellablePromise<overlay$0.SearchLibrary> {
     return $Call.ByID(2874335354);
 }
@@ -628,14 +583,6 @@ export function ImportProfile(): $CancellablePromise<string> {
  */
 export function ImportScan(): $CancellablePromise<trade$0.ImportResult | null> {
     return $Call.ByID(1818670661);
-}
-
-/**
- * InstallAppUpdate starts the staged updater and exits this process. The
- * updater waits until Windows releases this executable before replacing it.
- */
-export function InstallAppUpdate(): $CancellablePromise<void> {
-    return $Call.ByID(3880796138);
 }
 
 /**
@@ -761,14 +708,6 @@ export function ObservationCount(): $CancellablePromise<number> {
 
 export function OpenAIQuestion(): $CancellablePromise<void> {
     return $Call.ByID(1856396983);
-}
-
-/**
- * OpenAppUpdatePage opens the trusted GitHub release page in the default
- * browser. Only URLs originating from the fixed GitHub API are accepted.
- */
-export function OpenAppUpdatePage(): $CancellablePromise<void> {
-    return $Call.ByID(2618702970);
 }
 
 /**
@@ -1167,10 +1106,6 @@ export function SendAIQuestion(c: $models.AIContext, copyOnly: boolean): $Cancel
  */
 export function SendFeedback(kind: string, title: string, body: string): $CancellablePromise<$models.FeedbackResult> {
     return $Call.ByID(2138693524, kind, title, body);
-}
-
-export function SetAutoDownloadUpdates(enabled: boolean): $CancellablePromise<void> {
-    return $Call.ByID(935166766, enabled);
 }
 
 export function SetBuildFilter(m: filter$0.BuildMatch | null): $CancellablePromise<void> {
