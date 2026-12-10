@@ -21,7 +21,7 @@ func TestPublicAndLegacyPriceHistoryScopes(t *testing.T) {
 	cfg.StashAccount = "Example#1234"
 	cfg.StashTabs = "Maps\nGear"
 	current := scopeFor(c, cfg)
-	legacy := stashScope{trade.KakaoHost, "Standard", cfg.StashAccount, "alch", 99, []string{"Gear", "Maps"}}
+	legacy := stashScope{trade.KakaoHost, "Standard", cfg.StashAccount, cfg.StashCurrency, cfg.StashAmount, []string{"Gear", "Maps"}}
 	if current.Currency != "" || current.Amount != 0 || current.file("") == legacy.file("") {
 		t.Fatal(current)
 	}
