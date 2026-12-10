@@ -6,6 +6,7 @@
   import { t, currentLang } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
   import { themePayload, onThemeChange } from './lib/uiTheme'
+  import CraftPlanner, { type PlannerContext } from './lib/CraftPlanner.svelte'
   import TradeResults from './lib/TradeResults.svelte'
   import type { Item } from '../bindings/poe2filter/internal/overlay/models'
   import type { EvaluateRequest, Evaluation } from '../bindings/poe2filter/internal/trade/models'
@@ -57,7 +58,8 @@
   const sendLang = () => send({ type: 'craft-lang', lang: currentLang() })
   const sendTheme = () => send(themePayload())
   // An item sent from the price check waits until the page has loaded.
-  let frameReady = false
+  let planner = $state.raw<PlannerContext | null>(null)
+  let frameReady = $state(false)
   let pendingImport: unknown = null
   function sendImport() {
     if (frameReady && pendingImport) { send({ type: 'craft-import', item: pendingImport }); pendingImport = null }
@@ -82,6 +84,7 @@
     const offImport = Events.On('craft-import', (ev) => { pendingImport = ev.data; sendImport() })
     const receive = async (event: MessageEvent) => {
       if (event.source !== frame?.contentWindow || event.origin !== location.origin) return
+      if (event.data?.type === 'craft-planner-context') { planner = event.data.context; return }
       if (event.data?.type === 'craft-size') { void toggleSize(); return }
       // The craft library lives in a file the app writes; the page asks for
       // it and hands back the whole list to save.
@@ -129,6 +132,7 @@
 <main class="craft-shell">
   <header style="--wails-draggable:drag" role="toolbar" tabindex="-1" ondblclick={(e) => { if (!(e.target as HTMLElement).closest('button')) void toggleSize() }}>
     <img src="/emblem.png" alt="" /><strong>OpenPoE2 · {t('craft.open')}</strong>
+    <button class="plan" disabled={!frameReady} onclick={() => send({ type: 'craft-planner' })}>{t('planner.title')}</button>
     <button class="size" title={maximised ? t('craft.restoreSize') : t('craft.fullscreen')} aria-label={maximised ? t('craft.restoreSize') : t('craft.fullscreen')}
       aria-pressed={maximised} onclick={toggleSize}>{maximised ? '❐' : '□'}</button>
     <button title={t('window.close')} aria-label={t('window.close')} onclick={() => AppService.HideCraft()}>×</button>
@@ -136,6 +140,9 @@
   {#if error}<p class="error" role="alert">{error}</p>{/if}
   <div class="body">
     <iframe bind:this={frame} src={frameSrc} title={t('craft.open')}></iframe>
+    {#if planner}
+      <CraftPlanner context={planner} close={() => planner = null} />
+    {/if}
     {#if price}
       <aside class="price" aria-label={t('craft.priceTitle')}>
         <div class="price-head">
@@ -167,6 +174,7 @@
   header img { width:24px; height:24px; }
   header strong { color:var(--gold-bright); font:500 14px var(--serif); flex:1; }
   header button { --wails-draggable:no-drag; padding:1px 8px; font-size:22px; }
+  header button.plan { font-size:13px; }
   header button.size { font-size:17px; padding:3px 9px; }
   .body { flex:1; min-height:0; display:flex; position:relative; }
   iframe { width:100%; flex:1; min-height:0; border:0; background:var(--bg); }

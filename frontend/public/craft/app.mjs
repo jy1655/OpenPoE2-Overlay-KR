@@ -1489,6 +1489,25 @@ $('price-check').onclick = () => {
 };
 window.addEventListener('message',event => {
   if (event.source !== parent || event.origin !== parentOrigin) return;
+  if (event.data?.type === 'craft-planner' && ready) {
+    const materials = { ...rules, ...specials, ...omens };
+    const choices = new Map();
+    for (const row of data().mods) {
+      if (!['Prefix', 'Suffix'].includes(row.affix) || !row.tier) continue;
+      const target = targetOf(row);
+      const id = JSON.stringify([target.key, target.tier]);
+      if (!choices.has(id)) choices.set(id, { id, target, label: `T${row.tier} · ${mt(row)}` });
+    }
+    parent.postMessage({ type: 'craft-planner-context', context: {
+      item, data: data(), rules, specials, omens, lang: currentLang(),
+      names: Object.fromEntries(Object.entries(materials).map(([id, r]) => [id, cur(id, r)])),
+      prices: { ...Object.fromEntries(Object.entries(materials).map(([id, r]) => [id, payment(id, r).unit_ex])), exalted: 1 },
+      choices: [...choices.values()], initial: simTarget ? JSON.stringify([simTarget.key, simTarget.tier]) : '',
+      finished: item.mods.filter(m => !m.unrevealed).map(m => JSON.stringify([lineKey(m), m.tier])),
+      base: $('item-name').textContent, date: manifest.fetched_at_utc, league: prices.league, priceAt: prices.generated_at
+    } }, parentOrigin);
+    return;
+  }
   if (event.data?.type === 'craft-theme') {
     applyThemePalette(event.data);
   } else if (event.data?.type === 'craft-prices' && Array.isArray(event.data.prices?.currency)) {

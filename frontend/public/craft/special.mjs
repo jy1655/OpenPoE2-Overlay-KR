@@ -39,7 +39,7 @@ export function essenceRows(data, rule) {
 }
 
 // An item takes one crafted (essence) modifier, two with Astrid's Creativity.
-function availableEssences(item, data, rule) {
+export function availableEssences(item, data, rule) {
   if (item.mods.filter(isCrafted).length >= craftedLimit(item)) return [];
   return essenceRows(data, rule).filter(m => m.required_ilvl <= item.ilvl &&
     count(item, m.affix) < sideLimit(item, m.affix, 'Rare') && !item.mods.some(other => overlaps(other, m)));

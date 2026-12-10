@@ -30,14 +30,14 @@ function families(rows) {
 }
 const spread = (out, group, p) => { for (const row of group.rows) add(out, row.source_id, p * row.weight / group.weight); };
 
-function weighted(item, data, o) {
+export function weightedOrbRows(item, data, o) {
   let rows = filterOmenRows(candidates(item, data, { pool: o.pools, minimum: o.minimum, rarity: o.rarity }), o.effects);
   if (o.catalyse) rows = catalystBoost(item, rows);
   return rows;
 }
 
 export function addOdds(item, data, o, quantity = 1) {
-  const out = new Map(), rows = weighted(item, data, o);
+  const out = new Map(), rows = weightedOrbRows(item, data, o);
   const total = rows.reduce((sum, row) => sum + row.weight, 0);
   if (!total) return out;
   for (const group of families(rows)) {

@@ -86,9 +86,10 @@ export function fastRunner(item, data, rule, effects, target) {
     }
     return blockCache.get(key);
   };
+  const goals = Array.isArray(target) ? target : [target];
   const slot = mod => ({ affix: mod.affix, families: mod.families, level: mod.required_ilvl,
     fractured: Boolean(mod.fractured), unrevealed: Boolean(mod.unrevealed),
-    hit: isHit(mod, target), blocked: blocks(mod) });
+    hit: goals.findIndex(goal => isHit(mod, goal)), blocked: blocks(mod) });
   const start = item.mods.map(slot);
   const rowSlot = sides.map(s => s.list.map(r => slot(r)));
   const marks = sides.map(s => new Uint32Array(s.list.length));
@@ -140,7 +141,7 @@ export function fastRunner(item, data, rule, effects, target) {
       } while (marks[s][pick] === stamp);
       const added = rowSlot[s][pick];
       mods.push(added);
-      if (added.hit) return { orbs: orbs + 1 };
+      if (added.hit >= 0 && (goals.length === 1 || goals.every((_, i) => mods.some(m => m.hit === i)))) return { orbs: orbs + 1 };
     }
     return { orbs: cap, capped: true };
   };
