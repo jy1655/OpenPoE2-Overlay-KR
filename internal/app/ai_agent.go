@@ -16,13 +16,15 @@ import (
 // The overlay projects only the displayed game data. Never marshal an item,
 // listing, comparison response, settings object or log into the prompt.
 type AIContext struct {
-	ItemName   string
-	BaseName   string
-	Question   string
-	Item       []string
-	Price      []string
-	Impact     []string
-	Comparison []string
+	PatchLine   string
+	PinnedCards []string
+	ItemName    string
+	BaseName    string
+	Question    string
+	Item        []string
+	Price       []string
+	Impact      []string
+	Comparison  []string
 }
 
 var questionFilename = regexp.MustCompile(`^question-[0-9]+\.txt$`)
@@ -45,6 +47,8 @@ func buildAIPrompt(c AIContext, league, edition string, location CampaignStatusV
 		}
 	}
 	add("질문", c.Question)
+	add("패치노트", c.PatchLine)
+	add("고정한 카드", c.PinnedCards...)
 	add("리그", league)
 	add("에디션", edition)
 	if a := location.Area; a != nil {

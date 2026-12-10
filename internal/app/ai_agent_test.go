@@ -19,8 +19,10 @@ func TestAIContextPrivacyAndLength(t *testing.T) {
 		t.Fatal(err)
 	}
 	view := CampaignStatusView{Area: &campaign.Area{Name: "Riverbank", KO: "강둑"}, ActKO: "1장"}
+	c.PatchLine = "화염 피해 변경"
+	c.PinnedCards = []string{"고정한 젬", "계정: private-account"}
 	out := buildAIPrompt(c, "Standard", "kakao", view)
-	for _, s := range []string{"이 반지가", "강둑", "1장", "kakao", "Standard", "Gold Ring", "황금 반지", "3 divine", "1.5×", "DPS +25"} {
+	for _, s := range []string{"화염 피해 변경", "고정한 젬", "이 반지가", "강둑", "1장", "kakao", "Standard", "Gold Ring", "황금 반지", "3 divine", "1.5×", "DPS +25"} {
 		if !strings.Contains(out, s) {
 			t.Errorf("missing %q", s)
 		}

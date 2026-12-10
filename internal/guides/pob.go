@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"poe2filter/docs/ko"
 	"regexp"
 	"slices"
 	"sort"
@@ -75,13 +76,31 @@ type SkillGroup struct {
 
 // Item is an item of an item set.
 type Item struct {
-	Slot   string   `json:"slot"`
-	Rarity string   `json:"rarity"` // NORMAL, MAGIC, RARE, UNIQUE
-	Name   string   `json:"name"`   // unique or rare name (English)
-	Base   string   `json:"base"`   // base type (English)
-	NameKO string   `json:"nameKo"` // unique name in Korean, when known
-	BaseKO string   `json:"baseKo"` // base type in Korean, when known
-	Mods   []string `json:"mods"`   // implicit and explicit lines (English)
+	Slot        string       `json:"slot"`
+	Rarity      string       `json:"rarity"` // NORMAL, MAGIC, RARE, UNIQUE
+	Name        string       `json:"name"`   // unique or rare name (English)
+	Base        string       `json:"base"`   // base type (English)
+	NameKO      string       `json:"nameKo"` // unique name in Korean, when known
+	BaseKO      string       `json:"baseKo"` // base type in Korean, when known
+	ModPatterns []ModPattern `json:"modPatterns"`
+	Mods        []string     `json:"mods"` // implicit and explicit lines (English)
+}
+
+type ModPattern struct {
+	EN string `json:"en"`
+	KO string `json:"ko"`
+}
+
+var modRoll = regexp.MustCompile(`[+-]?(?:\(\d+(?:\.\d+)?-\d+(?:\.\d+)?\)|\d+(?:\.\d+)?)`)
+
+func modifierPattern(mod string) ModPattern {
+	en := modRoll.ReplaceAllString(mod, "#")
+	stats := glossary.Load().Stats
+	ko := stats[en].KO
+	if ko == "" {
+		ko = stats["+"+en].KO
+	}
+	return ModPattern{en, ko}
 }
 
 // Variant is one of the build's stages: a skill set, an item set and a tree
@@ -99,6 +118,7 @@ type Variant struct {
 
 // Build is what the Build guide tab shows.
 type Build struct {
+	AtlasInput string    `json:"atlasInput"`
 	Name       string    `json:"name"`
 	Game       string    `json:"game"` // "poe2" or "poe1"
 	Class      string    `json:"class"`
@@ -148,7 +168,12 @@ type xmlItem struct {
 	Text string `xml:",chardata"`
 }
 
+var atlasNoteURL = regexp.MustCompile(`https://poe2db\.tw/(?:[a-z]+/)?atlas-skill-tree/[A-Za-z0-9_-]+=*`)
+
 type xmlSpec struct {
+	ID    int    `xml:"id,attr"`
+	URL   string `xml:"URL"`
+	Nodes string `xml:"nodes,attr"`
 	Title string `xml:"title,attr"`
 }
 
@@ -159,6 +184,12 @@ type xmlBuildDoc struct {
 		ClassName  string `xml:"className,attr"`
 		Ascendancy string `xml:"ascendClassName,attr"`
 	} `xml:"Build"`
+	Atlas struct {
+		URL    string    `xml:"URL"`
+		Nodes  string    `xml:"nodes,attr"`
+		Specs  []xmlSpec `xml:"Spec"`
+		Active int       `xml:"activeSpec,attr"`
+	} `xml:"AtlasTree"`
 	Notes  string `xml:"Notes"`
 	Skills struct {
 		Active string        `xml:"activeSkillSet,attr"`
@@ -211,7 +242,34 @@ func ParseBuild(data []byte, names Namer) (*Build, error) {
 		b.Ascendancy = ""
 	}
 	b.Name = buildName(b)
+	if b.Game == "poe2" {
+		spec := xmlSpec{URL: doc.Atlas.URL, Nodes: doc.Atlas.Nodes}
+		if len(doc.Atlas.Specs) > 0 {
+			spec = doc.Atlas.Specs[0]
+			for _, candidate := range doc.Atlas.Specs {
+				if doc.Atlas.Active != 0 && candidate.ID == doc.Atlas.Active {
+					spec = candidate
+					break
+				}
+			}
+		}
+		b.AtlasInput = strings.TrimSpace(spec.URL)
+		if b.AtlasInput == "" && spec.Nodes != "" {
+			b.AtlasInput = "nodes:" + spec.Nodes
+		}
+		if b.AtlasInput == "" {
+			for _, spec := range doc.Tree.Specs {
+				if strings.Contains(spec.URL, "/atlas-skill-tree/") {
+					b.AtlasInput = strings.TrimSpace(spec.URL)
+					break
+				}
+			}
+		}
+	}
 
+	if b.Game == "poe2" && b.AtlasInput == "" {
+		b.AtlasInput = atlasNoteURL.FindString(b.Notes)
+	}
 	items := map[string]Item{}
 	for _, it := range doc.Items.Items {
 		items[strings.TrimSpace(it.ID)] = parseItemText(it.Text, names)
@@ -436,6 +494,7 @@ func parseItemText(text string, names Namer) Item {
 		}
 		if mod := strings.TrimSpace(braceTagRE.ReplaceAllString(line, "")); mod != "" {
 			it.Mods = append(it.Mods, mod)
+			it.ModPatterns = append(it.ModPatterns, modifierPattern(mod))
 		}
 	}
 	switch {

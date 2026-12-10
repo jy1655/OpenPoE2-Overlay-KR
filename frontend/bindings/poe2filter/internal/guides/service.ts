@@ -16,6 +16,14 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * AtlasEffects accepts the PoE2DB planner's URL or its base64url payload.
+ * The atlas planner uses v6 with two empty extension/mastery sections.
+ */
+export function AtlasEffects(input: string): $CancellablePromise<$models.AtlasEffect[] | null> {
+    return $Call.ByID(3148715229, input);
+}
+
+/**
  * LoadBuild reads a PoB export code, a pobb.in or poe.ninja link, or the
  * path of a saved build XML.
  */

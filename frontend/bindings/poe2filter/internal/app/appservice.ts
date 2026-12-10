@@ -203,6 +203,10 @@ export function DeleteExpeditionChoice(at: string): $CancellablePromise<$models.
     return $Call.ByID(2679628490, at);
 }
 
+export function DeleteLatestStash(scope: string, at: number): $CancellablePromise<void> {
+    return $Call.ByID(2397266750, scope, at);
+}
+
 /**
  * DeleteLootMap forgets the map first entered at at (RFC 3339, as the view
  * gives it).

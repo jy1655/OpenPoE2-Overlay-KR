@@ -1,8 +1,15 @@
+<script module lang="ts">
+  // Keep the comparison shelf when the settings window switches tabs.
+  let shelf: GemRef[] = []
+</script>
+
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import { onDestroy, onMount } from 'svelte'
   import { Service as Guides } from '../../bindings/poe2filter/internal/guides'
   import type { PatchDoc, PatchEntry, PatchIndex, PatchLine, GemRef } from '../../bindings/poe2filter/internal/guides/models'
   import { t, locale } from './i18n.svelte'
+  import { Call } from '@wailsio/runtime'
+  import { reorder } from './patchCards'
   import { relative } from './format'
 
   // The tags the Go side gives each line (see internal/guides/classify.go).
@@ -20,6 +27,27 @@
   let query = $state('')
   let tags = $state<Tag[]>([])
   let openRef = $state('') // "<line>:<gem>" whose card is open
+  let pinned = $state<GemRef[]>(shelf)
+  onDestroy(()=>{shelf=[...pinned]})
+  let dragging = $state('')
+  let asking = $state('')
+  let question = $state('')
+  let sending = $state(false)
+  let feedback = $state('')
+  const kind = (r:GemRef) => t(r.kind==='item' || r.kind==='passive' ? 'pn.ref.'+r.kind : r.support ? 'pn.gem.support' : 'pn.gem.skill')
+  function move(from:number,to:number) {
+    pinned=reorder(pinned,from,to)
+  }
+  async function send(copy:boolean) {
+    sending=true
+    try {
+      const result=await Call.ByName('poe2filter/internal/app.AppService.SendAIQuestion',{
+        PatchLine:asking, Question:question,
+        PinnedCards:pinned.map(r=>kind(r)+' · '+r.nameKo+' ('+r.nameEn+')'),
+      },copy)
+      feedback=t(result==='copied'?'ai.copied':'ai.opened')
+    } catch {feedback=t('ai.failed')} finally {sending=false}
+  }
   let now = $state(Date.now())
 
   const entries = $derived(index?.entries ?? [])
@@ -197,6 +225,29 @@
     {#if loadingDoc}<p class="note">{t('pn.loading')}</p>{/if}
     {#if docError}<p class="note warn">{t('pn.failed', docError)}</p>{/if}
 
+    {#if pinned.length}
+    <section class="pins" aria-label={t('pn.pins')}>
+      {#each pinned as r,i (r.nameEn)}
+      <article draggable="true" ondragstart={()=>dragging=r.nameEn} ondragend={()=>dragging=''} ondragover={e=>e.preventDefault()} ondrop={e=>{e.preventDefault();move(pinned.findIndex(p=>p.nameEn===dragging),i)}}>
+        <strong>{lang==='ko'?r.nameKo:r.nameEn}</strong> · {kind(r)}
+        <button class="link" onclick={()=>open(dbLink(r))}>{t('pn.gem.db')} ↗</button>
+        <button aria-label={t('pn.previous')} disabled={!i} onclick={()=>move(i,i-1)}>←</button>
+        <button aria-label={t('pn.next')} disabled={i===pinned.length-1} onclick={()=>move(i,i+1)}>→</button>
+        <button aria-label={t('pn.unpin')} onclick={()=>pinned=pinned.filter(x=>x.nameEn!==r.nameEn)}>×</button>
+      </article>
+      {/each}
+    </section>
+    {/if}
+    {#if asking}
+    <form onsubmit={e=>{e.preventDefault();void send(false)}}>
+      <blockquote>{asking}</blockquote>
+      <input bind:value={question} aria-label={t('ai.ask')} placeholder={t('pn.question')}/>
+      <button disabled={sending}>{t('ai.send')}</button>
+      <button type="button" disabled={sending} onclick={()=>send(true)}>{t('ai.copy')}</button>
+      <button type="button" disabled={sending} onclick={()=>asking=''}>{t('publicStash.cancel')}</button>
+      <span role="status">{feedback}</span>
+    </form>
+    {/if}
     <div class="lines">
       {#each visible as l, i (i)}
         {#if l.kind === 'heading'}
@@ -212,12 +263,14 @@
                   <span class="card" role="dialog">
                     <strong>{r.nameKo}</strong>
                     <span class="en">{r.nameEn}</span>
-                    <span class="kind-line">{r.support ? t('pn.gem.support') : t('pn.gem.skill')}</span>
+                    <span class="kind-line">{kind(r)}</span>
+                    <button disabled={pinned.some(p=>p.nameEn===r.nameEn)} onclick={()=>{pinned=[...pinned,r];openRef=''}}>{t('pn.pin')}</button>
                     <button class="link" onclick={() => open(dbLink(r))}>{t('pn.gem.db')} ↗</button>
                   </span>
                 {/if}
               </span>
             {/each}
+            <button class="link" disabled={sending} onclick={()=>{asking=l.text;question='';feedback=''}}>{t('ai.ask')}</button>
           </div>
         {/if}
       {/each}
@@ -266,6 +319,11 @@
   button.link { padding: 0; border: 0; background: none; color: var(--gold); font-size: 11.5px; white-space: nowrap; }
   button.link:hover { color: var(--gold-bright); text-decoration: underline; }
 
+  .pins { display:flex;flex-wrap:wrap;gap:6px;max-height:30%;overflow:auto;margin-top:6px }
+  .pins article, form { padding:6px;border:1px solid var(--line);background:var(--surface) }
+  .pins article {cursor:grab;font-size:12px}
+  form blockquote {margin:0 0 5px;max-height:5em;overflow:auto}
+  .line > .link {margin-left:8px}
   .lines { flex: 1; min-height: 0; overflow-y: auto; margin-top: 6px; padding-right: 4px; user-select: text; }
   .h { margin: 14px 0 4px; color: var(--gold); font-weight: 600; }
   .h1 { font-size: 15px; color: var(--gold-bright); }

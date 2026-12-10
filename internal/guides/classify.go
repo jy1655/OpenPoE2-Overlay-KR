@@ -1,6 +1,9 @@
 package guides
 
 import (
+	_ "embed"
+	"encoding/json"
+	"poe2filter/docs/ko"
 	"regexp"
 	"sort"
 	"strconv"
@@ -136,6 +139,7 @@ func numberDirection(text string) int {
 
 // GemRef is a gem a patch-note line names, for its info card.
 type GemRef struct {
+	Kind    string `json:"kind"`
 	Name    string `json:"name"`   // as the line writes it
 	NameKO  string `json:"nameKo"` // Korean name
 	NameEN  string `json:"nameEn"` // English name
@@ -148,30 +152,55 @@ type GemMatcher struct {
 }
 
 type gemName struct {
+	kind    string
 	text    string
 	ko, en  string
 	support bool
 	latin   bool
 }
 
+//go:embed passive_names.json
+var passiveNames []byte
+
 // NewGemMatcher indexes gem names: english maps each Korean name to its
 // English name; support holds the support gems' names in both languages.
 // Short names are left out: "Rage" or "분노" would match ordinary words.
 func NewGemMatcher(english map[string]string, support map[string]bool) *GemMatcher {
+	return newMatcher(english, support, nil, nil)
+}
+
+func guideMatcher(english map[string]string, support map[string]bool) *GemMatcher {
+	var passives map[string]string
+	if err := json.Unmarshal(passiveNames, &passives); err != nil {
+		panic(err)
+	}
+	items := map[string]string{}
+	for en, it := range glossary.Load().Items {
+		if it.Group != "gem" {
+			items[it.KO] = en
+		}
+	}
+	return newMatcher(english, support, items, passives)
+}
+
+func newMatcher(english map[string]string, support map[string]bool, items, passives map[string]string) *GemMatcher {
 	m := &GemMatcher{}
 	seen := map[string]bool{}
-	add := func(text, ko, en string) {
+	add := func(text, ko, en, kind string) {
 		latin := isLatin(text)
 		n := utf8.RuneCountInString(text)
 		if seen[text] || (latin && n < 6) || (!latin && n < 3) {
 			return
 		}
 		seen[text] = true
-		m.names = append(m.names, gemName{text: text, ko: ko, en: en, support: support[ko] || support[en], latin: latin})
+		m.names = append(m.names, gemName{kind: kind, text: text, ko: ko, en: en, support: support[ko] || support[en], latin: latin})
 	}
-	for ko, en := range english {
-		add(ko, ko, en)
-		add(en, ko, en)
+	for i, names := range []map[string]string{english, items, passives} {
+		kind := []string{"gem", "item", "passive"}[i]
+		for ko, en := range names {
+			add(ko, ko, en, kind)
+			add(en, ko, en, kind)
+		}
 	}
 	sort.Slice(m.names, func(i, j int) bool {
 		if len(m.names[i].text) != len(m.names[j].text) {
@@ -223,7 +252,7 @@ func (m *GemMatcher) Find(text string) []GemRef {
 			for k := i; k < end; k++ {
 				taken[k] = true
 			}
-			hits = append(hits, found{i, GemRef{Name: g.text, NameKO: g.ko, NameEN: g.en, Support: g.support}})
+			hits = append(hits, found{i, GemRef{Kind: g.kind, Name: g.text, NameKO: g.ko, NameEN: g.en, Support: g.support}})
 			break
 		}
 		if len(hits) >= maxRefs {

@@ -7,11 +7,13 @@ export {
 };
 
 export type {
+    AtlasEffect,
     Build,
     BuildView,
     Gem,
     GemRef,
     Item,
+    ModPattern,
     PatchDoc,
     PatchEntry,
     PatchIndex,

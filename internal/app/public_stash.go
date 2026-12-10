@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -65,19 +66,28 @@ type StashSummary struct {
 	Unknown int
 	Delta   *float64
 }
+type stashDetail struct {
+	Items             []PublicStashItem
+	DivineEx, ChaosEx float64
+}
+
 type stashBook struct {
+	Prior             map[int64]stashDetail
+	DetailsMissing    bool
 	FoundTabs         []string
 	History           []StashSummary
 	Items             []PublicStashItem
 	DivineEx, ChaosEx float64
 }
 type StashReport struct {
-	FoundTabs    []string
-	Busy         bool
-	Phase, Error string
-	Done, Total  int
-	History      []StashSummary
-	Items        []PublicStashItem
+	Scope          string
+	DetailsMissing bool
+	FoundTabs      []string
+	Busy           bool
+	Phase, Error   string
+	Done, Total    int
+	History        []StashSummary
+	Items          []PublicStashItem
 }
 type publicStashState struct {
 	mu            sync.Mutex
@@ -151,7 +161,7 @@ func (s *AppService) GetStashReport() (StashReport, error) {
 	if err := st.load(path); err != nil {
 		return StashReport{}, err
 	}
-	r := StashReport{Busy: st.cancel != nil, History: st.book.History, Items: st.book.Items}
+	r := StashReport{Scope: filepath.Base(path), DetailsMissing: st.book.DetailsMissing, Busy: st.cancel != nil, History: st.book.History, Items: st.book.Items}
 	r.FoundTabs = st.book.FoundTabs
 	scope.Tabs = nil
 	key := scope.file(s.meta.DataDir)
@@ -165,6 +175,50 @@ func (s *AppService) GetStashReport() (StashReport, error) {
 	}
 	return r, nil
 }
+func (s *AppService) DeleteLatestStash(scope string, at int64) error {
+	path := scopeFor(s.overlayClient, s.GetOverlaySettings()).file(s.meta.DataDir)
+	st := &s.publicStash
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	if st.cancel != nil || filepath.Base(path) != scope {
+		return errors.New("stash changed")
+	}
+	if err := st.load(path); err != nil {
+		return err
+	}
+	return st.deleteLatest(at)
+}
+
+func (st *publicStashState) deleteLatest(at int64) error {
+	b := st.book
+	n := len(b.History)
+	if n == 0 || b.History[n-1].At != at {
+		return errors.New("stash history changed")
+	}
+	b.History = b.History[:n-1]
+	var detail stashDetail
+	b.DetailsMissing = false
+	if n > 1 {
+		key := b.History[n-2].At
+		var ok bool
+		detail, ok = b.Prior[key]
+		b.DetailsMissing = !ok
+		b.Prior = maps.Clone(b.Prior)
+		delete(b.Prior, key)
+	}
+	b.Items, b.DivineEx, b.ChaosEx = detail.Items, detail.DivineEx, detail.ChaosEx
+	raw, err := json.Marshal(b)
+	if err != nil {
+		return err
+	}
+	if err = prices.WriteFileAtomic(st.path, raw); err != nil {
+		return err
+	}
+	st.book, st.pending, st.bindings = b, "", nil
+	st.phase, st.err = "", ""
+	return nil
+}
+
 func (s *AppService) CancelStashRecord() {
 	st := &s.publicStash
 	st.mu.Lock()
@@ -434,6 +488,9 @@ func priceEquipment(ctx context.Context, evaluate func(context.Context, trade.Ev
 
 func summarizeStash(prev stashBook, items []PublicStashItem, names []string, snap *prices.Snapshot, now time.Time) stashBook {
 	summary := StashSummary{At: now.UnixMilli()}
+	if n := len(prev.History); n > 0 && summary.At <= prev.History[n-1].At {
+		summary.At = prev.History[n-1].At + 1
+	}
 	tabs := map[string]TabWorth{}
 	for _, name := range names {
 		tabs[name] = TabWorth{Name: name}
@@ -480,7 +537,14 @@ func summarizeStash(prev stashBook, items []PublicStashItem, names []string, sna
 		return strings.Compare(a.Name, b.Name)
 	})
 	q := overlay.QuoteCurrency(snap, "Exalted Orb")
-	return stashBook{History: append(slices.Clone(prev.History), summary), Items: items, DivineEx: q.DivineEx, ChaosEx: q.ChaosEx}
+	prior := maps.Clone(prev.Prior)
+	if n := len(prev.History); n > 0 && !prev.DetailsMissing {
+		if prior == nil {
+			prior = make(map[int64]stashDetail)
+		}
+		prior[prev.History[n-1].At] = stashDetail{prev.Items, prev.DivineEx, prev.ChaosEx}
+	}
+	return stashBook{Prior: prior, History: append(slices.Clone(prev.History), summary), Items: items, DivineEx: q.DivineEx, ChaosEx: q.ChaosEx}
 }
 
 func (s *AppService) BindStashTab(name string) error {
