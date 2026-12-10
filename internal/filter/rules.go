@@ -421,6 +421,8 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 		"#==============================================================================",
 		"")
 
+	b.quickRules(cfg)
+
 	// ---- 0. user stack groups (more specific than anything below) ---------
 	b.userStackGroups(cfg, ns, canon)
 
@@ -829,6 +831,8 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 			b.listRules("Show", l, wst)
 		}
 	}
+
+	b.buildRules(cfg.BuildMatch)
 
 	// ---- 8.9 low-level exceptional bases ------------------------------------
 	// Bases required below trade.MinScanLevel are not scanned: their

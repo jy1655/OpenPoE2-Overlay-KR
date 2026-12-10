@@ -22,9 +22,12 @@ const (
 // item list; value groups act on every market-priced item at or above their
 // threshold. Every visible group has its own colours and sound.
 type ItemGroup struct {
-	ID    string   `json:"id"`
-	Name  string   `json:"name"`
-	Items []string `json:"items"`
+	QuickRules    []QuickRule `json:"quick_rules,omitempty"`
+	PreviousQuick []QuickRule `json:"previous_quick,omitempty"`
+	CanUndo       bool        `json:"can_undo,omitempty"`
+	ID            string      `json:"id"`
+	Name          string      `json:"name"`
+	Items         []string    `json:"items"`
 	// Mode is "show", "hide" or "value". Hide remains in the file so older
 	// versions and existing profiles keep their original meaning.
 	Mode string `json:"mode,omitempty"`
@@ -101,6 +104,7 @@ const MaxItemGroups = 12
 
 // Config contains all filter generation options matching the GUI settings.
 type Config struct {
+	BuildMatch *BuildMatch `json:"build_match,omitempty"`
 	// Stacked is filled by the engine before each update (see StackedBases).
 	Stacked StackedBases `json:"-"`
 	// Exotics are NeverSink's exotic gear rules, verbatim (neversink.ExoticBlocks),

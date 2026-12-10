@@ -287,6 +287,7 @@ export interface Settings {
      * loot filter's "hidden by me" list.
      */
     "hide_hotkey": string;
+    "quick_filter_hotkey": string;
 
     /**
      * ExpeditionHotkey reads Expedition's Runeshape Combinations panel off

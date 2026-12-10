@@ -108,6 +108,10 @@ export function CancelStashRecord(): $CancellablePromise<void> {
     return $Call.ByID(2618408465);
 }
 
+export function ChangeQuickRule(rule: filter$0.QuickRule, undo: boolean, groupName: string): $CancellablePromise<void> {
+    return $Call.ByID(1829709786, rule, undo, groupName);
+}
+
 /**
  * CheckForAppUpdate checks GitHub Releases now, regardless of the daily timer.
  */
@@ -367,6 +371,10 @@ export function ExoticNeverSink(): $CancellablePromise<filter$0.ExoticEntry[] | 
  */
 export function ExplainItem(raw: string): $CancellablePromise<$models.FilterExplanation> {
     return $Call.ByID(3149791955, raw);
+}
+
+export function ExportBuildPlanner(): $CancellablePromise<string> {
+    return $Call.ByID(1365067791);
 }
 
 /**
@@ -969,6 +977,10 @@ export function PrepareBrowserExtension(): $CancellablePromise<string> {
     return $Call.ByID(1427588265);
 }
 
+export function PreviewBuildFilter(): $CancellablePromise<filter$0.BuildMatch | null> {
+    return $Call.ByID(351064015);
+}
+
 /**
  * PreviewFeedback builds the issue from the form.
  */
@@ -1245,6 +1257,10 @@ export function SendAIQuestion(c: $models.AIContext, copyOnly: boolean): $Cancel
  */
 export function SendFeedback(kind: string, title: string, body: string): $CancellablePromise<$models.FeedbackResult> {
     return $Call.ByID(2138693524, kind, title, body);
+}
+
+export function SetBuildFilter(m: filter$0.BuildMatch | null): $CancellablePromise<void> {
+    return $Call.ByID(42827547, m);
 }
 
 /**

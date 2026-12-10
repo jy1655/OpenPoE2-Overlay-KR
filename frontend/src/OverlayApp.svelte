@@ -1,4 +1,5 @@
 <script lang="ts">
+  import QuickRules from './lib/QuickRules.svelte'
   import { onMount } from 'svelte'
   import { Call, Events } from '@wailsio/runtime'
   import { AppService } from '../bindings/poe2filter/internal/app'
@@ -216,6 +217,7 @@
     }
     exact = true
     item = snap.item
+    if (mode === 'quick') return
     loadQuote(snap.item)
     loadExplain(snap.item)
     choices = choicesFor(snap.item, false)
@@ -244,7 +246,7 @@
     requiredLevelMin = undefined
     requiredLevelMax = snap.item.requiredLevel || undefined
     // The hide window only needs the filter's answer, not a trade search.
-    if (!needsUniqueSelection(snap.item) && mode !== 'hide') queueEvaluate(40)
+    if (!needsUniqueSelection(snap.item) && mode !== 'quick' && mode !== 'hide') queueEvaluate(40)
   }
 
 
@@ -437,8 +439,9 @@
   <header>
     <img class="mark" src="/emblem.png" alt="" />
     <strong>OpenPoE2</strong>
-    {#if item}<span class="league">{mode === 'hide' ? t('hide.title') : t('ov.priceCheck', item.rarity)}</span>{/if}
+    {#if item}<span class="league">{mode === 'quick' ? t('quick.title') : mode === 'hide' ? t('hide.title') : t('ov.priceCheck', item.rarity)}</span>{/if}
     <QuotaBadge />
+    {#if mode !== 'quick'}
     {#if item && mode !== 'hide'}
       <button class="ai-button" title={t('links.dbAction')} aria-label={t('links.dbAction')}
         onclick={() => item && AppService.OpenCardItemDB(item.rarity, item.name, item.baseType).catch(() => { error = t('links.failed') })}>DB</button>
@@ -446,6 +449,7 @@
     <button class="ai-button" onclick={openQuestion}>{t('ai.ask')}</button>
     <button title={t('craft.open')} aria-label={t('craft.open')} onclick={() => AppService.ShowCraftFromOverlay()}>⚒</button>
     <button title={t('ov.openMarket')} onclick={openMarket}>▣</button>
+    {/if}
     <button title={t('window.close')} onclick={() => AppService.HideOverlay()}>×</button>
   </header>
 
@@ -460,7 +464,9 @@
   {#if item}
     <div class="body">
       <div class="page" bind:this={pageEl}>
-      {#if mode === 'hide'}
+      {#if mode === 'quick'}
+        <div bind:this={compactEl}>{#key item}<QuickRules {item} {catalog} />{/key}</div>
+      {:else if mode === 'hide'}
         <div bind:this={compactEl}>
           <HidePanel {item} {quote} {explain} {catalog} />
         </div>

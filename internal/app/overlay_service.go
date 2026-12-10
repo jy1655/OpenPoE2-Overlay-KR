@@ -737,7 +737,7 @@ func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
 	// (the page then fits it to the card with FitOverlay).
 	height := overlayHeight
 	switch {
-	case snap.Mode == "hide":
+	case snap.Mode == "hide" || snap.Mode == "quick":
 		height = overlayHideHeight
 	case isExchange(snap):
 		height = overlayExchangeHeight
@@ -1071,7 +1071,7 @@ func (s *AppService) currentOverlayHeight() int {
 // edge unless it would run past the game's bottom.
 func (s *AppService) FitOverlay(height int) {
 	s.overlayMu.Lock()
-	if snap := s.overlaySnapshot; snap.Mode != "hide" && !isExchange(snap) {
+	if snap := s.overlaySnapshot; snap.Mode != "quick" && snap.Mode != "hide" && !isExchange(snap) {
 		height = min(max(height, overlayHeight), overlaySearchMaxHeight)
 	} else {
 		height = min(max(height, 120), overlayHeight)

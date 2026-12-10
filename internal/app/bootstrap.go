@@ -516,6 +516,9 @@ func Run(opt Options) {
 				}
 			}})
 		}
+		if s.QuickFilterHotkey != "" {
+			list = append(list, [2]any{s.QuickFilterHotkey, func() { svc.captureItem("quick") }})
+		}
 		if s.HideHotkey != "" {
 			list = append(list, [2]any{s.HideHotkey, svc.captureHide})
 		}
