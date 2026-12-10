@@ -31,6 +31,9 @@ import * as insights$0 from "../insights/models.js";
 import * as overlay$0 from "../overlay/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as pob$0 from "../pob/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as publicprofile$0 from "../publicprofile/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -121,6 +124,10 @@ export function ClearTradeHistory(): $CancellablePromise<$models.TradeHistoryVie
  */
 export function CommunityLinks(): $CancellablePromise<string[] | null> {
     return $Call.ByID(2447826607);
+}
+
+export function CompareWithBuild(item: string): $CancellablePromise<pob$0.Result | null> {
+    return $Call.ByID(1744960940, item);
 }
 
 /**
@@ -733,6 +740,10 @@ export function ParseCraftText(raw: string): $CancellablePromise<overlay$0.Snaps
  */
 export function ParseOverlayText(raw: string): $CancellablePromise<overlay$0.Snapshot> {
     return $Call.ByID(4205673987, raw);
+}
+
+export function PickPoBPath(build: boolean): $CancellablePromise<string> {
+    return $Call.ByID(1593172486, build);
 }
 
 /**

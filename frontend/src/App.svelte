@@ -297,6 +297,16 @@
     return (s.chat_commands ?? []).filter((c) => c.hotkey && c.text).slice(0, 2).map((c) => `${c.hotkey} ${c.text}`).join(', ') || 'F5 /hideout'
   }
 
+  async function pickPoBPath(key: 'pob_build' | 'pob_folder') {
+    try {
+      const path = await AppService.PickPoBPath(key === 'pob_build')
+      if (path && overlaySettings) {
+        overlaySettings[key] = path
+        queueOverlaySave()
+      }
+    } catch (error) { overlayError = String(error) }
+  }
+
   function queueOverlaySave() {
     if (!overlaySettings) return
     overlayEdit++
@@ -1953,6 +1963,20 @@
                         </div>
                       </div>
                     </section>
+                    {#if section === 'priceCheck'}
+                      <section class="card">
+                        <h2>{t('pob.title')}</h2>
+                        {#each ['pob_folder', 'pob_build'] as field}
+                          {@const key = field === 'pob_build' ? 'pob_build' : 'pob_folder'}
+                          <label class="field stack">
+                            <span>{t('pob.' + key)}</span>
+                            <input bind:value={overlaySettings[key]} onchange={queueOverlaySave}
+                              placeholder={t(key === 'pob_folder' ? 'pob.auto' : 'pob.disabled')} />
+                          </label>
+                          <button onclick={() => pickPoBPath(key)}>{t('pob.browse')}</button>
+                        {/each}
+                      </section>
+                    {/if}
                     <section class="card">
                       <h2>{t('hk.keys')}</h2>
                       {#if section === 'priceCheck'}

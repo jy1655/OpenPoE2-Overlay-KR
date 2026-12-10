@@ -1,0 +1,40 @@
+package app
+
+import (
+	"os"
+	"path/filepath"
+
+	"poe2filter/internal/pob"
+)
+
+func (s *AppService) CompareWithBuild(item string) (*pob.Result, error) {
+	settings := s.GetOverlaySettings()
+	if settings.PoBBuild == "" {
+		return nil, nil
+	}
+	return s.pobClient.Compare(settings.PoBFolder, settings.PoBBuild, item)
+}
+
+func (s *AppService) PickPoBPath(build bool) (string, error) {
+	settings := s.GetOverlaySettings()
+	dir := settings.PoBFolder
+	if dir == "" {
+		dir = pob.DetectFolder()
+	}
+	dlg := s.app.Dialog.OpenFile().CanChooseFiles(build).CanChooseDirectories(!build)
+	if build {
+		dlg.AddFilter("PoB XML", "*.xml")
+		if settings.PoBBuild != "" {
+			dir = filepath.Dir(settings.PoBBuild)
+		} else if dir != "" {
+			dir = filepath.Join(dir, "Builds")
+		}
+	}
+	if info, err := os.Stat(dir); err == nil && info.IsDir() {
+		dlg.SetDirectory(dir)
+	}
+	if w := s.dialogOwner(); w != nil {
+		dlg.AttachToWindow(w)
+	}
+	return dlg.PromptForSingleSelection()
+}

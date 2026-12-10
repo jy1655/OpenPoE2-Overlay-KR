@@ -24,6 +24,7 @@ import (
 	"poe2filter/internal/insights"
 	"poe2filter/internal/lootlog"
 	"poe2filter/internal/overlay"
+	"poe2filter/internal/pob"
 	"poe2filter/internal/profileclient"
 	"poe2filter/internal/session"
 	"poe2filter/internal/speedrun"
@@ -88,6 +89,7 @@ type AppService struct {
 	// Overlay preferences are application-wide and intentionally separate from
 	// filter profiles. The two windows share the latest captured item.
 	overlayMu           sync.RWMutex
+	pobClient           pob.Client
 	overlaySettings     overlay.Settings
 	overlaySettingsPath string
 	overlayCatalog      *overlay.CatalogStore
@@ -301,6 +303,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 
 // ServiceShutdown stops background work.
 func (s *AppService) ServiceShutdown() error {
+	s.pobClient.Close()
 	if s.updateCancel != nil {
 		s.updateCancel()
 	}

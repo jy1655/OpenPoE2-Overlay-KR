@@ -10,6 +10,7 @@
   import ExoticAdd from './lib/ExoticAdd.svelte'
   import type { ExoticCandidate, FilterExplanation } from '../bindings/poe2filter/internal/app/models'
   import QuotaBadge from './lib/QuotaBadge.svelte'
+  import PoBComparison from './lib/PoBComparison.svelte'
   import OverlayItemCard from './lib/OverlayItemCard.svelte'
   import TradeResults from './lib/TradeResults.svelte'
   import { t } from './lib/i18n.svelte'
@@ -427,6 +428,7 @@
           {propertyFilters}
           onpropertychange={updatePropertyFilter}
         />
+        {#key item}<PoBComparison raw={item.raw} />{/key}
         {/if}
         {#if explain && !exchangeId}<FilterVerdict {explain} {worthEx} />{/if}
         {#if exoticCandidates.length && !exchangeId}<ExoticAdd candidates={exoticCandidates} />{/if}

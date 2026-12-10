@@ -65,6 +65,9 @@ func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Setting
 	}
 	s.overlaySettings = next
 	s.overlayMu.Unlock()
+	if old.PoBBuild != next.PoBBuild || old.PoBFolder != next.PoBFolder {
+		s.pobClient.Close()
+	}
 	s.applyOverlayScale()
 	s.syncChatShortcuts()
 	s.applyTradeHistory(old, next)

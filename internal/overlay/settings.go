@@ -16,8 +16,10 @@ import (
 
 // Settings are stored in overlay.json next to config.json.
 type Settings struct {
-	Enabled bool   `json:"enabled"`
-	Hotkey  string `json:"hotkey"`
+	PoBFolder string `json:"pob_folder,omitempty"`
+	PoBBuild  string `json:"pob_build,omitempty"`
+	Enabled   bool   `json:"enabled"`
+	Hotkey    string `json:"hotkey"`
 	// MarketHotkey opens the full market window with a fresh search.
 	MarketHotkey string `json:"market_hotkey"`
 	CraftHotkey  string `json:"craft_hotkey"`

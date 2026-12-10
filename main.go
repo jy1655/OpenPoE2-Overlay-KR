@@ -3,8 +3,10 @@ package main
 import (
 	"embed"
 	"flag"
+	"os"
 
 	"poe2filter/internal/app"
+	"poe2filter/internal/pob"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -14,6 +16,12 @@ var version = "2.26.1"
 var frontend embed.FS
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "--pob-worker" {
+		if pob.Worker(os.Args[2], os.Stdin, os.Stdout) != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	dataDir := flag.String("data", app.DefaultDataDir(), "settings and data folder")
 	outPath := flag.String("out", "", "write the filter here instead of the game folder (testing)")
 	headless := flag.Bool("headless", false, "update once without a window and exit")

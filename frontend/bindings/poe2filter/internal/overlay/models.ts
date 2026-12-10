@@ -250,6 +250,8 @@ export interface SelectOption {
  * Settings are stored in overlay.json next to config.json.
  */
 export interface Settings {
+    "pob_folder"?: string;
+    "pob_build"?: string;
     "enabled": boolean;
     "hotkey": string;
 
