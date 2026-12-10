@@ -6,11 +6,6 @@ name: release
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release etiketi (örn. v0.4.0)"
-        required: true
 
 permissions:
   contents: write
@@ -19,8 +14,7 @@ jobs:
   windows-exe:
     runs-on: ubuntu-latest
     steps:
-      # Etiketten tetiklendiyse etiketli commit, elle tetiklendiyse workflow'un
-      # çalıştığı dal (etiket henüz yoksa release onu bu commit'te oluşturur).
+      # The pushed tag's commit.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -41,7 +35,7 @@ jobs:
       - name: Read and check the release tag
         id: ver
         env:
-          RAW_TAG: ${{ inputs.tag || github.ref_name }}
+          RAW_TAG: ${{ github.ref_name }}
         run: |
           # Bash matches the whole string, so a value with a newline cannot
           # pass by having one valid line.
@@ -51,21 +45,15 @@ jobs:
           echo "tag=$RAW_TAG" >> "$GITHUB_OUTPUT"
           echo "version=${RAW_TAG#v}" >> "$GITHUB_OUTPUT"
 
-      # The release tag must point at the commit being built and signed. A
-      # manual run creates the tag on the remote first (never forced), so two
-      # concurrent runs cannot both publish under the same tag: the loser sees
-      # a tag at another commit and stops before building.
-      - name: Pin the release tag to this commit
+      # Releases are made only by pushing a tag, so the checked-out commit is
+      # the tag's commit. Check it anyway; nothing in this workflow creates or
+      # moves tags.
+      - name: Check that the tag is this commit
         env:
           TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          head="$(git rev-parse HEAD)"
-          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
-            git push origin "$head:refs/tags/$TAG" || true
-          fi
-          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
-          if [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$head" ]; then
-            echo "Tag $TAG points at another commit; run the workflow on that tag" >&2; exit 1
+          if [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "Tag $TAG does not point at the checked-out commit" >&2; exit 1
           fi
 
       - name: Arayüzü derle
@@ -113,7 +101,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.ver.outputs.tag }}
-          TARGET_SHA: ${{ github.sha }}
         run: |
           EXE="openpoe2-windows-amd64.exe"
           SHA=$(sha256sum "$EXE" | cut -d' ' -f1)
@@ -127,7 +114,7 @@ jobs:
             gh release upload "$TAG" "$EXE" "$EXE.sig" --clobber
             gh release edit "$TAG" --notes-file "$BODY"
           else
-            gh release create "$TAG" "$EXE" "$EXE.sig" --title "OpenPoE2 $TAG" \
-              --target "$TARGET_SHA" --notes-file "$BODY"
+            gh release create "$TAG" "$EXE" "$EXE.sig" --verify-tag --title "OpenPoE2 $TAG" \
+              --notes-file "$BODY"
             echo "created=true" >> "$GITHUB_OUTPUT"
           fi
