@@ -234,6 +234,7 @@ def build(work):
         return weights, False
     run(sys.executable, CRAFT / 'build_data.py', '--scraped', work / 'poe2db', '--jewels', work / 'poe2db',
         '--base-items', work / 'base_items.min.json', '--out', staging / 'craft',
+        '--base-levels', staging / 'base_levels.json',
         '--overrides', staging / 'weight-overrides.json', '--special-weights', staging / 'special-weights.json',
         '--weight-notes', staging / 'weight-notes.json')
     run(sys.executable, ROOT / 'build' / 'expedition' / 'build_recipes.py', '--page', work / 'runeshape.html',
@@ -434,12 +435,23 @@ def report(work, weights, built):
 
 def apply(work):
     staging = work / 'staging'
+    craft = staging / 'craft'
+    # build_ko.py is a separate refresh. Keep its texts and their original
+    # provenance together until the Korean pages have also been rebuilt.
+    keep_ko = (APP_CRAFT / 'i18n-ko.json').is_file() and not (craft / 'i18n-ko.json').is_file()
+    manifest_path = APP_CRAFT / 'manifest.json'
+    previous_ko = read(manifest_path).get('ko') if keep_ko and manifest_path.is_file() else None
     for old in APP_CRAFT.glob('*'):
-        if old.is_file():
+        if old.is_file() and not (keep_ko and old.name == 'i18n-ko.json'):
             old.unlink()
-    for new in (staging / 'craft').glob('*'):
+    for new in craft.glob('*'):
         shutil.copy2(new, APP_CRAFT / new.name)
+    if previous_ko is not None:
+        manifest = read(craft / 'manifest.json')
+        manifest['ko'] = previous_ko
+        build_data.write(manifest_path, manifest)
     shutil.copy2(staging / 'runeshape.json', APP_RUNESHAPE)
+    shutil.copy2(staging / 'base_levels.json', build_data.BASE_LEVELS)
     for new in sorted((staging / 'locale').glob('*.json')):
         shutil.copy2(new, APP_LOCALE / new.name)
     for name in GENERATED:
