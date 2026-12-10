@@ -6,7 +6,7 @@ import (
 )
 
 func TestLiveSearchesAreRemembered(t *testing.T) {
-	s := &AppService{meta: Meta{DataDir: t.TempDir()}}
+	s := &LiveSearchService{dir: t.TempDir()}
 	s.rememberLive("a", true)
 	s.rememberLive("b", true)
 	s.rememberLive("a", true) // started twice: kept once

@@ -100,8 +100,7 @@ type AppService struct {
 	overlayCatalog *overlay.CatalogStore
 	overlayTiers   *overlay.TierStore
 	live           *trade.LiveManager
-	liveAlert      liveAlerts
-	liveMu         sync.Mutex // guards live_searches.json
+	liveSearch     *LiveSearchService
 	// notify shows a Windows notification (set by main); a later one with
 	// the same id replaces it.
 	notify             func(id, title, body string)
@@ -218,7 +217,12 @@ func newAppService(meta Meta) *AppService {
 	svc.overlayClient.SetKakaoSession(svc.kakaoSession.Load())
 	svc.setupGameLanguages()
 	svc.overlayTiers = overlay.NewTierStore(meta.DataDir, svc.overlayCatalog.Load)
-	svc.live = newLiveManager(svc)
+	svc.liveSearch = &LiveSearchService{eventOutput: svc, dir: meta.DataDir, settings: &svc.settings,
+		overlayClient: svc.overlayClient, overlaySearches: svc.overlaySearches, overlayCatalog: svc.overlayCatalog,
+		tagListingStats: svc.tagListingStats, rememberSeller: svc.RememberSeller,
+	}
+	svc.live = newLiveManager(svc.liveSearch)
+	svc.liveSearch.live = svc.live
 	// Testing points the app at a local profile server instead of the real one.
 	if base := os.Getenv("MRW_PROFILE_SERVER"); base != "" {
 		svc.profiles.Base = base
@@ -281,7 +285,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 			s.campaignGuide.campaignAreaEntered(a)
 		})
 		go s.sales.tradeHistoryLoop()
-		go s.restoreLiveSearches(ctx)
+		go s.liveSearch.restoreLiveSearches(ctx)
 		go s.followLoop(ctx)
 		s.updates.start(ctx)
 	})

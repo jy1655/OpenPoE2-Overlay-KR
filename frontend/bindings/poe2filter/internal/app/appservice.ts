@@ -94,10 +94,6 @@ export function ClearKakaoSession(): $CancellablePromise<void> {
     return $Call.ByID(3952964713);
 }
 
-export function ClearLiveResults(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
-    return $Call.ByID(2538878790, id);
-}
-
 export function ClearObservations(): $CancellablePromise<void> {
     return $Call.ByID(807906021);
 }
@@ -458,20 +454,6 @@ export function Leagues(): $CancellablePromise<string[] | null> {
  */
 export function ListSounds(): $CancellablePromise<string[] | null> {
     return $Call.ByID(3747684497);
-}
-
-/**
- * LiveResults are a live search's found listings, newest first.
- */
-export function LiveResults(id: string): $CancellablePromise<trade$0.EvaluatedListing[] | null> {
-    return $Call.ByID(3726817503, id);
-}
-
-/**
- * LiveSearches lists the live searches started in this session.
- */
-export function LiveSearches(): $CancellablePromise<trade$0.LiveState[] | null> {
-    return $Call.ByID(1469155687);
 }
 
 export function LocalModImpact($class: string, base: string, rarity: string, lang: string, level: number, ids: string[] | null): $CancellablePromise<$models.LocalImpactRow[] | null> {
@@ -872,14 +854,6 @@ export function SetHotkeyCapture(active: boolean): $CancellablePromise<void> {
     return $Call.ByID(389946909, active);
 }
 
-/**
- * SetLiveAlerts changes how a live search announces a find, without touching
- * the overlay's shortcuts.
- */
-export function SetLiveAlerts(sound: string, notify: boolean): $CancellablePromise<overlay$0.Settings> {
-    return $Call.ByID(2418144930, sound, notify);
-}
-
 export function SetMCPEnabled(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(1302337866, enabled);
 }
@@ -921,23 +895,12 @@ export function ShowSettings(section: string): $CancellablePromise<void> {
 }
 
 /**
- * StartLiveSearch opens a live search for a saved search.
- */
-export function StartLiveSearch(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
-    return $Call.ByID(1942713993, id);
-}
-
-/**
  * StatTiers returns the modifier tier tables of a base, or of an item class
  * when the search names only a category. An empty list means none are known
  * (the tiers could not be built yet, or the item rolls no tiered stats).
  */
 export function StatTiers(baseType: string, itemClass: string): $CancellablePromise<overlay$0.TierTable[] | null> {
     return $Call.ByID(1744106300, baseType, itemClass);
-}
-
-export function StopLiveSearch(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
-    return $Call.ByID(2125919487, id);
 }
 
 /**
