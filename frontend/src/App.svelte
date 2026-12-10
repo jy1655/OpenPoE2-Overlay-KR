@@ -533,7 +533,7 @@
   // Each overlay feature has its own page: what it does, pictures, buttons
   // that open its window, and its shortcuts.
   type HotkeyField =
-    | 'db_hotkey' | 'links_hotkey' | 'ai_hotkey' | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
+    | 'guide_hotkey' | 'seller_hotkey' | 'db_hotkey' | 'links_hotkey' | 'ai_hotkey' | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
     | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'stash_hotkey' | 'inventory_scan_hotkey'
   const overlayPages: Record<OverlayPage, { points: string[]; images: string[]; open: { label: string; run: () => unknown }[] }> = {
     priceCheck: {
@@ -2027,6 +2027,14 @@
                       <h2>{t('hk.keys')}</h2>
                       {#if section === 'priceCheck'}
                         {@render hkRow('hotkey', 'hk.check', 'hk.checkHint')}
+                        <label class="field"><span>{t('overlay.closeMode')}</span>
+                          <select bind:value={overlaySettings.close_mode} onchange={queueOverlaySave}>
+                            <option value="click">{t('overlay.closeClick')}</option>
+                            <option value="movement">{t('overlay.closeMovement')}</option>
+                            <option value="manual">{t('overlay.closeManual')}</option>
+                          </select>
+                        </label>
+                        {@render hkRow('seller_hotkey', 'hk.seller', 'hk.sellerHint')}
                         {@render hkRow('ai_hotkey', 'ai.ask', 'ai.hint')}
                         <label class="field"><span>{t('ai.delivery')}</span>
                           <select bind:value={overlaySettings.ai_delivery} onchange={queueOverlaySave}>
@@ -2048,6 +2056,7 @@
                       {:else if section === 'tracker'}
                         {@render hkRow('tracker_hotkey', 'hk.trackerKey', 'tracker.hotkeyHint')}
                       {:else}
+                        {@render hkRow('guide_hotkey', 'hk.guide', 'hk.guideHint')}
                         {@render hkRow('speedrun_hotkey', 'hk.speedrunKey', 'speedrun.hotkeyHint')}
                       {/if}
                     </section>
@@ -2379,9 +2388,14 @@
                       small
                       bind:value={overlaySettings.ui_scale}
                       onchange={queueOverlaySave}
-                      options={[75, 100, 125, 150, 175].map((v) => ({ value: v, label: `%${v}` }))}
+                      options={[50, 75, 100, 125, 150, 175].map((v) => ({ value: v, label: `%${v}` }))}
                     />
                     <p class="desc hint">{t('overlay.scaleHint')}</p>
+                    <label class="field"><span>{t('overlay.mainScale')}</span>
+                      <select bind:value={overlaySettings.main_scale} onchange={queueOverlaySave}>
+                        {#each [50, 75, 100, 125, 150, 175, 200] as v}<option value={v}>{v}%</option>{/each}
+                      </select>
+                    </label>
                   </section>
                   {/if}
                   <section class="card overlay-settings-card">

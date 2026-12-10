@@ -5,7 +5,7 @@ export function recordedHotkey(event: Pick<KeyboardEvent, 'code' | 'ctrlKey' | '
   if (/^Key[A-Z]$/.test(event.code)) key = event.code.slice(3)
   else if (/^Digit[0-9]$/.test(event.code)) key = event.code.slice(5)
   else if (/^F([1-9]|1[0-9]|2[0-4])$/.test(event.code)) key = event.code
-  else key = ({ Space: 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Home: 'Home', End: 'End', PageUp: 'Prior', PageDown: 'Next', Insert: 'Insert', Delete: 'Delete', Backspace: 'Back', Enter: 'Return' } as Record<string, string>)[event.code] ?? ''
-  if (!key || (!modifiers.length && !key.startsWith('F'))) return null
+  else key = ({ CapsLock: 'CapsLock', NumLock: 'NumLock', Space: 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Home: 'Home', End: 'End', PageUp: 'Page Up', PageDown: 'Page Down', Insert: 'Insert', Delete: 'Delete', Backspace: 'Backspace', Enter: 'Return' } as Record<string, string>)[event.code] ?? ''
+  if (!key || (!modifiers.length && /^[A-Z0-9]$/.test(key))) return null
   return [...modifiers, key].join('+')
 }

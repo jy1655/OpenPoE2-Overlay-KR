@@ -983,6 +983,13 @@ export function RefreshTradeHistory(): $CancellablePromise<$models.TradeHistoryV
 }
 
 /**
+ * RememberSeller records a listing only after its result has been accepted for display.
+ */
+export function RememberSeller(token: string): $CancellablePromise<void> {
+    return $Call.ByID(2420644149, token);
+}
+
+/**
  * RenameLootSession names session id ("": its number again).
  */
 export function RenameLootSession(id: number, name: string): $CancellablePromise<$models.LootLogView> {

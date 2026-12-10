@@ -158,7 +158,7 @@
         <button type="button" disabled={!results.length} onclick={clear}>{t('live.clear')}</button>
       </div>
       {#if results.length}
-        <TradeResults {result} expanded />
+        <TradeResults rememberSeller {result} expanded />
       {:else}
         <p class="empty">{current && isRunning(current.status) ? t('live.waiting') : t('live.notStarted')}</p>
       {/if}

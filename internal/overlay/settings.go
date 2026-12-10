@@ -15,8 +15,18 @@ import (
 	"poe2filter/internal/prices"
 )
 
+const (
+	CloseOnClick    = "click"
+	CloseOnMovement = "movement"
+	CloseManually   = "manual"
+)
+
 // Settings are stored in overlay.json next to config.json.
 type Settings struct {
+	CloseMode       string      `json:"close_mode"`
+	GuideHotkey     string      `json:"guide_hotkey"`
+	SellerHotkey    string      `json:"seller_hotkey"`
+	MainScale       int         `json:"main_scale"`
 	DBHotkey        string      `json:"db_hotkey"`
 	LinksHotkey     string      `json:"links_hotkey"`
 	CustomLinks     []QuickLink `json:"custom_links"`
@@ -215,7 +225,7 @@ const DefaultExpeditionCorner = "top-left"
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{DBHotkey: "Alt+D", LinksHotkey: "Alt+L", ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), AIHotkey: "Alt+V", AIDelivery: "clipboard", PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
+	return Settings{MainScale: 100, CloseMode: CloseOnClick, GuideHotkey: "Alt+G", SellerHotkey: "Ctrl+End", DBHotkey: "Alt+D", LinksHotkey: "Alt+L", ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), AIHotkey: "Alt+V", AIDelivery: "clipboard", PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
 }
 
 // DefaultLiveSound is a short chime distinct from the loot filter's drops.
@@ -241,7 +251,7 @@ func (s Settings) uses(key string) bool {
 // DistinctHotkeys reports whether every shortcut differs from the others.
 func (s Settings) DistinctHotkeys() error {
 	seen := map[string]bool{}
-	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.SpeedrunHotkey, s.PanelHotkey, s.AIHotkey, s.DBHotkey, s.LinksHotkey}
+	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.SpeedrunHotkey, s.PanelHotkey, s.AIHotkey, s.DBHotkey, s.LinksHotkey, s.GuideHotkey, s.SellerHotkey}
 	for _, c := range s.Commands {
 		keys = append(keys, c.Hotkey)
 	}
@@ -399,8 +409,17 @@ func (s *Settings) Normalize() {
 	if s.LiveSound == "" {
 		s.LiveSound = DefaultLiveSound
 	}
-	if s.UIScale < 75 {
-		s.UIScale = 75
+	s.GuideHotkey = strings.TrimSpace(s.GuideHotkey)
+	s.SellerHotkey = strings.TrimSpace(s.SellerHotkey)
+	if s.CloseMode != CloseOnMovement && s.CloseMode != CloseManually {
+		s.CloseMode = CloseOnClick
+	}
+	if s.MainScale == 0 {
+		s.MainScale = 100
+	}
+	s.MainScale = min(max(s.MainScale, 50), 200)
+	if s.UIScale < 50 {
+		s.UIScale = 50
 	}
 	if s.UIScale > 175 {
 		s.UIScale = 175
@@ -450,6 +469,12 @@ func LoadSettings(path string) Settings {
 		// Older settings take priority over the newly introduced defaults.
 		var fields map[string]json.RawMessage
 		_ = json.Unmarshal(raw, &fields)
+		if fields["guide_hotkey"] == nil {
+			s.GuideHotkey = ""
+		}
+		if fields["seller_hotkey"] == nil {
+			s.SellerHotkey = ""
+		}
 		if fields["db_hotkey"] == nil {
 			s.DBHotkey = ""
 		}
@@ -485,6 +510,18 @@ func LoadSettings(path string) Settings {
 			s.LinksHotkey = "Alt+L"
 			if s.DistinctHotkeys() != nil {
 				s.LinksHotkey = ""
+			}
+		}
+		if fields["guide_hotkey"] == nil {
+			s.GuideHotkey = "Alt+G"
+			if s.DistinctHotkeys() != nil {
+				s.GuideHotkey = ""
+			}
+		}
+		if fields["seller_hotkey"] == nil {
+			s.SellerHotkey = "Ctrl+End"
+			if s.DistinctHotkeys() != nil {
+				s.SellerHotkey = ""
 			}
 		}
 	}

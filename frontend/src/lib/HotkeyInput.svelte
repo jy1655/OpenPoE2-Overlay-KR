@@ -37,6 +37,7 @@
 
 <input bind:this={input} readonly {value} onfocus={begin} onblur={end} onkeydown={capture} aria-label={label} title={t('hotkey.record')} />
 {#if !compact || ready}<span class="hint">{ready ? t('hotkey.listening') : t('hotkey.record')}</span>{/if}
+{#if value.endsWith('CapsLock')}<span class="hint">{t('hotkey.capsWarning')}</span>{/if}
 {#if error}<span class="error">{error}</span>{/if}
 
 <style>

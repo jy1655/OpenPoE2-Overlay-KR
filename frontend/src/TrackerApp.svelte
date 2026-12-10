@@ -50,6 +50,7 @@
     AppService.GetOverlaySettings().then((s) => (settings = s)).catch(() => {})
     AppService.GetCampaignGuide().then((g) => (guide = g)).catch(() => {})
     AppService.GetCampaignStatus().then((v) => (campaign = v)).catch(() => {})
+    const offGuideToggle = Events.On('campaign-box-enabled', (event) => { if (settings) settings.campaign_box = Boolean(event.data) })
     const offCampaign = Events.On('campaign-status', (event) => (campaign = event.data as CampaignStatusView))
     const off = Events.On('trade-history', (event) => accept(event.data as TradeHistoryView))
     const offExp = Events.On('expedition-history', (event) => (exp = event.data as ExpeditionHistoryView))
@@ -60,6 +61,7 @@
       off()
       offExp()
       offLoot()
+      offGuideToggle()
       offCampaign()
       offLang()
     }

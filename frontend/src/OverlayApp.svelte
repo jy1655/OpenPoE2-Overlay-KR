@@ -546,7 +546,7 @@
             rare={item.rarity === 'rare'} evaluated={!!result} searching={loading} />
         {/key}
       {/if}
-      <TradeResults bind:this={tradeRows} {result} {loading} {error} {searched} />
+      <TradeResults rememberSeller bind:this={tradeRows} {result} {loading} {error} {searched} />
       {/if}
       {/if}
       </div>

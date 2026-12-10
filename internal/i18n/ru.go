@@ -257,4 +257,5 @@ var ru = map[string]string{
 	"links.inven":                     "Inven PoE2",
 	"links.dc":                        "DCInside PoE2",
 	"links.pob":                       "Path of Building PoE2 releases",
+	"hk.noSeller":                     "No instant-buyout listing to travel to.",
 }

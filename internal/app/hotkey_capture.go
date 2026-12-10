@@ -6,8 +6,8 @@ import "poe2filter/internal/overlay"
 // the existing combination to the focused input. Blur restores them.
 func (s *AppService) SetHotkeyCapture(active bool) error {
 	s.overlayMu.Lock()
-	defer s.overlayMu.Unlock()
 	if s.rebindOverlay == nil || s.hotkeyCapture == active {
+		s.overlayMu.Unlock()
 		return nil
 	}
 	settings := s.overlaySettings
@@ -20,6 +20,7 @@ func (s *AppService) SetHotkeyCapture(active bool) error {
 	if err == nil {
 		s.hotkeyCapture = active
 	}
-	go s.syncChatShortcuts() // takes overlayMu itself
+	s.overlayMu.Unlock()
+	s.syncChatShortcuts() // recording is ready only after game-only keys are released too
 	return err
 }

@@ -110,6 +110,7 @@ func (s *AppService) liveFound(state trade.LiveState, listings []trade.Evaluated
 
 	if settings.LiveNotify && s.notify != nil {
 		first := listings[0]
+		s.RememberSeller(first.HideoutToken)
 		name := first.Item.Name
 		if name == "" {
 			name = first.Item.BaseType

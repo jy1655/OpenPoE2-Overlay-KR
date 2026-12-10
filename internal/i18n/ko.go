@@ -249,4 +249,5 @@ var ko = map[string]string{
 	"links.inven":                     "인벤 PoE2",
 	"links.dc":                        "디시 PoE2 갤러리",
 	"links.pob":                       "Path of Building PoE2 릴리스",
+	"hk.noSeller":                     "이동할 즉시 구매 매물이 없어요.",
 }

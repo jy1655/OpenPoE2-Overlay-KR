@@ -7,8 +7,8 @@
   import { uniqueListings } from './listingDedup'
   import { currencyLabel, listedAgo, PAGE_SIZE, propertySortKey, statSortKey, type SortOption, type SortState } from './overlayQuery'
 
-  let { result = null, loading = false, error = '', expanded = false, sort = null, sortOptions = [], onsort, onfilter, searched = [] }: {
-    result?: Evaluation | null; loading?: boolean; error?: string; expanded?: boolean
+  let { rememberSeller = false, result = null, loading = false, error = '', expanded = false, sort = null, sortOptions = [], onsort, onfilter, searched = [] }: {
+    rememberSeller?: boolean; result?: Evaluation | null; loading?: boolean; error?: string; expanded?: boolean
     // Stat ids the search filtered on; their lines are tinted on each listing.
     searched?: string[]
     // Sorting is offered only where the caller can run a new search for it.
@@ -62,13 +62,32 @@
     { key: 'map_bonus', label: 'Drop Chance' }, { key: 'map_revives', label: 'Revives' },
   ]
 
+  function rememberPage(list: EvaluatedListing[]) {
+    if (!rememberSeller) return
+    if (document.hidden) return
+    let newest: EvaluatedListing | undefined
+    for (const row of list) {
+      if (row.hideoutToken && (!newest || row.listed > newest.listed)) newest = row
+    }
+    const token = newest?.hideoutToken
+    if (token) void AppService.RememberSeller(token).catch(() => {})
+  }
+
   $effect(() => {
     // A new result (new search or a new sort) starts the list over.
     const fresh = result
+    rememberPage(uniqueListings(fresh?.listings ?? []))
     extra = []
     moreError = ''
     cursor = Math.min(fresh?.listings?.length ? PAGE_SIZE : 0, fresh?.resultIds?.length ?? 0)
     preview = null
+  })
+
+  $effect(() => {
+    if (!rememberSeller) return
+    const visible = () => rememberPage(rows)
+    document.addEventListener('visibilitychange', visible)
+    return () => document.removeEventListener('visibilitychange', visible)
   })
 
   $effect(() => {
@@ -90,7 +109,9 @@
     try {
       const listings = await AppService.FetchOverlayListings(searchId, page) ?? []
       if (result?.searchId !== searchId) return
+      const previousCount = rows.length
       extra = [...extra, ...listings]
+      rememberPage(rows.slice(previousCount))
       cursor += page.length
     } catch (e) {
       moreError = String(e).replace(/^RuntimeError:\s*/i, '')

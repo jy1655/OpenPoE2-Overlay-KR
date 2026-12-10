@@ -17,6 +17,8 @@ func (s *AppService) syncChatShortcuts() {
 	if s.app == nil {
 		return
 	}
+	s.chatMu.Lock()
+	defer s.chatMu.Unlock()
 	s.overlayMu.RLock()
 	settings, capture := s.overlaySettings, s.hotkeyCapture
 	s.overlayMu.RUnlock()
@@ -29,24 +31,20 @@ func (s *AppService) syncChatShortcuts() {
 		panelKey = settings.PanelHotkey
 	}
 
-	s.chatMu.Lock()
-	defer s.chatMu.Unlock()
 	for _, key := range s.chatKeys {
-		if s.app.GlobalShortcut.IsRegistered(key) {
-			_ = s.app.GlobalShortcut.Unregister(key)
-		}
+		s.unregisterShortcut(key)
 	}
 	s.chatKeys = nil
 	for _, c := range want {
 		text := c.Text
-		if err := s.app.GlobalShortcut.Register(c.Hotkey, func() { go s.sendChatCommand(text) }); err != nil {
+		if err := s.registerShortcut(c.Hotkey, func() { go s.sendChatCommand(text) }); err != nil {
 			log.Printf("chat shortcut %s: %v", c.Hotkey, err)
 			continue
 		}
 		s.chatKeys = append(s.chatKeys, c.Hotkey)
 	}
 	if panelKey != "" && s.tray != nil {
-		err := s.app.GlobalShortcut.Register(panelKey, func() { application.InvokeAsync(s.showPanel) })
+		err := s.registerShortcut(panelKey, func() { application.InvokeAsync(s.showPanel) })
 		if err != nil {
 			log.Printf("panel shortcut %s: %v", panelKey, err)
 		} else {
