@@ -29,6 +29,7 @@ type CampaignStatusView struct {
 	ActID   string         `json:"actId"`
 	ActEN   string         `json:"actEn"`
 	ActTR   string         `json:"actTr"`
+	ActKO   string         `json:"actKo"`
 }
 
 // GetCampaignGuide returns the whole campaign, for the tracker.
@@ -41,7 +42,7 @@ func (s *AppService) GetCampaignStatus() CampaignStatusView {
 	id, _ := s.campaignArea.Load().(string)
 	v := CampaignStatusView{On: s.campaignBoxOn(), Placing: s.campaignPlacing.Load()}
 	if a, act, ok := campaign.Find(id); ok {
-		v.Area, v.ActID, v.ActEN, v.ActTR = &a, act.ID, act.EN, act.TR
+		v.Area, v.ActID, v.ActEN, v.ActTR, v.ActKO = &a, act.ID, act.EN, act.TR, act.KO
 	}
 	return v
 }

@@ -62,6 +62,14 @@ internal/campaign/guide.json
     internal/campaign/LICENSE.path-of-levelling-2. Area ids and names are the
     ones the game writes in its log.
 
+    The Korean translations of the notes and act names are by OpenPoE2
+    contributors. The Korean area names ("ko" of each area) are the game's
+    own text, as the Korean client shows them on its loading screens, and
+    belong to Grinding Gear Games; so do the Korean item, currency, gem and
+    stat names used in the notes (from the Korean trade site's data), and the
+    Korean boss, NPC and quest names were checked against PoE2DB
+    (https://poe2db.tw/kr/).
+
     Path of Exile and Path of Exile 2 are trademarks of Grinding Gear Games.
     This project is not affiliated with, endorsed by, or sponsored by Grinding
     Gear Games. If Grinding Gear Games would rather these files were not

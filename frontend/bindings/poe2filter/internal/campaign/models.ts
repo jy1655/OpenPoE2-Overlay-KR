@@ -8,17 +8,20 @@ export interface Act {
     "id": string;
     "en": string;
     "tr": string;
+    "ko"?: string;
     "areas": Area[] | null;
 }
 
 /**
  * Area is one campaign area. ID is what the game logs for it, Also the other
- * ids the same area can be built under; Name is its name in the game.
+ * ids the same area can be built under; Name is its name in the game, KO
+ * the name the Korean client shows on its loading screen.
  */
 export interface Area {
     "id": string;
     "also"?: string[] | null;
     "name": string;
+    "ko"?: string;
     "notes": Note[] | null;
 }
 
@@ -31,10 +34,11 @@ export interface Guide {
 }
 
 /**
- * Note is one thing to watch for in an area, in English and Turkish.
+ * Note is one thing to watch for in an area, in English, Turkish and Korean.
  */
 export interface Note {
     "kind": string;
     "en": string;
     "tr": string;
+    "ko"?: string;
 }

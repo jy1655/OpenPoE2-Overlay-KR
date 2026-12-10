@@ -16,7 +16,7 @@
   import { currencyInfo } from './lib/currencies.svelte'
   import Toggle from './lib/Toggle.svelte'
   import { BOX_ONLY, FIGURES, doubtText, duration, fieldLabel, fieldValue, liveTimes, signedShort, type FarmData } from './lib/farm'
-  import { noteMark, say } from './lib/campaign'
+  import { areaLang, areaName, noteMark, say } from './lib/campaign'
   import SpeedrunTimes from './lib/SpeedrunTimes.svelte'
   import { fold } from './lib/wordMatch'
   import ConfirmDialog from './lib/ConfirmDialog.svelte'
@@ -454,7 +454,7 @@
           </div>
           {#each actShown?.areas ?? [] as area (area.id)}
             <div class="card campaign-area" class:here={campaign?.area?.id === area.id}>
-              <h3><span lang="en">{area.name}</span>{#if campaign?.area?.id === area.id}<span class="here-tag">{t('campaign.here')}</span>{/if}</h3>
+              <h3><span lang={areaLang(area)}>{areaName(area)}</span>{#if campaign?.area?.id === area.id}<span class="here-tag">{t('campaign.here')}</span>{/if}</h3>
               <ul>
                 {#each area.notes ?? [] as note, i (i)}
                   <li class={note.kind}><span class="mark">{noteMark(note.kind)}</span><span>{say(note)}</span></li>

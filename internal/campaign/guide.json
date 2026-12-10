@@ -4,148 +4,165 @@
       "id": "act1",
       "en": "Act 1",
       "tr": "Act 1",
+      "ko": "1막",
       "areas": [
         {
           "id": "G1_1",
           "name": "The Riverbank",
+          "ko": "강둑",
           "notes": [
-            {"kind": "next", "en": "Kill the boss at the end, then go on to the town.", "tr": "Sondaki boss'u öldür, sonra kasabaya geç."}
+            {"kind": "next", "en": "Kill the boss at the end, then go on to the town.", "tr": "Sondaki boss'u öldür, sonra kasabaya geç.", "ko": "끝에 있는 보스를 처치한 뒤 마을로 이동"}
           ]
         },
         {
           "id": "G1_town",
           "name": "Clearfell Encampment",
+          "ko": "클리어펠 야영지",
           "notes": [
-            {"kind": "must", "en": "Clearfell: Beira, +10% Cold Res", "tr": "Clearfell: Beira, +%10 Cold Res"},
-            {"kind": "must", "en": "Hunting Grounds: Crowbell, 2 weapon set passive points", "tr": "Hunting Grounds: Crowbell, 2 silah seti pasif puanı"},
-            {"kind": "must", "en": "Freythorn: King in the Mists, +30 Spirit and a Lvl 4 Spirit gem", "tr": "Freythorn: King in the Mists, +30 Spirit ve Lvl 4 Spirit gem"},
-            {"kind": "must", "en": "Ogham Farmlands: Una's Lute, 2 passive points", "tr": "Ogham Farmlands: Una's Lute, 2 pasif puan"},
-            {"kind": "must", "en": "Ogham Manor: Candlemass, +20 max Life", "tr": "Ogham Manor: Candlemass, +20 max Life"},
-            {"kind": "tip", "en": "On level-ups check the vendor: boots with up to 10% movement speed, a new weapon, flasks.", "tr": "Seviye atlayınca satıcıya bak: %10'a kadar hızlı bot, yeni silah, flask."}
+            {"kind": "must", "en": "Clearfell: Beira, +10% Cold Res", "tr": "Clearfell: Beira, +%10 Cold Res", "ko": "클리어펠: 베이라, 냉기 저항 +10%"},
+            {"kind": "must", "en": "Hunting Grounds: Crowbell, 2 weapon set passive points", "tr": "Hunting Grounds: Crowbell, 2 silah seti pasif puanı", "ko": "사냥터: 까마귀종, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Freythorn: King in the Mists, +30 Spirit and a Lvl 4 Spirit gem", "tr": "Freythorn: King in the Mists, +30 Spirit ve Lvl 4 Spirit gem", "ko": "프레이쏜: 연무 속의 왕, 정신력 +30과 미가공 정신력 젬(4레벨)"},
+            {"kind": "must", "en": "Ogham Farmlands: Una's Lute, 2 passive points", "tr": "Ogham Farmlands: Una's Lute, 2 pasif puan", "ko": "오검 농지: 우나의 류트, 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Ogham Manor: Candlemass, +20 max Life", "tr": "Ogham Manor: Candlemass, +20 max Life", "ko": "오검 저택: 살아있는 의례 양초덩어리, 생명력 최대치 +20"},
+            {"kind": "tip", "en": "On level-ups check the vendor: boots with up to 10% movement speed, a new weapon, flasks.", "tr": "Seviye atlayınca satıcıya bak: %10'a kadar hızlı bot, yeni silah, flask.", "ko": "레벨이 오르면 상인 확인: 이동 속도 최대 10% 증가 장화, 새 무기, 플라스크"}
           ]
         },
         {
           "id": "G1_2",
           "name": "Clearfell",
+          "ko": "클리어펠",
           "notes": [
-            {"kind": "must", "en": "Beira of the Rotten Pack: +10% Cold Res", "tr": "Beira of the Rotten Pack: +%10 Cold Res"},
-            {"kind": "optional", "en": "Mud Burrow: its boss gives a Lvl 2 skill gem and a support gem.", "tr": "Mud Burrow: boss'u Lvl 2 skill gem ve support gem verir."},
-            {"kind": "tip", "en": "A greyish path on the minimap leads to Mud Burrow.", "tr": "Minimap'teki grimsi yol Mud Burrow'a gider."},
-            {"kind": "next", "en": "Exit to The Grelwood.", "tr": "Çıkış: The Grelwood."}
+            {"kind": "must", "en": "Beira of the Rotten Pack: +10% Cold Res", "tr": "Beira of the Rotten Pack: +%10 Cold Res", "ko": "썩은 무리의 베이라: 냉기 저항 +10%"},
+            {"kind": "optional", "en": "Mud Burrow: its boss gives a Lvl 2 skill gem and a support gem.", "tr": "Mud Burrow: boss'u Lvl 2 skill gem ve support gem verir.", "ko": "진흙 토굴: 보스가 미가공 스킬 젬(2레벨)과 보조 젬을 줌"},
+            {"kind": "tip", "en": "A greyish path on the minimap leads to Mud Burrow.", "tr": "Minimap'teki grimsi yol Mud Burrow'a gider.", "ko": "미니맵의 회색빛 길을 따라가면 진흙 토굴"},
+            {"kind": "next", "en": "Exit to The Grelwood.", "tr": "Çıkış: The Grelwood.", "ko": "출구: 그렐우드"}
           ]
         },
         {
           "id": "G1_3",
           "name": "Mud Burrow",
+          "ko": "진흙 토굴",
           "notes": [
-            {"kind": "optional", "en": "This area can be skipped.", "tr": "Bu bölge atlanabilir."},
-            {"kind": "tip", "en": "The boss is straight left, right, up or down from the entrance.", "tr": "Boss girişin tam solunda, sağında, üstünde ya da altındadır."}
+            {"kind": "optional", "en": "This area can be skipped.", "tr": "Bu bölge atlanabilir.", "ko": "건너뛰어도 되는 지역"},
+            {"kind": "tip", "en": "The boss is straight left, right, up or down from the entrance.", "tr": "Boss girişin tam solunda, sağında, üstünde ya da altındadır.", "ko": "보스는 입구에서 정확히 왼쪽, 오른쪽, 위, 아래 중 한 방향"}
           ]
         },
         {
           "id": "G1_4",
           "name": "The Grelwood",
+          "ko": "그렐우드",
           "notes": [
-            {"kind": "tip", "en": "Four spots in a diamond: The Grim Tangle, Tree of Souls with the waypoint, Brambleghast, Areagne's Hut.", "tr": "Baklava şeklinde dört nokta: The Grim Tangle, waypoint'li Tree of Souls, Brambleghast, Areagne's Hut."},
-            {"kind": "tip", "en": "Found The Grim Tangle or The Red Vale? Step in, take the waypoint, come back.", "tr": "The Grim Tangle ya da The Red Vale'i buldun mu? Gir, waypoint'i al, dön."},
-            {"kind": "optional", "en": "Brambleghast and Areagne drop gems.", "tr": "Brambleghast ve Areagne gem düşürür."},
-            {"kind": "next", "en": "Exit to The Red Vale, usually in the same corner as Brambleghast.", "tr": "Çıkış: The Red Vale, genelde Brambleghast'la aynı köşede."}
+            {"kind": "tip", "en": "Four spots in a diamond: The Grim Tangle, Tree of Souls with the waypoint, Brambleghast, Areagne's Hut.", "tr": "Baklava şeklinde dört nokta: The Grim Tangle, waypoint'li Tree of Souls, Brambleghast, Areagne's Hut.", "ko": "마름모꼴의 네 지점: 으스스한 덩굴, 웨이포인트가 있는 영혼의 나무(Tree of Souls), 가시나무망령, 아리아그네의 오두막"},
+            {"kind": "tip", "en": "Found The Grim Tangle or The Red Vale? Step in, take the waypoint, come back.", "tr": "The Grim Tangle ya da The Red Vale'i buldun mu? Gir, waypoint'i al, dön.", "ko": "으스스한 덩굴이나 붉은 계곡을 찾았다면 들어가서 웨이포인트만 찍고 복귀"},
+            {"kind": "optional", "en": "Brambleghast and Areagne drop gems.", "tr": "Brambleghast ve Areagne gem düşürür.", "ko": "가시나무망령과 잊혀진 마녀 아리아그네가 젬을 떨어뜨림"},
+            {"kind": "next", "en": "Exit to The Red Vale, usually in the same corner as Brambleghast.", "tr": "Çıkış: The Red Vale, genelde Brambleghast'la aynı köşede.", "ko": "출구: 붉은 계곡, 보통 가시나무망령과 같은 구석"}
           ]
         },
         {
           "id": "G1_5",
           "name": "The Red Vale",
+          "ko": "붉은 계곡",
           "notes": [
-            {"kind": "tip", "en": "Usually a spiral: keep the wall just off screen and follow it.", "tr": "Genelde spiral: duvarı ekranın hemen dışında tutup takip et."},
-            {"kind": "tip", "en": "Music plays near an altar; one may sit in the middle of the zone.", "tr": "Altar yakınında müzik çalar; biri bölgenin ortasında olabilir."},
-            {"kind": "next", "en": "After the boss: portal to town, then waypoint to The Grim Tangle.", "tr": "Boss'tan sonra: portalla kasabaya, oradan waypoint ile The Grim Tangle'a."}
+            {"kind": "tip", "en": "Usually a spiral: keep the wall just off screen and follow it.", "tr": "Genelde spiral: duvarı ekranın hemen dışında tutup takip et.", "ko": "보통 나선형: 벽이 화면 바로 밖에 걸치게 두고 따라가기"},
+            {"kind": "tip", "en": "Music plays near an altar; one may sit in the middle of the zone.", "tr": "Altar yakınında müzik çalar; biri bölgenin ortasında olabilir.", "ko": "제단 근처에서 음악이 들림. 지역 한가운데에 있을 수도 있음"},
+            {"kind": "next", "en": "After the boss: portal to town, then waypoint to The Grim Tangle.", "tr": "Boss'tan sonra: portalla kasabaya, oradan waypoint ile The Grim Tangle'a.", "ko": "보스 처치 후: 차원문으로 마을, 웨이포인트로 으스스한 덩굴"}
           ]
         },
         {
           "id": "G1_6",
           "name": "The Grim Tangle",
+          "ko": "으스스한 덩굴",
           "notes": [
-            {"kind": "tip", "en": "Go roughly up and left. The layout can be flipped: if you start north, go south.", "tr": "Kabaca sol yukarı git. Harita ters olabilir: kuzeyden başladıysan güneye git."},
-            {"kind": "optional", "en": "The Rotten Druid drops a Lvl 1 support gem.", "tr": "The Rotten Druid Lvl 1 support gem düşürür."},
-            {"kind": "next", "en": "Exit to Cemetery of the Eternals.", "tr": "Çıkış: Cemetery of the Eternals."}
+            {"kind": "tip", "en": "Go roughly up and left. The layout can be flipped: if you start north, go south.", "tr": "Kabaca sol yukarı git. Harita ters olabilir: kuzeyden başladıysan güneye git.", "ko": "대체로 왼쪽 위로. 지형이 뒤집힐 수 있음: 북쪽에서 시작했다면 남쪽으로"},
+            {"kind": "optional", "en": "The Rotten Druid drops a Lvl 1 support gem.", "tr": "The Rotten Druid Lvl 1 support gem düşürür.", "ko": "썩은 드루이드가 미가공 보조 젬(1레벨)을 떨어뜨림"},
+            {"kind": "next", "en": "Exit to Cemetery of the Eternals.", "tr": "Çıkış: Cemetery of the Eternals.", "ko": "출구: 영원한 자의 공동묘지"}
           ]
         },
         {
           "id": "G1_7",
           "name": "Cemetery of the Eternals",
+          "ko": "영원한 자의 공동묘지",
           "notes": [
-            {"kind": "tip", "en": "Follow the wall and take both checkpoints first. The exits are usually on opposite sides.", "tr": "Duvarı takip et, önce iki checkpoint'i de al. Çıkışlar genelde karşılıklıdır."},
-            {"kind": "optional", "en": "A grave on the edge of the zone may hold an Iron Ring.", "tr": "Bölge kenarındaki bir mezardan Iron Ring çıkabilir."},
-            {"kind": "next", "en": "First Mausoleum of the Praetor, on the second visit Tomb of the Consort.", "tr": "Önce Mausoleum of the Praetor, ikinci gelişte Tomb of the Consort."}
+            {"kind": "tip", "en": "Follow the wall and take both checkpoints first. The exits are usually on opposite sides.", "tr": "Duvarı takip et, önce iki checkpoint'i de al. Çıkışlar genelde karşılıklıdır.", "ko": "벽을 따라가며 체크포인트 두 개부터 확보. 출구는 보통 서로 반대편"},
+            {"kind": "optional", "en": "A grave on the edge of the zone may hold an Iron Ring.", "tr": "Bölge kenarındaki bir mezardan Iron Ring çıkabilir.", "ko": "지역 가장자리의 무덤에서 철제 반지가 나올 수 있음"},
+            {"kind": "next", "en": "First Mausoleum of the Praetor, on the second visit Tomb of the Consort.", "tr": "Önce Mausoleum of the Praetor, ikinci gelişte Tomb of the Consort.", "ko": "처음엔 집정관의 능묘, 두 번째 방문 때 배우자의 무덤"}
           ]
         },
         {
           "id": "G1_8",
           "name": "Mausoleum of the Praetor",
+          "ko": "집정관의 능묘",
           "notes": [
-            {"kind": "tip", "en": "Draw a line from the exit through the middle tile: the boss is usually that way.", "tr": "Çıkıştan ortadaki parçaya bir çizgi çek: boss genelde o yöndedir."},
-            {"kind": "next", "en": "After the boss: exit to the Cemetery, checkpoint to the Tomb of the Consort.", "tr": "Boss'tan sonra: Cemetery'ye çık, checkpoint ile Tomb of the Consort'a."}
+            {"kind": "tip", "en": "Draw a line from the exit through the middle tile: the boss is usually that way.", "tr": "Çıkıştan ortadaki parçaya bir çizgi çek: boss genelde o yöndedir.", "ko": "출구에서 가운데 타일을 지나는 선을 그으면 보통 그 방향에 보스"},
+            {"kind": "next", "en": "After the boss: exit to the Cemetery, checkpoint to the Tomb of the Consort.", "tr": "Boss'tan sonra: Cemetery'ye çık, checkpoint ile Tomb of the Consort'a.", "ko": "보스 처치 후: 출구로 공동묘지, 체크포인트로 배우자의 무덤"}
           ]
         },
         {
           "id": "G1_9",
           "name": "Tomb of the Consort",
+          "ko": "배우자의 무덤",
           "notes": [
-            {"kind": "tip", "en": "The boss is usually in the north corner or the middle; follow the corridors through the centre.", "tr": "Boss genelde kuzey köşede ya da ortadadır; merkezden geçen koridorları izle."},
-            {"kind": "next", "en": "Portal to town, then waypoint to the Cemetery for its boss.", "tr": "Portalla kasabaya, oradan waypoint ile Cemetery'deki boss'a."}
+            {"kind": "tip", "en": "The boss is usually in the north corner or the middle; follow the corridors through the centre.", "tr": "Boss genelde kuzey köşede ya da ortadadır; merkezden geçen koridorları izle.", "ko": "보스는 보통 북쪽 구석이나 가운데. 중앙을 지나는 통로를 따라가기"},
+            {"kind": "next", "en": "Portal to town, then waypoint to the Cemetery for its boss.", "tr": "Portalla kasabaya, oradan waypoint ile Cemetery'deki boss'a.", "ko": "차원문으로 마을, 웨이포인트로 공동묘지에 가서 보스 처치"}
           ]
         },
         {
           "id": "G1_11",
           "name": "Hunting Grounds",
+          "ko": "사냥터",
           "notes": [
-            {"kind": "must", "en": "The Crowbell: 2 weapon set passive points", "tr": "The Crowbell: 2 silah seti pasif puanı"},
-            {"kind": "tip", "en": "Follow the edge clockwise. A giant pit means the boss is close.", "tr": "Kenarı saat yönünde izle. Dev çukur görürsen boss yakındır."},
-            {"kind": "tip", "en": "Found Ogham Farmlands or Freythorn? Step in, take the waypoint, come back.", "tr": "Ogham Farmlands ya da Freythorn'u buldun mu? Gir, waypoint'i al, dön."},
-            {"kind": "next", "en": "Freythorn first, then Ogham Farmlands.", "tr": "Önce Freythorn, sonra Ogham Farmlands."}
+            {"kind": "must", "en": "The Crowbell: 2 weapon set passive points", "tr": "The Crowbell: 2 silah seti pasif puanı", "ko": "까마귀종: 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "tip", "en": "Follow the edge clockwise. A giant pit means the boss is close.", "tr": "Kenarı saat yönünde izle. Dev çukur görürsen boss yakındır.", "ko": "가장자리를 시계 방향으로 따라가기. 거대한 구덩이가 보이면 보스가 가까움"},
+            {"kind": "tip", "en": "Found Ogham Farmlands or Freythorn? Step in, take the waypoint, come back.", "tr": "Ogham Farmlands ya da Freythorn'u buldun mu? Gir, waypoint'i al, dön.", "ko": "오검 농지나 프레이쏜을 찾았다면 들어가서 웨이포인트만 찍고 복귀"},
+            {"kind": "next", "en": "Freythorn first, then Ogham Farmlands.", "tr": "Önce Freythorn, sonra Ogham Farmlands.", "ko": "프레이쏜 먼저, 그다음 오검 농지"}
           ]
         },
         {
           "id": "G1_12",
           "name": "Freythorn",
+          "ko": "프레이쏜",
           "notes": [
-            {"kind": "must", "en": "The King in the Mists: +30 Spirit and a Lvl 4 Spirit gem", "tr": "The King in the Mists: +30 Spirit ve Lvl 4 Spirit gem"},
-            {"kind": "tip", "en": "Found the final ritual without the other three? Its wisps point towards the rest.", "tr": "Son ritüeli diğer üçü olmadan buldun mu? Işıklar kalanların yönünü gösterir."},
-            {"kind": "next", "en": "Portal to town, waypoint to Hunting Grounds, exit to Ogham Farmlands.", "tr": "Portalla kasabaya, waypoint ile Hunting Grounds'a, çıkış Ogham Farmlands."}
+            {"kind": "must", "en": "The King in the Mists: +30 Spirit and a Lvl 4 Spirit gem", "tr": "The King in the Mists: +30 Spirit ve Lvl 4 Spirit gem", "ko": "연무 속의 왕: 정신력 +30과 미가공 정신력 젬(4레벨)"},
+            {"kind": "tip", "en": "Found the final ritual without the other three? Its wisps point towards the rest.", "tr": "Son ritüeli diğer üçü olmadan buldun mu? Işıklar kalanların yönünü gösterir.", "ko": "나머지 셋보다 마지막 의식을 먼저 찾았다면 그곳의 도깨비불이 나머지 방향을 가리킴"},
+            {"kind": "next", "en": "Portal to town, waypoint to Hunting Grounds, exit to Ogham Farmlands.", "tr": "Portalla kasabaya, waypoint ile Hunting Grounds'a, çıkış Ogham Farmlands.", "ko": "차원문으로 마을, 웨이포인트로 사냥터, 출구로 오검 농지"}
           ]
         },
         {
           "id": "G1_13_1",
           "name": "Ogham Farmlands",
+          "ko": "오검 농지",
           "notes": [
-            {"kind": "must", "en": "Una's Lute, past the broken caravans: 2 passive points", "tr": "Una's Lute, bozuk kervanların ötesinde: 2 pasif puan"},
-            {"kind": "tip", "en": "Usually down and left; the exit is on the wall opposite the entrance.", "tr": "Genelde sol aşağı; çıkış girişin karşı duvarındadır."},
-            {"kind": "next", "en": "Exit to Ogham Village.", "tr": "Çıkış: Ogham Village."}
+            {"kind": "must", "en": "Una's Lute, past the broken caravans: 2 passive points", "tr": "Una's Lute, bozuk kervanların ötesinde: 2 pasif puan", "ko": "부서진 마차들을 지나 우나의 류트: 패시브 스킬 포인트 2"},
+            {"kind": "tip", "en": "Usually down and left; the exit is on the wall opposite the entrance.", "tr": "Genelde sol aşağı; çıkış girişin karşı duvarındadır.", "ko": "보통 왼쪽 아래. 출구는 입구 반대편 벽"},
+            {"kind": "next", "en": "Exit to Ogham Village.", "tr": "Çıkış: Ogham Village.", "ko": "출구: 오검 마을"}
           ]
         },
         {
           "id": "G1_13_2",
           "name": "Ogham Village",
+          "ko": "오검 마을",
           "notes": [
-            {"kind": "tip", "en": "Follow the edge north. Boss before Renly's Tools? Checkpoint to the entrance and follow the wall south.", "tr": "Kenardan kuzeye git. Renly's Tools'tan önce boss'u bulduysan checkpoint ile girişe dön, duvardan güneye git."},
-            {"kind": "next", "en": "Kill The Executioner, exit to The Manor Ramparts.", "tr": "The Executioner'ı öldür, çıkış The Manor Ramparts."}
+            {"kind": "tip", "en": "Follow the edge north. Boss before Renly's Tools? Checkpoint to the entrance and follow the wall south.", "tr": "Kenardan kuzeye git. Renly's Tools'tan önce boss'u bulduysan checkpoint ile girişe dön, duvardan güneye git.", "ko": "가장자리를 따라 북쪽으로. 렌리의 도구(Renly's Tools)보다 보스가 먼저 나오면 체크포인트로 입구에 가서 벽을 따라 남쪽으로"},
+            {"kind": "next", "en": "Kill The Executioner, exit to The Manor Ramparts.", "tr": "The Executioner'ı öldür, çıkış The Manor Ramparts.", "ko": "사형 집행자를 처치하고 출구로 저택 성벽"}
           ]
         },
         {
           "id": "G1_14",
           "name": "The Manor Ramparts",
+          "ko": "저택 성벽",
           "notes": [
-            {"kind": "tip", "en": "Usually clockwise; the layout can be flipped vertically.", "tr": "Genelde saat yönünde; harita dikey ters olabilir."},
-            {"kind": "optional", "en": "Gallows on the north wall (south if flipped): a Lvl 1 support gem.", "tr": "Kuzey duvardaki darağacı (ters haritada güney): Lvl 1 support gem."}
+            {"kind": "tip", "en": "Usually clockwise; the layout can be flipped vertically.", "tr": "Genelde saat yönünde; harita dikey ters olabilir.", "ko": "보통 시계 방향. 지형이 위아래로 뒤집힐 수 있음"},
+            {"kind": "optional", "en": "Gallows on the north wall (south if flipped): a Lvl 1 support gem.", "tr": "Kuzey duvardaki darağacı (ters haritada güney): Lvl 1 support gem.", "ko": "북쪽 벽(뒤집혔다면 남쪽)의 교수대: 미가공 보조 젬(1레벨)"}
           ]
         },
         {
           "id": "G1_15",
           "name": "Ogham Manor",
+          "ko": "오검 저택",
           "notes": [
-            {"kind": "must", "en": "Candlemass: +20 max Life", "tr": "Candlemass: +20 max Life"},
-            {"kind": "tip", "en": "Each floor has a bridge near the middle: find it first. First floor up-right, then the opposite way of the floor before.", "tr": "Her katta ortaya yakın bir köprü var, önce onu bul. İlk kat sağ yukarı, sonrakiler bir önceki katın tersi."},
-            {"kind": "next", "en": "Count Geonor, then Act 2.", "tr": "Count Geonor, ardından Act 2."}
+            {"kind": "must", "en": "Candlemass: +20 max Life", "tr": "Candlemass: +20 max Life", "ko": "살아있는 의례 양초덩어리: 생명력 최대치 +20"},
+            {"kind": "tip", "en": "Each floor has a bridge near the middle: find it first. First floor up-right, then the opposite way of the floor before.", "tr": "Her katta ortaya yakın bir köprü var, önce onu bul. İlk kat sağ yukarı, sonrakiler bir önceki katın tersi.", "ko": "층마다 가운데 근처에 다리가 있으니 먼저 찾기. 첫 층은 오른쪽 위, 이후엔 이전 층과 반대 방향"},
+            {"kind": "next", "en": "Count Geonor, then Act 2.", "tr": "Count Geonor, ardından Act 2.", "ko": "지오너 백작을 처치하면 2막"}
           ]
         }
       ]
@@ -154,173 +171,193 @@
       "id": "act2",
       "en": "Act 2",
       "tr": "Act 2",
+      "ko": "2막",
       "areas": [
         {
           "id": "G2_1",
           "name": "Vastiri Outskirts",
+          "ko": "바스티리 외곽",
           "notes": [
-            {"kind": "tip", "en": "The boss is down-left or down-right, in a rough Z. Stay on the tip of his cliff to avoid the spears.", "tr": "Boss sol ya da sağ aşağıda, kabaca Z şeklinde. Mızraklardan kaçmak için uçurumun ucunda dur."},
-            {"kind": "next", "en": "Rathbreaker, then town. Caravan to The Halani Gates and back, then Mawdun Quarry.", "tr": "Rathbreaker, sonra kasaba. Kervanla The Halani Gates'e gidip dön, sonra Mawdun Quarry."}
+            {"kind": "tip", "en": "The boss is down-left or down-right, in a rough Z. Stay on the tip of his cliff to avoid the spears.", "tr": "Boss sol ya da sağ aşağıda, kabaca Z şeklinde. Mızraklardan kaçmak için uçurumun ucunda dur.", "ko": "보스는 왼쪽 아래나 오른쪽 아래, 대략 Z자 경로. 창을 피하려면 보스가 있는 절벽 끝에 붙기"},
+            {"kind": "next", "en": "Rathbreaker, then town. Caravan to The Halani Gates and back, then Mawdun Quarry.", "tr": "Rathbreaker, sonra kasaba. Kervanla The Halani Gates'e gidip dön, sonra Mawdun Quarry.", "ko": "토성파괴자 처치 후 마을. 카라반으로 할라니 관문에 갔다 돌아온 뒤 모둔 채석장"}
           ]
         },
         {
           "id": "G2_town",
           "name": "The Ardura Caravan",
+          "ko": "아르듀라 카라반",
           "notes": [
-            {"kind": "must", "en": "Traitor's Passage: Balbala unlocks your first ascendancy trial", "tr": "Traitor's Passage: Balbala ilk ascendancy denemesini açar"},
-            {"kind": "must", "en": "Keth: Kabala, 2 weapon set passive points", "tr": "Keth: Kabala, 2 silah seti pasif puanı"},
-            {"kind": "must", "en": "Valley of the Titans: Ancient Vows, pick a bonus", "tr": "Valley of the Titans: Ancient Vows, bir bonus seç"},
-            {"kind": "must", "en": "Deshar: Final Letter, 2 passive points", "tr": "Deshar: Final Letter, 2 pasif puan"},
-            {"kind": "must", "en": "Spires of Deshar: Sisters of Garukhan, +10% Lightning Res", "tr": "Spires of Deshar: Sisters of Garukhan, +%10 Lightning Res"},
-            {"kind": "tip", "en": "On level-ups check the vendor: boots with up to 15% movement speed, a new weapon, flasks.", "tr": "Seviye atlayınca satıcıya bak: %15'e kadar hızlı bot, yeni silah, flask."}
+            {"kind": "must", "en": "Traitor's Passage: Balbala unlocks your first ascendancy trial", "tr": "Traitor's Passage: Balbala ilk ascendancy denemesini açar", "ko": "배반자의 통로: 배반자 발바라, 첫 전직 시련 개방"},
+            {"kind": "must", "en": "Keth: Kabala, 2 weapon set passive points", "tr": "Keth: Kabala, 2 silah seti pasif puanı", "ko": "케스: 위압자 여왕 카발라, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Valley of the Titans: Ancient Vows, pick a bonus", "tr": "Valley of the Titans: Ancient Vows, bir bonus seç", "ko": "거신의 계곡: 고대의 맹세, 보너스 선택"},
+            {"kind": "must", "en": "Deshar: Final Letter, 2 passive points", "tr": "Deshar: Final Letter, 2 pasif puan", "ko": "데샤르: 마지막 편지, 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Spires of Deshar: Sisters of Garukhan, +10% Lightning Res", "tr": "Spires of Deshar: Sisters of Garukhan, +%10 Lightning Res", "ko": "데샤르의 첨탑: 가루칸의 자매(Sisters of Garukhan), 번개 저항 +10%"},
+            {"kind": "tip", "en": "On level-ups check the vendor: boots with up to 15% movement speed, a new weapon, flasks.", "tr": "Seviye atlayınca satıcıya bak: %15'e kadar hızlı bot, yeni silah, flask.", "ko": "레벨이 오르면 상인 확인: 이동 속도 최대 15% 증가 장화, 새 무기, 플라스크"}
           ]
         },
         {
           "id": "G2_10_1",
           "name": "Mawdun Quarry",
+          "ko": "모둔 채석장",
           "notes": [
-            {"kind": "tip", "en": "Roughly a Z. When in doubt, follow a wall.", "tr": "Kabaca Z şeklinde. Emin değilsen duvarı izle."},
-            {"kind": "next", "en": "Exit to Mawdun Mine.", "tr": "Çıkış: Mawdun Mine."}
+            {"kind": "tip", "en": "Roughly a Z. When in doubt, follow a wall.", "tr": "Kabaca Z şeklinde. Emin değilsen duvarı izle.", "ko": "대략 Z자. 헷갈리면 벽을 따라가기"},
+            {"kind": "next", "en": "Exit to Mawdun Mine.", "tr": "Çıkış: Mawdun Mine.", "ko": "출구: 모둔 광산"}
           ]
         },
         {
           "id": "G2_10_2",
           "name": "Mawdun Mine",
+          "ko": "모둔 광산",
           "notes": [
-            {"kind": "tip", "en": "The boss hits hard: bring Fire Res and watch for mines. Usually straight north of the entrance.", "tr": "Boss sert vurur: Fire Res al, mayınlara dikkat et. Genelde girişin tam kuzeyinde."},
-            {"kind": "next", "en": "Exit to Traitor's Passage.", "tr": "Çıkış: Traitor's Passage."}
+            {"kind": "tip", "en": "The boss hits hard: bring Fire Res and watch for mines. Usually straight north of the entrance.", "tr": "Boss sert vurur: Fire Res al, mayınlara dikkat et. Genelde girişin tam kuzeyinde.", "ko": "보스가 강함: 화염 저항을 챙기고 지뢰 주의. 보통 입구에서 정북쪽"},
+            {"kind": "next", "en": "Exit to Traitor's Passage.", "tr": "Çıkış: Traitor's Passage.", "ko": "출구: 배반자의 통로"}
           ]
         },
         {
           "id": "G2_2",
           "name": "Traitor's Passage",
+          "ko": "배반자의 통로",
           "notes": [
-            {"kind": "must", "en": "Balbala: unlocks the Trial of the Sekhemas (ascendancy)", "tr": "Balbala: Trial of the Sekhemas'ı açar (ascendancy)"},
-            {"kind": "tip", "en": "Decree of Imprisonment on the wall: its pages lead to Balbala, the other way is the exit.", "tr": "Duvardaki Decree of Imprisonment: sayfalar Balbala'ya götürür, öteki yön çıkıştır."},
-            {"kind": "tip", "en": "Six Sisters statues mean you are going the right way.", "tr": "Six Sisters heykelleri doğru yolda olduğunu gösterir."},
-            {"kind": "next", "en": "Exit to The Halani Gates.", "tr": "Çıkış: The Halani Gates."}
+            {"kind": "must", "en": "Balbala: unlocks the Trial of the Sekhemas (ascendancy)", "tr": "Balbala: Trial of the Sekhemas'ı açar (ascendancy)", "ko": "배반자 발바라: 세케마의 시련(전직) 개방"},
+            {"kind": "tip", "en": "Decree of Imprisonment on the wall: its pages lead to Balbala, the other way is the exit.", "tr": "Duvardaki Decree of Imprisonment: sayfalar Balbala'ya götürür, öteki yön çıkıştır.", "ko": "벽의 갇힘의 법령: 그 문서들을 따라가면 발바라, 반대쪽이 출구"},
+            {"kind": "tip", "en": "Six Sisters statues mean you are going the right way.", "tr": "Six Sisters heykelleri doğru yolda olduğunu gösterir.", "ko": "여섯 자매(Six Sisters) 석상이 보이면 맞게 가는 중"},
+            {"kind": "next", "en": "Exit to The Halani Gates.", "tr": "Çıkış: The Halani Gates.", "ko": "출구: 할라니 관문"}
           ]
         },
         {
           "id": "G2_13",
           "name": "Trial of the Sekhemas",
+          "ko": "세케마의 시련",
           "notes": [
-            {"kind": "must", "en": "Your first ascendancy points are here.", "tr": "İlk ascendancy puanların burada."}
+            {"kind": "must", "en": "Your first ascendancy points are here.", "tr": "İlk ascendancy puanların burada.", "ko": "첫 전직 포인트를 여기서 얻음"}
           ]
         },
         {
           "id": "G2_3",
           "also": ["G2_3a"],
           "name": "The Halani Gates",
+          "ko": "할라니 관문",
           "notes": [
-            {"kind": "tip", "en": "Head to the corner opposite the entrance.", "tr": "Girişin karşı köşesine git."},
-            {"kind": "tip", "en": "Lightning Res and a Topaz Charm help here.", "tr": "Lightning Res ve Topaz Charm işe yarar."},
-            {"kind": "next", "en": "Town, then caravan to Keth.", "tr": "Kasaba, sonra kervanla Keth."}
+            {"kind": "tip", "en": "Head to the corner opposite the entrance.", "tr": "Girişin karşı köşesine git.", "ko": "입구 반대편 구석으로"},
+            {"kind": "tip", "en": "Lightning Res and a Topaz Charm help here.", "tr": "Lightning Res ve Topaz Charm işe yarar.", "ko": "번개 저항과 토파즈 호신부가 도움이 됨"},
+            {"kind": "next", "en": "Town, then caravan to Keth.", "tr": "Kasaba, sonra kervanla Keth.", "ko": "마을로 간 뒤 카라반으로 케스"}
           ]
         },
         {
           "id": "G2_4_1",
           "name": "Keth",
+          "ko": "케스",
           "notes": [
-            {"kind": "must", "en": "Kabala: 2 weapon set passive points", "tr": "Kabala: 2 silah seti pasif puanı"},
-            {"kind": "tip", "en": "Follow the wall clockwise. Exit before the boss? Checkpoint to the entrance and go the other way.", "tr": "Duvarı saat yönünde izle. Boss'tan önce çıkışı bulduysan checkpoint ile girişe dön, ters yönden git."},
-            {"kind": "tip", "en": "A head-shaped tile, like a round buried building, stands near the boss. Great XP here.", "tr": "Boss yakınında kafa şeklinde, gömülü yuvarlak bir yapı var. XP burada çok iyi."},
-            {"kind": "next", "en": "Exit to The Lost City.", "tr": "Çıkış: The Lost City."}
+            {"kind": "must", "en": "Kabala: 2 weapon set passive points", "tr": "Kabala: 2 silah seti pasif puanı", "ko": "위압자 여왕 카발라: 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "tip", "en": "Follow the wall clockwise. Exit before the boss? Checkpoint to the entrance and go the other way.", "tr": "Duvarı saat yönünde izle. Boss'tan önce çıkışı bulduysan checkpoint ile girişe dön, ters yönden git.", "ko": "벽을 시계 방향으로 따라가기. 보스보다 출구가 먼저 나오면 체크포인트로 입구에 가서 반대로"},
+            {"kind": "tip", "en": "A head-shaped tile, like a round buried building, stands near the boss. Great XP here.", "tr": "Boss yakınında kafa şeklinde, gömülü yuvarlak bir yapı var. XP burada çok iyi.", "ko": "보스 근처에 머리 모양 타일(둥글게 묻힌 건물)이 있음. 경험치가 좋은 곳"},
+            {"kind": "next", "en": "Exit to The Lost City.", "tr": "Çıkış: The Lost City.", "ko": "출구: 잃어버린 도시"}
           ]
         },
         {
           "id": "G2_4_2",
           "name": "The Lost City",
+          "ko": "잃어버린 도시",
           "notes": [
-            {"kind": "tip", "en": "A diamond with bridges at its corners. The first bridge is far left or far right.", "tr": "Köşelerinde köprü olan bir baklava. İlk köprü en solda ya da en sağda."},
-            {"kind": "optional", "en": "A sarcophagus holds a Lvl 6-7 skill gem.", "tr": "Bir lahitte Lvl 6-7 skill gem var."},
-            {"kind": "next", "en": "Exit to Buried Shrines.", "tr": "Çıkış: Buried Shrines."}
+            {"kind": "tip", "en": "A diamond with bridges at its corners. The first bridge is far left or far right.", "tr": "Köşelerinde köprü olan bir baklava. İlk köprü en solda ya da en sağda.", "ko": "모서리마다 다리가 있는 마름모. 첫 다리는 맨 왼쪽이나 맨 오른쪽"},
+            {"kind": "optional", "en": "A sarcophagus holds a Lvl 6-7 skill gem.", "tr": "Bir lahitte Lvl 6-7 skill gem var.", "ko": "석관에서 미가공 스킬 젬(6-7레벨)"},
+            {"kind": "next", "en": "Exit to Buried Shrines.", "tr": "Çıkış: Buried Shrines.", "ko": "출구: 묻힌 성소"}
           ]
         },
         {
           "id": "G2_4_3",
           "name": "Buried Shrines",
+          "ko": "묻힌 성소",
           "notes": [
-            {"kind": "tip", "en": "Two rectangles joined by bridges. A south-north bridge: boss straight up. A north-south one: boss straight left.", "tr": "Köprüyle bağlı iki dikdörtgen. Köprü güneyden kuzeye ise boss tam yukarıda, kuzeyden güneye ise tam solda."},
-            {"kind": "optional", "en": "The Elemental Offering gives a magic resistance ring.", "tr": "Elemental Offering büyülü resist yüzüğü verir."},
-            {"kind": "next", "en": "After the boss: town, caravan to Mastodon Badlands.", "tr": "Boss'tan sonra: kasaba, kervanla Mastodon Badlands."}
+            {"kind": "tip", "en": "Two rectangles joined by bridges. A south-north bridge: boss straight up. A north-south one: boss straight left.", "tr": "Köprüyle bağlı iki dikdörtgen. Köprü güneyden kuzeye ise boss tam yukarıda, kuzeyden güneye ise tam solda.", "ko": "두 직사각형이 다리로 이어진 구조. 남→북 다리면 보스는 정위쪽, 북→남 다리면 정왼쪽"},
+            {"kind": "optional", "en": "The Elemental Offering gives a magic resistance ring.", "tr": "Elemental Offering büyülü resist yüzüğü verir.", "ko": "원소 공물(Elemental Offering): 마법 저항 반지"},
+            {"kind": "next", "en": "After the boss: town, caravan to Mastodon Badlands.", "tr": "Boss'tan sonra: kasaba, kervanla Mastodon Badlands.", "ko": "보스 처치 후: 마을, 카라반으로 마스토돈 불모지"}
           ]
         },
         {
           "id": "G2_5_1",
           "name": "Mastodon Badlands",
+          "ko": "마스토돈 불모지",
           "notes": [
-            {"kind": "tip", "en": "Follow the wall opposite the waypoint.", "tr": "Waypoint'in karşısındaki duvarı izle."},
-            {"kind": "optional", "en": "The Abyss here drops Jawbone; the Effigy drops a Lvl 1 support gem.", "tr": "Buradaki Abyss Jawbone, Effigy Lvl 1 support gem düşürür."},
-            {"kind": "next", "en": "First Lightless Passage, on the second visit The Bone Pits.", "tr": "Önce Lightless Passage, ikinci gelişte The Bone Pits."}
+            {"kind": "tip", "en": "Follow the wall opposite the waypoint.", "tr": "Waypoint'in karşısındaki duvarı izle.", "ko": "웨이포인트 반대편 벽을 따라가기"},
+            {"kind": "optional", "en": "The Abyss here drops Jawbone; the Effigy drops a Lvl 1 support gem.", "tr": "Buradaki Abyss Jawbone, Effigy Lvl 1 support gem düşürür.", "ko": "이곳 심연에서 턱뼈, 제웅에서 미가공 보조 젬(1레벨)"},
+            {"kind": "next", "en": "First Lightless Passage, on the second visit The Bone Pits.", "tr": "Önce Lightless Passage, ikinci gelişte The Bone Pits.", "ko": "처음엔 무광의 통로, 두 번째 방문 때 뼈 구덩이"}
           ]
         },
         {
           "id": "Abyss_Intro",
           "name": "Lightless Passage",
+          "ko": "무광의 통로",
           "notes": [
-            {"kind": "tip", "en": "The Well of Souls is always top-left.", "tr": "Well of Souls hep sol üsttedir."},
-            {"kind": "next", "en": "Exit to the Well of Souls, then waypoint to Mastodon Badlands.", "tr": "Çıkış Well of Souls, sonra waypoint ile Mastodon Badlands."}
+            {"kind": "tip", "en": "The Well of Souls is always top-left.", "tr": "Well of Souls hep sol üsttedir.", "ko": "영혼의 우물은 항상 왼쪽 위"},
+            {"kind": "next", "en": "Exit to the Well of Souls, then waypoint to Mastodon Badlands.", "tr": "Çıkış Well of Souls, sonra waypoint ile Mastodon Badlands.", "ko": "출구로 영혼의 우물, 그다음 웨이포인트로 마스토돈 불모지"}
           ]
         },
         {
           "id": "G2_5_2",
           "name": "The Bone Pits",
+          "ko": "뼈 구덩이",
           "notes": [
-            {"kind": "tip", "en": "The bone arch near the entrance points straight at the boss.", "tr": "Girişe yakın kemik kemer boss'u gösterir."},
-            {"kind": "next", "en": "After the boss: town, caravan to Valley of the Titans.", "tr": "Boss'tan sonra: kasaba, kervanla Valley of the Titans."}
+            {"kind": "tip", "en": "The bone arch near the entrance points straight at the boss.", "tr": "Girişe yakın kemik kemer boss'u gösterir.", "ko": "입구 근처의 뼈 아치가 보스 방향을 정확히 가리킴"},
+            {"kind": "next", "en": "After the boss: town, caravan to Valley of the Titans.", "tr": "Boss'tan sonra: kasaba, kervanla Valley of the Titans.", "ko": "보스 처치 후: 마을, 카라반으로 거신의 계곡"}
           ]
         },
         {
           "id": "G2_6",
           "name": "Valley of the Titans",
+          "ko": "거신의 계곡",
           "notes": [
-            {"kind": "must", "en": "Ancient Vows: pick one lasting bonus at the seals", "tr": "Ancient Vows: mühürlerde kalıcı bir bonus seç"},
-            {"kind": "tip", "en": "Follow a wall to the seals; the third may be in the middle.", "tr": "Mühürlere duvardan git; üçüncüsü ortada olabilir."},
-            {"kind": "next", "en": "Exit to The Titan Grotto.", "tr": "Çıkış: The Titan Grotto."}
+            {"kind": "must", "en": "Ancient Vows: pick one lasting bonus at the seals", "tr": "Ancient Vows: mühürlerde kalıcı bir bonus seç", "ko": "고대의 맹세: 봉인에서 영구 보너스 하나 선택"},
+            {"kind": "tip", "en": "Follow a wall to the seals; the third may be in the middle.", "tr": "Mühürlere duvardan git; üçüncüsü ortada olabilir.", "ko": "벽을 따라 봉인으로. 세 번째는 가운데에 있을 수 있음"},
+            {"kind": "next", "en": "Exit to The Titan Grotto.", "tr": "Çıkış: The Titan Grotto.", "ko": "출구: 거신 석굴"}
           ]
         },
         {
           "id": "G2_7",
           "name": "The Titan Grotto",
+          "ko": "거신 석굴",
           "notes": [
-            {"kind": "tip", "en": "A rectangle: follow the entrance bridge's direction to the far side. The boss is on a long straight bridge.", "tr": "Dikdörtgen: giriş köprüsünün yönünden karşıya git. Boss uzun, düz bir köprüde."},
-            {"kind": "next", "en": "After the boss: town, use the horn at the caravan's north tip, then Deshar.", "tr": "Boss'tan sonra: kasaba, kervanın kuzey ucundaki boruyu çal, sonra Deshar."}
+            {"kind": "tip", "en": "A rectangle: follow the entrance bridge's direction to the far side. The boss is on a long straight bridge.", "tr": "Dikdörtgen: giriş köprüsünün yönünden karşıya git. Boss uzun, düz bir köprüde.", "ko": "직사각형 구조: 입구 다리 방향으로 끝까지. 보스는 길게 곧은 다리 위"},
+            {"kind": "next", "en": "After the boss: town, use the horn at the caravan's north tip, then Deshar.", "tr": "Boss'tan sonra: kasaba, kervanın kuzey ucundaki boruyu çal, sonra Deshar.", "ko": "보스 처치 후: 마을, 카라반 북쪽 끝의 뿔나팔을 분 뒤 데샤르"}
           ]
         },
         {
           "id": "G2_8",
           "name": "Deshar",
+          "ko": "데샤르",
           "notes": [
-            {"kind": "must", "en": "Final Letter, outside one of the buildings: 2 passive points", "tr": "Final Letter, binalardan birinin dışında: 2 pasif puan"},
-            {"kind": "tip", "en": "The exit is on the far edge of the second group of buildings.", "tr": "Çıkış ikinci bina grubunun uzak kenarında."},
-            {"kind": "next", "en": "Exit to Path of Mourning.", "tr": "Çıkış: Path of Mourning."}
+            {"kind": "must", "en": "Final Letter, outside one of the buildings: 2 passive points", "tr": "Final Letter, binalardan birinin dışında: 2 pasif puan", "ko": "건물 바깥에 있는 마지막 편지: 패시브 스킬 포인트 2"},
+            {"kind": "tip", "en": "The exit is on the far edge of the second group of buildings.", "tr": "Çıkış ikinci bina grubunun uzak kenarında.", "ko": "출구는 두 번째 건물 무리의 먼 쪽 가장자리"},
+            {"kind": "next", "en": "Exit to Path of Mourning.", "tr": "Çıkış: Path of Mourning.", "ko": "출구: 통곡의 길"}
           ]
         },
         {
           "id": "G2_9_1",
           "name": "Path of Mourning",
+          "ko": "통곡의 길",
           "notes": [
-            {"kind": "tip", "en": "Unpredictable. Try the corner opposite the entrance, or three bridges right, three up-right, three down-right.", "tr": "Önceden kestirilmez. Girişin karşı köşesini dene ya da üç köprü sağa, üç sağ yukarı, üç sağ aşağı."},
-            {"kind": "next", "en": "Exit to The Spires of Deshar.", "tr": "Çıkış: The Spires of Deshar."}
+            {"kind": "tip", "en": "Unpredictable. Try the corner opposite the entrance, or three bridges right, three up-right, three down-right.", "tr": "Önceden kestirilmez. Girişin karşı köşesini dene ya da üç köprü sağa, üç sağ yukarı, üç sağ aşağı.", "ko": "예측 불가. 입구 반대편 구석, 또는 다리 셋을 오른쪽, 셋을 오른쪽 위, 셋을 오른쪽 아래로"},
+            {"kind": "next", "en": "Exit to The Spires of Deshar.", "tr": "Çıkış: The Spires of Deshar.", "ko": "출구: 데샤르의 첨탑"}
           ]
         },
         {
           "id": "G2_9_2",
           "name": "The Spires of Deshar",
+          "ko": "데샤르의 첨탑",
           "notes": [
-            {"kind": "must", "en": "Sisters of Garukhan: +10% Lightning Res", "tr": "Sisters of Garukhan: +%10 Lightning Res"},
-            {"kind": "tip", "en": "The Sisters are usually in a G-shaped tile.", "tr": "Sisters genelde G şeklindeki parçadadır."},
-            {"kind": "next", "en": "Kill Tor Gul, town, caravan to The Dreadnought.", "tr": "Tor Gul'u öldür, kasaba, kervanla The Dreadnought."}
+            {"kind": "must", "en": "Sisters of Garukhan: +10% Lightning Res", "tr": "Sisters of Garukhan: +%10 Lightning Res", "ko": "가루칸의 자매(Sisters of Garukhan): 번개 저항 +10%"},
+            {"kind": "tip", "en": "The Sisters are usually in a G-shaped tile.", "tr": "Sisters genelde G şeklindeki parçadadır.", "ko": "자매는 보통 G자 모양 타일에 있음"},
+            {"kind": "next", "en": "Kill Tor Gul, town, caravan to The Dreadnought.", "tr": "Tor Gul'u öldür, kasaba, kervanla The Dreadnought.", "ko": "모독자 토르 굴 처치 후 마을, 카라반으로 드레드노트"}
           ]
         },
         {
           "id": "G2_12",
           "also": ["G2_12_1", "G2_12_2"],
           "name": "The Dreadnought",
+          "ko": "드레드노트",
           "notes": [
-            {"kind": "tip", "en": "Take it slowly: enemies jump behind you and swarm you. Go roughly up-left.", "tr": "Yavaş ilerle: düşmanlar arkana atlayıp sarar. Kabaca sol yukarı git."},
-            {"kind": "tip", "en": "Lightning Res helps here.", "tr": "Lightning Res işe yarar."}
+            {"kind": "tip", "en": "Take it slowly: enemies jump behind you and swarm you. Go roughly up-left.", "tr": "Yavaş ilerle: düşmanlar arkana atlayıp sarar. Kabaca sol yukarı git.", "ko": "천천히: 적이 뒤로 뛰어들어 에워쌈. 대체로 왼쪽 위로"},
+            {"kind": "tip", "en": "Lightning Res helps here.", "tr": "Lightning Res işe yarar.", "ko": "번개 저항이 도움이 됨"}
           ]
         }
       ]
@@ -329,168 +366,188 @@
       "id": "act3",
       "en": "Act 3",
       "tr": "Act 3",
+      "ko": "3막",
       "areas": [
         {
           "id": "G3_1",
           "name": "Sandswept Marsh",
+          "ko": "모래에 휩쓸린 습지",
           "notes": [
-            {"kind": "optional", "en": "Rootdredge, usually mid-swamp: a Lvl 9 skill gem.", "tr": "Rootdredge, genelde bataklığın ortasında: Lvl 9 skill gem."},
-            {"kind": "optional", "en": "The campfire in the grass area: a Lesser Jeweller's Orb.", "tr": "Çimenlik alandaki kamp ateşi: Lesser Jeweller's Orb."},
-            {"kind": "next", "en": "Town, then exit to Jungle Ruins.", "tr": "Kasaba, sonra çıkış Jungle Ruins."}
+            {"kind": "optional", "en": "Rootdredge, usually mid-swamp: a Lvl 9 skill gem.", "tr": "Rootdredge, genelde bataklığın ortasında: Lvl 9 skill gem.", "ko": "뿌리준설자, 보통 습지 가운데: 미가공 스킬 젬(9레벨)"},
+            {"kind": "optional", "en": "The campfire in the grass area: a Lesser Jeweller's Orb.", "tr": "Çimenlik alandaki kamp ateşi: Lesser Jeweller's Orb.", "ko": "풀밭 구역의 모닥불: 하위 쥬얼러 오브"},
+            {"kind": "next", "en": "Town, then exit to Jungle Ruins.", "tr": "Kasaba, sonra çıkış Jungle Ruins.", "ko": "마을로 간 뒤 출구로 밀림 유적"}
           ]
         },
         {
           "id": "G3_town",
           "name": "Ziggurat Encampment",
+          "ko": "지구라트 야영지",
           "notes": [
-            {"kind": "must", "en": "Jungle Ruins: Mighty Silverfist, 2 weapon set passive points", "tr": "Jungle Ruins: Mighty Silverfist, 2 silah seti pasif puanı"},
-            {"kind": "must", "en": "Venom Crypts: Venom Draught, pick a bonus", "tr": "Venom Crypts: Venom Draught, bir bonus seç"},
-            {"kind": "must", "en": "Azak Bog: Ignagduk, +30 Spirit and a Lvl 10 Spirit gem", "tr": "Azak Bog: Ignagduk, +30 Spirit ve Lvl 10 Spirit gem"},
-            {"kind": "must", "en": "Jiquani's Machinarium: Blackjaw, +10% Fire Res", "tr": "Jiquani's Machinarium: Blackjaw, +%10 Fire Res"},
-            {"kind": "must", "en": "Aggorat: sacrificial heart, 2 weapon set passive points", "tr": "Aggorat: kurban kalbi, 2 silah seti pasif puanı"},
-            {"kind": "tip", "en": "On level-ups check the vendor: boots with up to 20% movement speed, a new weapon, flasks.", "tr": "Seviye atlayınca satıcıya bak: %20'ye kadar hızlı bot, yeni silah, flask."}
+            {"kind": "must", "en": "Jungle Ruins: Mighty Silverfist, 2 weapon set passive points", "tr": "Jungle Ruins: Mighty Silverfist, 2 silah seti pasif puanı", "ko": "밀림 유적: 강력한 은빛주먹, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Venom Crypts: Venom Draught, pick a bonus", "tr": "Venom Crypts: Venom Draught, bir bonus seç", "ko": "독액 지하실: 독액 영약, 보너스 선택"},
+            {"kind": "must", "en": "Azak Bog: Ignagduk, +30 Spirit and a Lvl 10 Spirit gem", "tr": "Azak Bog: Ignagduk, +30 Spirit ve Lvl 10 Spirit gem", "ko": "아자크 습지대: 습지대 마녀 이그나그두크, 정신력 +30과 미가공 정신력 젬(10레벨)"},
+            {"kind": "must", "en": "Jiquani's Machinarium: Blackjaw, +10% Fire Res", "tr": "Jiquani's Machinarium: Blackjaw, +%10 Fire Res", "ko": "지콰니의 기계실: 검은턱, 화염 저항 +10%"},
+            {"kind": "must", "en": "Aggorat: sacrificial heart, 2 weapon set passive points", "tr": "Aggorat: kurban kalbi, 2 silah seti pasif puanı", "ko": "아고라트: 희생의 심장, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "tip", "en": "On level-ups check the vendor: boots with up to 20% movement speed, a new weapon, flasks.", "tr": "Seviye atlayınca satıcıya bak: %20'ye kadar hızlı bot, yeni silah, flask.", "ko": "레벨이 오르면 상인 확인: 이동 속도 최대 20% 증가 장화, 새 무기, 플라스크"}
           ]
         },
         {
           "id": "G3_3",
           "name": "Jungle Ruins",
+          "ko": "밀림 유적",
           "notes": [
-            {"kind": "must", "en": "Mighty Silverfist, usually in the top third: 2 weapon set passive points", "tr": "Mighty Silverfist, genelde üst üçte birde: 2 silah seti pasif puanı"},
-            {"kind": "tip", "en": "Infested Barrens is on the wall opposite the entrance; The Venom Crypts in one of nine grid spots.", "tr": "Infested Barrens girişin karşı duvarında, The Venom Crypts dokuzlu ızgaranın bir noktasında."},
-            {"kind": "tip", "en": "Found The Venom Crypts? Step in, take the waypoint, come back.", "tr": "The Venom Crypts'i buldun mu? Gir, waypoint'i al, dön."},
-            {"kind": "optional", "en": "A jungle grave holds a belt; the Troubled Camp has a vendor.", "tr": "Orman mezarından kemer çıkar; Troubled Camp'te satıcı var."},
-            {"kind": "next", "en": "Exit to Infested Barrens.", "tr": "Çıkış: Infested Barrens."}
+            {"kind": "must", "en": "Mighty Silverfist, usually in the top third: 2 weapon set passive points", "tr": "Mighty Silverfist, genelde üst üçte birde: 2 silah seti pasif puanı", "ko": "강력한 은빛주먹, 보통 위쪽 3분의 1: 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "tip", "en": "Infested Barrens is on the wall opposite the entrance; The Venom Crypts in one of nine grid spots.", "tr": "Infested Barrens girişin karşı duvarında, The Venom Crypts dokuzlu ızgaranın bir noktasında.", "ko": "들끓는 불모지는 입구 반대편 벽, 독액 지하실은 3x3 격자 중 한 곳"},
+            {"kind": "tip", "en": "Found The Venom Crypts? Step in, take the waypoint, come back.", "tr": "The Venom Crypts'i buldun mu? Gir, waypoint'i al, dön.", "ko": "독액 지하실을 찾았다면 들어가서 웨이포인트만 찍고 복귀"},
+            {"kind": "optional", "en": "A jungle grave holds a belt; the Troubled Camp has a vendor.", "tr": "Orman mezarından kemer çıkar; Troubled Camp'te satıcı var.", "ko": "밀림의 무덤에 허리띠, 곤경에 처한 야영지(Troubled Camp)에 상인"},
+            {"kind": "next", "en": "Exit to Infested Barrens.", "tr": "Çıkış: Infested Barrens.", "ko": "출구: 들끓는 불모지"}
           ]
         },
         {
           "id": "G3_2_1",
           "name": "Infested Barrens",
+          "ko": "들끓는 불모지",
           "notes": [
-            {"kind": "tip", "en": "Everything is on the edges: follow the wall for the checkpoints and the Matlan Waterways waypoint.", "tr": "Her şey kenarlarda: checkpoint'ler ve Matlan Waterways waypoint'i için duvarı izle."},
-            {"kind": "next", "en": "First The Azak Bog, second time Chimeral Wetlands, third time The Matlan Waterways.", "tr": "Önce The Azak Bog, ikinci gelişte Chimeral Wetlands, üçüncüde The Matlan Waterways."}
+            {"kind": "tip", "en": "Everything is on the edges: follow the wall for the checkpoints and the Matlan Waterways waypoint.", "tr": "Her şey kenarlarda: checkpoint'ler ve Matlan Waterways waypoint'i için duvarı izle.", "ko": "모든 것이 가장자리에 있음: 벽을 따라 체크포인트와 마틀란 수로 웨이포인트 확보"},
+            {"kind": "next", "en": "First The Azak Bog, second time Chimeral Wetlands, third time The Matlan Waterways.", "tr": "Önce The Azak Bog, ikinci gelişte Chimeral Wetlands, üçüncüde The Matlan Waterways.", "ko": "처음엔 아자크 습지대, 두 번째는 키메랄 습지대, 세 번째는 마틀란 수로"}
           ]
         },
         {
           "id": "G3_7",
           "name": "The Azak Bog",
+          "ko": "아자크 습지대",
           "notes": [
-            {"kind": "must", "en": "Ignagduk: +30 Spirit and a Lvl 10 Spirit gem", "tr": "Ignagduk: +30 Spirit ve Lvl 10 Spirit gem"},
-            {"kind": "tip", "en": "The boss is generally in the upper-right quarter.", "tr": "Boss genelde sağ üst çeyrekte."},
-            {"kind": "next", "en": "Portal to town, waypoint to Infested Barrens, checkpoint to Chimeral Wetlands.", "tr": "Portalla kasabaya, waypoint ile Infested Barrens, checkpoint ile Chimeral Wetlands."}
+            {"kind": "must", "en": "Ignagduk: +30 Spirit and a Lvl 10 Spirit gem", "tr": "Ignagduk: +30 Spirit ve Lvl 10 Spirit gem", "ko": "습지대 마녀 이그나그두크: 정신력 +30과 미가공 정신력 젬(10레벨)"},
+            {"kind": "tip", "en": "The boss is generally in the upper-right quarter.", "tr": "Boss genelde sağ üst çeyrekte.", "ko": "보스는 대체로 오른쪽 위 4분의 1 구역"},
+            {"kind": "next", "en": "Portal to town, waypoint to Infested Barrens, checkpoint to Chimeral Wetlands.", "tr": "Portalla kasabaya, waypoint ile Infested Barrens, checkpoint ile Chimeral Wetlands.", "ko": "차원문으로 마을, 웨이포인트로 들끓는 불모지, 체크포인트로 키메랄 습지대"}
           ]
         },
         {
           "id": "G3_4",
           "name": "The Venom Crypts",
+          "ko": "독액 지하실",
           "notes": [
-            {"kind": "must", "en": "Venom Draught: pick one lasting bonus", "tr": "Venom Draught: kalıcı bir bonus seç"},
-            {"kind": "tip", "en": "Spawned on the edge? The corpse is in the middle: follow the wall opposite the entrance. Otherwise it can be in any corner.", "tr": "Kenarda başladıysan ceset ortadadır: girişin karşı duvarını izle. Yoksa herhangi bir köşede olabilir."}
+            {"kind": "must", "en": "Venom Draught: pick one lasting bonus", "tr": "Venom Draught: kalıcı bir bonus seç", "ko": "독액 영약: 영구 보너스 하나 선택"},
+            {"kind": "tip", "en": "Spawned on the edge? The corpse is in the middle: follow the wall opposite the entrance. Otherwise it can be in any corner.", "tr": "Kenarda başladıysan ceset ortadadır: girişin karşı duvarını izle. Yoksa herhangi bir köşede olabilir.", "ko": "가장자리에서 시작했다면 시체는 가운데: 입구 반대편 벽을 따라가기. 아니면 어느 구석에든 있을 수 있음"}
           ]
         },
         {
           "id": "G3_5",
           "name": "Chimeral Wetlands",
+          "ko": "키메랄 습지대",
           "notes": [
-            {"kind": "tip", "en": "Follow the wall to the right. Jiquani's Machinarium is on the right wall, the Temple of Chaos on the top wall.", "tr": "Duvardan sağa git. Jiquani's Machinarium sağ duvarda, Temple of Chaos üst duvarda."},
-            {"kind": "next", "en": "Take both waypoints, then exit to Jiquani's Machinarium.", "tr": "İki waypoint'i de al, sonra çıkış Jiquani's Machinarium."}
+            {"kind": "tip", "en": "Follow the wall to the right. Jiquani's Machinarium is on the right wall, the Temple of Chaos on the top wall.", "tr": "Duvardan sağa git. Jiquani's Machinarium sağ duvarda, Temple of Chaos üst duvarda.", "ko": "오른쪽 벽을 따라가기. 지콰니의 기계실은 오른쪽 벽, 혼돈의 사원은 위쪽 벽"},
+            {"kind": "next", "en": "Take both waypoints, then exit to Jiquani's Machinarium.", "tr": "İki waypoint'i de al, sonra çıkış Jiquani's Machinarium.", "ko": "웨이포인트 둘을 모두 찍고 출구로 지콰니의 기계실"}
           ]
         },
         {
           "id": "G3_10_Airlock",
           "name": "The Temple of Chaos",
+          "ko": "혼돈의 사원",
           "notes": [
-            {"kind": "must", "en": "The Trial of Chaos is another way to ascendancy points.", "tr": "Trial of Chaos, ascendancy puanının diğer yolu."}
+            {"kind": "must", "en": "The Trial of Chaos is another way to ascendancy points.", "tr": "Trial of Chaos, ascendancy puanının diğer yolu.", "ko": "혼돈의 시련으로도 전직 포인트를 얻을 수 있음"}
           ]
         },
         {
           "id": "G3_10",
           "name": "The Trial of Chaos",
+          "ko": "혼돈의 시련",
           "notes": [
-            {"kind": "must", "en": "Another way to ascendancy points.", "tr": "Ascendancy puanının diğer yolu."}
+            {"kind": "must", "en": "Another way to ascendancy points.", "tr": "Ascendancy puanının diğer yolu.", "ko": "전직 포인트를 얻는 또 다른 방법"}
           ]
         },
         {
           "id": "G3_6_1",
           "name": "Jiquani's Machinarium",
+          "ko": "지콰니의 기계실",
           "notes": [
-            {"kind": "must", "en": "Blackjaw, far left or far right: +10% Fire Res", "tr": "Blackjaw, en solda ya da en sağda: +%10 Fire Res"},
-            {"kind": "tip", "en": "The quest item makes a filter sound before you can see it.", "tr": "Görev eşyası sen görmeden filtre sesi çıkarır."},
-            {"kind": "next", "en": "Exit to Jiquani's Sanctum.", "tr": "Çıkış: Jiquani's Sanctum."}
+            {"kind": "must", "en": "Blackjaw, far left or far right: +10% Fire Res", "tr": "Blackjaw, en solda ya da en sağda: +%10 Fire Res", "ko": "잔류하는 검은턱, 맨 왼쪽이나 맨 오른쪽: 화염 저항 +10%"},
+            {"kind": "tip", "en": "The quest item makes a filter sound before you can see it.", "tr": "Görev eşyası sen görmeden filtre sesi çıkarır.", "ko": "퀘스트 아이템은 보이기 전에 필터 알림음이 먼저 울림"},
+            {"kind": "next", "en": "Exit to Jiquani's Sanctum.", "tr": "Çıkış: Jiquani's Sanctum.", "ko": "출구: 지콰니의 지성소"}
           ]
         },
         {
           "id": "G3_6_2",
           "name": "Jiquani's Sanctum",
+          "ko": "지콰니의 지성소",
           "notes": [
-            {"kind": "tip", "en": "For the second generator: respawn at a checkpoint, walk off a bit and repeat until a soul core spawns nearby.", "tr": "İkinci jeneratör için: checkpoint'te doğ, biraz uzaklaş, yakında soul core çıkana kadar tekrarla."},
-            {"kind": "next", "en": "Checkpoint to the start for the boss. Then town, waypoint to Infested Barrens, exit to The Matlan Waterways.", "tr": "Boss için checkpoint ile başa dön. Sonra kasaba, waypoint ile Infested Barrens, çıkış The Matlan Waterways."}
+            {"kind": "tip", "en": "For the second generator: respawn at a checkpoint, walk off a bit and repeat until a soul core spawns nearby.", "tr": "İkinci jeneratör için: checkpoint'te doğ, biraz uzaklaş, yakında soul core çıkana kadar tekrarla.", "ko": "두 번째 발전기: 체크포인트에서 부활해 조금 걸어 나갔다가, 근처에 영혼 핵이 나올 때까지 반복"},
+            {"kind": "next", "en": "Checkpoint to the start for the boss. Then town, waypoint to Infested Barrens, exit to The Matlan Waterways.", "tr": "Boss için checkpoint ile başa dön. Sonra kasaba, waypoint ile Infested Barrens, çıkış The Matlan Waterways.", "ko": "체크포인트로 시작 지점에 가서 보스. 그다음 마을, 웨이포인트로 들끓는 불모지, 출구로 마틀란 수로"}
           ]
         },
         {
           "id": "G3_2_2",
           "name": "The Matlan Waterways",
+          "ko": "마틀란 수로",
           "notes": [
-            {"kind": "tip", "en": "Fire Res and patience help here.", "tr": "Fire Res ve sabır işe yarar."},
-            {"kind": "next", "en": "Find the lever, portal to town, exit to The Drowned City.", "tr": "Kolu bul, portalla kasabaya, çıkış The Drowned City."}
+            {"kind": "tip", "en": "Fire Res and patience help here.", "tr": "Fire Res ve sabır işe yarar.", "ko": "화염 저항과 인내심이 필요함"},
+            {"kind": "next", "en": "Find the lever, portal to town, exit to The Drowned City.", "tr": "Kolu bul, portalla kasabaya, çıkış The Drowned City.", "ko": "레버를 찾고 차원문으로 마을, 출구로 물에 잠긴 도시"}
           ]
         },
         {
           "id": "G3_8",
           "name": "The Drowned City",
+          "ko": "물에 잠긴 도시",
           "notes": [
-            {"kind": "must", "en": "Take the waypoint at the start.", "tr": "Başlangıçtaki waypoint'i al."},
-            {"kind": "tip", "en": "Up-right to a wall, then down-right to a large area with a checkpoint: an ambush. After it down-right, then up-right to the exit.", "tr": "Sağ yukarı duvara kadar, sonra sağ aşağı checkpoint'li geniş alana: pusu var. Sonra sağ aşağı, ardından sağ yukarı çıkışa."},
-            {"kind": "optional", "en": "The Molten Vault: take its waypoint, leave the zone for after the campaign.", "tr": "The Molten Vault: waypoint'ini al, bölgeyi Campaign sonrasına bırak."},
-            {"kind": "next", "en": "Exit to Apex of Filth.", "tr": "Çıkış: Apex of Filth."}
+            {"kind": "must", "en": "Take the waypoint at the start.", "tr": "Başlangıçtaki waypoint'i al.", "ko": "시작 지점의 웨이포인트를 꼭 찍기"},
+            {"kind": "tip", "en": "Up-right to a wall, then down-right to a large area with a checkpoint: an ambush. After it down-right, then up-right to the exit.", "tr": "Sağ yukarı duvara kadar, sonra sağ aşağı checkpoint'li geniş alana: pusu var. Sonra sağ aşağı, ardından sağ yukarı çıkışa.", "ko": "오른쪽 위로 벽까지, 오른쪽 아래로 체크포인트가 있는 넓은 곳(매복). 그 뒤 오른쪽 아래, 다시 오른쪽 위로 출구"},
+            {"kind": "optional", "en": "The Molten Vault: take its waypoint, leave the zone for after the campaign.", "tr": "The Molten Vault: waypoint'ini al, bölgeyi Campaign sonrasına bırak.", "ko": "녹아내린 금고: 웨이포인트만 찍고 공략은 캠페인 이후로"},
+            {"kind": "next", "en": "Exit to Apex of Filth.", "tr": "Çıkış: Apex of Filth.", "ko": "출구: 오물의 정점"}
           ]
         },
         {
           "id": "G3_9",
           "name": "The Molten Vault",
+          "ko": "녹아내린 금고",
           "notes": [
-            {"kind": "optional", "en": "Faster to clear after the campaign. Mektul gives a Lvl 10 skill gem.", "tr": "Campaign'den sonra yapmak daha hızlı. Mektul Lvl 10 skill gem verir."},
-            {"kind": "tip", "en": "Up-left to the lever over the lava, then up-right over bridges and doors, then down-right to the boss.", "tr": "Sol yukarı lavın üstündeki kola, sonra sağ yukarı köprü ve kapılardan, sonra sağ aşağı boss'a."}
+            {"kind": "optional", "en": "Faster to clear after the campaign. Mektul gives a Lvl 10 skill gem.", "tr": "Campaign'den sonra yapmak daha hızlı. Mektul Lvl 10 skill gem verir.", "ko": "캠페인 이후에 깨는 편이 빠름. 제련 장인 메크툴이 미가공 스킬 젬(10레벨)을 줌"},
+            {"kind": "tip", "en": "Up-left to the lever over the lava, then up-right over bridges and doors, then down-right to the boss.", "tr": "Sol yukarı lavın üstündeki kola, sonra sağ yukarı köprü ve kapılardan, sonra sağ aşağı boss'a.", "ko": "왼쪽 위로 용암 위 레버까지, 오른쪽 위로 다리와 문을 지나, 오른쪽 아래로 보스"}
           ]
         },
         {
           "id": "G3_11",
           "name": "Apex of Filth",
+          "ko": "오물의 정점",
           "notes": [
-            {"kind": "tip", "en": "Roughly up-right or up-left. After a big arch halfway turn left, then right, and go to the end.", "tr": "Kabaca sağ ya da sol yukarı. Yarı yoldaki büyük kemerden sonra sola, sonra sağa dön, sona git."},
-            {"kind": "optional", "en": "The Cauldron Keeper gives Life and Mana flask rewards.", "tr": "Cauldron Keeper Life ve Mana flask ödülleri verir."},
-            {"kind": "next", "en": "Kill the boss, town, down the big stairs to Temple of Kopec.", "tr": "Boss'u öldür, kasaba, büyük merdivenden Temple of Kopec'e."}
+            {"kind": "tip", "en": "Roughly up-right or up-left. After a big arch halfway turn left, then right, and go to the end.", "tr": "Kabaca sağ ya da sol yukarı. Yarı yoldaki büyük kemerden sonra sola, sonra sağa dön, sona git.", "ko": "대체로 오른쪽 위나 왼쪽 위. 중간쯤 큰 아치를 지나 왼쪽, 다시 오른쪽으로 끝까지"},
+            {"kind": "optional", "en": "The Cauldron Keeper gives Life and Mana flask rewards.", "tr": "Cauldron Keeper Life ve Mana flask ödülleri verir.", "ko": "가마솥 보관자: 생명력·마나 플라스크 보상"},
+            {"kind": "next", "en": "Kill the boss, town, down the big stairs to Temple of Kopec.", "tr": "Boss'u öldür, kasaba, büyük merdivenden Temple of Kopec'e.", "ko": "보스 처치 후 마을, 큰 계단을 내려가 코펙의 사원"}
           ]
         },
         {
           "id": "G3_12",
           "name": "Temple of Kopec",
+          "ko": "코펙의 사원",
           "notes": [
-            {"kind": "tip", "en": "Each floor is a triangle with the exit in a corner; the door shows on the minimap only up close.", "tr": "Her kat üçgen, çıkış köşede; kapı minimap'te ancak yakından görünür."},
-            {"kind": "tip", "en": "The second floor has a hole you cannot cross; the boss room is on its far side.", "tr": "İkinci katta geçilmez bir çukur var; boss odası karşı tarafında."}
+            {"kind": "tip", "en": "Each floor is a triangle with the exit in a corner; the door shows on the minimap only up close.", "tr": "Her kat üçgen, çıkış köşede; kapı minimap'te ancak yakından görünür.", "ko": "층마다 삼각형이고 출구는 한 구석. 문은 가까이 가야 미니맵에 보임"},
+            {"kind": "tip", "en": "The second floor has a hole you cannot cross; the boss room is on its far side.", "tr": "İkinci katta geçilmez bir çukur var; boss odası karşı tarafında.", "ko": "두 번째 층에는 건널 수 없는 구멍이 있고, 보스 방은 그 건너편"}
           ]
         },
         {
           "id": "G3_14",
           "name": "Utzaal",
+          "ko": "웃자알",
           "notes": [
-            {"kind": "tip", "en": "Same layout as The Drowned City: the boss stands where the ambush was. Follow the big tiles.", "tr": "The Drowned City ile aynı harita: boss pusunun olduğu yerde. Büyük taşları izle."},
-            {"kind": "next", "en": "After the boss down-right, then up-right: exit to Aggorat.", "tr": "Boss'tan sonra sağ aşağı, sonra sağ yukarı: çıkış Aggorat."}
+            {"kind": "tip", "en": "Same layout as The Drowned City: the boss stands where the ambush was. Follow the big tiles.", "tr": "The Drowned City ile aynı harita: boss pusunun olduğu yerde. Büyük taşları izle.", "ko": "물에 잠긴 도시와 같은 지형: 보스는 매복 지점에 있음. 큰 타일을 따라가기"},
+            {"kind": "next", "en": "After the boss down-right, then up-right: exit to Aggorat.", "tr": "Boss'tan sonra sağ aşağı, sonra sağ yukarı: çıkış Aggorat.", "ko": "보스 처치 후 오른쪽 아래, 다시 오른쪽 위: 출구로 아고라트"}
           ]
         },
         {
           "id": "G3_16",
           "name": "Aggorat",
+          "ko": "아고라트",
           "notes": [
-            {"kind": "must", "en": "Sacrificial heart in the zone's second half: 2 weapon set passive points", "tr": "Bölgenin ikinci yarısındaki kurban kalbi: 2 silah seti pasif puanı"},
-            {"kind": "tip", "en": "Find the huge altar area with praying enemies; the arch there leads to the second half.", "tr": "Dua eden düşmanlı dev altar alanını bul; oradaki kemer ikinci yarıya açılır."},
-            {"kind": "next", "en": "The exit to The Black Chambers is diagonal from the altar area.", "tr": "The Black Chambers çıkışı altar alanının çaprazında."}
+            {"kind": "must", "en": "Sacrificial heart in the zone's second half: 2 weapon set passive points", "tr": "Bölgenin ikinci yarısındaki kurban kalbi: 2 silah seti pasif puanı", "ko": "지역 후반부의 희생의 심장: 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "tip", "en": "Find the huge altar area with praying enemies; the arch there leads to the second half.", "tr": "Dua eden düşmanlı dev altar alanını bul; oradaki kemer ikinci yarıya açılır.", "ko": "기도하는 적이 있는 거대한 제단 구역을 찾기. 그곳의 아치가 후반부로 이어짐"},
+            {"kind": "next", "en": "The exit to The Black Chambers is diagonal from the altar area.", "tr": "The Black Chambers çıkışı altar alanının çaprazında.", "ko": "검은 내실 출구는 제단 구역에서 대각선 방향"}
           ]
         },
         {
           "id": "G3_17",
           "name": "The Black Chambers",
+          "ko": "검은 내실",
           "notes": [
-            {"kind": "tip", "en": "Go left or right over the first bridge, keep that direction to a checkpoint and a second bridge, then follow the bridges rising from the water.", "tr": "Sol ya da sağdan ilk köprüyü geç, aynı yönde checkpoint ve ikinci köprüye git, sonra sudan çıkan köprüleri izle."}
+            {"kind": "tip", "en": "Go left or right over the first bridge, keep that direction to a checkpoint and a second bridge, then follow the bridges rising from the water.", "tr": "Sol ya da sağdan ilk köprüyü geç, aynı yönde checkpoint ve ikinci köprüye git, sonra sudan çıkan köprüleri izle.", "ko": "첫 다리를 건너 왼쪽이나 오른쪽으로, 같은 방향으로 체크포인트와 두 번째 다리까지 간 뒤 물에서 솟은 다리들을 따라가기"}
           ]
         }
       ]
@@ -499,157 +556,176 @@
       "id": "act4",
       "en": "Act 4",
       "tr": "Act 4",
+      "ko": "4막",
       "areas": [
         {
           "id": "G4_town",
           "name": "Kingsmarch",
+          "ko": "킹스마치",
           "notes": [
-            {"kind": "must", "en": "Journey's End: 2 weapon set passive points", "tr": "Journey's End: 2 silah seti pasif puanı"},
-            {"kind": "must", "en": "Halls of the Dead: tattoos (+5 attribute or +5% res), Yama 2 weapon set passive points", "tr": "Halls of the Dead: dövmeler (+5 özellik ya da +%5 res), Yama 2 silah seti pasif puanı"},
-            {"kind": "must", "en": "Eye of Hinekora: +5% max Mana", "tr": "Eye of Hinekora: +%5 max Mana"},
-            {"kind": "must", "en": "Trial of the Ancestors: 2 weapon set passive points", "tr": "Trial of the Ancestors: 2 silah seti pasif puanı"},
-            {"kind": "must", "en": "Abandoned Prison: Life or Mana flask recovery", "tr": "Abandoned Prison: Life ya da Mana flask iyileşmesi"},
-            {"kind": "must", "en": "Arastas: Evening Bell, 3 Exalted Orbs", "tr": "Arastas: Evening Bell, 3 Exalted Orb"},
-            {"kind": "tip", "en": "Route: Kedge Bay, Whakapanu, Prison, Arastas, Ngakanu; Eye of Hinekora once Matiki is free.", "tr": "Rota: Kedge Bay, Whakapanu, Prison, Arastas, Ngakanu; Matiki kurtulunca Eye of Hinekora."}
+            {"kind": "must", "en": "Journey's End: 2 weapon set passive points", "tr": "Journey's End: 2 silah seti pasif puanı", "ko": "여정의 끝: 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Halls of the Dead: tattoos (+5 attribute or +5% res), Yama 2 weapon set passive points", "tr": "Halls of the Dead: dövmeler (+5 özellik ya da +%5 res), Yama 2 silah seti pasif puanı", "ko": "죽음의 전당: 문신(능력치 +5 또는 저항 +5%), 하얀 야마 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Eye of Hinekora: +5% max Mana", "tr": "Eye of Hinekora: +%5 max Mana", "ko": "히네코라의 눈: 최대 마나 5% 증가"},
+            {"kind": "must", "en": "Trial of the Ancestors: 2 weapon set passive points", "tr": "Trial of the Ancestors: 2 silah seti pasif puanı", "ko": "선조들의 심판: 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Abandoned Prison: Life or Mana flask recovery", "tr": "Abandoned Prison: Life ya da Mana flask iyileşmesi", "ko": "버려진 감옥: 생명력 또는 마나 플라스크 회복"},
+            {"kind": "must", "en": "Arastas: Evening Bell, 3 Exalted Orbs", "tr": "Arastas: Evening Bell, 3 Exalted Orb", "ko": "아라스타스: 저녁 종(Evening Bell), 엑잘티드 오브 3개"},
+            {"kind": "tip", "en": "Route: Kedge Bay, Whakapanu, Prison, Arastas, Ngakanu; Eye of Hinekora once Matiki is free.", "tr": "Rota: Kedge Bay, Whakapanu, Prison, Arastas, Ngakanu; Matiki kurtulunca Eye of Hinekora.", "ko": "경로: 닻의 만, 와카파누 섬, 감옥, 아라스타스, 응가카누. 마티키를 구하면 히네코라의 눈"}
           ]
         },
         {
           "id": "G4_2_1",
           "name": "Kedge Bay",
+          "ko": "닻의 만",
           "notes": [
-            {"kind": "next", "en": "Follow the zone to its end, exit to Journey's End.", "tr": "Bölgeyi sonuna kadar izle, çıkış Journey's End."}
+            {"kind": "next", "en": "Follow the zone to its end, exit to Journey's End.", "tr": "Bölgeyi sonuna kadar izle, çıkış Journey's End.", "ko": "지역 끝까지 따라가서 출구로 여정의 끝"}
           ]
         },
         {
           "id": "G4_2_2",
           "name": "Journey's End",
+          "ko": "여정의 끝",
           "notes": [
-            {"kind": "must", "en": "2 weapon set passive points and a Lvl 13 skill gem", "tr": "2 silah seti pasif puanı ve Lvl 13 skill gem"},
-            {"kind": "tip", "en": "Winding: keep following the zone to its end.", "tr": "Kıvrımlı: bölgeyi sonuna kadar izle."},
-            {"kind": "next", "en": "Checkpoint to the start for Omniphobia, then town and sail to Whakapanu.", "tr": "Omniphobia için checkpoint ile başa dön, sonra kasaba ve Whakapanu'ya yelken."}
+            {"kind": "must", "en": "2 weapon set passive points and a Lvl 13 skill gem", "tr": "2 silah seti pasif puanı ve Lvl 13 skill gem", "ko": "무기 세트 패시브 스킬 포인트 2와 미가공 스킬 젬(13레벨)"},
+            {"kind": "tip", "en": "Winding: keep following the zone to its end.", "tr": "Kıvrımlı: bölgeyi sonuna kadar izle.", "ko": "구불구불함: 계속 지역 끝까지 따라가기"},
+            {"kind": "next", "en": "Checkpoint to the start for Omniphobia, then town and sail to Whakapanu.", "tr": "Omniphobia için checkpoint ile başa dön, sonra kasaba ve Whakapanu'ya yelken.", "ko": "체크포인트로 시작 지점에 가서 두려움의 현신 옴니포비아 처치, 그다음 마을에서 와카파누 섬으로 항해"}
           ]
         },
         {
           "id": "G4_3_1",
           "name": "Whakapanu Island",
+          "ko": "와카파누 섬",
           "notes": [
-            {"kind": "optional", "en": "The Great White One's fin: turn it in at Ngakanu for a skill, Spirit or support gem.", "tr": "Great White One'ın yüzgeci: Ngakanu'da skill, Spirit ya da support gem'e çevir."},
-            {"kind": "tip", "en": "Great XP here.", "tr": "XP burada çok iyi."},
-            {"kind": "next", "en": "Exit to Singing Caverns.", "tr": "Çıkış: Singing Caverns."}
+            {"kind": "optional", "en": "The Great White One's fin: turn it in at Ngakanu for a skill, Spirit or support gem.", "tr": "Great White One'ın yüzgeci: Ngakanu'da skill, Spirit ya da support gem'e çevir.", "ko": "거대한 백색 괴수의 지느러미: 응가카누에 가져가면 스킬, 정신력 또는 보조 젬"},
+            {"kind": "tip", "en": "Great XP here.", "tr": "XP burada çok iyi.", "ko": "경험치가 좋은 곳"},
+            {"kind": "next", "en": "Exit to Singing Caverns.", "tr": "Çıkış: Singing Caverns.", "ko": "출구: 노래하는 암굴"}
           ]
         },
         {
           "id": "G4_3_2",
           "name": "Singing Caverns",
+          "ko": "노래하는 암굴",
           "notes": [
-            {"kind": "optional", "en": "The Beckoning Clam's quest item becomes a Pearlescent Amulet at Rog: usually worth finding.", "tr": "Beckoning Clam'in görev eşyası Rog'da Pearlescent Amulet olur: genelde aramaya değer."},
-            {"kind": "next", "en": "Kill the boss, town, sail to the Abandoned Prison.", "tr": "Boss'u öldür, kasaba, Abandoned Prison'a yelken."}
+            {"kind": "optional", "en": "The Beckoning Clam's quest item becomes a Pearlescent Amulet at Rog: usually worth finding.", "tr": "Beckoning Clam'in görev eşyası Rog'da Pearlescent Amulet olur: genelde aramaya değer.", "ko": "손짓하는 조개(Beckoning Clam)의 퀘스트 아이템은 로그에게서 진줏빛 목걸이가 됨. 대개 찾을 가치가 있음"},
+            {"kind": "next", "en": "Kill the boss, town, sail to the Abandoned Prison.", "tr": "Boss'u öldür, kasaba, Abandoned Prison'a yelken.", "ko": "보스 처치 후 마을, 버려진 감옥으로 항해"}
           ]
         },
         {
           "id": "G4_5_1",
           "name": "Abandoned Prison",
+          "ko": "버려진 감옥",
           "notes": [
-            {"kind": "must", "en": "Goddess of Justice: pick Life or Mana flask recovery", "tr": "Goddess of Justice: Life ya da Mana flask iyileşmesini seç"},
-            {"kind": "next", "en": "Exit to Solitary Confinement.", "tr": "Çıkış: Solitary Confinement."}
+            {"kind": "must", "en": "Goddess of Justice: pick Life or Mana flask recovery", "tr": "Goddess of Justice: Life ya da Mana flask iyileşmesini seç", "ko": "정의의 여신: 생명력 또는 마나 플라스크 회복 선택"},
+            {"kind": "next", "en": "Exit to Solitary Confinement.", "tr": "Çıkış: Solitary Confinement.", "ko": "출구: 독방 감금실"}
           ]
         },
         {
           "id": "G4_5_2",
           "name": "Solitary Confinement",
+          "ko": "독방 감금실",
           "notes": [
-            {"kind": "tip", "en": "Follow the wall the waves are hitting.", "tr": "Dalgaların vurduğu duvarı izle."},
-            {"kind": "next", "en": "Kill the boss, town, then the optional islands for Matiki and the weapon.", "tr": "Boss'u öldür, kasaba, sonra Matiki ve silah için isteğe bağlı adalar."}
+            {"kind": "tip", "en": "Follow the wall the waves are hitting.", "tr": "Dalgaların vurduğu duvarı izle.", "ko": "파도가 부딪히는 벽을 따라가기"},
+            {"kind": "next", "en": "Kill the boss, town, then the optional islands for Matiki and the weapon.", "tr": "Boss'u öldür, kasaba, sonra Matiki ve silah için isteğe bağlı adalar.", "ko": "보스 처치 후 마을, 이어서 마티키와 무기를 위한 선택 섬들"}
           ]
         },
         {
           "id": "G4_1_1",
           "name": "Isle of Kin",
+          "ko": "혈족의 섬",
           "notes": [
-            {"kind": "tip", "en": "Head away from the dock; when you hit a wall, follow it.", "tr": "İskeleden uzaklaş; duvara gelince onu izle."},
-            {"kind": "next", "en": "Exit to Volcanic Warrens.", "tr": "Çıkış: Volcanic Warrens."}
+            {"kind": "tip", "en": "Head away from the dock; when you hit a wall, follow it.", "tr": "İskeleden uzaklaş; duvara gelince onu izle.", "ko": "선착장에서 멀어지는 방향으로, 벽에 닿으면 벽을 따라가기"},
+            {"kind": "next", "en": "Exit to Volcanic Warrens.", "tr": "Çıkış: Volcanic Warrens.", "ko": "출구: 화산 땅굴"}
           ]
         },
         {
           "id": "G4_1_2",
           "name": "Volcanic Warrens",
+          "ko": "화산 땅굴",
           "notes": [
-            {"kind": "tip", "en": "Long and winding: the boss is at the very end.", "tr": "Uzun ve kıvrımlı: boss en sonda."},
-            {"kind": "next", "en": "Kill the boss, town, then sail on.", "tr": "Boss'u öldür, kasaba, sonra yelken aç."}
+            {"kind": "tip", "en": "Long and winding: the boss is at the very end.", "tr": "Uzun ve kıvrımlı: boss en sonda.", "ko": "길고 구불구불함: 보스는 맨 끝"},
+            {"kind": "next", "en": "Kill the boss, town, then sail on.", "tr": "Boss'u öldür, kasaba, sonra yelken aç.", "ko": "보스 처치 후 마을, 그다음 계속 항해"}
           ]
         },
         {
           "id": "G4_7",
           "name": "Shrike Island",
+          "ko": "때까치 섬",
           "notes": [
-            {"kind": "tip", "en": "Very linear: keep moving forward.", "tr": "Çok düz: ilerlemeye devam et."},
-            {"kind": "next", "en": "Kill the boss, town, then the next optional island.", "tr": "Boss'u öldür, kasaba, sonra sıradaki isteğe bağlı ada."}
+            {"kind": "tip", "en": "Very linear: keep moving forward.", "tr": "Çok düz: ilerlemeye devam et.", "ko": "완전히 일직선: 계속 앞으로"},
+            {"kind": "next", "en": "Kill the boss, town, then the next optional island.", "tr": "Boss'u öldür, kasaba, sonra sıradaki isteğe bağlı ada.", "ko": "보스 처치 후 마을, 그다음 선택 섬으로"}
           ]
         },
         {
           "id": "G4_4_1",
           "name": "Eye of Hinekora",
+          "ko": "히네코라의 눈",
           "notes": [
-            {"kind": "must", "en": "Silent Hall: +5% max Mana", "tr": "Silent Hall: +%5 max Mana"},
-            {"kind": "next", "en": "Exit to Halls of the Dead.", "tr": "Çıkış: Halls of the Dead."}
+            {"kind": "must", "en": "Silent Hall: +5% max Mana", "tr": "Silent Hall: +%5 max Mana", "ko": "고요한 전당(Silent Hall): 최대 마나 5% 증가"},
+            {"kind": "next", "en": "Exit to Halls of the Dead.", "tr": "Çıkış: Halls of the Dead.", "ko": "출구: 죽음의 전당"}
           ]
         },
         {
           "id": "G4_4_2",
           "name": "Halls of the Dead",
+          "ko": "죽음의 전당",
           "notes": [
-            {"kind": "must", "en": "All three tattoos: +5 attribute or +5% res each", "tr": "Üç dövmenin hepsi: her biri +5 özellik ya da +%5 res"},
-            {"kind": "must", "en": "Yama the White: 2 weapon set passive points", "tr": "Yama the White: 2 silah seti pasif puanı"},
-            {"kind": "tip", "en": "Fairly linear.", "tr": "Oldukça düz."},
-            {"kind": "next", "en": "Exit to Trial of the Ancestors.", "tr": "Çıkış: Trial of the Ancestors."}
+            {"kind": "must", "en": "All three tattoos: +5 attribute or +5% res each", "tr": "Üç dövmenin hepsi: her biri +5 özellik ya da +%5 res", "ko": "문신 세 개 모두: 각각 능력치 +5 또는 저항 +5%"},
+            {"kind": "must", "en": "Yama the White: 2 weapon set passive points", "tr": "Yama the White: 2 silah seti pasif puanı", "ko": "하얀 야마: 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "tip", "en": "Fairly linear.", "tr": "Oldukça düz.", "ko": "꽤 일직선"},
+            {"kind": "next", "en": "Exit to Trial of the Ancestors.", "tr": "Çıkış: Trial of the Ancestors.", "ko": "출구: 선조들의 심판"}
           ]
         },
         {
           "id": "G4_4_3",
           "name": "Trial of the Ancestors",
+          "ko": "선조들의 심판",
           "notes": [
-            {"kind": "must", "en": "Navali: 2 weapon set passive points", "tr": "Navali: 2 silah seti pasif puanı"},
-            {"kind": "next", "en": "Portal to town and sail to the next island.", "tr": "Portalla kasabaya, sıradaki adaya yelken."}
+            {"kind": "must", "en": "Navali: 2 weapon set passive points", "tr": "Navali: 2 silah seti pasif puanı", "ko": "나발리(Navali): 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "next", "en": "Portal to town and sail to the next island.", "tr": "Portalla kasabaya, sıradaki adaya yelken.", "ko": "차원문으로 마을, 다음 섬으로 항해"}
           ]
         },
         {
           "id": "G4_8b",
           "name": "Arastas",
+          "ko": "아라스타스",
           "notes": [
-            {"kind": "must", "en": "Evening Bell, along the top wall: 3 Exalted Orbs", "tr": "Evening Bell, üst duvar boyunca: 3 Exalted Orb"},
-            {"kind": "optional", "en": "Morning Bell, on the other side of the Coastal Ridge: 3 Regal Orbs", "tr": "Morning Bell, Coastal Ridge'in öteki yanında: 3 Regal Orb"},
-            {"kind": "next", "en": "Along the ridge and through town to the boss, then exit to The Excavation.", "tr": "Sırt boyunca, kasabadan geçip boss'a, sonra çıkış The Excavation."}
+            {"kind": "must", "en": "Evening Bell, along the top wall: 3 Exalted Orbs", "tr": "Evening Bell, üst duvar boyunca: 3 Exalted Orb", "ko": "저녁 종(Evening Bell), 위쪽 벽을 따라: 엑잘티드 오브 3개"},
+            {"kind": "optional", "en": "Morning Bell, on the other side of the Coastal Ridge: 3 Regal Orbs", "tr": "Morning Bell, Coastal Ridge'in öteki yanında: 3 Regal Orb", "ko": "아침 종(Morning Bell), 해안 능선(Coastal Ridge) 건너편: 제왕의 오브 3개"},
+            {"kind": "next", "en": "Along the ridge and through town to the boss, then exit to The Excavation.", "tr": "Sırt boyunca, kasabadan geçip boss'a, sonra çıkış The Excavation.", "ko": "능선을 따라 마을을 지나 보스, 그다음 출구로 발굴터"}
           ]
         },
         {
           "id": "G4_10",
           "name": "The Excavation",
+          "ko": "발굴터",
           "notes": [
-            {"kind": "tip", "en": "Pick a wall and follow it all the way to the boss.", "tr": "Bir duvar seç, boss'a kadar izle."},
-            {"kind": "next", "en": "Kill the boss, town, sail to Ngakanu.", "tr": "Boss'u öldür, kasaba, Ngakanu'ya yelken."}
+            {"kind": "tip", "en": "Pick a wall and follow it all the way to the boss.", "tr": "Bir duvar seç, boss'a kadar izle.", "ko": "벽 하나를 골라 보스까지 계속 따라가기"},
+            {"kind": "next", "en": "Kill the boss, town, sail to Ngakanu.", "tr": "Boss'u öldür, kasaba, Ngakanu'ya yelken.", "ko": "보스 처치 후 마을, 응가카누로 항해"}
           ]
         },
         {
           "id": "G4_11_1b",
           "also": ["G4_11_1a"],
           "name": "Ngakanu",
+          "ko": "응가카누",
           "notes": [
-            {"kind": "next", "en": "Leave the main building and follow the wall to Heart of the Tribe.", "tr": "Ana binadan çık, duvarı izleyip Heart of the Tribe'a git."}
+            {"kind": "next", "en": "Leave the main building and follow the wall to Heart of the Tribe.", "tr": "Ana binadan çık, duvarı izleyip Heart of the Tribe'a git.", "ko": "본관을 나와 벽을 따라 부족의 심장부로"}
           ]
         },
         {
           "id": "G4_11_2",
           "name": "Heart of the Tribe",
+          "ko": "부족의 심장부",
           "notes": [
-            {"kind": "tip", "en": "Keep heading north. A checkpoint usually means a wrong turn: go back to the fork.", "tr": "Kuzeye gitmeye devam et. Checkpoint genelde yanlış yol demektir: çatala dön."},
-            {"kind": "next", "en": "Tavakai ends the act.", "tr": "Tavakai Act'i bitirir."}
+            {"kind": "tip", "en": "Keep heading north. A checkpoint usually means a wrong turn: go back to the fork.", "tr": "Kuzeye gitmeye devam et. Checkpoint genelde yanlış yol demektir: çatala dön.", "ko": "계속 북쪽으로. 체크포인트가 나오면 보통 길을 잘못 든 것: 갈림길로 돌아가기"},
+            {"kind": "next", "en": "Tavakai ends the act.", "tr": "Tavakai Act'i bitirir.", "ko": "부족장 타바카이를 처치하면 막 종료"}
           ]
         },
         {
           "id": "G4_13",
           "name": "Plunder's Point",
+          "ko": "약탈의 거점",
           "notes": [
-            {"kind": "optional", "en": "An optional area: do the Expedition, then go on with the act.", "tr": "İsteğe bağlı bölge: Expedition'ı yap, sonra Act'e devam et."}
+            {"kind": "optional", "en": "An optional area: do the Expedition, then go on with the act.", "tr": "İsteğe bağlı bölge: Expedition'ı yap, sonra Act'e devam et.", "ko": "선택 지역: 탐험을 하고 다시 막 진행"}
           ]
         }
       ]
@@ -658,60 +734,68 @@
       "id": "interlude1",
       "en": "Interlude: The Curse of Holten",
       "tr": "Interlude: The Curse of Holten",
+      "ko": "막간 1",
       "areas": [
         {
           "id": "P1_Town",
           "name": "The Refuge",
+          "ko": "피난처",
           "notes": [
-            {"kind": "must", "en": "Wolvenhold: Oswin, 2 weapon set passive points", "tr": "Wolvenhold: Oswin, 2 silah seti pasif puanı"},
-            {"kind": "must", "en": "Holten: The Ferryman, cheap Greater Runes", "tr": "Holten: The Ferryman, ucuz Greater Rune"},
-            {"kind": "optional", "en": "Runesmithing: Stones of Serle gives Exalted, Holten Estate Artificer's Orbs.", "tr": "Runesmithing: Stones of Serle Exalted, Holten Estate Artificer's Orb verir."},
-            {"kind": "tip", "en": "Finishing all interludes gives 2 more passive points. Boots with up to 25% movement speed now.", "tr": "Tüm Interlude'lar 2 pasif puan daha verir. Hızlı bot artık %25'e kadar."}
+            {"kind": "must", "en": "Wolvenhold: Oswin, 2 weapon set passive points", "tr": "Wolvenhold: Oswin, 2 silah seti pasif puanı", "ko": "울븐홀드: 죽음의 간수 오스윈, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Holten: The Ferryman, cheap Greater Runes", "tr": "Holten: The Ferryman, ucuz Greater Rune", "ko": "홀튼: 뱃사공, 저렴한 상위 룬"},
+            {"kind": "optional", "en": "Runesmithing: Stones of Serle gives Exalted, Holten Estate Artificer's Orbs.", "tr": "Runesmithing: Stones of Serle Exalted, Holten Estate Artificer's Orb verir.", "ko": "룬 세공(Runesmithing): 세를의 두름돌은 엑잘티드 오브, 홀튼 영지는 숙련공의 오브"},
+            {"kind": "tip", "en": "Finishing all interludes gives 2 more passive points. Boots with up to 25% movement speed now.", "tr": "Tüm Interlude'lar 2 pasif puan daha verir. Hızlı bot artık %25'e kadar.", "ko": "막간을 모두 마치면 패시브 스킬 포인트 2 추가. 이제 이동 속도 최대 25% 증가 장화"}
           ]
         },
         {
           "id": "P1_1",
           "name": "Scorched Farmlands",
+          "ko": "그을린 농지",
           "notes": [
-            {"kind": "tip", "en": "Bosses: Heldra and Isolde.", "tr": "Boss'lar: Heldra ve Isolde."}
+            {"kind": "tip", "en": "Bosses: Heldra and Isolde.", "tr": "Boss'lar: Heldra ve Isolde.", "ko": "보스: 검은 화염의 헬드라, 하얀 수의의 이졸데"}
           ]
         },
         {
           "id": "P1_2",
           "name": "Stones of Serle",
+          "ko": "세를의 두름돌",
           "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir."},
-            {"kind": "tip", "en": "Boss: Siora.", "tr": "Boss: Siora."}
+            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir.", "ko": "여기서 룬 세공(Runesmithing)하면 엑잘티드 오브"},
+            {"kind": "tip", "en": "Boss: Siora.", "tr": "Boss: Siora.", "ko": "보스: 연무의 칼날 시오라"}
           ]
         },
         {
           "id": "P1_3",
           "name": "The Blackwood",
+          "ko": "검은 숲",
           "notes": [
-            {"kind": "tip", "en": "Look out for the Dark Omens.", "tr": "Dark Omens'e dikkat et."}
+            {"kind": "tip", "en": "Look out for the Dark Omens.", "tr": "Dark Omens'e dikkat et.", "ko": "어두운 징조(Dark Omens)를 놓치지 말 것"}
           ]
         },
         {
           "id": "P1_4",
           "name": "Holten",
+          "ko": "홀튼",
           "notes": [
-            {"kind": "must", "en": "The Ferryman's camp: cheap Greater Runes", "tr": "The Ferryman kampı: ucuz Greater Rune"},
-            {"kind": "tip", "en": "Bosses: Sigbert and Godwin.", "tr": "Boss'lar: Sigbert ve Godwin."}
+            {"kind": "must", "en": "The Ferryman's camp: cheap Greater Runes", "tr": "The Ferryman kampı: ucuz Greater Rune", "ko": "뱃사공의 야영지: 저렴한 상위 룬"},
+            {"kind": "tip", "en": "Bosses: Sigbert and Godwin.", "tr": "Boss'lar: Sigbert ve Godwin.", "ko": "보스: 더럽혀진 서약의 시그버트, 산산이 조각난 신념의 고드윈"}
           ]
         },
         {
           "id": "P1_5",
           "name": "Wolvenhold",
+          "ko": "울븐홀드",
           "notes": [
-            {"kind": "must", "en": "Oswin, the Dread Warden: 2 weapon set passive points", "tr": "Oswin, the Dread Warden: 2 silah seti pasif puanı"}
+            {"kind": "must", "en": "Oswin, the Dread Warden: 2 weapon set passive points", "tr": "Oswin, the Dread Warden: 2 silah seti pasif puanı", "ko": "죽음의 간수 오스윈: 무기 세트 패시브 스킬 포인트 2"}
           ]
         },
         {
           "id": "P1_6",
           "name": "Holten Estate",
+          "ko": "홀튼 영지",
           "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Artificer's Orbs.", "tr": "Buradaki Runesmithing Artificer's Orb verir."},
-            {"kind": "tip", "en": "Bosses: Thane Wulfric and Lady Elswyth.", "tr": "Boss'lar: Thane Wulfric ve Lady Elswyth."}
+            {"kind": "optional", "en": "Runesmithing here gives Artificer's Orbs.", "tr": "Buradaki Runesmithing Artificer's Orb verir.", "ko": "여기서 룬 세공(Runesmithing)하면 숙련공의 오브"},
+            {"kind": "tip", "en": "Bosses: Thane Wulfric and Lady Elswyth.", "tr": "Boss'lar: Thane Wulfric ve Lady Elswyth.", "ko": "보스: 테인 울프릭, 여인 엘스위트"}
           ]
         }
       ]
@@ -720,59 +804,67 @@
       "id": "interlude2",
       "en": "Interlude: The Stolen Barya",
       "tr": "Interlude: The Stolen Barya",
+      "ko": "막간 2",
       "areas": [
         {
           "id": "P2_Town",
           "name": "The Khari Bazaar",
+          "ko": "카리 장터",
           "notes": [
-            {"kind": "must", "en": "The Khari Crossing: Skullmaw Stairway +5% max Life; Worm and Scorpion 2 weapon set passive points", "tr": "The Khari Crossing: Skullmaw Stairway +%5 max Life; Worm and Scorpion 2 silah seti pasif puanı"},
-            {"kind": "must", "en": "Qimah: choose one of the seven pillars' effects", "tr": "Qimah: yedi sütunun etkisinden birini seç"},
-            {"kind": "optional", "en": "Runesmithing: Pools of Khatal gives Alchemy, Qimah Exalted Orbs.", "tr": "Runesmithing: Pools of Khatal Alchemy, Qimah Exalted Orb verir."}
+            {"kind": "must", "en": "The Khari Crossing: Skullmaw Stairway +5% max Life; Worm and Scorpion 2 weapon set passive points", "tr": "The Khari Crossing: Skullmaw Stairway +%5 max Life; Worm and Scorpion 2 silah seti pasif puanı", "ko": "카리 교차로: 해골아귀 계단(Skullmaw Stairway) 최대 생명력 5% 증가, 아크티와 아눈드르 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Qimah: choose one of the seven pillars' effects", "tr": "Qimah: yedi sütunun etkisinden birini seç", "ko": "키마: 일곱 기둥(Seven Pillars)의 효과 중 하나 선택"},
+            {"kind": "optional", "en": "Runesmithing: Pools of Khatal gives Alchemy, Qimah Exalted Orbs.", "tr": "Runesmithing: Pools of Khatal Alchemy, Qimah Exalted Orb verir.", "ko": "룬 세공(Runesmithing): 카탈의 웅덩이는 연금술의 오브, 키마는 엑잘티드 오브"}
           ]
         },
         {
           "id": "P2_1",
           "name": "The Khari Crossing",
+          "ko": "카리 교차로",
           "notes": [
-            {"kind": "must", "en": "Skullmaw Stairway, Molten Shrine: +5% max Life", "tr": "Skullmaw Stairway, Molten Shrine: +%5 max Life"},
-            {"kind": "must", "en": "Worm and Scorpion (Akthi and Anundr): 2 weapon set passive points", "tr": "Worm and Scorpion (Akthi ve Anundr): 2 silah seti pasif puanı"},
-            {"kind": "optional", "en": "A Travelling Merchant may be here.", "tr": "Burada bir Travelling Merchant olabilir."}
+            {"kind": "must", "en": "Skullmaw Stairway, Molten Shrine: +5% max Life", "tr": "Skullmaw Stairway, Molten Shrine: +%5 max Life", "ko": "해골아귀 계단(Skullmaw Stairway), 용암 성소(Molten Shrine): 최대 생명력 5% 증가"},
+            {"kind": "must", "en": "Worm and Scorpion (Akthi and Anundr): 2 weapon set passive points", "tr": "Worm and Scorpion (Akthi ve Anundr): 2 silah seti pasif puanı", "ko": "마지막 독침 아크티와 모래벌레 아눈드르: 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "optional", "en": "A Travelling Merchant may be here.", "tr": "Burada bir Travelling Merchant olabilir.", "ko": "떠돌이 상인(Travelling Merchant)이 있을 수 있음"}
           ]
         },
         {
           "id": "P2_2",
           "name": "Pools of Khatal",
+          "ko": "카탈의 웅덩이",
           "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Orbs of Alchemy.", "tr": "Buradaki Runesmithing Orb of Alchemy verir."}
+            {"kind": "optional", "en": "Runesmithing here gives Orbs of Alchemy.", "tr": "Buradaki Runesmithing Orb of Alchemy verir.", "ko": "여기서 룬 세공(Runesmithing)하면 연금술의 오브"}
           ]
         },
         {
           "id": "P2_3",
           "name": "Sel Khari Sanctuary",
+          "ko": "셀 카리 성역",
           "notes": [
-            {"kind": "tip", "en": "Boss: Elzarah. Look out for Two Wishes.", "tr": "Boss: Elzarah. Two Wishes'a dikkat et."}
+            {"kind": "tip", "en": "Boss: Elzarah. Look out for Two Wishes.", "tr": "Boss: Elzarah. Two Wishes'a dikkat et.", "ko": "보스: 코브라 군주 엘자라. 두 가지 소원(Two Wishes)을 놓치지 말 것"}
           ]
         },
         {
           "id": "P2_5",
           "name": "The Galai Gates",
+          "ko": "갈라이 문",
           "notes": [
-            {"kind": "tip", "en": "Boss: Vornas.", "tr": "Boss: Vornas."}
+            {"kind": "tip", "en": "Boss: Vornas.", "tr": "Boss: Vornas.", "ko": "보스: 타락한 불길 보르나스"}
           ]
         },
         {
           "id": "P2_6",
           "name": "Qimah",
+          "ko": "키마",
           "notes": [
-            {"kind": "must", "en": "The Seven Pillars: pick one effect; you can change it later. Alima's Pillar brings penalties.", "tr": "The Seven Pillars: bir etki seç, sonra değiştirebilirsin. Alima's Pillar ceza verir."},
-            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir."}
+            {"kind": "must", "en": "The Seven Pillars: pick one effect; you can change it later. Alima's Pillar brings penalties.", "tr": "The Seven Pillars: bir etki seç, sonra değiştirebilirsin. Alima's Pillar ceza verir.", "ko": "일곱 기둥(Seven Pillars): 효과 하나 선택, 나중에 변경 가능. 알리마의 기둥(Alima's Pillar)은 불이익이 있음"},
+            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir.", "ko": "여기서 룬 세공(Runesmithing)하면 엑잘티드 오브"}
           ]
         },
         {
           "id": "P2_7",
           "name": "Qimah Reservoir",
+          "ko": "키마 저수지",
           "notes": [
-            {"kind": "tip", "en": "Boss: Azmadi. Look out for the Sacred Well.", "tr": "Boss: Azmadi. Sacred Well'e dikkat et."}
+            {"kind": "tip", "en": "Boss: Azmadi. Look out for the Sacred Well.", "tr": "Boss: Azmadi. Sacred Well'e dikkat et.", "ko": "보스: 파리둔 왕자 아즈마디. 신성한 우물(Sacred Well)을 놓치지 말 것"}
           ]
         }
       ]
@@ -781,67 +873,76 @@
       "id": "interlude3",
       "en": "Interlude: Doryani's Contingency",
       "tr": "Interlude: Doryani's Contingency",
+      "ko": "막간 3",
       "areas": [
         {
           "id": "P3_Town",
           "name": "The Glade",
+          "ko": "풀숲",
           "notes": [
-            {"kind": "must", "en": "Kriar Village: +40 max Spirit", "tr": "Kriar Village: +40 max Spirit"},
-            {"kind": "must", "en": "Howling Caves: Abominable Yeti, 2 weapon set passive points", "tr": "Howling Caves: Abominable Yeti, 2 silah seti pasif puanı"},
-            {"kind": "optional", "en": "Kriar Peaks: Elder Madox, a unique item.", "tr": "Kriar Peaks: Elder Madox, unique eşya."},
-            {"kind": "optional", "en": "Runesmithing: Howling Caves gives Chaos, Etched Ravine Exalted Orbs.", "tr": "Runesmithing: Howling Caves Chaos, Etched Ravine Exalted Orb verir."}
+            {"kind": "must", "en": "Kriar Village: +40 max Spirit", "tr": "Kriar Village: +40 max Spirit", "ko": "크리아 마을: 정신력 +40"},
+            {"kind": "must", "en": "Howling Caves: Abominable Yeti, 2 weapon set passive points", "tr": "Howling Caves: Abominable Yeti, 2 silah seti pasif puanı", "ko": "울부짖는 동굴: 흉물스러운 설인, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "optional", "en": "Kriar Peaks: Elder Madox, a unique item.", "tr": "Kriar Peaks: Elder Madox, unique eşya.", "ko": "크리아 봉우리: 장로 매덕스, 고유 아이템"},
+            {"kind": "optional", "en": "Runesmithing: Howling Caves gives Chaos, Etched Ravine Exalted Orbs.", "tr": "Runesmithing: Howling Caves Chaos, Etched Ravine Exalted Orb verir.", "ko": "룬 세공(Runesmithing): 울부짖는 동굴은 카오스 오브, 아로새겨진 심곡은 엑잘티드 오브"}
           ]
         },
         {
           "id": "P3_1",
           "name": "Ashen Forest",
+          "ko": "잿빛 수림",
           "notes": [
-            {"kind": "tip", "en": "Look out for the Ancient Monument.", "tr": "Ancient Monument'e dikkat et."}
+            {"kind": "tip", "en": "Look out for the Ancient Monument.", "tr": "Ancient Monument'e dikkat et.", "ko": "고대 기념물을 놓치지 말 것"}
           ]
         },
         {
           "id": "P3_2",
           "name": "Kriar Village",
+          "ko": "크리아 마을",
           "notes": [
-            {"kind": "must", "en": "+40 max Spirit", "tr": "+40 max Spirit"},
-            {"kind": "tip", "en": "Boss: Lythara.", "tr": "Boss: Lythara."}
+            {"kind": "must", "en": "+40 max Spirit", "tr": "+40 max Spirit", "ko": "정신력 +40"},
+            {"kind": "tip", "en": "Boss: Lythara.", "tr": "Boss: Lythara.", "ko": "보스: 방황하는 창 라이타라"}
           ]
         },
         {
           "id": "P3_3",
           "name": "Glacial Tarn",
+          "ko": "빙하 호수",
           "notes": [
-            {"kind": "tip", "en": "Boss: Rakkar.", "tr": "Boss: Rakkar."}
+            {"kind": "tip", "en": "Boss: Rakkar.", "tr": "Boss: Rakkar.", "ko": "보스: 얼어붙은 발톱 라카르"}
           ]
         },
         {
           "id": "P3_4",
           "name": "Howling Caves",
+          "ko": "울부짖는 동굴",
           "notes": [
-            {"kind": "must", "en": "The Abominable Yeti: 2 weapon set passive points", "tr": "The Abominable Yeti: 2 silah seti pasif puanı"},
-            {"kind": "optional", "en": "Runesmithing here gives Chaos Orbs.", "tr": "Buradaki Runesmithing Chaos Orb verir."}
+            {"kind": "must", "en": "The Abominable Yeti: 2 weapon set passive points", "tr": "The Abominable Yeti: 2 silah seti pasif puanı", "ko": "흉물스러운 설인: 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "optional", "en": "Runesmithing here gives Chaos Orbs.", "tr": "Buradaki Runesmithing Chaos Orb verir.", "ko": "여기서 룬 세공(Runesmithing)하면 카오스 오브"}
           ]
         },
         {
           "id": "P3_5",
           "name": "Kriar Peaks",
+          "ko": "크리아 봉우리",
           "notes": [
-            {"kind": "optional", "en": "Elder Madox gives a unique item.", "tr": "Elder Madox unique eşya verir."}
+            {"kind": "optional", "en": "Elder Madox gives a unique item.", "tr": "Elder Madox unique eşya verir.", "ko": "장로 매덕스가 고유 아이템을 줌"}
           ]
         },
         {
           "id": "P3_6",
           "name": "Etched Ravine",
+          "ko": "아로새겨진 심곡",
           "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir."},
-            {"kind": "tip", "en": "Boss: Stormgore.", "tr": "Boss: Stormgore."}
+            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir.", "ko": "여기서 룬 세공(Runesmithing)하면 엑잘티드 오브"},
+            {"kind": "tip", "en": "Boss: Stormgore.", "tr": "Boss: Stormgore.", "ko": "보스: 수호자 폭풍선혈"}
           ]
         },
         {
           "id": "P3_7",
           "name": "The Cuachic Vault",
+          "ko": "쿠아식 금고실",
           "notes": [
-            {"kind": "tip", "en": "Bosses: Zolin and Zelina. Look out for the Ancient Treasures.", "tr": "Boss'lar: Zolin ve Zelina. Ancient Treasures'a dikkat et."}
+            {"kind": "tip", "en": "Bosses: Zolin and Zelina. Look out for the Ancient Treasures.", "tr": "Boss'lar: Zolin ve Zelina. Ancient Treasures'a dikkat et.", "ko": "보스: 피의 사제 졸린, 피의 여사제 젤리나. 고대 보물(Ancient Treasures)을 놓치지 말 것"}
           ]
         }
       ]

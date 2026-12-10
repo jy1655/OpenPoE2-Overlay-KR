@@ -10,7 +10,7 @@
   import type { Best } from '../../bindings/poe2filter/internal/speedrun/models'
   import { t, locale } from './i18n.svelte'
   import Toggle from './Toggle.svelte'
-  import { say } from './campaign'
+  import { areaName, say } from './campaign'
   import { KINDS, actTotal, liveClocks, runClock, runDelta, segments, splitMark, type Kind } from './speedrun'
 
   let { overlayOn }: { overlayOn: boolean } = $props()
@@ -112,7 +112,7 @@
     return `${r.new ? t('speedrun.newChar') : r.char} · ${day}`
   }
   function deathTitle(a: SpeedrunActView): string {
-    return (a.deathAreas ?? []).map((d) => `${d.name} ×${d.count}`).join('\n')
+    return (a.deathAreas ?? []).map((d) => `${areaName({ name: d.name, ko: d.nameKo })} ×${d.count}`).join('\n')
   }
 </script>
 
@@ -186,7 +186,7 @@
       <div class="acts">
         {#each acts as a, i (a.act)}
           {@const total = actTotal(a) + (i === acts.length - 1 ? liveDt : 0)}
-          <div class="act-name">{say({ en: a.en, tr: a.tr })}</div>
+          <div class="act-name">{say(a)}</div>
           <div class="act-bar" title={KINDS.map((k) => `${t(`speedrun.kind.${k}`)}: ${runClock(a[k])}`).join('\n')}>
             {#each KINDS as k (k)}
               {@const v = a[k] + extra(i, k)}
@@ -218,7 +218,7 @@
             {@const pb = best?.splits?.[a.act]}
             {@const mark = splitMark(a, segs[i], best)}
             <tr>
-              <td>{say({ en: a.en, tr: a.tr })}</td>
+              <td>{say(a)}</td>
               <td class:gold={mark === 'gold'}>{a.split > 0 ? runClock(segs[i]) : '—'}</td>
               <td>{a.split > 0 ? runClock(a.split) : '—'}</td>
               <td class="muted">{pb !== undefined ? runClock(pb) : '—'}</td>

@@ -37,6 +37,7 @@ type SpeedrunActView struct {
 	Act     string  `json:"act"`
 	EN      string  `json:"en"`
 	TR      string  `json:"tr"`
+	KO      string  `json:"ko"`
 	World   float64 `json:"world"`
 	Town    float64 `json:"town"`
 	Trial   float64 `json:"trial"`
@@ -50,10 +51,12 @@ type SpeedrunActView struct {
 	SplitReal  float64             `json:"splitReal"`
 }
 
-// SpeedrunDeathArea is an area of an act and how many deaths were there.
+// SpeedrunDeathArea is an area of an act and how many deaths were there,
+// with its name in the Korean client (empty when the guide lacks it).
 type SpeedrunDeathArea struct {
-	Name  string `json:"name"`
-	Count int    `json:"count"`
+	Name   string `json:"name"`
+	NameKO string `json:"nameKo"`
+	Count  int    `json:"count"`
 }
 
 // SpeedrunRunView is a run as the tracker and the box show it. Start, End
@@ -75,6 +78,7 @@ type SpeedrunRunView struct {
 	Level    int     `json:"level"`
 	Live     bool    `json:"live"`
 	Area     string  `json:"area"`
+	AreaKO   string  `json:"areaKo"`
 	// AreaKind is the kind of the area the character is in (world, town,
 	// trial, hideout): a live clock's time goes there.
 	AreaKind string            `json:"areaKind"`
@@ -164,9 +168,9 @@ func (s *AppService) speedrunLoop(ctx context.Context) {
 	}
 }
 
-// actName is an act's name in English and Turkish, from the campaign guide
-// ("G3" is its "act3", "P1" its "interlude1").
-func actName(key string) (en, tr string) {
+// actName is an act's name in English, Turkish and Korean, from the
+// campaign guide ("G3" is its "act3", "P1" its "interlude1").
+func actName(key string) (en, tr, ko string) {
 	id := ""
 	if n, ok := strings.CutPrefix(key, "G"); ok {
 		id, en = "act"+n, "Act "+n
@@ -176,27 +180,28 @@ func actName(key string) (en, tr string) {
 	tr = en
 	for _, a := range campaign.Load().Acts {
 		if a.ID == id {
-			return a.EN, a.TR
+			return a.EN, a.TR, a.KO
 		}
 	}
-	return en, tr
+	return en, tr, ""
 }
 
 // areaName is an area's name in the game, from the campaign guide (its id
-// when the guide does not have it).
-func areaName(id string) string {
+// when the guide does not have it), and its Korean name.
+func areaName(id string) (name, ko string) {
 	if a, _, ok := campaign.Find(id); ok {
-		return a.Name
+		return a.Name, a.KO
 	}
-	return id
+	return id, ""
 }
 
 func speedrunRunView(r *speedrun.Run, st speedrun.Stats) SpeedrunRunView {
 	v := SpeedrunRunView{
 		ID: r.ID, Char: r.Char, Class: r.Class, Start: r.Start.UnixMilli(), Last: r.LastAt().UnixMilli(), Done: r.Done(), New: r.Char == "",
 		Real: st.Real, Loadless: st.Loadless, Load: st.Load, Deaths: st.Deaths, Level: st.Level,
-		Live: st.Live, Area: areaName(st.Area), AreaKind: speedrun.KindOf(st.Area), Act: st.Act, Acts: []SpeedrunActView{},
+		Live: st.Live, AreaKind: speedrun.KindOf(st.Area), Act: st.Act, Acts: []SpeedrunActView{},
 	}
+	v.Area, v.AreaKO = areaName(st.Area)
 	if r.Done() {
 		v.End = r.End.UnixMilli()
 	}
@@ -205,9 +210,10 @@ func speedrunRunView(r *speedrun.Run, st speedrun.Stats) SpeedrunRunView {
 			Act: a.Act, World: a.World, Town: a.Town, Trial: a.Trial, Hideout: a.Hideout, Load: a.Load,
 			Deaths: a.Deaths, Level: a.Level, Split: a.Split, SplitReal: a.SplitReal, DeathAreas: []SpeedrunDeathArea{},
 		}
-		av.EN, av.TR = actName(a.Act)
+		av.EN, av.TR, av.KO = actName(a.Act)
 		for id, n := range a.DeathAreas {
-			av.DeathAreas = append(av.DeathAreas, SpeedrunDeathArea{Name: areaName(id), Count: n})
+			name, ko := areaName(id)
+			av.DeathAreas = append(av.DeathAreas, SpeedrunDeathArea{Name: name, NameKO: ko, Count: n})
 		}
 		slices.SortFunc(av.DeathAreas, func(x, y SpeedrunDeathArea) int {
 			if x.Count != y.Count {
