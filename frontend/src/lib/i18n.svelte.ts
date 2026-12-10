@@ -1,19 +1,18 @@
 // Interface texts for the panel. The Go side has its own table for what it
 // produces (status steps, tray, notifications); this one covers the UI chrome.
 //
-// Item, currency and filter keywords stay in English in every language: the
-// filter matches items by their English names, so anything the user may type
-// into a list keeps that spelling.
+// Filters match items by their English names, independently of the UI language.
 import { en } from './locales/en'
 import { tr } from './locales/tr'
 import { zh } from './locales/zh'
+import { ko } from './locales/ko'
 import { ru } from './locales/ru'
 
-export type Lang = 'en' | 'tr' | 'zh-Hant' | 'ru'
+export type Lang = 'en' | 'tr' | 'zh-Hant' | 'ru' | 'ko'
 
-const tables: Record<Lang, Record<string, string>> = { en, tr, 'zh-Hant': zh, ru }
+const tables: Record<Lang, Record<string, string>> = { en, tr, 'zh-Hant': zh, ru, ko }
 
-const locales: Record<Lang, string> = { en: 'en-GB', tr: 'tr-TR', 'zh-Hant': 'zh-TW', ru: 'ru-RU' }
+const locales: Record<Lang, string> = { en: 'en-GB', tr: 'tr-TR', 'zh-Hant': 'zh-TW', ru: 'ru-RU', ko: 'ko-KR' }
 
 let lang = $state<Lang>('en')
 

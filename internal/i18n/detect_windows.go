@@ -8,8 +8,8 @@ import (
 	"unsafe"
 )
 
-// detect reads the Windows display language. Turkish, Traditional Chinese and
-// Russian get their own interface; everything else falls back to English.
+// detect reads the Windows display language. Turkish, Traditional Chinese,
+// Russian and Korean get their own interface; everything else falls back to English.
 func detect() Lang {
 	return fromTag(userLocale())
 }
@@ -17,6 +17,8 @@ func detect() Lang {
 func fromTag(tag string) Lang {
 	t := strings.ToLower(strings.ReplaceAll(tag, "_", "-"))
 	switch {
+	case strings.HasPrefix(t, "ko"):
+		return KO
 	case strings.HasPrefix(t, "tr"):
 		return TR
 	case t == "zh-tw" || t == "zh-hk" || t == "zh-mo" || strings.Contains(t, "hant"):

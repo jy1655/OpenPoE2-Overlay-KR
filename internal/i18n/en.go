@@ -2,7 +2,7 @@ package i18n
 
 // tables holds every language. English is the fallback for missing keys, so it
 // must define every key the others use.
-var tables = map[Lang]map[string]string{EN: en, TR: tr, ZH: zh, RU: ru}
+var tables = map[Lang]map[string]string{EN: en, TR: tr, ZH: zh, RU: ru, KO: ko}
 
 var en = map[string]string{
 	// Application

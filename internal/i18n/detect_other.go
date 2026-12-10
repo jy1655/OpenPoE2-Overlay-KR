@@ -20,6 +20,8 @@ func detect() Lang {
 func fromTag(tag string) Lang {
 	t := strings.ToLower(strings.ReplaceAll(tag, "_", "-"))
 	switch {
+	case strings.HasPrefix(t, "ko"):
+		return KO
 	case strings.HasPrefix(t, "tr"):
 		return TR
 	case t == "zh-tw" || t == "zh-hk" || t == "zh-mo" || strings.Contains(t, "hant"):

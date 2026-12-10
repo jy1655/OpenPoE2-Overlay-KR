@@ -1,6 +1,6 @@
-// Texts of the craft page. The app sends its language; game terms (Prefix,
-// Rarity, Item Level, currency and item class names) stay English in every
-// language, as everywhere else in the app.
+// Texts of the craft page. The app sends its interface language.
+import { ko } from './ko.mjs';
+
 const en = {
   'title': 'Theoretical Craft',
   'subtitle': 'MrW · Equipment crafting',
@@ -1373,8 +1373,8 @@ const ru = {
   'sim.reverted': 'Результат симуляции отменён.',
 };
 
-const tables = { en, tr, 'zh-Hant': zh, ru };
-const locales = { en: 'en-US', tr: 'tr-TR', 'zh-Hant': 'zh-TW', ru: 'ru-RU' };
+const tables = { en, tr, 'zh-Hant': zh, ru, ko };
+const locales = { en: 'en-US', tr: 'tr-TR', 'zh-Hant': 'zh-TW', ru: 'ru-RU', ko: 'ko-KR' };
 let lang = 'en';
 const pluralRules = {};
 
@@ -1409,4 +1409,4 @@ export const variantName = attr => variantNames[attr] || attr || '';
 
 // Plural forms ("<key>.few") are extra keys of one language, not part of the shared set.
 const baseKeys = table => Object.keys(table).filter(k => !/\.(one|few|many)$/.test(k) || !(k.replace(/\.(one|few|many)$/, '') in table));
-export const allKeys = () => ({ en: Object.keys(en), tr: Object.keys(tr), zh: Object.keys(zh), ru: baseKeys(ru) });
+export const allKeys = () => ({ en: Object.keys(en), tr: Object.keys(tr), zh: Object.keys(zh), ru: baseKeys(ru), ko: Object.keys(ko) });
