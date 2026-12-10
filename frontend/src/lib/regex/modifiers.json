@@ -1,0 +1,7895 @@
+[
+  {
+    "category": "waystone",
+    "en": "Rare Monsters have # additional Modifiers",
+    "ko": "희귀 몬스터가 속성 부여 #개 추가 보유",
+    "variants": [
+      {
+        "en": [
+          "Rare Monsters have 1 additional Modifiers",
+          "10% increased Waystones found in Area",
+          "25% increased Rare Monsters"
+        ],
+        "ko": [
+          "희귀 몬스터가 속성 부여 1개 추가 보유",
+          "지역에서 발견하는 경로석 10% 증가",
+          "희귀 몬스터 25% 증가"
+        ],
+        "name": [
+          "of Nemeses",
+          "- 숙적"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "waystone-c72b5e5a52c4",
+    "koPattern": "가 속성 부",
+    "enPattern": "nal modifiers"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters deal #% of Damage as Extra Fire",
+    "ko": "몬스터가 피해의 #%를 추가 화염 피해로 줌",
+    "variants": [
+      {
+        "en": [
+          "Monsters deal (5—9)% of Damage as Extra Fire",
+          "Monsters have 16% more Effectiveness",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (5—9)%를 추가 화염 피해로 줌",
+          "몬스터의 효율 16% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Infernal",
+          "지옥불의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters deal (10—14)% of Damage as Extra Fire",
+          "Monsters have 16% more Effectiveness",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (10—14)%를 추가 화염 피해로 줌",
+          "몬스터의 효율 16% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Infernal",
+          "지옥불의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters deal (15—19)% of Damage as Extra Fire",
+          "Monsters have 16% more Effectiveness",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (15—19)%를 추가 화염 피해로 줌",
+          "몬스터의 효율 16% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Infernal",
+          "지옥불의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_92381065",
+    "ranges": [
+      [
+        15.0,
+        19.0
+      ],
+      [
+        10.0,
+        14.0
+      ],
+      [
+        5.0,
+        9.0
+      ]
+    ],
+    "id": "waystone-d9ea40e16c92",
+    "koPattern": "가 화염 피해로 줌",
+    "enPattern": "a fire$"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters deal #% of Damage as Extra Cold",
+    "ko": "몬스터가 피해의 #%를 추가 냉기 피해로 줌",
+    "variants": [
+      {
+        "en": [
+          "Monsters deal (5—9)% of Damage as Extra Cold",
+          "14% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (5—9)%를 추가 냉기 피해로 줌",
+          "이 지역에서 발견하는 아이템의 희귀도 14% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Frostbitten",
+          "동상 걸린"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters deal (10—14)% of Damage as Extra Cold",
+          "14% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (10—14)%를 추가 냉기 피해로 줌",
+          "이 지역에서 발견하는 아이템의 희귀도 14% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Frostbitten",
+          "동상 걸린"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters deal (15—19)% of Damage as Extra Cold",
+          "14% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (15—19)%를 추가 냉기 피해로 줌",
+          "이 지역에서 발견하는 아이템의 희귀도 14% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Frostbitten",
+          "동상 걸린"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_211727",
+    "ranges": [
+      [
+        15.0,
+        19.0
+      ],
+      [
+        10.0,
+        14.0
+      ],
+      [
+        5.0,
+        9.0
+      ]
+    ],
+    "id": "waystone-d8cec74a16b6",
+    "koPattern": "기 피해로 줌",
+    "enPattern": "a cold$"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters deal #% of Damage as Extra Lightning",
+    "ko": "몬스터가 피해의 #%를 추가 번개 피해로 줌",
+    "variants": [
+      {
+        "en": [
+          "Monsters deal (5—9)% of Damage as Extra Lightning",
+          "8% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (5—9)%를 추가 번개 피해로 줌",
+          "무리 규모 8% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Thunderous",
+          "천둥 같은"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters deal (10—14)% of Damage as Extra Lightning",
+          "8% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (10—14)%를 추가 번개 피해로 줌",
+          "무리 규모 8% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Thunderous",
+          "천둥 같은"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters deal (15—19)% of Damage as Extra Lightning",
+          "8% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (15—19)%를 추가 번개 피해로 줌",
+          "무리 규모 8% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Thunderous",
+          "천둥 같은"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_512071314",
+    "ranges": [
+      [
+        15.0,
+        19.0
+      ],
+      [
+        10.0,
+        14.0
+      ],
+      [
+        5.0,
+        9.0
+      ]
+    ],
+    "id": "waystone-4f641ff2503a",
+    "koPattern": "개 피해로 줌",
+    "enPattern": "a lightning$"
+  },
+  {
+    "category": "waystone",
+    "en": "#% increased Monster Damage",
+    "ko": "몬스터 피해 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(5—9)% increased Monster Damage",
+          "25% more Magic and Rare Monsters",
+          "Rare Monsters have 25% more chance of Monster Modifiers",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터 피해 (5—9)% 증가",
+          "마법 및 희귀 몬스터 25% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 25% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "Painful",
+          "통증의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(10—14)% increased Monster Damage",
+          "25% more Magic and Rare Monsters",
+          "Rare Monsters have 25% more chance of Monster Modifiers",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터 피해 (10—14)% 증가",
+          "마법 및 희귀 몬스터 25% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 25% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "Painful",
+          "통증의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(15—19)% increased Monster Damage",
+          "25% more Magic and Rare Monsters",
+          "Rare Monsters have 25% more chance of Monster Modifiers",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터 피해 (15—19)% 증가",
+          "마법 및 희귀 몬스터 25% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 25% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "Painful",
+          "통증의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1890519597",
+    "ranges": [
+      [
+        15.0,
+        19.0
+      ],
+      [
+        10.0,
+        14.0
+      ],
+      [
+        5.0,
+        9.0
+      ]
+    ],
+    "id": "waystone-e204d91ed215",
+    "enPattern": "r damage$"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters have #% increased Critical Hit Chance",
+    "ko": "몬스터의 치명타 명중 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monsters have (80—120)% increased Critical Hit Chance",
+          "Monsters have +(11—15)% Critical Damage Bonus",
+          "9% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 치명타 명중 확률 (80—120)% 증가",
+          "몬스터의 치명타 피해 보너스 +(11—15)%",
+          "무리 규모 9% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Destructive",
+          "파멸적인"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (140—180)% increased Critical Hit Chance",
+          "Monsters have +(16—20)% Critical Damage Bonus",
+          "9% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 치명타 명중 확률 (140—180)% 증가",
+          "몬스터의 치명타 피해 보너스 +(16—20)%",
+          "무리 규모 9% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Destructive",
+          "파멸적인"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (200—240)% increased Critical Hit Chance",
+          "Monsters have +(21—25)% Critical Damage Bonus",
+          "9% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 치명타 명중 확률 (200—240)% 증가",
+          "몬스터의 치명타 피해 보너스 +(21—25)%",
+          "무리 규모 9% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Destructive",
+          "파멸적인"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2753083623",
+    "ranges": [
+      [
+        200.0,
+        240.0
+      ],
+      [
+        140.0,
+        180.0
+      ],
+      [
+        80.0,
+        120.0
+      ]
+    ],
+    "id": "waystone-74ccb6fb2f43",
+    "koPattern": "터의 치명타 명"
+  },
+  {
+    "category": "waystone",
+    "en": "#% more Monster Life",
+    "ko": "몬스터의 생명력 #% 증폭",
+    "variants": [
+      {
+        "en": [
+          "(10—14)% more Monster Life",
+          "23% more Magic and Rare Monsters",
+          "Rare Monsters have 23% more chance of Monster Modifiers",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 생명력 (10—14)% 증폭",
+          "마법 및 희귀 몬스터 23% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 23% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Tough",
+          "강인한"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(15—19)% more Monster Life",
+          "23% more Magic and Rare Monsters",
+          "Rare Monsters have 23% more chance of Monster Modifiers",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 생명력 (15—19)% 증폭",
+          "마법 및 희귀 몬스터 23% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 23% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Tough",
+          "강인한"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(20—25)% more Monster Life",
+          "23% more Magic and Rare Monsters",
+          "Rare Monsters have 23% more chance of Monster Modifiers",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 생명력 (20—25)% 증폭",
+          "마법 및 희귀 몬스터 23% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 23% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Tough",
+          "강인한"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_95249895",
+    "ranges": [
+      [
+        20.0,
+        25.0
+      ],
+      [
+        15.0,
+        19.0
+      ],
+      [
+        10.0,
+        14.0
+      ]
+    ],
+    "id": "waystone-876af556b663",
+    "koPattern": "터의 생",
+    "enPattern": "ore mon"
+  },
+  {
+    "category": "waystone",
+    "en": "+#% Monster Elemental Resistances",
+    "ko": "몬스터의 원소 저항 +#%",
+    "variants": [
+      {
+        "en": [
+          "+(20—24)% Monster Elemental Resistances",
+          "14% more Rarity of Items found in this Area",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 원소 저항 +(20—24)%",
+          "이 지역에서 발견하는 아이템의 희귀도 14% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of the Prism",
+          "- 분광기"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "+(25—29)% Monster Elemental Resistances",
+          "14% more Rarity of Items found in this Area",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 원소 저항 +(25—29)%",
+          "이 지역에서 발견하는 아이템의 희귀도 14% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of the Prism",
+          "- 분광기"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "+(30—34)% Monster Elemental Resistances",
+          "14% more Rarity of Items found in this Area",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 원소 저항 +(30—34)%",
+          "이 지역에서 발견하는 아이템의 희귀도 14% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of the Prism",
+          "- 분광기"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1054098949",
+    "ranges": [
+      [
+        30.0,
+        34.0
+      ],
+      [
+        25.0,
+        29.0
+      ],
+      [
+        20.0,
+        24.0
+      ]
+    ],
+    "id": "waystone-8fc16b3b144a",
+    "koPattern": "^몬스터의 원소 저"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters are Armoured",
+    "ko": "몬스터가 장갑을 두른 몬스터",
+    "variants": [
+      {
+        "en": [
+          "Monsters are Armoured",
+          "18% more Magic and Rare Monsters",
+          "Rare Monsters have 18% more chance of Monster Modifiers",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 장갑을 두른 몬스터",
+          "마법 및 희귀 몬스터 18% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 18% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Enduring",
+          "- 인내"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2539290279",
+    "id": "waystone-bc2c5ed5dd67",
+    "koPattern": "갑을",
+    "enPattern": "are ar"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters are Evasive",
+    "ko": "몬스터가 회피하는 몬스터",
+    "variants": [
+      {
+        "en": [
+          "Monsters are Evasive",
+          "6% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 회피하는 몬스터",
+          "무리 규모 6% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Evasion",
+          "- 회피"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2570249991",
+    "id": "waystone-160b0b5959ef",
+    "koPattern": "가 회",
+    "enPattern": "asiv"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters gain #% of maximum Life as Extra maximum Energy Shield",
+    "ko": "몬스터가 최대 생명력의 #%를 추가 에너지 보호막 최대치로 획득",
+    "variants": [
+      {
+        "en": [
+          "Monsters gain (12—25)% of maximum Life as Extra maximum Energy Shield",
+          "13% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 최대 생명력의 (12—25)%를 추가 에너지 보호막 최대치로 획득",
+          "이 지역에서 발견하는 아이템의 희귀도 13% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Buffering",
+          "- 완충"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2887760183",
+    "ranges": [
+      [
+        12.0,
+        25.0
+      ]
+    ],
+    "id": "waystone-37eff12c4b76",
+    "koPattern": "터가 최",
+    "enPattern": "ters ga"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters have #% chance to Poison on Hit",
+    "ko": "몬스터가 명중 시 #%의 확률로 중독 유발",
+    "variants": [
+      {
+        "en": [
+          "Monsters have (13—19)% chance to Poison on Hit",
+          "7% more Pack size",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 명중 시 (13—19)%의 확률로 중독 유발",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Venomous",
+          "독성"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (20—26)% chance to Poison on Hit",
+          "7% more Pack size",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 명중 시 (20—26)%의 확률로 중독 유발",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Venomous",
+          "독성"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (27—33)% chance to Poison on Hit",
+          "7% more Pack size",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 명중 시 (27—33)%의 확률로 중독 유발",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Venomous",
+          "독성"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_95221307",
+    "ranges": [
+      [
+        27.0,
+        33.0
+      ],
+      [
+        20.0,
+        26.0
+      ],
+      [
+        13.0,
+        19.0
+      ]
+    ],
+    "id": "waystone-417c7101b5ef"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters have #% chance to inflict Bleeding on Hit",
+    "ko": "몬스터가 명중 시 #%의 확률로 출혈 유발",
+    "variants": [
+      {
+        "en": [
+          "Monsters have (5—10)% chance to inflict Bleeding on Hit",
+          "Monsters have 13% more Effectiveness",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 명중 시 (5—10)%의 확률로 출혈 유발",
+          "몬스터의 효율 13% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Puncturing",
+          "구멍을 뚫는"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (10—15)% chance to inflict Bleeding on Hit",
+          "Monsters have 13% more Effectiveness",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 명중 시 (10—15)%의 확률로 출혈 유발",
+          "몬스터의 효율 13% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Puncturing",
+          "구멍을 뚫는"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (15—20)% chance to inflict Bleeding on Hit",
+          "Monsters have 13% more Effectiveness",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 명중 시 (15—20)%의 확률로 출혈 유발",
+          "몬스터의 효율 13% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Puncturing",
+          "구멍을 뚫는"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2506820610",
+    "ranges": [
+      [
+        15.0,
+        20.0
+      ],
+      [
+        10.0,
+        15.0
+      ],
+      [
+        5.0,
+        10.0
+      ]
+    ],
+    "id": "waystone-d79bb41a64b4"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters have #% increased Ailment Threshold",
+    "ko": "몬스터의 상태 이상 한계치 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monsters have (30—39)% increased Ailment Threshold",
+          "Monsters have (30—39)% increased Stun Threshold",
+          "Monsters have 13% more Effectiveness",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 상태 이상 한계치 (30—39)% 증가",
+          "몬스터의 기절 한계치 (30—39)% 증가",
+          "몬스터의 효율 13% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of the Unwavering",
+          "- 변함없는 자"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (50—59)% increased Ailment Threshold",
+          "Monsters have (40—49)% increased Stun Threshold",
+          "Monsters have 13% more Effectiveness",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 상태 이상 한계치 (50—59)% 증가",
+          "몬스터의 기절 한계치 (40—49)% 증가",
+          "몬스터의 효율 13% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of the Unwavering",
+          "- 변함없는 자"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (70—79)% increased Ailment Threshold",
+          "Monsters have (60—69)% increased Stun Threshold",
+          "Monsters have 13% more Effectiveness",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 상태 이상 한계치 (70—79)% 증가",
+          "몬스터의 기절 한계치 (60—69)% 증가",
+          "몬스터의 효율 13% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of the Unwavering",
+          "- 변함없는 자"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1994551050",
+    "ranges": [
+      [
+        70.0,
+        79.0
+      ],
+      [
+        50.0,
+        59.0
+      ],
+      [
+        30.0,
+        39.0
+      ]
+    ],
+    "id": "waystone-5b58b2466073",
+    "koPattern": "터의 상",
+    "enPattern": "d ai"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters Break Armour equal to #% of Physical Damage dealt",
+    "ko": "몬스터가 준 물리 피해의 #%와 동일한 방어구 파괴",
+    "variants": [
+      {
+        "en": [
+          "Monsters Break Armour equal to (15—20)% of Physical Damage dealt",
+          "19% more Magic and Rare Monsters",
+          "Rare Monsters have 19% more chance of Monster Modifiers",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 준 물리 피해의 (15—20)%와 동일한 방어구 파괴",
+          "마법 및 희귀 몬스터 19% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 19% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Shattering",
+          "산산조각의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters Break Armour equal to (20—25)% of Physical Damage dealt",
+          "19% more Magic and Rare Monsters",
+          "Rare Monsters have 19% more chance of Monster Modifiers",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 준 물리 피해의 (20—25)%와 동일한 방어구 파괴",
+          "마법 및 희귀 몬스터 19% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 19% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Shattering",
+          "산산조각의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters Break Armour equal to (25—30)% of Physical Damage dealt",
+          "19% more Magic and Rare Monsters",
+          "Rare Monsters have 19% more chance of Monster Modifiers",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 준 물리 피해의 (25—30)%와 동일한 방어구 파괴",
+          "마법 및 희귀 몬스터 19% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 19% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Shattering",
+          "산산조각의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1879340377",
+    "ranges": [
+      [
+        25.0,
+        30.0
+      ],
+      [
+        20.0,
+        25.0
+      ],
+      [
+        15.0,
+        20.0
+      ]
+    ],
+    "id": "waystone-c11a846c7d78",
+    "koPattern": "가 준",
+    "enPattern": "rs br"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters have #% increased Accuracy Rating",
+    "ko": "몬스터의 정확도 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monsters have (10—20)% increased Accuracy Rating",
+          "7% more Pack size",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 정확도 (10—20)% 증가",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Precise",
+          "정확한"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (20—30)% increased Accuracy Rating",
+          "7% more Pack size",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 정확도 (20—30)% 증가",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Precise",
+          "정확한"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (30—40)% increased Accuracy Rating",
+          "7% more Pack size",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 정확도 (30—40)% 증가",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "Precise",
+          "정확한"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1588049749",
+    "ranges": [
+      [
+        30.0,
+        40.0
+      ],
+      [
+        20.0,
+        30.0
+      ],
+      [
+        10.0,
+        20.0
+      ]
+    ],
+    "id": "waystone-66551d205c32",
+    "koPattern": "터의 정"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters deal #% of Damage as Extra Chaos",
+    "ko": "몬스터가 피해의 #%를 추가 카오스 피해로 줌",
+    "variants": [
+      {
+        "en": [
+          "Monsters deal (5—9)% of Damage as Extra Chaos",
+          "15% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (5—9)%를 추가 카오스 피해로 줌",
+          "이 지역에서 발견하는 아이템의 희귀도 15% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Profane",
+          "부정한"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters deal (10—14)% of Damage as Extra Chaos",
+          "15% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (10—14)%를 추가 카오스 피해로 줌",
+          "이 지역에서 발견하는 아이템의 희귀도 15% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Profane",
+          "부정한"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters deal (15—19)% of Damage as Extra Chaos",
+          "15% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 피해의 (15—19)%를 추가 카오스 피해로 줌",
+          "이 지역에서 발견하는 아이템의 희귀도 15% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Profane",
+          "부정한"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2200661314",
+    "ranges": [
+      [
+        15.0,
+        19.0
+      ],
+      [
+        10.0,
+        14.0
+      ],
+      [
+        5.0,
+        9.0
+      ]
+    ],
+    "id": "waystone-064d2914ae99",
+    "koPattern": "가 카오스 피해로 줌",
+    "enPattern": "a chaos$"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters have #% increased Stun Buildup",
+    "ko": "몬스터의 기절 축적 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monsters have (50—60)% increased Stun Buildup",
+          "Monsters have 13% more Effectiveness",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 기절 축적 (50—60)% 증가",
+          "몬스터의 효율 13% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Impacting",
+          "충격적인"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (70—80)% increased Stun Buildup",
+          "Monsters have 13% more Effectiveness",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 기절 축적 (70—80)% 증가",
+          "몬스터의 효율 13% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Impacting",
+          "충격적인"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (90—100)% increased Stun Buildup",
+          "Monsters have 13% more Effectiveness",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 기절 축적 (90—100)% 증가",
+          "몬스터의 효율 13% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Impacting",
+          "충격적인"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_115425161",
+    "ranges": [
+      [
+        90.0,
+        100.0
+      ],
+      [
+        70.0,
+        80.0
+      ],
+      [
+        50.0,
+        60.0
+      ]
+    ],
+    "id": "waystone-599733b7f6af",
+    "koPattern": "터의 기절 축"
+  },
+  {
+    "category": "waystone",
+    "en": "Monster have #% increased Elemental Ailment Application",
+    "ko": "몬스터의 원소 상태 이상 적용 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monster have (60—79)% increased Elemental Ailment Application",
+          "11% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 원소 상태 이상 적용 (60—79)% 증가",
+          "이 지역에서 발견하는 아이템의 희귀도 11% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Overpowering",
+          "- 압도"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monster have (80—99)% increased Elemental Ailment Application",
+          "11% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 원소 상태 이상 적용 (80—99)% 증가",
+          "이 지역에서 발견하는 아이템의 희귀도 11% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Overpowering",
+          "- 압도"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monster have (100—119)% increased Elemental Ailment Application",
+          "11% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 원소 상태 이상 적용 (100—119)% 증가",
+          "이 지역에서 발견하는 아이템의 희귀도 11% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Overpowering",
+          "- 압도"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3877264671",
+    "ranges": [
+      [
+        100.0,
+        119.0
+      ],
+      [
+        80.0,
+        99.0
+      ],
+      [
+        60.0,
+        79.0
+      ]
+    ],
+    "id": "waystone-4e59dcda119b",
+    "koPattern": "이상 적",
+    "enPattern": "er h"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters fire # additional Projectiles",
+    "ko": "몬스터가 투사체 #개 추가 발사",
+    "variants": [
+      {
+        "en": [
+          "Monsters fire 2 additional Projectiles",
+          "9% more Pack size",
+          "25% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 투사체 2개 추가 발사",
+          "무리 규모 9% 증폭",
+          "지역에서 발견하는 경로석 25% 증폭"
+        ],
+        "name": [
+          "Splitting",
+          "분할의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters fire 3 additional Projectiles",
+          "9% more Pack size",
+          "25% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 투사체 3개 추가 발사",
+          "무리 규모 9% 증폭",
+          "지역에서 발견하는 경로석 25% 증폭"
+        ],
+        "name": [
+          "Splitting",
+          "분할의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1309819744",
+    "id": "waystone-cd9d76f6b089",
+    "koPattern": "터가 투",
+    "enPattern": "rs fi"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters have #% increased Area of Effect",
+    "ko": "몬스터의 효과 범위 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monsters have 50% increased Area of Effect",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 효과 범위 50% 증가",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "of Giants",
+          "- 거인"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1708461270",
+    "id": "waystone-a78fe0212660",
+    "koPattern": "터의 효과"
+  },
+  {
+    "category": "waystone",
+    "en": "Players are periodically Cursed with Enfeeble",
+    "ko": "지역이 쇠약화 저주에 걸림",
+    "variants": [
+      {
+        "en": [
+          "Players are periodically Cursed with Enfeeble",
+          "Monsters have 16% more Effectiveness",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "지역이 쇠약화 저주에 걸림",
+          "몬스터의 효율 16% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "of Enfeebling",
+          "- 쇠약화"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2029171424",
+    "id": "waystone-549b3ce44a05",
+    "koPattern": "역이 쇠",
+    "enPattern": "y cursed with en"
+  },
+  {
+    "category": "waystone",
+    "en": "Players are periodically Cursed with Temporal Chains",
+    "ko": "지역이 시간의 사슬 저주에 걸림",
+    "variants": [
+      {
+        "en": [
+          "Players are periodically Cursed with Temporal Chains",
+          "8% more Pack size",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "지역이 시간의 사슬 저주에 걸림",
+          "무리 규모 8% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "of Slowing",
+          "- 감속"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1629357380",
+    "id": "waystone-b0a6995cfab5",
+    "koPattern": "역이 시",
+    "enPattern": "y cursed with t"
+  },
+  {
+    "category": "waystone",
+    "en": "Players are periodically Cursed with Elemental Weakness",
+    "ko": "지역이 원소 약화 저주에 걸림",
+    "variants": [
+      {
+        "en": [
+          "Players are periodically Cursed with Elemental Weakness",
+          "13% more Rarity of Items found in this Area",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "지역이 원소 약화 저주에 걸림",
+          "이 지역에서 발견하는 아이템의 희귀도 13% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "of Erosion",
+          "- 침식"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_554690751",
+    "id": "waystone-500452e6def4",
+    "koPattern": "역이 원",
+    "enPattern": "y cursed with el"
+  },
+  {
+    "category": "waystone",
+    "en": "Area has patches of Ignited Ground",
+    "ko": "지역에 점화 지대 존재",
+    "variants": [
+      {
+        "en": [
+          "Area has patches of Ignited Ground",
+          "Monsters have 15% more Effectiveness",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "지역에 점화 지대 존재",
+          "몬스터의 효율 15% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Flames",
+          "- 화염"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Area has patches of Ignited Ground",
+          "Monsters have 15% more Effectiveness",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "지역에 점화 지대 존재",
+          "몬스터의 효율 15% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Flaming",
+          "불을 뿜는"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_133340941",
+    "id": "waystone-6623e8f6d8de",
+    "koPattern": "에 점",
+    "enPattern": "es of i"
+  },
+  {
+    "category": "waystone",
+    "en": "Area has patches of Chilled Ground",
+    "ko": "지역에 얼음 지대 존재",
+    "variants": [
+      {
+        "en": [
+          "Area has patches of Chilled Ground",
+          "12% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "지역에 얼음 지대 존재",
+          "이 지역에서 발견하는 아이템의 희귀도 12% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Sleet",
+          "- 진눈깨비"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Area has patches of Chilled Ground",
+          "12% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "지역에 얼음 지대 존재",
+          "이 지역에서 발견하는 아이템의 희귀도 12% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Sleet",
+          "진눈깨비"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_349586058",
+    "id": "waystone-79c39c49a2b4",
+    "koPattern": "역에 얼",
+    "enPattern": "hes of c"
+  },
+  {
+    "category": "waystone",
+    "en": "Area has patches of Shocked Ground",
+    "ko": "지역에 감전 지대 존재",
+    "variants": [
+      {
+        "en": [
+          "Area has patches of Shocked Ground",
+          "7% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "지역에 감전 지대 존재",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Shocking",
+          "- 감전"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Area has patches of Shocked Ground",
+          "7% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "지역에 감전 지대 존재",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "Shocking",
+          "감전의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3477720557",
+    "id": "waystone-893eaa283b27",
+    "koPattern": "에 감",
+    "enPattern": "es of s"
+  },
+  {
+    "category": "waystone",
+    "en": "Monster Damage Penetrates #% Elemental Resistances",
+    "ko": "몬스터 피해가 #%의 원소 저항 관통",
+    "variants": [
+      {
+        "en": [
+          "Monster Damage Penetrates (6—8)% Elemental Resistances",
+          "16% more Rarity of Items found in this Area",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터 피해가 (6—8)%의 원소 저항 관통",
+          "이 지역에서 발견하는 아이템의 희귀도 16% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "Penetrating",
+          "관통의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monster Damage Penetrates (9—11)% Elemental Resistances",
+          "16% more Rarity of Items found in this Area",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터 피해가 (9—11)%의 원소 저항 관통",
+          "이 지역에서 발견하는 아이템의 희귀도 16% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "Penetrating",
+          "관통의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monster Damage Penetrates (12—14)% Elemental Resistances",
+          "16% more Rarity of Items found in this Area",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터 피해가 (12—14)%의 원소 저항 관통",
+          "이 지역에서 발견하는 아이템의 희귀도 16% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "Penetrating",
+          "관통의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1898978455",
+    "ranges": [
+      [
+        12.0,
+        14.0
+      ],
+      [
+        9.0,
+        11.0
+      ],
+      [
+        6.0,
+        8.0
+      ]
+    ],
+    "id": "waystone-b8315bb12e74"
+  },
+  {
+    "category": "waystone",
+    "en": "-#% maximum Player Resistances",
+    "ko": "플레이어 저항 최대치 -#%",
+    "variants": [
+      {
+        "en": [
+          "(-4—-3)% maximum Player Resistances",
+          "10% more Pack size",
+          "25% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어 저항 최대치 (-4—-3)%",
+          "무리 규모 10% 증폭",
+          "지역에서 발견하는 경로석 25% 증폭"
+        ],
+        "name": [
+          "of Exposure",
+          "- 노출"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(-6—-4)% maximum Player Resistances",
+          "10% more Pack size",
+          "25% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어 저항 최대치 (-6—-4)%",
+          "무리 규모 10% 증폭",
+          "지역에서 발견하는 경로석 25% 증폭"
+        ],
+        "name": [
+          "of Exposure",
+          "- 노출"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(-8—-6)% maximum Player Resistances",
+          "10% more Pack size",
+          "25% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어 저항 최대치 (-8—-6)%",
+          "무리 규모 10% 증폭",
+          "지역에서 발견하는 경로석 25% 증폭"
+        ],
+        "name": [
+          "of Exposure",
+          "- 노출"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        6.0,
+        8.0
+      ],
+      [
+        4.0,
+        6.0
+      ],
+      [
+        3.0,
+        4.0
+      ]
+    ],
+    "id": "waystone-ea3749d99730"
+  },
+  {
+    "category": "waystone",
+    "en": "Players gain #% reduced Flask Charges",
+    "ko": "플레이어의 플라스크 충전량 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "Players gain (20—24)% reduced Flask Charges",
+          "7% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어의 플라스크 충전량 (20—24)% 감소",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Drought",
+          "- 가뭄"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Players gain (25—29)% reduced Flask Charges",
+          "7% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어의 플라스크 충전량 (25—29)% 감소",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Drought",
+          "- 가뭄"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Players gain (30—35)% reduced Flask Charges",
+          "7% more Pack size",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어의 플라스크 충전량 (30—35)% 감소",
+          "무리 규모 7% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Drought",
+          "- 가뭄"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2549889921",
+    "ranges": [
+      [
+        30.0,
+        35.0
+      ],
+      [
+        25.0,
+        29.0
+      ],
+      [
+        20.0,
+        24.0
+      ]
+    ],
+    "id": "waystone-4e76203a0b8a",
+    "koPattern": "어의 플",
+    "enPattern": "yers g"
+  },
+  {
+    "category": "waystone",
+    "en": "Players have #% less Recovery Rate of Life and Energy Shield",
+    "ko": "플레이어의 생명력 및 에너지 보호막 회복 속도 #% 감폭",
+    "variants": [
+      {
+        "en": [
+          "Players have (20—29)% less Recovery Rate of Life and Energy Shield",
+          "15% more Rarity of Items found in this Area",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어의 생명력 및 에너지 보호막 회복 속도 (20—29)% 감폭",
+          "이 지역에서 발견하는 아이템의 희귀도 15% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "of Smothering",
+          "- 질식"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Players have (30—35)% less Recovery Rate of Life and Energy Shield",
+          "15% more Rarity of Items found in this Area",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어의 생명력 및 에너지 보호막 회복 속도 (30—35)% 감폭",
+          "이 지역에서 발견하는 아이템의 희귀도 15% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "of Smothering",
+          "- 질식"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Players have (36—40)% less Recovery Rate of Life and Energy Shield",
+          "15% more Rarity of Items found in this Area",
+          "20% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어의 생명력 및 에너지 보호막 회복 속도 (36—40)% 감폭",
+          "이 지역에서 발견하는 아이템의 희귀도 15% 증폭",
+          "지역에서 발견하는 경로석 20% 증폭"
+        ],
+        "name": [
+          "of Smothering",
+          "- 질식"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_4181072906",
+    "ranges": [
+      [
+        36.0,
+        40.0
+      ],
+      [
+        30.0,
+        35.0
+      ],
+      [
+        20.0,
+        29.0
+      ]
+    ],
+    "id": "waystone-77c0f85f3c11",
+    "koPattern": "의 생명력 및",
+    "enPattern": "less rec"
+  },
+  {
+    "category": "waystone",
+    "en": "Players have #% less Cooldown Recovery Rate",
+    "ko": "플레이어의 재사용 대기시간 회복 속도 #% 감폭",
+    "variants": [
+      {
+        "en": [
+          "Players have (15—20)% less Cooldown Recovery Rate",
+          "12% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어의 재사용 대기시간 회복 속도 (15—20)% 감폭",
+          "이 지역에서 발견하는 아이템의 희귀도 12% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Fatigue",
+          "- 피로"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Players have (20—25)% less Cooldown Recovery Rate",
+          "12% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어의 재사용 대기시간 회복 속도 (20—25)% 감폭",
+          "이 지역에서 발견하는 아이템의 희귀도 12% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Fatigue",
+          "- 피로"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Players have (25—30)% less Cooldown Recovery Rate",
+          "12% more Rarity of Items found in this Area",
+          "15% more Waystones found in Area"
+        ],
+        "ko": [
+          "플레이어의 재사용 대기시간 회복 속도 (25—30)% 감폭",
+          "이 지역에서 발견하는 아이템의 희귀도 12% 증폭",
+          "지역에서 발견하는 경로석 15% 증폭"
+        ],
+        "name": [
+          "of Fatigue",
+          "- 피로"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        25.0,
+        30.0
+      ],
+      [
+        20.0,
+        25.0
+      ],
+      [
+        15.0,
+        20.0
+      ]
+    ],
+    "id": "waystone-e24490dd6322",
+    "enPattern": "ss co"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters take #% reduced Extra Damage from Critical Hits",
+    "ko": "몬스터가 치명타 명중으로 받는 추가 피해 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "Monsters take (15—19)% reduced Extra Damage from Critical Hits",
+          "18% more Magic and Rare Monsters",
+          "Rare Monsters have 18% more chance of Monster Modifiers",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 치명타 명중으로 받는 추가 피해 (15—19)% 감소",
+          "마법 및 희귀 몬스터 18% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 18% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of Obstruction",
+          "- 장애물"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters take (20—25)% reduced Extra Damage from Critical Hits",
+          "18% more Magic and Rare Monsters",
+          "Rare Monsters have 18% more chance of Monster Modifiers",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 치명타 명중으로 받는 추가 피해 (20—25)% 감소",
+          "마법 및 희귀 몬스터 18% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 18% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of Obstruction",
+          "- 장애물"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters take (26—30)% reduced Extra Damage from Critical Hits",
+          "18% more Magic and Rare Monsters",
+          "Rare Monsters have 18% more chance of Monster Modifiers",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터가 치명타 명중으로 받는 추가 피해 (26—30)% 감소",
+          "마법 및 희귀 몬스터 18% 증폭",
+          "희귀 몬스터가 몬스터 속성을 보유할 확률 18% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of Obstruction",
+          "- 장애물"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_337935900",
+    "ranges": [
+      [
+        26.0,
+        30.0
+      ],
+      [
+        20.0,
+        25.0
+      ],
+      [
+        15.0,
+        19.0
+      ]
+    ],
+    "id": "waystone-67fc432da9a4",
+    "koPattern": "터가 치",
+    "enPattern": "d ext"
+  },
+  {
+    "category": "waystone",
+    "en": "#% less effect of Curses on Monsters",
+    "ko": "몬스터에게 적용되는 저주 효과 #% 감폭",
+    "variants": [
+      {
+        "en": [
+          "(20—30)% less effect of Curses on Monsters",
+          "10% more Rarity of Items found in this Area",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터에게 적용되는 저주 효과 (20—30)% 감폭",
+          "이 지역에서 발견하는 아이템의 희귀도 10% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of Hexwarding",
+          "- 사술 결계"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(30—40)% less effect of Curses on Monsters",
+          "10% more Rarity of Items found in this Area",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터에게 적용되는 저주 효과 (30—40)% 감폭",
+          "이 지역에서 발견하는 아이템의 희귀도 10% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of Hexwarding",
+          "- 사술 결계"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(40—50)% less effect of Curses on Monsters",
+          "10% more Rarity of Items found in this Area",
+          "10% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터에게 적용되는 저주 효과 (40—50)% 감폭",
+          "이 지역에서 발견하는 아이템의 희귀도 10% 증폭",
+          "지역에서 발견하는 경로석 10% 증폭"
+        ],
+        "name": [
+          "of Hexwarding",
+          "- 사술 결계"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3796523155",
+    "ranges": [
+      [
+        40.0,
+        50.0
+      ],
+      [
+        30.0,
+        40.0
+      ],
+      [
+        20.0,
+        30.0
+      ]
+    ],
+    "id": "waystone-e503053ae62d",
+    "koPattern": "터에게 적",
+    "enPattern": "ss ef"
+  },
+  {
+    "category": "waystone",
+    "en": "Abyssal Monsters grant #% increased Experience",
+    "ko": "심연 몬스터가 주는 경험치 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Abyssal Monsters grant (50—100)% increased Experience"
+        ],
+        "ko": [
+          "심연 몬스터가 주는 경험치 (50—100)% 증가"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2975078312",
+    "ranges": [
+      [
+        50.0,
+        100.0
+      ]
+    ],
+    "id": "waystone-de1c9a50f331",
+    "koPattern": "^심연 몬",
+    "enPattern": "rs gr"
+  },
+  {
+    "category": "waystone",
+    "en": "Area contains # additional Abysses",
+    "ko": "지역에 심연 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Area contains (2—3) additional Abysses"
+        ],
+        "ko": [
+          "지역에 심연 (2—3)개 추가 등장"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3490187949",
+    "ranges": [
+      [
+        2.0,
+        3.0
+      ]
+    ],
+    "id": "waystone-7503bcee605d",
+    "koPattern": "역에 심"
+  },
+  {
+    "category": "waystone",
+    "en": "Abysses spawn #% increased Monsters",
+    "ko": "심연에서 생성되는 몬스터 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Abysses spawn (50—100)% increased Monsters"
+        ],
+        "ko": [
+          "심연에서 생성되는 몬스터 (50—100)% 증가"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_944630113",
+    "ranges": [
+      [
+        50.0,
+        100.0
+      ]
+    ],
+    "id": "waystone-4b8e3168bc5f",
+    "koPattern": "^심연에서",
+    "enPattern": "ses s"
+  },
+  {
+    "category": "waystone",
+    "en": "# additional Rare Monsters are spawned from Abysses",
+    "ko": "심연에 추가 희귀 몬스터 #마리 생성",
+    "variants": [
+      {
+        "en": [
+          "3 additional Rare Monsters are spawned from Abysses",
+          "Area contains (14—18) additional Abysses",
+          "Area is overrun by the Abyssal"
+        ],
+        "ko": [
+          "심연에 추가 희귀 몬스터 3마리 생성",
+          "지역에 심연 (14—18)개 추가 등장",
+          "지역이 심연으로 뒤덮임"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_243380454",
+    "id": "waystone-17dc2564982d",
+    "koPattern": "^심연에 추",
+    "enPattern": "m abysses$"
+  },
+  {
+    "category": "waystone",
+    "en": "Abysses lead to an Abyssal Boss",
+    "ko": "심연이 심연 보스로 이어짐",
+    "variants": [
+      {
+        "en": [
+          "Abysses lead to an Abyssal Boss"
+        ],
+        "ko": [
+          "심연이 심연 보스로 이어짐"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 78
+      }
+    ],
+    "stat": "explicit.stat_2399592398",
+    "id": "waystone-5a5ce7cb56b7",
+    "koPattern": "연 보",
+    "enPattern": "sal b"
+  },
+  {
+    "category": "waystone",
+    "en": "Area contains # additional Incubator Queens",
+    "ko": "지역 내 부화기 여왕 #마리 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Area contains 1 additional Incubator Queens"
+        ],
+        "ko": [
+          "지역 내 부화기 여왕 1마리 추가 등장"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "waystone-72040d4dd660",
+    "koPattern": "부화",
+    "enPattern": "eens"
+  },
+  {
+    "category": "waystone",
+    "en": "Abyss Pits have #% chance to spawn all Monsters as at least Magic",
+    "ko": "심연 구덩이에서 #%의 확률로 모든 몬스터를 마법 등급 이상으로 생성",
+    "variants": [
+      {
+        "en": [
+          "Abyss Pits have (50—80)% chance to spawn all Monsters as at least Magic",
+          "Abyss Cracks have (40—60)% chance to spawn all Monsters as at least Magic"
+        ],
+        "ko": [
+          "심연 구덩이에서 (50—80)%의 확률로 모든 몬스터를 마법 등급 이상으로 생성",
+          "심연 균열에서 (40—60)%의 확률로 모든 몬스터를 마법 등급 이상으로 생성"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_4157613372",
+    "ranges": [
+      [
+        50.0,
+        80.0
+      ]
+    ],
+    "id": "waystone-9c3e917cf2f5",
+    "koPattern": "^심연 구",
+    "enPattern": "pits h"
+  },
+  {
+    "category": "waystone",
+    "en": "Abysses lead to an Abyssal Depths",
+    "ko": "심연이 심연 지하로 이어짐",
+    "variants": [
+      {
+        "en": [
+          "Abysses lead to an Abyssal Depths"
+        ],
+        "ko": [
+          "심연이 심연 지하로 이어짐"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2278777540",
+    "id": "waystone-4aeebb182202",
+    "koPattern": "하로 이어짐",
+    "enPattern": "s lead to an abyssal d"
+  },
+  {
+    "category": "waystone",
+    "en": "Abyssal Monsters have increased Difficulty and Reward for each closed Pit",
+    "ko": "닫은 구덩이의 수에 따라 지도 내 심연 몬스터의 난이도와 보상 증가",
+    "variants": [
+      {
+        "en": [
+          "Abyssal Monsters have increased Difficulty and Reward for each closed Pit"
+        ],
+        "ko": [
+          "닫은 구덩이의 수에 따라 심연 몬스터의 난이도와 보상 증가"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_360553763",
+    "id": "waystone-0c2bba57d930",
+    "koDB": "닫은 구덩이의 수에 따라 심연 몬스터의 난이도와 보상 증가",
+    "koPattern": "난이",
+    "enPattern": "s have i"
+  },
+  {
+    "category": "waystone",
+    "en": "Abyss Pits in Area always have Rewards",
+    "ko": "지역 내 심연 구덩이에서 항상 보상 제공",
+    "variants": [
+      {
+        "en": [
+          "Abyss Pits in Area always have Rewards"
+        ],
+        "ko": [
+          "지역 내 심연 구덩이에서 항상 보상 제공"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "waystone-58c7cbaa6311",
+    "koPattern": "서 항",
+    "enPattern": "a alw"
+  },
+  {
+    "category": "waystone",
+    "en": "Natural Rare Monsters in Area have # extra Abyssal Modifiers",
+    "ko": "지역 내 자연 생성 희귀 몬스터에게 추가 심연 속성 #개 부여",
+    "variants": [
+      {
+        "en": [
+          "Natural Rare Monsters in Area have 1 extra Abyssal Modifiers"
+        ],
+        "ko": [
+          "지역 내 자연 생성 희귀 몬스터에게 추가 심연 속성 1개 부여"
+        ],
+        "name": [
+          "Abyssal",
+          "심연의"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "waystone-ea79dd75fc0e",
+    "koPattern": "게 추",
+    "enPattern": "a abyssal modifiers"
+  },
+  {
+    "category": "waystone",
+    "en": "Natural Rare Monsters in Area Eat the Souls of slain Monsters in their Presence",
+    "ko": "지역 내 자연 생성 희귀 몬스터가 접근해 있는 처치한 몬스터의 영혼 포식",
+    "variants": [
+      {
+        "en": [
+          "Natural Rare Monsters in Area Eat the Souls of slain Monsters in their Presence",
+          "Players steal the Eaten Souls of Slain Rare Monsters in Area"
+        ],
+        "ko": [
+          "지역 내 자연 생성 희귀 몬스터가 접근해 있는 처치한 몬스터의 영혼 포식",
+          "플레이어가 처치한 지역 내 희귀 몬스터의 포식한 영혼 강탈"
+        ],
+        "name": [
+          "of Consumption",
+          "- 소모"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1266185101",
+    "id": "waystone-71f5739d43a4",
+    "koPattern": "는 처",
+    "enPattern": "ea e"
+  },
+  {
+    "category": "waystone",
+    "en": "Players and their Minions deal no damage for 3 out of every 10 seconds",
+    "ko": "플레이어들과 그 소환수가 10초마다 3초 동안 피해를 주지 않음",
+    "variants": [
+      {
+        "en": [
+          "Players and their Minions deal no damage for 3 out of every 10 seconds"
+        ],
+        "ko": [
+          "플레이어들과 그 소환수가 10초마다 3초 동안 피해를 주지 않음"
+        ],
+        "name": [
+          "of Cycling",
+          "- 회귀"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2408625104",
+    "id": "waystone-af07e49d9bb1"
+  },
+  {
+    "category": "waystone",
+    "en": "Players have #% less Movement and Skill Speed for each time they've used a Skill Recently",
+    "ko": "플레이어가 최근 4초 이내 스킬을 사용한 횟수 1회당 해당 플레이어의 이동 및 스킬 속도 #% 감폭",
+    "variants": [
+      {
+        "en": [
+          "Players have 3% less Movement and Skill Speed for each time they've used a Skill Recently"
+        ],
+        "ko": [
+          "플레이어가 최근 4초 이내 스킬을 사용한 횟수 1회당 해당 플레이어의 이동 및 스킬 속도 3% 감폭"
+        ],
+        "name": [
+          "of Deceleration",
+          "- 감속"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "waystone-3aab835afd55",
+    "enPattern": "s movement and skill speed f"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters inflict # Grasping Vines on Hit",
+    "ko": "몬스터가 명중 시 탐욕스러운 덩굴 #개 유발",
+    "variants": [
+      {
+        "en": [
+          "Monsters inflict 1 Grasping Vines on Hit"
+        ],
+        "ko": [
+          "몬스터가 명중 시 탐욕스러운 덩굴 1개 유발"
+        ],
+        "name": [
+          "of Grasping",
+          "- 탐심"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "waystone-2736bfaa16ff",
+    "koPattern": "욕스",
+    "enPattern": "nes o"
+  },
+  {
+    "category": "waystone",
+    "en": "Players are Marked for Death for 10 seconds",
+    "ko": "플레이어들이 희귀 또는 고유 몬스터 처치 후",
+    "variants": [
+      {
+        "en": [
+          "Players are Marked for Death for 10 seconds",
+          "after killing a Rare or Unique monster"
+        ],
+        "ko": [
+          "플레이어들이 희귀 또는 고유 몬스터 처치 후",
+          "10초 동안 죽음의 징표 획득"
+        ],
+        "name": [
+          "of Retribution",
+          "- 응보"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "waystone-95f6da195bb0",
+    "koPattern": "어들이"
+  },
+  {
+    "category": "waystone",
+    "en": "Area has patches of Mana Siphoning Ground",
+    "ko": "지역에 마나 착취 지대 존재",
+    "variants": [
+      {
+        "en": [
+          "Area has patches of Mana Siphoning Ground"
+        ],
+        "ko": [
+          "지역에 마나 착취 지대 존재"
+        ],
+        "name": [
+          "of Siphoning",
+          "- 착취"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3190283174",
+    "id": "waystone-2e956baca68c",
+    "koPattern": "나 착",
+    "enPattern": "a si"
+  },
+  {
+    "category": "waystone",
+    "en": "Monsters have #% increased Attack, Cast and Movement Speed",
+    "ko": "몬스터의 공격, 시전 및 이동 속도 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monsters have (10—15)% increased Attack, Cast and Movement Speed",
+          "9% more Pack size",
+          "25% more Waystones found in Area"
+        ],
+        "ko": [
+          "몬스터의 공격, 시전 및 이동 속도 (10—15)% 증가",
+          "무리 규모 9% 증폭",
+          "지역에서 발견하는 경로석 25% 증폭"
+        ],
+        "name": [
+          "Fleeting",
+          "쾌속"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3909654181",
+    "ranges": [
+      [
+        10.0,
+        15.0
+      ]
+    ],
+    "id": "waystone-ebd69885e84a"
+  },
+  {
+    "category": "tablet",
+    "en": "Monsters have #% increased Effectiveness",
+    "ko": "몬스터의 효율 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monsters have (10—15)% increased Effectiveness"
+        ],
+        "ko": [
+          "몬스터의 효율 (10—15)% 증가"
+        ],
+        "name": [
+          "Challenger's",
+          "도전자의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2065500219",
+    "ranges": [
+      [
+        10.0,
+        15.0
+      ]
+    ],
+    "id": "tablet-12a13dabe7d0",
+    "enPattern": "d effectiveness$"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Rarity of Items found in Map",
+    "ko": "지도에서 발견하는 아이템 희귀도 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(8—12)% increased Rarity of Items found in Map"
+        ],
+        "ko": [
+          "지도에서 발견하는 아이템 희귀도 (8—12)% 증가"
+        ],
+        "name": [
+          "Collector's",
+          "수집가의"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2306002879",
+    "ranges": [
+      [
+        8.0,
+        12.0
+      ]
+    ],
+    "id": "tablet-f0c2fc4ca8db",
+    "koPattern": "서 발견하는 아이템 희",
+    "enPattern": "rity of items found in m"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Pack Size in Map",
+    "ko": "지도 내 무리 규모 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(5—7)% increased Pack Size in Map"
+        ],
+        "ko": [
+          "지도 내 무리 규모 (5—7)% 증가"
+        ],
+        "name": [
+          "Breeding",
+          "번식하는"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2017682521",
+    "ranges": [
+      [
+        5.0,
+        7.0
+      ]
+    ],
+    "id": "tablet-6a912116d2e5",
+    "koPattern": "내 무",
+    "enPattern": "ze i"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has #% increased Magic Monsters",
+    "ko": "지도에 마법 몬스터 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Map has (30—40)% increased Magic Monsters"
+        ],
+        "ko": [
+          "지도에 마법 몬스터 (30—40)% 증가"
+        ],
+        "name": [
+          "Teeming",
+          "충만한"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3873704640",
+    "ranges": [
+      [
+        30.0,
+        40.0
+      ]
+    ],
+    "id": "tablet-e6678fa8b2ba",
+    "koPattern": "도에 마"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has #% increased number of Rare Monsters",
+    "ko": "지도에 희귀 몬스터 수 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Map has (25—35)% increased number of Rare Monsters"
+        ],
+        "ko": [
+          "지도에 희귀 몬스터 수 (25—35)% 증가"
+        ],
+        "name": [
+          "Brimming",
+          "넘쳐흐르는"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3793155082",
+    "ranges": [
+      [
+        25.0,
+        35.0
+      ]
+    ],
+    "id": "tablet-4c7bf310a1b2",
+    "koPattern": "에 희귀 몬",
+    "enPattern": "f rare m"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has #% increased Monster Rarity",
+    "ko": "지도의 몬스터 희귀도 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Map has (15—20)% increased Monster Rarity"
+        ],
+        "ko": [
+          "지도의 몬스터 희귀도 (15—20)% 증가"
+        ],
+        "name": [
+          "Abounding",
+          "난무"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_4142653832",
+    "ranges": [
+      [
+        15.0,
+        20.0
+      ]
+    ],
+    "id": "tablet-0a88059a14b0",
+    "koPattern": "도의 몬",
+    "enPattern": "d monster r"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Gold found in Map",
+    "ko": "지도에서 발견하는 골드 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(25—35)% increased Gold found in Map"
+        ],
+        "ko": [
+          "지도에서 발견하는 골드 (25—35)% 증가"
+        ],
+        "name": [
+          "Bountiful",
+          "풍성한"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        25.0,
+        35.0
+      ]
+    ],
+    "id": "tablet-8480245d8adf",
+    "enPattern": "ld found in map$"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Experience gain in Map",
+    "ko": "지도 내 경험치 획득 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(12—18)% increased Experience gain in Map"
+        ],
+        "ko": [
+          "지도 내 경험치 획득 (12—18)% 증가"
+        ],
+        "name": [
+          "Elevated",
+          "고양된"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_57434274",
+    "ranges": [
+      [
+        12.0,
+        18.0
+      ]
+    ],
+    "id": "tablet-aeae206c08f8",
+    "koPattern": "내 경",
+    "enPattern": "in in"
+  },
+  {
+    "category": "tablet",
+    "en": "Map contains # additional Rare Chests",
+    "ko": "지도에 희귀 상자 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Map contains (2—3) additional Rare Chests"
+        ],
+        "ko": [
+          "지도에 희귀 상자 (2—3)개 추가 등장"
+        ],
+        "name": [
+          "Treasurer's",
+          "회계원의"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        2.0,
+        3.0
+      ]
+    ],
+    "id": "tablet-879e4f6b0aa3",
+    "koPattern": "에 희귀 상",
+    "enPattern": "l rare chests"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Quantity of Waystones found in Map",
+    "ko": "지도에서 발견하는 경로석 수량 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(30—40)% increased Quantity of Waystones found in Map"
+        ],
+        "ko": [
+          "지도에서 발견하는 경로석 수량 (30—40)% 증가"
+        ],
+        "name": [
+          "of the Cartographer",
+          "- 지도제작자"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2777224821",
+    "ranges": [
+      [
+        30.0,
+        40.0
+      ]
+    ],
+    "id": "tablet-99762fe2212e",
+    "koPattern": "석 수",
+    "enPattern": "f waystones f"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has #% increased chance to contain Shrines",
+    "ko": "지도에 성소가 등장할 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Map has (70—100)% increased chance to contain Shrines"
+        ],
+        "ko": [
+          "지도에 성소가 등장할 확률 (70—100)% 증가"
+        ],
+        "name": [
+          "of Shrines",
+          "- 성소"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_689816330",
+    "ranges": [
+      [
+        70.0,
+        100.0
+      ]
+    ],
+    "id": "tablet-95a4aae1e83a",
+    "koPattern": "도에 성소가"
+  },
+  {
+    "category": "tablet",
+    "en": "Map contains # additional Shrines",
+    "ko": "지도에 성소 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Map contains 1 additional Shrines"
+        ],
+        "ko": [
+          "지도에 성소 1개 추가 등장"
+        ],
+        "name": [
+          "of the Devoted",
+          "- 헌신적인 자"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Map contains (1—2) additional Shrines"
+        ],
+        "ko": [
+          "지도에 성소 (1—2)개 추가 등장"
+        ],
+        "name": [
+          "of Worship",
+          "- 숭배"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-bdfc2bdf6b21",
+    "enPattern": "l shrines"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has #% increased chance to contain Strongboxes",
+    "ko": "지도에 금고가 등장할 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Map has (70—100)% increased chance to contain Strongboxes"
+        ],
+        "ko": [
+          "지도에 금고가 등장할 확률 (70—100)% 증가"
+        ],
+        "name": [
+          "of Strongboxes",
+          "- 금고"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_4279535856",
+    "ranges": [
+      [
+        70.0,
+        100.0
+      ]
+    ],
+    "id": "tablet-563a466418b1",
+    "koPattern": "도에 금고가"
+  },
+  {
+    "category": "tablet",
+    "en": "Map contains # additional Strongboxes",
+    "ko": "지도에 금고 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Map contains 1 additional Strongboxes"
+        ],
+        "ko": [
+          "지도에 금고 1개 추가 등장"
+        ],
+        "name": [
+          "of the Antiquarian",
+          "- 골동품 애호가"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Map contains (1—2) additional Strongboxes"
+        ],
+        "ko": [
+          "지도에 금고 (1—2)개 추가 등장"
+        ],
+        "name": [
+          "of Compartments",
+          "- 공간"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3240183538",
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-f6c976c6cce6",
+    "enPattern": "l strongboxe"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has #% increased chance to contain Essences",
+    "ko": "지도에 에센스가 등장할 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Map has (70—100)% increased chance to contain Essences"
+        ],
+        "ko": [
+          "지도에 에센스가 등장할 확률 (70—100)% 증가"
+        ],
+        "name": [
+          "of the Essence",
+          "- 에센스"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1825943485",
+    "ranges": [
+      [
+        70.0,
+        100.0
+      ]
+    ],
+    "id": "tablet-03988dfa0010",
+    "koPattern": "도에 에센스가"
+  },
+  {
+    "category": "tablet",
+    "en": "Map contains # additional Essences",
+    "ko": "지도에 에센스 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Map contains 1 additional Essences"
+        ],
+        "ko": [
+          "지도에 에센스 1개 추가 등장"
+        ],
+        "name": [
+          "Crystallised",
+          "결정화된"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Map contains (1—2) additional Essences"
+        ],
+        "ko": [
+          "지도에 에센스 (1—2)개 추가 등장"
+        ],
+        "name": [
+          "of Crystals",
+          "- 수정"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-a7a25eae6caa",
+    "enPattern": "l essences"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has #% increased chance to contain Azmeri Spirits",
+    "ko": "지도에 아즈메리 혼백이 등장할 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Map has (70—100)% increased chance to contain Azmeri Spirits"
+        ],
+        "ko": [
+          "지도에 아즈메리 혼백이 등장할 확률 (70—100)% 증가"
+        ],
+        "name": [
+          "of Spirits",
+          "- 혼백"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3815617979",
+    "ranges": [
+      [
+        70.0,
+        100.0
+      ]
+    ],
+    "id": "tablet-88e5505e8306",
+    "koPattern": "백이"
+  },
+  {
+    "category": "tablet",
+    "en": "Map contains # additional Azmeri Spirits",
+    "ko": "지도에 아즈메리 혼백 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Map contains 1 additional Azmeri Spirits"
+        ],
+        "ko": [
+          "지도에 아즈메리 혼백 1개 추가 등장"
+        ],
+        "name": [
+          "Azmeri's",
+          "아즈메리의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Map contains (1—2) additional Azmeri Spirits"
+        ],
+        "ko": [
+          "지도에 아즈메리 혼백 (1—2)개 추가 등장"
+        ],
+        "name": [
+          "of Wisps",
+          "- 도깨비불"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-bf77bc344a96",
+    "enPattern": "l azmeri spirits"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has #% increased chance to contain Rogue Exiles",
+    "ko": "지도에 탈주 유배자가 등장할 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Map has (70—100)% increased chance to contain Rogue Exiles"
+        ],
+        "ko": [
+          "지도에 탈주 유배자가 등장할 확률 (70—100)% 증가"
+        ],
+        "name": [
+          "of the Exile",
+          "- 유배자"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1352729973",
+    "ranges": [
+      [
+        70.0,
+        100.0
+      ]
+    ],
+    "id": "tablet-c11a0c076b17",
+    "koPattern": "배자가"
+  },
+  {
+    "category": "tablet",
+    "en": "Map is inhabited by # additional Rogue Exiles",
+    "ko": "지도에 탈주 유배자 추가 #명이 서식",
+    "variants": [
+      {
+        "en": [
+          "Map is inhabited by 1 additional Rogue Exiles"
+        ],
+        "ko": [
+          "지도에 탈주 유배자 추가 1명이 서식"
+        ],
+        "name": [
+          "Exiled",
+          "유배된"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "tablet-631f9bfae848",
+    "koPattern": "명이",
+    "enPattern": "l rogue exiles"
+  },
+  {
+    "category": "tablet",
+    "en": "Map contains # additional Summoning Circles",
+    "ko": "지도에 소환의 원 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Map contains 1 additional Summoning Circles"
+        ],
+        "ko": [
+          "지도에 소환의 원 1개 추가 등장"
+        ],
+        "name": [
+          "Summoner's",
+          "소환사의"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "tablet-780fae298865",
+    "enPattern": "rcles"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has #% increased chance to contain a Summoning Circle",
+    "ko": "지도에 소환의 원이 등장할 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Map has (70—100)% increased chance to contain a Summoning Circle"
+        ],
+        "ko": [
+          "지도에 소환의 원이 등장할 확률 (70—100)% 증가"
+        ],
+        "name": [
+          "of the Summoning",
+          "- 소환"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_267210597",
+    "ranges": [
+      [
+        70.0,
+        100.0
+      ]
+    ],
+    "id": "tablet-587f49523b6d",
+    "koPattern": "의 원이"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has # additional random Modifiers",
+    "ko": "지도에 무작위 속성 부여 #개 추가",
+    "variants": [
+      {
+        "en": [
+          "Map has (1—2) additional random Modifiers"
+        ],
+        "ko": [
+          "지도에 무작위 속성 부여 (1—2)개 추가"
+        ],
+        "name": [
+          "of Undertaking",
+          "- 과업"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-7ca8e52d18a8",
+    "koPattern": "에 무",
+    "enPattern": "m modifiers"
+  },
+  {
+    "category": "tablet",
+    "en": "Unique Monsters have # additional Rare Modifiers",
+    "ko": "고유 몬스터가 속성 #개 추가 보유",
+    "variants": [
+      {
+        "en": [
+          "Unique Monsters have 1 additional Rare Modifiers"
+        ],
+        "ko": [
+          "고유 몬스터가 속성 1개 추가 보유"
+        ],
+        "name": [
+          "of Contest",
+          "- 투쟁"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "tablet-6533ad213b1d",
+    "koPattern": "^고유 몬",
+    "enPattern": "are modifiers"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Quantity of Hiveblood found in Map",
+    "ko": "지도에서 발견하는 벌레집 피 수량 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(30—60)% increased Quantity of Hiveblood found in Map"
+        ],
+        "ko": [
+          "지도에서 발견하는 벌레집 피 수량 (30—60)% 증가"
+        ],
+        "name": [
+          "of the Flow",
+          "- 흐름"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2778285247",
+    "ranges": [
+      [
+        30.0,
+        60.0
+      ]
+    ],
+    "id": "tablet-91695fe3f5b6",
+    "koPattern": "는 벌",
+    "enPattern": "vebl"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Quantity of Wombgifts found in Map",
+    "ko": "지도에서 발견하는 생명의 결실 수량 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(30—60)% increased Quantity of Wombgifts found in Map"
+        ],
+        "ko": [
+          "지도에서 발견하는 생명의 결실 수량 (30—60)% 증가"
+        ],
+        "name": [
+          "of the Form",
+          "- 형상"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_472809816",
+    "ranges": [
+      [
+        30.0,
+        60.0
+      ]
+    ],
+    "id": "tablet-8920571ca910",
+    "koPattern": "실 수",
+    "enPattern": "f wo"
+  },
+  {
+    "category": "tablet",
+    "en": "Wombgifts have #% chance to drop one Level higher in Map",
+    "ko": "지도에서 생명의 결실이 #% 확률로 1레벨 높게 떨어짐",
+    "variants": [
+      {
+        "en": [
+          "Wombgifts have (10—30)% chance to drop one Level higher in Map"
+        ],
+        "ko": [
+          "지도에서 생명의 결실이 (10—30)% 확률로 1레벨 높게 떨어짐"
+        ],
+        "name": [
+          "of the Flesh",
+          "- 살점"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2889272422",
+    "ranges": [
+      [
+        10.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-377000394615",
+    "enPattern": "op o"
+  },
+  {
+    "category": "tablet",
+    "en": "Unstable Breaches in Map have #% increased chance to contain Vruun, Marshal of Xesht",
+    "ko": "지도 내 균열에 제쉬트의 총사령관 브룬이 등장할 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Unstable Breaches in Map have (20—50)% increased chance to contain Vruun, Marshal of Xesht"
+        ],
+        "ko": [
+          "지도 내 균열에 제쉬트의 총사령관 브룬이 등장할 확률 (20—50)% 증가"
+        ],
+        "name": [
+          "of the Commander",
+          "- 지휘관"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2433436306",
+    "ranges": [
+      [
+        20.0,
+        50.0
+      ]
+    ],
+    "id": "tablet-eadab83cc834",
+    "koPattern": "제쉬",
+    "enPattern": "f x"
+  },
+  {
+    "category": "tablet",
+    "en": "Unstable Breaches in Map spawn # additional Rare Monsters when Stabilised",
+    "ko": "지도 내 불안정한 균열이 안정화되면 희귀 몬스터 #마리를 추가로 생성함",
+    "variants": [
+      {
+        "en": [
+          "Unstable Breaches in Map spawn (1—2) additional Rare Monsters when Stabilised"
+        ],
+        "ko": [
+          "지도 내 불안정한 균열이 안정화되면 희귀 몬스터 (1—2)마리를 추가로 생성함"
+        ],
+        "name": [
+          "of the Invasion",
+          "- 침략"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-129743b6dd69",
+    "koPattern": "이 안",
+    "enPattern": "rs wh"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Effectiveness of Rare Breach Monsters in Map",
+    "ko": "지도 내 희귀 균열 몬스터의 효율 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(5—20)% increased Effectiveness of Rare Breach Monsters in Map"
+        ],
+        "ko": [
+          "지도 내 희귀 균열 몬스터의 효율 (5—20)% 증가"
+        ],
+        "name": [
+          "of the Hand",
+          "- 손"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2895378479",
+    "ranges": [
+      [
+        5.0,
+        20.0
+      ]
+    ],
+    "id": "tablet-3b66a36bb36e",
+    "koPattern": "귀 균",
+    "enPattern": "re br"
+  },
+  {
+    "category": "tablet",
+    "en": "Breaches in Map have #% increased Pack Size",
+    "ko": "지도 내 균열의 무리 규모 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Breaches in Map have (5—15)% increased Pack Size"
+        ],
+        "ko": [
+          "지도 내 균열의 무리 규모 (5—15)% 증가"
+        ],
+        "name": [
+          "of the Horde",
+          "- 패거리"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1210760818",
+    "ranges": [
+      [
+        5.0,
+        15.0
+      ]
+    ],
+    "id": "tablet-40fe7a5572fb",
+    "koPattern": "균열의",
+    "enPattern": "^breaches in map h"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Expedition Explosive Area of Effect in Map",
+    "ko": "지도 내 탐험 폭발물 효과 범위 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(5—10)% increased Expedition Explosive Area of Effect in Map"
+        ],
+        "ko": [
+          "지도 내 탐험 폭발물 효과 범위 (5—10)% 증가"
+        ],
+        "name": [
+          "of the Demolition",
+          "- 발파"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3039133122",
+    "ranges": [
+      [
+        5.0,
+        10.0
+      ]
+    ],
+    "id": "tablet-ead71272fef5",
+    "koPattern": "발물 효",
+    "enPattern": "ve ar"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
+    "ko": "지도 내 룬 몬스터가 떨어뜨리는 탐험 일지의 수량 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(15—25)% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map"
+        ],
+        "ko": [
+          "지도 내 룬 몬스터가 떨어뜨리는 탐험 일지의 수량 (15—25)% 증가"
+        ],
+        "name": [
+          "of Knowledge",
+          "- 지식"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1083387327",
+    "ranges": [
+      [
+        15.0,
+        25.0
+      ]
+    ],
+    "id": "tablet-f40e8b46b911",
+    "koPattern": "일지의",
+    "enPattern": "y runic monsters i"
+  },
+  {
+    "category": "tablet",
+    "en": "Map contains #% increased number of Runic Monster Markers",
+    "ko": "지도에 룬 몬스터 표시물 수량 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Map contains (15—25)% increased number of Runic Monster Markers"
+        ],
+        "ko": [
+          "지도에 룬 몬스터 표시물 수량 (15—25)% 증가"
+        ],
+        "name": [
+          "of Runes",
+          "- 룬"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1640965354",
+    "ranges": [
+      [
+        15.0,
+        25.0
+      ]
+    ],
+    "id": "tablet-fb8829a10833",
+    "koPattern": "에 룬"
+  },
+  {
+    "category": "tablet",
+    "en": "Monsters from Verisium Remnants drop #% increased Verisium",
+    "ko": "베리시움 유적의 몬스터가 떨어뜨리는 베리시움 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monsters from Verisium Remnants drop (15—25)% increased Verisium"
+        ],
+        "ko": [
+          "베리시움 유적의 몬스터가 떨어뜨리는 베리시움 (15—25)% 증가"
+        ],
+        "name": [
+          "of Verisium",
+          "- 베리시움"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3520418269",
+    "ranges": [
+      [
+        15.0,
+        25.0
+      ]
+    ],
+    "id": "tablet-c3607fe7dbe1",
+    "koPattern": "는 베",
+    "enPattern": "m ve"
+  },
+  {
+    "category": "tablet",
+    "en": "The first # unearthed Runic Monsters will be Rare Monsters in Map",
+    "ko": "지도 내 처음으로 발굴되는 룬 몬스터 #마리가 희귀 몬스터",
+    "variants": [
+      {
+        "en": [
+          "The first (1—2) unearthed Runic Monsters will be Rare Monsters in Map"
+        ],
+        "ko": [
+          "지도 내 처음으로 발굴되는 룬 몬스터 (1—2)마리가 희귀 몬스터"
+        ],
+        "name": [
+          "of Ancient Evil",
+          "- 고대의 악"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-1ad23edc7e21",
+    "koPattern": "리가",
+    "enPattern": "rs wi"
+  },
+  {
+    "category": "tablet",
+    "en": "Expeditions contain # Additional Verisium Sentries in Map",
+    "ko": "지도 내 탐험에 베리시움 보초 #마리 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Expeditions contain (1—2) Additional Verisium Sentries in Map"
+        ],
+        "ko": [
+          "지도 내 탐험에 베리시움 보초 (1—2)마리 추가 등장"
+        ],
+        "name": [
+          "of Sentinels",
+          "- 파수꾼"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-935e586d356e",
+    "koPattern": "보초",
+    "enPattern": "sentri"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Expedition Monster Rarity in Map",
+    "ko": "지도 내 탐험 몬스터 희귀도 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(15—25)% increased Expedition Monster Rarity in Map"
+        ],
+        "ko": [
+          "지도 내 탐험 몬스터 희귀도 (15—25)% 증가"
+        ],
+        "name": [
+          "of Power",
+          "- 권능"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2905096233",
+    "ranges": [
+      [
+        15.0,
+        25.0
+      ]
+    ],
+    "id": "tablet-dd80dca82c2a",
+    "koPattern": "험 몬스터 희",
+    "enPattern": "rity in"
+  },
+  {
+    "category": "tablet",
+    "en": "Expeditions contain # Additional Bosses encased in ice in Map",
+    "ko": "지도 내 탐험에 얼음에 뒤덮인 보스 #마리 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Expeditions contain (1—2) Additional Bosses encased in ice in Map"
+        ],
+        "ko": [
+          "지도 내 탐험에 얼음에 뒤덮인 보스 (1—2)마리 추가 등장"
+        ],
+        "name": [
+          "of Preservation",
+          "- 보존"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-d689a80573a8",
+    "koPattern": "덮인",
+    "enPattern": "l bosse"
+  },
+  {
+    "category": "tablet",
+    "en": "Expeditions contain # buried Strongboxes in Map",
+    "ko": "지도 내 탐험에 묻힌 금고 #개 등장",
+    "variants": [
+      {
+        "en": [
+          "Expeditions contain (1—2) buried Strongboxes in Map"
+        ],
+        "ko": [
+          "지도 내 탐험에 묻힌 금고 (1—2)개 등장"
+        ],
+        "name": [
+          "of Treasure",
+          "- 보물고"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-3fa268186d16",
+    "koPattern": "묻힌",
+    "enPattern": "xes i"
+  },
+  {
+    "category": "tablet",
+    "en": "Expeditions contain # Vaal Relics in Map",
+    "ko": "지도 내 탐험에 바알 유물 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Expeditions contain (1—2) Vaal Relics in Map"
+        ],
+        "ko": [
+          "지도 내 탐험에 바알 유물 (1—2)개 추가 등장"
+        ],
+        "name": [
+          "of the Past",
+          "- 과거"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-e6ad21367a5b",
+    "koPattern": "알 유",
+    "enPattern": "cs i"
+  },
+  {
+    "category": "tablet",
+    "en": "Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant",
+    "ko": "탐험에 +#% 초과 확률로 베리시움 유적 1개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Expeditions have +(30—40)% Surpassing chance to contain an additional Verisium Remnant"
+        ],
+        "ko": [
+          "탐험에 +(30—40)% 초과 확률로 베리시움 유적 1개 추가 등장"
+        ],
+        "name": [
+          "of Remnants",
+          "- 유적"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3653794255",
+    "ranges": [
+      [
+        30.0,
+        40.0
+      ]
+    ],
+    "id": "tablet-62833ffc3d7d",
+    "enPattern": "m remnant$"
+  },
+  {
+    "category": "tablet",
+    "en": "Expeditions have +#% Surpassing chance to Duplicate Runic Monsters in Map",
+    "ko": "탐험이 +#% 초과 확률로 지도 내 룬 몬스터 복제",
+    "variants": [
+      {
+        "en": [
+          "Expeditions have +(30—40)% Surpassing chance to Duplicate Runic Monsters in Map"
+        ],
+        "ko": [
+          "탐험이 +(30—40)% 초과 확률로 지도 내 룬 몬스터 복제"
+        ],
+        "name": [
+          "of Twins",
+          "- 쌍둥이"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_779964546",
+    "ranges": [
+      [
+        30.0,
+        40.0
+      ]
+    ],
+    "id": "tablet-9989c5baf5a8",
+    "koPattern": "험이",
+    "enPattern": "o du"
+  },
+  {
+    "category": "tablet",
+    "en": "Verisium Remnants have +#% chance to add an additional Runic Modifier in Map",
+    "ko": "지도 내 베리시움 유적이 추가 룬 속성을 추가할 확률 +#%",
+    "variants": [
+      {
+        "en": [
+          "Verisium Remnants have +(25—35)% chance to add an additional Runic Modifier in Map"
+        ],
+        "ko": [
+          "지도 내 베리시움 유적이 추가 룬 속성을 추가할 확률 +(25—35)%"
+        ],
+        "name": [
+          "of Ancient Fiends",
+          "- 고대 마귀"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3871299443",
+    "ranges": [
+      [
+        25.0,
+        35.0
+      ]
+    ],
+    "id": "tablet-42f7ccb66eba",
+    "koPattern": "내 베",
+    "enPattern": "dd an"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Stack size of Simulacrum Splinters found in Map",
+    "ko": "지도에서 발견하는 복제된 영토 파편의 중첩 개수 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(15—30)% increased Stack size of Simulacrum Splinters found in Map"
+        ],
+        "ko": [
+          "지도에서 발견하는 복제된 영토 파편의 중첩 개수 (15—30)% 증가"
+        ],
+        "name": [
+          "of the Simulacrum",
+          "- 복제된 영토"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3836551197",
+    "ranges": [
+      [
+        15.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-7176f0adb663",
+    "koPattern": "는 복",
+    "enPattern": "rs found in m"
+  },
+  {
+    "category": "tablet",
+    "en": "Delirium Fog in Map lasts # additional seconds before dissipating",
+    "ko": "지도 내 환영 안개가 #초 추가로 지속되고 사라짐",
+    "variants": [
+      {
+        "en": [
+          "Delirium Fog in Map lasts (6—12) additional seconds before dissipating"
+        ],
+        "ko": [
+          "지도 내 환영 안개가 (6—12)초 추가로 지속되고 사라짐"
+        ],
+        "name": [
+          "of Eternity",
+          "- 영원성"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1174954559",
+    "ranges": [
+      [
+        6.0,
+        12.0
+      ]
+    ],
+    "id": "tablet-291b2c9d0d03",
+    "koPattern": "초 추",
+    "enPattern": "p l"
+  },
+  {
+    "category": "tablet",
+    "en": "Delirium Fog in Map dissipates #% slower",
+    "ko": "지도 내 환영 안개가 #% 더 느리게 사라짐",
+    "variants": [
+      {
+        "en": [
+          "Delirium Fog in Map dissipates (20—30)% slower"
+        ],
+        "ko": [
+          "지도 내 환영 안개가 (20—30)% 더 느리게 사라짐"
+        ],
+        "name": [
+          "of the Unending",
+          "- 끊임없음"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        20.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-1fb0a0e0280a",
+    "koPattern": "느리",
+    "enPattern": "slowe"
+  },
+  {
+    "category": "tablet",
+    "en": "Delirium Fog in Map applies #% increased Deliriousness to Players",
+    "ko": "지도 내 환영 안개가 플레이어에게 적용하는 환영 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Delirium Fog in Map applies (15—30)% increased Deliriousness to Players"
+        ],
+        "ko": [
+          "지도 내 환영 안개가 플레이어에게 적용하는 환영 (15—30)% 증가"
+        ],
+        "name": [
+          "of Madness",
+          "- 광증"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1769611692",
+    "ranges": [
+      [
+        15.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-f5e9288c53c7",
+    "koPattern": "적용하",
+    "enPattern": "ap ap"
+  },
+  {
+    "category": "tablet",
+    "en": "Delirium Monsters in Map have #% increased Pack Size",
+    "ko": "지도 내 환영 몬스터의 무리 규모 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Delirium Monsters in Map have (15—30)% increased Pack Size"
+        ],
+        "ko": [
+          "지도 내 환영 몬스터의 무리 규모 (15—30)% 증가"
+        ],
+        "name": [
+          "of Persecution",
+          "- 박해"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3465791711",
+    "ranges": [
+      [
+        15.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-635ddbd6423e",
+    "koPattern": "터의 무",
+    "enPattern": "m monsters in m"
+  },
+  {
+    "category": "tablet",
+    "en": "Delirium Fog in Map spawns #% increased Fracturing Mirrors",
+    "ko": "지도 내 환영 안개에서 생성되는 분열의 거울 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Delirium Fog in Map spawns (15—30)% increased Fracturing Mirrors"
+        ],
+        "ko": [
+          "지도 내 환영 안개에서 생성되는 분열의 거울 (15—30)% 증가"
+        ],
+        "name": [
+          "of Mirrors",
+          "- 거울"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_551040294",
+    "ranges": [
+      [
+        15.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-b289d39d7b9d",
+    "koPattern": "는 분"
+  },
+  {
+    "category": "tablet",
+    "en": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for # seconds",
+    "ko": "지도 내 희귀 몬스터 처치 시 환영 거울 타이머 #초 동안 일시 정지",
+    "variants": [
+      {
+        "en": [
+          "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for (3—5) seconds"
+        ],
+        "ko": [
+          "지도 내 희귀 몬스터 처치 시 환영 거울 타이머 (3—5)초 동안 일시 정지"
+        ],
+        "name": [
+          "of Freeze Time",
+          "- 시간 정지"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        3.0,
+        5.0
+      ]
+    ],
+    "id": "tablet-3afc7213e405",
+    "koPattern": "시 환"
+  },
+  {
+    "category": "tablet",
+    "en": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses",
+    "ko": "지도 내 환영 인카운터의 고유 보스 등장 확률 #% 증폭",
+    "variants": [
+      {
+        "en": [
+          "Delirium Encounters in Map are (15—30)% more likely to spawn Unique Bosses"
+        ],
+        "ko": [
+          "지도 내 환영 인카운터의 고유 보스 등장 확률 (15—30)% 증폭"
+        ],
+        "name": [
+          "of Phobia",
+          "- 공포증"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3962960008",
+    "ranges": [
+      [
+        15.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-aeb8607ffa3e",
+    "koPattern": "운터의",
+    "enPattern": "nters in m"
+  },
+  {
+    "category": "tablet",
+    "en": "Delirium Fog in Map spawns #% increased Mirror Shards",
+    "ko": "지도 내 환영 안개에서 생성되는 거울 파편 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Delirium Fog in Map spawns (12—26)% increased Mirror Shards"
+        ],
+        "ko": [
+          "지도 내 환영 안개에서 생성되는 거울 파편 (12—26)% 증가"
+        ],
+        "name": [
+          "of Shattering",
+          "- 산산조각"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_900933517",
+    "ranges": [
+      [
+        12.0,
+        26.0
+      ]
+    ],
+    "id": "tablet-31a79fa96ef1",
+    "koPattern": "울 파",
+    "enPattern": "ror s"
+  },
+  {
+    "category": "tablet",
+    "en": "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute",
+    "ko": "지도 내 의식 제단에서 희생되는 몬스터가 주는 공물 점수 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monsters Sacrificed at Ritual Altars in Map grant (18—30)% increased Tribute"
+        ],
+        "ko": [
+          "지도 내 의식 제단에서 희생되는 몬스터가 주는 공물 점수 (18—30)% 증가"
+        ],
+        "name": [
+          "of Sacrifice",
+          "- 희생"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_159726667",
+    "ranges": [
+      [
+        18.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-1026b95229df",
+    "koPattern": "생되",
+    "enPattern": "p g"
+  },
+  {
+    "category": "tablet",
+    "en": "Rerolling Favours at Ritual Altars in Map costs #% reduced Tribute",
+    "ko": "지도 내 의식 제단에서 헌정품을 무작위 변경하는 데 소모되는 공물 점수 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "Rerolling Favours at Ritual Altars in Map costs (20—30)% reduced Tribute"
+        ],
+        "ko": [
+          "지도 내 의식 제단에서 헌정품을 무작위 변경하는 데 소모되는 공물 점수 (20—30)% 감소"
+        ],
+        "name": [
+          "of the Dogma",
+          "- 신조"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        20.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-5869e832e3c1"
+  },
+  {
+    "category": "tablet",
+    "en": "Deferring Favours at Ritual Altars in Map costs #% reduced Tribute",
+    "ko": "지도 내 의식 제단에서 헌정품을 보류하는 데 소모되는 공물 점수 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "Deferring Favours at Ritual Altars in Map costs (20—30)% reduced Tribute"
+        ],
+        "ko": [
+          "지도 내 의식 제단에서 헌정품을 보류하는 데 소모되는 공물 점수 (20—30)% 감소"
+        ],
+        "name": [
+          "of Devotion",
+          "- 헌신"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        20.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-831b61eeb1b4"
+  },
+  {
+    "category": "tablet",
+    "en": "Favours Deferred at Ritual Altars in Map reappear #% sooner",
+    "ko": "지도 내 의식 제단에 보류한 헌정품이 다시 등장하는 시간 #% 가속",
+    "variants": [
+      {
+        "en": [
+          "Favours Deferred at Ritual Altars in Map reappear (25—40)% sooner"
+        ],
+        "ko": [
+          "지도 내 의식 제단에 보류한 헌정품이 다시 등장하는 시간 (25—40)% 가속"
+        ],
+        "name": [
+          "of the Appeal",
+          "- 호소"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_28208665",
+    "ranges": [
+      [
+        25.0,
+        40.0
+      ]
+    ],
+    "id": "tablet-35b1b42331ab",
+    "koPattern": "류한",
+    "enPattern": "p r"
+  },
+  {
+    "category": "tablet",
+    "en": "Ritual Altars in Map allow rerolling Favours # additional times",
+    "ko": "지도 내 의식 제단이 헌정품 무작위 변경 추가 #회 허용",
+    "variants": [
+      {
+        "en": [
+          "Ritual Altars in Map allow rerolling Favours (1—3) additional times"
+        ],
+        "ko": [
+          "지도 내 의식 제단이 헌정품 무작위 변경 추가 (1—3)회 허용"
+        ],
+        "name": [
+          "of Prayers",
+          "- 기도"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        3.0
+      ]
+    ],
+    "id": "tablet-aba2ce86c170",
+    "koPattern": "단이",
+    "enPattern": "l times"
+  },
+  {
+    "category": "tablet",
+    "en": "Favours Rerolled at Ritual Altars in Map have #% chance to cost no Tribute",
+    "ko": "지도 내 의식 제단에서 무작위 변경된 헌정품이 #%의 확률로 공물 점수를 소모하지 않음",
+    "variants": [
+      {
+        "en": [
+          "Favours Rerolled at Ritual Altars in Map have (3—6)% chance to cost no Tribute"
+        ],
+        "ko": [
+          "지도 내 의식 제단에서 무작위 변경된 헌정품이 (3—6)%의 확률로 공물 점수를 소모하지 않음"
+        ],
+        "name": [
+          "of the Occult",
+          "- 비술"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_937291386",
+    "ranges": [
+      [
+        3.0,
+        6.0
+      ]
+    ],
+    "id": "tablet-cc13e8d14ea4",
+    "koPattern": "경된",
+    "enPattern": "t ritual altars in map h"
+  },
+  {
+    "category": "tablet",
+    "en": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Magic",
+    "ko": "지도 내 의식 제단에서 되살아난 몬스터가 마법 등급일 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Revived Monsters from Ritual Altars in Map have (35—70)% increased chance to be Magic"
+        ],
+        "ko": [
+          "지도 내 의식 제단에서 되살아난 몬스터가 마법 등급일 확률 (35—70)% 증가"
+        ],
+        "name": [
+          "of the Foundling",
+          "- 업둥이"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1031644647",
+    "ranges": [
+      [
+        35.0,
+        70.0
+      ]
+    ],
+    "id": "tablet-2bfdf995ef35",
+    "koPattern": "터가 마"
+  },
+  {
+    "category": "tablet",
+    "en": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Rare",
+    "ko": "지도 내 의식 제단에서 되살아난 몬스터가 희귀 등급일 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Revived Monsters from Ritual Altars in Map have (25—40)% increased chance to be Rare"
+        ],
+        "ko": [
+          "지도 내 의식 제단에서 되살아난 몬스터가 희귀 등급일 확률 (25—40)% 증가"
+        ],
+        "name": [
+          "of the Cult",
+          "- 교단"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3979184174",
+    "ranges": [
+      [
+        25.0,
+        40.0
+      ]
+    ],
+    "id": "tablet-dde87d53093b",
+    "koPattern": "터가 희귀 등"
+  },
+  {
+    "category": "tablet",
+    "en": "Ritual Favours in Map have #% increased chance to be Omens",
+    "ko": "지도 내 의식 헌정품이 징조일 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Ritual Favours in Map have (35—70)% increased chance to be Omens"
+        ],
+        "ko": [
+          "지도 내 의식 헌정품이 징조일 확률 (35—70)% 증가"
+        ],
+        "name": [
+          "of Omens",
+          "- 징조"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_4219853180",
+    "ranges": [
+      [
+        35.0,
+        70.0
+      ]
+    ],
+    "id": "tablet-ee21913695ac",
+    "koPattern": "조일",
+    "enPattern": "urs in m"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Quantity of Waystones dropped by Map Bosses",
+    "ko": "지도 보스가 떨어뜨리는 경로석의 수량 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(18—30)% increased Quantity of Waystones dropped by Map Bosses"
+        ],
+        "ko": [
+          "지도 보스가 떨어뜨리는 경로석의 수량 (18—30)% 증가"
+        ],
+        "name": [
+          "of Pathways",
+          "- 길목"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1457896329",
+    "ranges": [
+      [
+        18.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-2946514f5fd0",
+    "koPattern": "로석의",
+    "enPattern": "nes d"
+  },
+  {
+    "category": "tablet",
+    "en": "Map Bosses grant #% increased Experience",
+    "ko": "지도 보스가 주는 경험치 #% 증폭",
+    "variants": [
+      {
+        "en": [
+          "Map Bosses grant (40—80)% increased Experience"
+        ],
+        "ko": [
+          "지도 보스가 주는 경험치 (40—80)% 증폭"
+        ],
+        "name": [
+          "of Conquering",
+          "- 점령"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3860150265",
+    "ranges": [
+      [
+        40.0,
+        80.0
+      ]
+    ],
+    "id": "tablet-05253a149fb0",
+    "koPattern": "도 보스가 주",
+    "enPattern": "sses g"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Rarity of Items dropped by Map Bosses",
+    "ko": "지도 보스가 떨어뜨리는 아이템의 희귀도 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(35—60)% increased Rarity of Items dropped by Map Bosses"
+        ],
+        "ko": [
+          "지도 보스가 떨어뜨리는 아이템의 희귀도 (35—60)% 증가"
+        ],
+        "name": [
+          "of Treasure",
+          "- 보물고"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_4255069232",
+    "ranges": [
+      [
+        35.0,
+        60.0
+      ]
+    ],
+    "id": "tablet-d98114529f8f",
+    "koPattern": "리는 아이템의 희",
+    "enPattern": "rity of items dropped by m"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Quantity of Items dropped by Map Bosses",
+    "ko": "지도 보스가 떨어뜨리는 아이템의 수량 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(13—20)% increased Quantity of Items dropped by Map Bosses"
+        ],
+        "ko": [
+          "지도 보스가 떨어뜨리는 아이템의 수량 (13—20)% 증가"
+        ],
+        "name": [
+          "of Hoards",
+          "- 비축고"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3119172063",
+    "ranges": [
+      [
+        13.0,
+        20.0
+      ]
+    ],
+    "id": "tablet-4752367ae2db",
+    "koPattern": "템의 수",
+    "enPattern": "tity of items d"
+  },
+  {
+    "category": "tablet",
+    "en": "Abysses in Map spawn #% increased Monsters",
+    "ko": "지도 내 심연에서 생성되는 몬스터 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Abysses in Map spawn (20—30)% increased Monsters"
+        ],
+        "ko": [
+          "지도 내 심연에서 생성되는 몬스터 (20—30)% 증가"
+        ],
+        "name": [
+          "of the Horde",
+          "- 패거리"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_944630113",
+    "ranges": [
+      [
+        20.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-3fc167758555",
+    "koPattern": "내 심연에서 생",
+    "enPattern": "ses in map s"
+  },
+  {
+    "category": "tablet",
+    "en": "# additional Rare Monsters are spawned from Abysses in Map",
+    "ko": "지도 내 심연에 추가 희귀 몬스터 #마리 생성",
+    "variants": [
+      {
+        "en": [
+          "(2—3) additional Rare Monsters are spawned from Abysses in Map"
+        ],
+        "ko": [
+          "지도 내 심연에 추가 희귀 몬스터 (2—3)마리 생성"
+        ],
+        "name": [
+          "of Champions",
+          "- 용사"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_243380454",
+    "ranges": [
+      [
+        2.0,
+        3.0
+      ]
+    ],
+    "id": "tablet-b567d796112c",
+    "koPattern": "내 심연에 추",
+    "enPattern": "d from abysses i"
+  },
+  {
+    "category": "tablet",
+    "en": "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to 100%",
+    "ko": "닫은 구덩이 하나당 심연 몬스터의 효율 #%씩, 최대 100%까지 증가",
+    "variants": [
+      {
+        "en": [
+          "Abyssal Monsters have (8—12)% increased Effectiveness for each closed Pit, up to 100%"
+        ],
+        "ko": [
+          "닫은 구덩이 하나당 심연 몬스터의 효율 (8—12)%씩, 최대 100%까지 증가"
+        ],
+        "name": [
+          "of Escalation",
+          "- 증대자"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_664606484",
+    "ranges": [
+      [
+        8.0,
+        12.0
+      ]
+    ],
+    "id": "tablet-634b196b6c59"
+  },
+  {
+    "category": "tablet",
+    "en": "Abysses in Map have #% increased chance to lead to an Abyssal Depths",
+    "ko": "지도 내 심연이 심연 지하로 이어질 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Abysses in Map have (10—20)% increased chance to lead to an Abyssal Depths"
+        ],
+        "ko": [
+          "지도 내 심연이 심연 지하로 이어질 확률 (10—20)% 증가"
+        ],
+        "name": [
+          "of the Depths",
+          "- 지저"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2722831300",
+    "ranges": [
+      [
+        10.0,
+        20.0
+      ]
+    ],
+    "id": "tablet-fd781c56cd1b",
+    "koPattern": "어질",
+    "enPattern": "ses in map h"
+  },
+  {
+    "category": "tablet",
+    "en": "Map contains # additional Abysses",
+    "ko": "지도에 심연 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Map contains 1 additional Abysses"
+        ],
+        "ko": [
+          "지도에 심연 1개 추가 등장"
+        ],
+        "name": [
+          "of Hollows",
+          "- 동혈"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3490187949",
+    "id": "tablet-3b76eba342a0"
+  },
+  {
+    "category": "tablet",
+    "en": "Abyss Pits in Map are twice as likely to have Rewards",
+    "ko": "지도 내 심연 구덩이에서 보상을 제공할 확률 2배",
+    "variants": [
+      {
+        "en": [
+          "Abyss Pits in Map are twice as likely to have Rewards"
+        ],
+        "ko": [
+          "지도 내 심연 구덩이에서 보상을 제공할 확률 2배"
+        ],
+        "name": [
+          "of Treasures",
+          "- 보물"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_4256531808",
+    "id": "tablet-ca7e9bff92df",
+    "enPattern": "p are t"
+  },
+  {
+    "category": "tablet",
+    "en": "Map has #% chance to contain four additional Abysses",
+    "ko": "지도에 #% 확률로 심연 4개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Map has (20—40)% chance to contain four additional Abysses"
+        ],
+        "ko": [
+          "지도에 (20—40)% 확률로 심연 4개 추가 등장"
+        ],
+        "name": [
+          "of Schisms",
+          "- 분립"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2890355696",
+    "ranges": [
+      [
+        20.0,
+        40.0
+      ]
+    ],
+    "id": "tablet-5973ac06e0ff"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased chance for Abyssal monsters in Map to have Abyssal Modifiers",
+    "ko": "지도 내 심연 몬스터가 심연 속성을 보유할 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(20—30)% increased chance for Abyssal monsters in Map to have Abyssal Modifiers"
+        ],
+        "ko": [
+          "지도 내 심연 몬스터가 심연 속성을 보유할 확률 (20—30)% 증가"
+        ],
+        "name": [
+          "of Dark Power",
+          "- 어둠의 힘"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2789248444",
+    "ranges": [
+      [
+        20.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-c66ef0880b7b",
+    "koPattern": "터가 심",
+    "enPattern": "r aby"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased chance for Desecrated Currency from Abysses in Map",
+    "ko": "지도 내 심연에서 훼손된 화폐가 등장할 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(20—30)% increased chance for Desecrated Currency from Abysses in Map"
+        ],
+        "ko": [
+          "지도 내 심연에서 훼손된 화폐가 등장할 확률 (20—30)% 증가"
+        ],
+        "name": [
+          "of Ossification",
+          "- 골화"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1710200734",
+    "ranges": [
+      [
+        20.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-93b9302d4d29",
+    "koPattern": "폐가",
+    "enPattern": "cy f"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased Pack Size for Monsters around Vaal Beacons in Map",
+    "ko": "지도 내 바알 등대 주위의 몬스터 무리 규모 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(10—30)% increased Pack Size for Monsters around Vaal Beacons in Map"
+        ],
+        "ko": [
+          "지도 내 바알 등대 주위의 몬스터 무리 규모 (10—30)% 증가"
+        ],
+        "name": [
+          "TowerIncursionPackSize",
+          "TowerIncursionPackSize"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_890040946",
+    "ranges": [
+      [
+        10.0,
+        30.0
+      ]
+    ],
+    "id": "tablet-f5a632999f3d",
+    "koPattern": "위의",
+    "enPattern": "ze f"
+  },
+  {
+    "category": "tablet",
+    "en": "# extra packs of Monsters around Vaal Beacons in Map",
+    "ko": "지도 내 바알 등대 주위에 몬스터 무리 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "1 extra packs of Monsters around Vaal Beacons in Map"
+        ],
+        "ko": [
+          "지도 내 바알 등대 주위에 몬스터 무리 1개 추가 등장"
+        ],
+        "name": [
+          "TowerIncursionExtraPacks",
+          "TowerIncursionExtraPacks"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "tablet-44a6b070da83",
+    "koPattern": "^지도 내 바알 등대 주위에"
+  },
+  {
+    "category": "tablet",
+    "en": "#% chance for an extra packs of Monsters around Vaal Beacons in Map",
+    "ko": "#% 확률로 지도 내 바알 등대 주위에 몬스터 무리 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "(30—60)% chance for an extra packs of Monsters around Vaal Beacons in Map"
+        ],
+        "ko": [
+          "(30—60)% 확률로 지도 내 바알 등대 주위에 몬스터 무리 추가 등장"
+        ],
+        "name": [
+          "TowerIncursionExtraPacksChance",
+          "TowerIncursionExtraPacksChance"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1359775981",
+    "ranges": [
+      [
+        30.0,
+        60.0
+      ]
+    ],
+    "id": "tablet-b71806f2afeb",
+    "koPattern": "무리 추",
+    "enPattern": "n ext"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased chance Vaal Beacons summon additional Monsters in Map",
+    "ko": "지도 내 바알 등대가 추가 몬스터를 소환할 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(25—50)% increased chance Vaal Beacons summon additional Monsters in Map"
+        ],
+        "ko": [
+          "지도 내 바알 등대가 추가 몬스터를 소환할 확률 (25—50)% 증가"
+        ],
+        "name": [
+          "TowerIncursionSecondaryEncounters",
+          "TowerIncursionSecondaryEncounters"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_632698321",
+    "ranges": [
+      [
+        25.0,
+        50.0
+      ]
+    ],
+    "id": "tablet-9d950dda851d",
+    "koPattern": "환할",
+    "enPattern": "mon a"
+  },
+  {
+    "category": "tablet",
+    "en": "#% chance to gain an additional Crystal from Vaal Beacons in Map",
+    "ko": "지도 내 바알 등대에서 #% 확률로 수정 1개 추가 획득",
+    "variants": [
+      {
+        "en": [
+          "(5—10)% chance to gain an additional Crystal from Vaal Beacons in Map"
+        ],
+        "ko": [
+          "지도 내 바알 등대에서 (5—10)% 확률로 수정 1개 추가 획득"
+        ],
+        "name": [
+          "TowerIncursionTokenChance",
+          "TowerIncursionTokenChance"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_1940774881",
+    "ranges": [
+      [
+        5.0,
+        10.0
+      ]
+    ],
+    "id": "tablet-3b63822f2a74",
+    "enPattern": "om va"
+  },
+  {
+    "category": "tablet",
+    "en": "#% chance to add a Vaal Beacon Unique Monster to the Map",
+    "ko": "#% 확률로 지도에 바알 등대 고유 몬스터 추가",
+    "variants": [
+      {
+        "en": [
+          "(10—25)% chance to add a Vaal Beacon Unique Monster to the Map"
+        ],
+        "ko": [
+          "(10—25)% 확률로 지도에 바알 등대 고유 몬스터 추가"
+        ],
+        "name": [
+          "TowerIncursionBossChance",
+          "TowerIncursionBossChance"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_3937291366",
+    "ranges": [
+      [
+        10.0,
+        25.0
+      ]
+    ],
+    "id": "tablet-3755f3e795a5",
+    "koPattern": "대 고",
+    "enPattern": "a va"
+  },
+  {
+    "category": "tablet",
+    "en": "#% increased chance Vaal Beacon Chests are Rare in Map",
+    "ko": "지도 내 바알 등대 상자가 희귀 등급일 확률 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(30—60)% increased chance Vaal Beacon Chests are Rare in Map"
+        ],
+        "ko": [
+          "지도 내 바알 등대 상자가 희귀 등급일 확률 (30—60)% 증가"
+        ],
+        "name": [
+          "TowerIncursionRareChestChance",
+          "TowerIncursionRareChestChance"
+        ],
+        "level": 1
+      }
+    ],
+    "stat": "explicit.stat_2514439422",
+    "ranges": [
+      [
+        30.0,
+        60.0
+      ]
+    ],
+    "id": "tablet-0423fbe6456c",
+    "koPattern": "상자가",
+    "enPattern": "con c"
+  },
+  {
+    "category": "relic",
+    "en": "#% increased maximum Life",
+    "ko": "최대 생명력 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(5—8)% increased maximum Life"
+        ],
+        "ko": [
+          "최대 생명력 (5—8)% 증가"
+        ],
+        "name": [
+          "Steadfast",
+          "요지부동의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(9—12)% increased maximum Life"
+        ],
+        "ko": [
+          "최대 생명력 (9—12)% 증가"
+        ],
+        "name": [
+          "Enduring",
+          "인내의"
+        ],
+        "level": 40
+      },
+      {
+        "en": [
+          "(13—16)% increased maximum Life"
+        ],
+        "ko": [
+          "최대 생명력 (13—16)% 증가"
+        ],
+        "name": [
+          "Adamant",
+          "견고한"
+        ],
+        "level": 55
+      },
+      {
+        "en": [
+          "(17—20)% increased maximum Life"
+        ],
+        "ko": [
+          "최대 생명력 (17—20)% 증가"
+        ],
+        "name": [
+          "Ardent",
+          "간절한"
+        ],
+        "level": 67
+      },
+      {
+        "en": [
+          "(21—25)% increased maximum Life"
+        ],
+        "ko": [
+          "최대 생명력 (21—25)% 증가"
+        ],
+        "name": [
+          "Resolute",
+          "단호한"
+        ],
+        "level": 76
+      }
+    ],
+    "stat": "sanctum.stat_1200789871",
+    "ranges": [
+      [
+        21.0,
+        25.0
+      ],
+      [
+        17.0,
+        20.0
+      ],
+      [
+        13.0,
+        16.0
+      ],
+      [
+        9.0,
+        12.0
+      ],
+      [
+        5.0,
+        8.0
+      ]
+    ],
+    "id": "relic-cccf686d7943"
+  },
+  {
+    "category": "relic",
+    "en": "#% increased maximum Honour",
+    "ko": "최대 명예 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(9—12)% increased maximum Honour"
+        ],
+        "ko": [
+          "최대 명예 (9—12)% 증가"
+        ],
+        "name": [
+          "Honourable",
+          "명예로운"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(13—16)% increased maximum Honour"
+        ],
+        "ko": [
+          "최대 명예 (13—16)% 증가"
+        ],
+        "name": [
+          "Moral",
+          "윤리의"
+        ],
+        "level": 40
+      },
+      {
+        "en": [
+          "(17—20)% increased maximum Honour"
+        ],
+        "ko": [
+          "최대 명예 (17—20)% 증가"
+        ],
+        "name": [
+          "Principled",
+          "원칙의"
+        ],
+        "level": 55
+      },
+      {
+        "en": [
+          "(21—24)% increased maximum Honour"
+        ],
+        "ko": [
+          "최대 명예 (21—24)% 증가"
+        ],
+        "name": [
+          "Respected",
+          "존경받는"
+        ],
+        "level": 67
+      },
+      {
+        "en": [
+          "(25—30)% increased maximum Honour"
+        ],
+        "ko": [
+          "최대 명예 (25—30)% 증가"
+        ],
+        "name": [
+          "Venerable",
+          "덕망 있는"
+        ],
+        "level": 76
+      },
+      {
+        "en": [
+          "(17—20)% increased maximum Honour"
+        ],
+        "ko": [
+          "최대 명예 (17—20)% 증가"
+        ],
+        "name": [
+          "Honourable",
+          "명예로운"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(21—24)% increased maximum Honour"
+        ],
+        "ko": [
+          "최대 명예 (21—24)% 증가"
+        ],
+        "name": [
+          "Moral",
+          "윤리의"
+        ],
+        "level": 40
+      },
+      {
+        "en": [
+          "(25—30)% increased maximum Honour"
+        ],
+        "ko": [
+          "최대 명예 (25—30)% 증가"
+        ],
+        "name": [
+          "Principled",
+          "원칙의"
+        ],
+        "level": 55
+      },
+      {
+        "en": [
+          "(31—35)% increased maximum Honour"
+        ],
+        "ko": [
+          "최대 명예 (31—35)% 증가"
+        ],
+        "name": [
+          "Respected",
+          "존경받는"
+        ],
+        "level": 67
+      },
+      {
+        "en": [
+          "(36—45)% increased maximum Honour"
+        ],
+        "ko": [
+          "최대 명예 (36—45)% 증가"
+        ],
+        "name": [
+          "Venerable",
+          "덕망 있는"
+        ],
+        "level": 76
+      }
+    ],
+    "stat": "sanctum.stat_3970123360",
+    "ranges": [
+      [
+        36.0,
+        45.0
+      ],
+      [
+        31.0,
+        35.0
+      ],
+      [
+        25.0,
+        30.0
+      ],
+      [
+        21.0,
+        24.0
+      ],
+      [
+        17.0,
+        20.0
+      ],
+      [
+        13.0,
+        16.0
+      ],
+      [
+        9.0,
+        12.0
+      ]
+    ],
+    "id": "relic-194c443e7e2c",
+    "enPattern": "m honour$"
+  },
+  {
+    "category": "relic",
+    "en": "#% increased Honour restored",
+    "ko": "명예 회복량 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(6—10)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (6—10)% 증가"
+        ],
+        "name": [
+          "Revitalising",
+          "되살아나는"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(11—15)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (11—15)% 증가"
+        ],
+        "name": [
+          "Galvanising",
+          "자극하는"
+        ],
+        "level": 50
+      },
+      {
+        "en": [
+          "(16—20)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (16—20)% 증가"
+        ],
+        "name": [
+          "Enlivening",
+          "생기 넘치는"
+        ],
+        "level": 70
+      },
+      {
+        "en": [
+          "(21—24)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (21—24)% 증가"
+        ],
+        "name": [
+          "Emboldening",
+          "용기를 주는"
+        ],
+        "level": 75
+      },
+      {
+        "en": [
+          "(25—29)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (25—29)% 증가"
+        ],
+        "name": [
+          "Brightening",
+          "밝히는"
+        ],
+        "level": 80
+      },
+      {
+        "en": [
+          "(8—10)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (8—10)% 증가"
+        ],
+        "name": [
+          "SanctumCorruptionResolveRecovered",
+          "SanctumCorruptionResolveRecovered"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(16—20)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (16—20)% 증가"
+        ],
+        "name": [
+          "Revitalising",
+          "되살아나는"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(21—24)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (21—24)% 증가"
+        ],
+        "name": [
+          "Galvanising",
+          "자극하는"
+        ],
+        "level": 50
+      },
+      {
+        "en": [
+          "(25—29)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (25—29)% 증가"
+        ],
+        "name": [
+          "Enlivening",
+          "생기 넘치는"
+        ],
+        "level": 70
+      },
+      {
+        "en": [
+          "(30—34)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (30—34)% 증가"
+        ],
+        "name": [
+          "Emboldening",
+          "용기를 주는"
+        ],
+        "level": 75
+      },
+      {
+        "en": [
+          "(35—45)% increased Honour restored"
+        ],
+        "ko": [
+          "명예 회복량 (35—45)% 증가"
+        ],
+        "name": [
+          "Brightening",
+          "밝히는"
+        ],
+        "level": 80
+      }
+    ],
+    "stat": "sanctum.stat_1583320325",
+    "ranges": [
+      [
+        35.0,
+        45.0
+      ],
+      [
+        30.0,
+        34.0
+      ],
+      [
+        25.0,
+        29.0
+      ],
+      [
+        21.0,
+        24.0
+      ],
+      [
+        16.0,
+        20.0
+      ],
+      [
+        11.0,
+        15.0
+      ],
+      [
+        8.0,
+        10.0
+      ],
+      [
+        6.0,
+        10.0
+      ]
+    ],
+    "id": "relic-cb2a69bbbedf",
+    "koPattern": "예 회복량",
+    "enPattern": "tored"
+  },
+  {
+    "category": "relic",
+    "en": "Monsters have #% chance to drop double Sacred Water",
+    "ko": "몬스터가 #%의 확률로 신성한 물을 2배로 떨어뜨림",
+    "variants": [
+      {
+        "en": [
+          "Monsters have (5—6)% chance to drop double Sacred Water"
+        ],
+        "ko": [
+          "몬스터가 (5—6)%의 확률로 신성한 물을 2배로 떨어뜨림"
+        ],
+        "name": [
+          "of Dampening",
+          "- 완화"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have (7—8)% chance to drop double Sacred Water"
+        ],
+        "ko": [
+          "몬스터가 (7—8)%의 확률로 신성한 물을 2배로 떨어뜨림"
+        ],
+        "name": [
+          "of Soaking",
+          "- 담금"
+        ],
+        "level": 35
+      },
+      {
+        "en": [
+          "Monsters have (9—10)% chance to drop double Sacred Water"
+        ],
+        "ko": [
+          "몬스터가 (9—10)%의 확률로 신성한 물을 2배로 떨어뜨림"
+        ],
+        "name": [
+          "of Drenching",
+          "- 젖음"
+        ],
+        "level": 54
+      },
+      {
+        "en": [
+          "Monsters have (11—15)% chance to drop double Sacred Water"
+        ],
+        "ko": [
+          "몬스터가 (11—15)%의 확률로 신성한 물을 2배로 떨어뜨림"
+        ],
+        "name": [
+          "of Saturating",
+          "- 포화"
+        ],
+        "level": 70
+      }
+    ],
+    "stat": "sanctum.stat_231205265",
+    "ranges": [
+      [
+        11.0,
+        15.0
+      ],
+      [
+        9.0,
+        10.0
+      ],
+      [
+        7.0,
+        8.0
+      ],
+      [
+        5.0,
+        6.0
+      ]
+    ],
+    "id": "relic-d8580f1b5aa9",
+    "enPattern": "op d"
+  },
+  {
+    "category": "relic",
+    "en": "Fountains have #% chance to grant double Sacred Water",
+    "ko": "분수가 #%의 확률로 신성한 물 2배 제공",
+    "variants": [
+      {
+        "en": [
+          "Fountains have (5—6)% chance to grant double Sacred Water"
+        ],
+        "ko": [
+          "분수가 (5—6)%의 확률로 신성한 물 2배 제공"
+        ],
+        "name": [
+          "of Flowing",
+          "- 윤택"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Fountains have (7—8)% chance to grant double Sacred Water"
+        ],
+        "ko": [
+          "분수가 (7—8)%의 확률로 신성한 물 2배 제공"
+        ],
+        "name": [
+          "of Brimming",
+          "- 충만"
+        ],
+        "level": 35
+      },
+      {
+        "en": [
+          "Fountains have (9—10)% chance to grant double Sacred Water"
+        ],
+        "ko": [
+          "분수가 (9—10)%의 확률로 신성한 물 2배 제공"
+        ],
+        "name": [
+          "of Overflowing",
+          "- 범람"
+        ],
+        "level": 54
+      },
+      {
+        "en": [
+          "Fountains have (11—15)% chance to grant double Sacred Water"
+        ],
+        "ko": [
+          "분수가 (11—15)%의 확률로 신성한 물 2배 제공"
+        ],
+        "name": [
+          "of Abundance",
+          "- 풍부함"
+        ],
+        "level": 70
+      }
+    ],
+    "stat": "sanctum.stat_2363402715",
+    "ranges": [
+      [
+        11.0,
+        15.0
+      ],
+      [
+        9.0,
+        10.0
+      ],
+      [
+        7.0,
+        8.0
+      ],
+      [
+        5.0,
+        6.0
+      ]
+    ],
+    "id": "relic-b0f345ec34cc",
+    "enPattern": "^fou"
+  },
+  {
+    "category": "relic",
+    "en": "Gain # Sacred Water at the start of the Trial",
+    "ko": "시련 시작 시 신성한 물 # 획득",
+    "variants": [
+      {
+        "en": [
+          "Gain (30—39) Sacred Water at the start of the Trial"
+        ],
+        "ko": [
+          "시련 시작 시 신성한 물 (30—39) 획득"
+        ],
+        "name": [
+          "Commoner's",
+          "평민의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Gain (40—49) Sacred Water at the start of the Trial"
+        ],
+        "ko": [
+          "시련 시작 시 신성한 물 (40—49) 획득"
+        ],
+        "name": [
+          "Dekhara's",
+          "데카라의"
+        ],
+        "level": 40
+      },
+      {
+        "en": [
+          "Gain (50—59) Sacred Water at the start of the Trial"
+        ],
+        "ko": [
+          "시련 시작 시 신성한 물 (50—59) 획득"
+        ],
+        "name": [
+          "Djinn's",
+          "지니의"
+        ],
+        "level": 55
+      },
+      {
+        "en": [
+          "Gain (40—49) Sacred Water at the start of the Trial"
+        ],
+        "ko": [
+          "시련 시작 시 신성한 물 (40—49) 획득"
+        ],
+        "name": [
+          "Sekhema's",
+          "세케마의"
+        ],
+        "level": 67
+      },
+      {
+        "en": [
+          "Gain (50—59) Sacred Water at the start of the Trial"
+        ],
+        "ko": [
+          "시련 시작 시 신성한 물 (50—59) 획득"
+        ],
+        "name": [
+          "Divinity's",
+          "신성의"
+        ],
+        "level": 76
+      }
+    ],
+    "stat": "sanctum.stat_2393318075",
+    "ranges": [
+      [
+        50.0,
+        59.0
+      ],
+      [
+        40.0,
+        49.0
+      ],
+      [
+        30.0,
+        39.0
+      ]
+    ],
+    "id": "relic-a383253e03b6",
+    "koPattern": "련 시",
+    "enPattern": "ater a"
+  },
+  {
+    "category": "relic",
+    "en": "#% increased quantity of Relics dropped by Monsters",
+    "ko": "몬스터가 떨어뜨리는 유물의 수량 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(6—10)% increased quantity of Relics dropped by Monsters"
+        ],
+        "ko": [
+          "몬스터가 떨어뜨리는 유물의 수량 (6—10)% 증가"
+        ],
+        "name": [
+          "of Discovery",
+          "- 발각"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(11—15)% increased quantity of Relics dropped by Monsters"
+        ],
+        "ko": [
+          "몬스터가 떨어뜨리는 유물의 수량 (11—15)% 증가"
+        ],
+        "name": [
+          "of Learning",
+          "- 학습"
+        ],
+        "level": 50
+      },
+      {
+        "en": [
+          "(16—20)% increased quantity of Relics dropped by Monsters"
+        ],
+        "ko": [
+          "몬스터가 떨어뜨리는 유물의 수량 (16—20)% 증가"
+        ],
+        "name": [
+          "of Investigation",
+          "- 조사"
+        ],
+        "level": 80
+      }
+    ],
+    "stat": "sanctum.stat_1680962389",
+    "ranges": [
+      [
+        16.0,
+        20.0
+      ],
+      [
+        11.0,
+        15.0
+      ],
+      [
+        6.0,
+        10.0
+      ]
+    ],
+    "id": "relic-cc92b6b83539",
+    "koPattern": "리는 유",
+    "enPattern": "cs d"
+  },
+  {
+    "category": "relic",
+    "en": "#% increased Armour, Evasion and Energy Shield",
+    "ko": "방어도, 회피, 에너지 보호막 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(20—29)% increased Armour, Evasion and Energy Shield"
+        ],
+        "ko": [
+          "방어도, 회피, 에너지 보호막 (20—29)% 증가"
+        ],
+        "name": [
+          "Reinforced",
+          "보강된"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(30—39)% increased Armour, Evasion and Energy Shield"
+        ],
+        "ko": [
+          "방어도, 회피, 에너지 보호막 (30—39)% 증가"
+        ],
+        "name": [
+          "Layered",
+          "겹겹의"
+        ],
+        "level": 50
+      },
+      {
+        "en": [
+          "(40—49)% increased Armour, Evasion and Energy Shield"
+        ],
+        "ko": [
+          "방어도, 회피, 에너지 보호막 (40—49)% 증가"
+        ],
+        "name": [
+          "Thickened",
+          "두터움의"
+        ],
+        "level": 65
+      },
+      {
+        "en": [
+          "(50—70)% increased Armour, Evasion and Energy Shield"
+        ],
+        "ko": [
+          "방어도, 회피, 에너지 보호막 (50—70)% 증가"
+        ],
+        "name": [
+          "Girded",
+          "둘러싼"
+        ],
+        "level": 75
+      }
+    ],
+    "stat": "sanctum.stat_1016362888",
+    "ranges": [
+      [
+        50.0,
+        70.0
+      ],
+      [
+        40.0,
+        49.0
+      ],
+      [
+        30.0,
+        39.0
+      ],
+      [
+        20.0,
+        29.0
+      ]
+    ],
+    "id": "relic-1f5bc57f2616"
+  },
+  {
+    "category": "relic",
+    "en": "Traps deal #% reduced Damage",
+    "ko": "덫이 주는 피해 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "Traps deal (5—7)% reduced Damage"
+        ],
+        "ko": [
+          "덫이 주는 피해 (5—7)% 감소"
+        ],
+        "name": [
+          "Acrobatic",
+          "곡예의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Traps deal (8—10)% reduced Damage"
+        ],
+        "ko": [
+          "덫이 주는 피해 (8—10)% 감소"
+        ],
+        "name": [
+          "Limber",
+          "경쾌한"
+        ],
+        "level": 78
+      }
+    ],
+    "ranges": [
+      [
+        8.0,
+        10.0
+      ],
+      [
+        5.0,
+        7.0
+      ]
+    ],
+    "id": "relic-b76c1024c742"
+  },
+  {
+    "category": "relic",
+    "en": "#% increased Movement Speed",
+    "ko": "이동 속도 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(3—4)% increased Movement Speed"
+        ],
+        "ko": [
+          "이동 속도 (3—4)% 증가"
+        ],
+        "name": [
+          "Nimble",
+          "가뿐한"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(5—6)% increased Movement Speed"
+        ],
+        "ko": [
+          "이동 속도 (5—6)% 증가"
+        ],
+        "name": [
+          "Swift",
+          "재빠른"
+        ],
+        "level": 55
+      },
+      {
+        "en": [
+          "(7—10)% increased Movement Speed"
+        ],
+        "ko": [
+          "이동 속도 (7—10)% 증가"
+        ],
+        "name": [
+          "Hasted",
+          "가속된"
+        ],
+        "level": 78
+      }
+    ],
+    "stat": "sanctum.stat_1416455556",
+    "ranges": [
+      [
+        7.0,
+        10.0
+      ],
+      [
+        5.0,
+        6.0
+      ],
+      [
+        3.0,
+        4.0
+      ]
+    ],
+    "id": "relic-263330ac9f5c"
+  },
+  {
+    "category": "relic",
+    "en": "+# metres to Dodge Roll distance",
+    "ko": "회피 구르기 거리 +#미터",
+    "variants": [
+      {
+        "en": [
+          "+(0.3—0.4) metres to Dodge Roll distance"
+        ],
+        "ko": [
+          "회피 구르기 거리 +(0.3—0.4)미터"
+        ],
+        "name": [
+          "of Lunging",
+          "- 달려들기"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "+(0.5—0.7) metres to Dodge Roll distance"
+        ],
+        "ko": [
+          "회피 구르기 거리 +(0.5—0.7)미터"
+        ],
+        "name": [
+          "of Eluding",
+          "- 도피"
+        ],
+        "level": 70
+      }
+    ],
+    "ranges": [
+      [
+        0.5,
+        0.7
+      ],
+      [
+        0.3,
+        0.4
+      ]
+    ],
+    "id": "relic-b48644531719",
+    "enPattern": "es to d"
+  },
+  {
+    "category": "relic",
+    "en": "#% reduced Slowing Potency of Debuffs on You",
+    "ko": "디버프의 감속 효력 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "(8—11)% reduced Slowing Potency of Debuffs on You"
+        ],
+        "ko": [
+          "디버프의 감속 효력 (8—11)% 감소"
+        ],
+        "name": [
+          "of Unyielding",
+          "- 완고"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(12—15)% reduced Slowing Potency of Debuffs on You"
+        ],
+        "ko": [
+          "디버프의 감속 효력 (12—15)% 감소"
+        ],
+        "name": [
+          "of Unrelenting",
+          "- 가차없음"
+        ],
+        "level": 55
+      },
+      {
+        "en": [
+          "(16—20)% reduced Slowing Potency of Debuffs on You"
+        ],
+        "ko": [
+          "디버프의 감속 효력 (16—20)% 감소"
+        ],
+        "name": [
+          "of the Pathfinder",
+          "- 패스파인더"
+        ],
+        "level": 76
+      }
+    ],
+    "ranges": [
+      [
+        16.0,
+        20.0
+      ],
+      [
+        12.0,
+        15.0
+      ],
+      [
+        8.0,
+        11.0
+      ]
+    ],
+    "id": "relic-01e41fef5aa6",
+    "enPattern": "ced slowing potency of debuffs on you$"
+  },
+  {
+    "category": "relic",
+    "en": "Hits against you have #% reduced Critical Damage Bonus",
+    "ko": "플레이어에 대한 명중의 치명타 피해 보너스 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "Hits against you have (12—15)% reduced Critical Damage Bonus"
+        ],
+        "ko": [
+          "플레이어에 대한 명중의 치명타 피해 보너스 (12—15)% 감소"
+        ],
+        "name": [
+          "of Stoutness",
+          "- 완강함"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Hits against you have (16—19)% reduced Critical Damage Bonus"
+        ],
+        "ko": [
+          "플레이어에 대한 명중의 치명타 피해 보너스 (16—19)% 감소"
+        ],
+        "name": [
+          "of Tenacity",
+          "- 참을성"
+        ],
+        "level": 55
+      },
+      {
+        "en": [
+          "Hits against you have (20—25)% reduced Critical Damage Bonus"
+        ],
+        "ko": [
+          "플레이어에 대한 명중의 치명타 피해 보너스 (20—25)% 감소"
+        ],
+        "name": [
+          "of Unwavering",
+          "- 변함없음"
+        ],
+        "level": 76
+      }
+    ],
+    "stat": "sanctum.stat_2948404493",
+    "ranges": [
+      [
+        20.0,
+        25.0
+      ],
+      [
+        16.0,
+        19.0
+      ],
+      [
+        12.0,
+        15.0
+      ]
+    ],
+    "id": "relic-e9689583f9d4",
+    "koPattern": "^플레이어에 대한 명중의 치명타 피"
+  },
+  {
+    "category": "relic",
+    "en": "+#% to Honour Resistance",
+    "ko": "명예 저항 #%",
+    "variants": [
+      {
+        "en": [
+          "+(8—10)% to Honour Resistance"
+        ],
+        "ko": [
+          "명예 저항 +(8—10)%"
+        ],
+        "name": [
+          "of Worth",
+          "- 가치"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "+(11—13)% to Honour Resistance"
+        ],
+        "ko": [
+          "명예 저항 +(11—13)%"
+        ],
+        "name": [
+          "of Deserving",
+          "- 자격"
+        ],
+        "level": 40
+      },
+      {
+        "en": [
+          "+(14—16)% to Honour Resistance"
+        ],
+        "ko": [
+          "명예 저항 +(14—16)%"
+        ],
+        "name": [
+          "of Justification",
+          "- 정당화"
+        ],
+        "level": 55
+      },
+      {
+        "en": [
+          "+(17—19)% to Honour Resistance"
+        ],
+        "ko": [
+          "명예 저항 +(17—19)%"
+        ],
+        "name": [
+          "of Entitlement",
+          "- 권리"
+        ],
+        "level": 67
+      },
+      {
+        "en": [
+          "+(20—22)% to Honour Resistance"
+        ],
+        "ko": [
+          "명예 저항 +(20—22)%"
+        ],
+        "name": [
+          "of Merit",
+          "- 공로"
+        ],
+        "level": 76
+      },
+      {
+        "en": [
+          "+(15—20)% to Honour Resistance"
+        ],
+        "ko": [
+          "명예 저항 +(15—20)%"
+        ],
+        "name": [
+          "of Worth",
+          "- 가치"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "+(21—25)% to Honour Resistance"
+        ],
+        "ko": [
+          "명예 저항 +(21—25)%"
+        ],
+        "name": [
+          "of Deserving",
+          "- 자격"
+        ],
+        "level": 40
+      },
+      {
+        "en": [
+          "+(26—30)% to Honour Resistance"
+        ],
+        "ko": [
+          "명예 저항 +(26—30)%"
+        ],
+        "name": [
+          "of Justification",
+          "- 정당화"
+        ],
+        "level": 55
+      },
+      {
+        "en": [
+          "+(31—35)% to Honour Resistance"
+        ],
+        "ko": [
+          "명예 저항 +(31—35)%"
+        ],
+        "name": [
+          "of Entitlement",
+          "- 권리"
+        ],
+        "level": 67
+      },
+      {
+        "en": [
+          "+(36—40)% to Honour Resistance"
+        ],
+        "ko": [
+          "명예 저항 +(36—40)%"
+        ],
+        "name": [
+          "of Merit",
+          "- 공로"
+        ],
+        "level": 76
+      }
+    ],
+    "stat": "sanctum.stat_2287831219",
+    "ranges": [
+      [
+        36.0,
+        40.0
+      ],
+      [
+        31.0,
+        35.0
+      ],
+      [
+        26.0,
+        30.0
+      ],
+      [
+        21.0,
+        25.0
+      ],
+      [
+        20.0,
+        22.0
+      ],
+      [
+        17.0,
+        19.0
+      ],
+      [
+        15.0,
+        20.0
+      ],
+      [
+        14.0,
+        16.0
+      ],
+      [
+        11.0,
+        13.0
+      ],
+      [
+        8.0,
+        10.0
+      ]
+    ],
+    "id": "relic-138513d44f3a",
+    "koDB": "명예 저항 +#%",
+    "koPattern": "^명예 저"
+  },
+  {
+    "category": "relic",
+    "en": "#% increased quantity of Keys dropped by Monsters",
+    "ko": "몬스터가 떨어뜨리는 열쇠의 수량 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "(6—10)% increased quantity of Keys dropped by Monsters"
+        ],
+        "ko": [
+          "몬스터가 떨어뜨리는 열쇠의 수량 (6—10)% 증가"
+        ],
+        "name": [
+          "of Access",
+          "- 출입"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(11—15)% increased quantity of Keys dropped by Monsters"
+        ],
+        "ko": [
+          "몬스터가 떨어뜨리는 열쇠의 수량 (11—15)% 증가"
+        ],
+        "name": [
+          "of Admission",
+          "- 입장"
+        ],
+        "level": 50
+      },
+      {
+        "en": [
+          "(16—20)% increased quantity of Keys dropped by Monsters"
+        ],
+        "ko": [
+          "몬스터가 떨어뜨리는 열쇠의 수량 (16—20)% 증가"
+        ],
+        "name": [
+          "of Entry",
+          "- 진입"
+        ],
+        "level": 65
+      },
+      {
+        "en": [
+          "(21—25)% increased quantity of Keys dropped by Monsters"
+        ],
+        "ko": [
+          "몬스터가 떨어뜨리는 열쇠의 수량 (21—25)% 증가"
+        ],
+        "name": [
+          "of Entrance",
+          "- 입구"
+        ],
+        "level": 75
+      }
+    ],
+    "stat": "sanctum.stat_729354668",
+    "ranges": [
+      [
+        21.0,
+        25.0
+      ],
+      [
+        16.0,
+        20.0
+      ],
+      [
+        11.0,
+        15.0
+      ],
+      [
+        6.0,
+        10.0
+      ]
+    ],
+    "id": "relic-879875d7c0cb",
+    "koPattern": "열쇠의",
+    "enPattern": "f ke"
+  },
+  {
+    "category": "relic",
+    "en": "#% reduced Merchant Prices",
+    "ko": "상인 가격 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "(6—7)% reduced Merchant Prices"
+        ],
+        "ko": [
+          "상인 가격 (6—7)% 감소"
+        ],
+        "name": [
+          "of Charity",
+          "- 자비"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(8—10)% reduced Merchant Prices"
+        ],
+        "ko": [
+          "상인 가격 (8—10)% 감소"
+        ],
+        "name": [
+          "of Diplomacy",
+          "- 외교"
+        ],
+        "level": 74
+      }
+    ],
+    "ranges": [
+      [
+        8.0,
+        10.0
+      ],
+      [
+        6.0,
+        7.0
+      ]
+    ],
+    "id": "relic-dc5c99e12e4c",
+    "enPattern": "ced me"
+  },
+  {
+    "category": "relic",
+    "en": "Restore # Honour on killing a Boss",
+    "ko": "보스 처치 시 명예 # 회복",
+    "variants": [
+      {
+        "en": [
+          "Restore (40—59) Honour on killing a Boss"
+        ],
+        "ko": [
+          "보스 처치 시 명예 (40—59) 회복"
+        ],
+        "name": [
+          "of Empowerment",
+          "- 강화"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Restore (60—79) Honour on killing a Boss"
+        ],
+        "ko": [
+          "보스 처치 시 명예 (60—79) 회복"
+        ],
+        "name": [
+          "of Championship",
+          "- 패권"
+        ],
+        "level": 45
+      },
+      {
+        "en": [
+          "Restore (80—99) Honour on killing a Boss"
+        ],
+        "ko": [
+          "보스 처치 시 명예 (80—99) 회복"
+        ],
+        "name": [
+          "of Victory",
+          "- 승리"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "Restore (100—119) Honour on killing a Boss"
+        ],
+        "ko": [
+          "보스 처치 시 명예 (100—119) 회복"
+        ],
+        "name": [
+          "of Conquest",
+          "- 정복"
+        ],
+        "level": 72
+      },
+      {
+        "en": [
+          "Restore (120—150) Honour on killing a Boss"
+        ],
+        "ko": [
+          "보스 처치 시 명예 (120—150) 회복"
+        ],
+        "name": [
+          "of Triumph",
+          "- 대성공"
+        ],
+        "level": 78
+      }
+    ],
+    "stat": "sanctum.stat_3865020351",
+    "ranges": [
+      [
+        120.0,
+        150.0
+      ],
+      [
+        100.0,
+        119.0
+      ],
+      [
+        80.0,
+        99.0
+      ],
+      [
+        60.0,
+        79.0
+      ],
+      [
+        40.0,
+        59.0
+      ]
+    ],
+    "id": "relic-3586e0ba6c25",
+    "koPattern": "스 처",
+    "enPattern": "g a b"
+  },
+  {
+    "category": "relic",
+    "en": "Restore # Honour on venerating a Maraketh Shrine",
+    "ko": "마라케스 성소 숭배 시 명예 # 회복",
+    "variants": [
+      {
+        "en": [
+          "Restore (25—35) Honour on venerating a Maraketh Shrine"
+        ],
+        "ko": [
+          "마라케스 성소 숭배 시 명예 (25—35) 회복"
+        ],
+        "name": [
+          "of Refreshment",
+          "- 원기 회복"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Restore (30—39) Honour on venerating a Maraketh Shrine"
+        ],
+        "ko": [
+          "마라케스 성소 숭배 시 명예 (30—39) 회복"
+        ],
+        "name": [
+          "of Convalescence",
+          "- 요양"
+        ],
+        "level": 45
+      },
+      {
+        "en": [
+          "Restore (40—49) Honour on venerating a Maraketh Shrine"
+        ],
+        "ko": [
+          "마라케스 성소 숭배 시 명예 (40—49) 회복"
+        ],
+        "name": [
+          "of Youth",
+          "- 청춘"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "Restore (50—59) Honour on venerating a Maraketh Shrine"
+        ],
+        "ko": [
+          "마라케스 성소 숭배 시 명예 (50—59) 회복"
+        ],
+        "name": [
+          "of Freshness",
+          "- 상쾌함"
+        ],
+        "level": 72
+      },
+      {
+        "en": [
+          "Restore (60—75) Honour on venerating a Maraketh Shrine"
+        ],
+        "ko": [
+          "마라케스 성소 숭배 시 명예 (60—75) 회복"
+        ],
+        "name": [
+          "of Bloom",
+          "- 꽃"
+        ],
+        "level": 78
+      }
+    ],
+    "stat": "sanctum.stat_2492340460",
+    "ranges": [
+      [
+        60.0,
+        75.0
+      ],
+      [
+        50.0,
+        59.0
+      ],
+      [
+        40.0,
+        49.0
+      ],
+      [
+        30.0,
+        39.0
+      ],
+      [
+        25.0,
+        35.0
+      ]
+    ],
+    "id": "relic-0a293dede882",
+    "koPattern": "라케",
+    "enPattern": "on v"
+  },
+  {
+    "category": "relic",
+    "en": "# additional Rooms are revealed on the Trial Map",
+    "ko": "시련 지도에서 방 #개가 추가로 드러남",
+    "variants": [
+      {
+        "en": [
+          "1 additional Rooms are revealed on the Trial Map"
+        ],
+        "ko": [
+          "시련 지도에서 방 1개가 추가로 드러남"
+        ],
+        "name": [
+          "of Illumination",
+          "- 계도"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "2 additional Rooms are revealed on the Trial Map"
+        ],
+        "ko": [
+          "시련 지도에서 방 2개가 추가로 드러남"
+        ],
+        "name": [
+          "of Clairvoyance",
+          "- 예지력"
+        ],
+        "level": 76
+      },
+      {
+        "en": [
+          "(2—3) additional Rooms are revealed on the Trial Map"
+        ],
+        "ko": [
+          "시련 지도에서 방 (2—3)개가 추가로 드러남"
+        ],
+        "name": [
+          "of Illumination",
+          "- 계도"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "4 additional Rooms are revealed on the Trial Map"
+        ],
+        "ko": [
+          "시련 지도에서 방 4개가 추가로 드러남"
+        ],
+        "name": [
+          "of Clairvoyance",
+          "- 예지력"
+        ],
+        "level": 76
+      }
+    ],
+    "ranges": [
+      [
+        2.0,
+        3.0
+      ]
+    ],
+    "id": "relic-a9036746d26c",
+    "koPattern": "러남",
+    "enPattern": "re rev"
+  },
+  {
+    "category": "relic",
+    "en": "Rare Monsters take #% increased Damage",
+    "ko": "희귀 몬스터가 받는 피해 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Rare Monsters take (11—15)% increased Damage"
+        ],
+        "ko": [
+          "희귀 몬스터가 받는 피해 (11—15)% 증가"
+        ],
+        "name": [
+          "Transgressor's",
+          "범법자의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Rare Monsters take (16—20)% increased Damage"
+        ],
+        "ko": [
+          "희귀 몬스터가 받는 피해 (16—20)% 증가"
+        ],
+        "name": [
+          "Violator's",
+          "침범자의"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "Rare Monsters take (21—30)% increased Damage"
+        ],
+        "ko": [
+          "희귀 몬스터가 받는 피해 (21—30)% 증가"
+        ],
+        "name": [
+          "Disgrace's",
+          "굴욕의"
+        ],
+        "level": 78
+      }
+    ],
+    "stat": "sanctum.stat_408585189",
+    "ranges": [
+      [
+        21.0,
+        30.0
+      ],
+      [
+        16.0,
+        20.0
+      ],
+      [
+        11.0,
+        15.0
+      ]
+    ],
+    "id": "relic-eac8cac4a422",
+    "koPattern": "귀 몬스터가 받",
+    "enPattern": "e monsters t"
+  },
+  {
+    "category": "relic",
+    "en": "Bosses take #% increased Damage",
+    "ko": "보스가 받는 피해 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Bosses take (11—15)% increased Damage"
+        ],
+        "ko": [
+          "보스가 받는 피해 (11—15)% 증가"
+        ],
+        "name": [
+          "Challenger's",
+          "도전자의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Bosses take (16—20)% increased Damage"
+        ],
+        "ko": [
+          "보스가 받는 피해 (16—20)% 증가"
+        ],
+        "name": [
+          "Usurper's",
+          "찬탈자의"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "Bosses take (21—30)% increased Damage"
+        ],
+        "ko": [
+          "보스가 받는 피해 (21—30)% 증가"
+        ],
+        "name": [
+          "Regicidal",
+          "왕 시해자의"
+        ],
+        "level": 78
+      }
+    ],
+    "stat": "sanctum.stat_3226329527",
+    "ranges": [
+      [
+        21.0,
+        30.0
+      ],
+      [
+        16.0,
+        20.0
+      ],
+      [
+        11.0,
+        15.0
+      ]
+    ],
+    "id": "relic-f3d8f9c7f7ae",
+    "koPattern": "스가 받",
+    "enPattern": "ses ta"
+  },
+  {
+    "category": "relic",
+    "en": "The Merchant has # additional Choices",
+    "ko": "상인이 선택지 #개 추가 보유",
+    "variants": [
+      {
+        "en": [
+          "The Merchant has 1 additional Choices"
+        ],
+        "ko": [
+          "상인이 선택지 1개 추가 보유"
+        ],
+        "name": [
+          "Plentiful",
+          "풍요한"
+        ],
+        "level": 60
+      }
+    ],
+    "id": "relic-c9b879737329",
+    "koPattern": "택지",
+    "enPattern": "hoices"
+  },
+  {
+    "category": "relic",
+    "en": "Rare Monsters deal #% reduced Damage",
+    "ko": "희귀 몬스터가 주는 피해 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "Rare Monsters deal 5% reduced Damage"
+        ],
+        "ko": [
+          "희귀 몬스터가 주는 피해 5% 감소"
+        ],
+        "name": [
+          "Bulwark",
+          "방벽"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Rare Monsters deal (6—7)% reduced Damage"
+        ],
+        "ko": [
+          "희귀 몬스터가 주는 피해 (6—7)% 감소"
+        ],
+        "name": [
+          "Bastion",
+          "보루"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "Rare Monsters deal (8—10)% reduced Damage"
+        ],
+        "ko": [
+          "희귀 몬스터가 주는 피해 (8—10)% 감소"
+        ],
+        "name": [
+          "Citadel",
+          "성채"
+        ],
+        "level": 78
+      }
+    ],
+    "ranges": [
+      [
+        8.0,
+        10.0
+      ],
+      [
+        6.0,
+        7.0
+      ]
+    ],
+    "id": "relic-0a384e2f1a1f"
+  },
+  {
+    "category": "relic",
+    "en": "Bosses deal #% reduced Damage",
+    "ko": "보스가 주는 피해 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "Bosses deal 5% reduced Damage"
+        ],
+        "ko": [
+          "보스가 주는 피해 5% 감소"
+        ],
+        "name": [
+          "Aegis",
+          "비호"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Bosses deal (6—7)% reduced Damage"
+        ],
+        "ko": [
+          "보스가 주는 피해 (6—7)% 감소"
+        ],
+        "name": [
+          "Vanguard",
+          "선봉대"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "Bosses deal (8—10)% reduced Damage"
+        ],
+        "ko": [
+          "보스가 주는 피해 (8—10)% 감소"
+        ],
+        "name": [
+          "Phalanx",
+          "밀집"
+        ],
+        "level": 78
+      }
+    ],
+    "ranges": [
+      [
+        8.0,
+        10.0
+      ],
+      [
+        6.0,
+        7.0
+      ]
+    ],
+    "id": "relic-b56f3c07853f"
+  },
+  {
+    "category": "relic",
+    "en": "Gain # Sacred Water when you complete a Room",
+    "ko": "방 완료 시 신성한 물 # 획득",
+    "variants": [
+      {
+        "en": [
+          "Gain (11—15) Sacred Water when you complete a Room"
+        ],
+        "ko": [
+          "방 완료 시 신성한 물 (11—15) 획득"
+        ],
+        "name": [
+          "of the Well",
+          "- 우물"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Gain (16—20) Sacred Water when you complete a Room"
+        ],
+        "ko": [
+          "방 완료 시 신성한 물 (16—20) 획득"
+        ],
+        "name": [
+          "of the Fountain",
+          "- 화수분"
+        ],
+        "level": 56
+      },
+      {
+        "en": [
+          "Gain (21—30) Sacred Water when you complete a Room"
+        ],
+        "ko": [
+          "방 완료 시 신성한 물 (21—30) 획득"
+        ],
+        "name": [
+          "of the Oasis",
+          "- 오아시스"
+        ],
+        "level": 77
+      }
+    ],
+    "stat": "sanctum.stat_4057192895",
+    "ranges": [
+      [
+        21.0,
+        30.0
+      ],
+      [
+        16.0,
+        20.0
+      ],
+      [
+        11.0,
+        15.0
+      ]
+    ],
+    "id": "relic-798c945edc6f",
+    "koPattern": "료 시 신",
+    "enPattern": "lete"
+  },
+  {
+    "category": "relic",
+    "en": "Restore # Honour on room completion",
+    "ko": "방 완료 시 명예 # 회복",
+    "variants": [
+      {
+        "en": [
+          "Restore (10—14) Honour on room completion"
+        ],
+        "ko": [
+          "방 완료 시 명예 (10—14) 회복"
+        ],
+        "name": [
+          "of Progress",
+          "- 진보"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "Restore (15—19) Honour on room completion"
+        ],
+        "ko": [
+          "방 완료 시 명예 (15—19) 회복"
+        ],
+        "name": [
+          "of Advancement",
+          "- 발전"
+        ],
+        "level": 70
+      },
+      {
+        "en": [
+          "Restore (20—24) Honour on room completion"
+        ],
+        "ko": [
+          "방 완료 시 명예 (20—24) 회복"
+        ],
+        "name": [
+          "of Headway",
+          "- 전진"
+        ],
+        "level": 75
+      },
+      {
+        "en": [
+          "Restore (25—30) Honour on room completion"
+        ],
+        "ko": [
+          "방 완료 시 명예 (25—30) 회복"
+        ],
+        "name": [
+          "of Betterment",
+          "- 향상"
+        ],
+        "level": 80
+      }
+    ],
+    "stat": "sanctum.stat_2114314842",
+    "ranges": [
+      [
+        25.0,
+        30.0
+      ],
+      [
+        20.0,
+        24.0
+      ],
+      [
+        15.0,
+        19.0
+      ],
+      [
+        10.0,
+        14.0
+      ]
+    ],
+    "id": "relic-3e6305a07cfe",
+    "koPattern": "료 시 명",
+    "enPattern": "n roo"
+  },
+  {
+    "category": "relic",
+    "en": "#% chance to Avoid gaining an Affliction",
+    "ko": "고난을 획득해야 할 때 #%의 확률로 긴급회피",
+    "variants": [
+      {
+        "en": [
+          "(6—7)% chance to Avoid gaining an Affliction"
+        ],
+        "ko": [
+          "고난을 획득해야 할 때 (6—7)%의 확률로 긴급회피"
+        ],
+        "name": [
+          "of Dignity",
+          "- 존엄"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(8—9)% chance to Avoid gaining an Affliction"
+        ],
+        "ko": [
+          "고난을 획득해야 할 때 (8—9)%의 확률로 긴급회피"
+        ],
+        "name": [
+          "of Prestige",
+          "- 위신"
+        ],
+        "level": 55
+      },
+      {
+        "en": [
+          "(10—11)% chance to Avoid gaining an Affliction"
+        ],
+        "ko": [
+          "고난을 획득해야 할 때 (10—11)%의 확률로 긴급회피"
+        ],
+        "name": [
+          "of Glory",
+          "- 영광"
+        ],
+        "level": 69
+      },
+      {
+        "en": [
+          "(12—15)% chance to Avoid gaining an Affliction"
+        ],
+        "ko": [
+          "고난을 획득해야 할 때 (12—15)%의 확률로 긴급회피"
+        ],
+        "name": [
+          "of Honour",
+          "- 명예"
+        ],
+        "level": 78
+      }
+    ],
+    "stat": "sanctum.stat_1960517795",
+    "ranges": [
+      [
+        12.0,
+        15.0
+      ],
+      [
+        10.0,
+        11.0
+      ],
+      [
+        8.0,
+        9.0
+      ],
+      [
+        6.0,
+        7.0
+      ]
+    ],
+    "id": "relic-bf8e6eac8001",
+    "koPattern": "난을",
+    "enPattern": "id g"
+  },
+  {
+    "category": "relic",
+    "en": "Monsters take #% increased Damage",
+    "ko": "몬스터가 받는 피해 #% 증가",
+    "variants": [
+      {
+        "en": [
+          "Monsters take (11—15)% increased Damage"
+        ],
+        "ko": [
+          "몬스터가 받는 피해 (11—15)% 증가"
+        ],
+        "name": [
+          "Crushing",
+          "타쇄하는"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters take (16—20)% increased Damage"
+        ],
+        "ko": [
+          "몬스터가 받는 피해 (16—20)% 증가"
+        ],
+        "name": [
+          "Punishing",
+          "응징하는"
+        ],
+        "level": 56
+      },
+      {
+        "en": [
+          "Monsters take (21—30)% increased Damage"
+        ],
+        "ko": [
+          "몬스터가 받는 피해 (21—30)% 증가"
+        ],
+        "name": [
+          "Annihilating",
+          "절멸의"
+        ],
+        "level": 77
+      }
+    ],
+    "stat": "sanctum.stat_3114474137",
+    "ranges": [
+      [
+        21.0,
+        30.0
+      ],
+      [
+        16.0,
+        20.0
+      ],
+      [
+        11.0,
+        15.0
+      ]
+    ],
+    "id": "relic-388d29721050",
+    "koPattern": "^몬스터가 받"
+  },
+  {
+    "category": "relic",
+    "en": "Monsters deal #% reduced Damage",
+    "ko": "몬스터가 주는 피해 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "Monsters deal 6% reduced Damage"
+        ],
+        "ko": [
+          "몬스터가 주는 피해 6% 감소"
+        ],
+        "name": [
+          "Resilient",
+          "탄력적인"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters deal (7—8)% reduced Damage"
+        ],
+        "ko": [
+          "몬스터가 주는 피해 (7—8)% 감소"
+        ],
+        "name": [
+          "Fortified",
+          "강화된"
+        ],
+        "level": 56
+      },
+      {
+        "en": [
+          "Monsters deal (9—12)% reduced Damage"
+        ],
+        "ko": [
+          "몬스터가 주는 피해 (9—12)% 감소"
+        ],
+        "name": [
+          "Impenetrable",
+          "중갑의"
+        ],
+        "level": 77
+      }
+    ],
+    "ranges": [
+      [
+        9.0,
+        12.0
+      ],
+      [
+        7.0,
+        8.0
+      ]
+    ],
+    "id": "relic-bd64091593f5"
+  },
+  {
+    "category": "relic",
+    "en": "When you gain a Key #% chance to gain another",
+    "ko": "열쇠 획득 시 #%의 확률로 1개 더 획득",
+    "variants": [
+      {
+        "en": [
+          "When you gain a Key (7—9)% chance to gain another"
+        ],
+        "ko": [
+          "열쇠 획득 시 (7—9)%의 확률로 1개 더 획득"
+        ],
+        "name": [
+          "Pilferer's",
+          "좀도둑의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "When you gain a Key (10—12)% chance to gain another"
+        ],
+        "ko": [
+          "열쇠 획득 시 (10—12)%의 확률로 1개 더 획득"
+        ],
+        "name": [
+          "Picklock's",
+          "털이의"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "When you gain a Key (13—16)% chance to gain another"
+        ],
+        "ko": [
+          "열쇠 획득 시 (13—16)%의 확률로 1개 더 획득"
+        ],
+        "name": [
+          "Thief's",
+          "도둑의"
+        ],
+        "level": 78
+      }
+    ],
+    "stat": "sanctum.stat_3170238729",
+    "ranges": [
+      [
+        13.0,
+        16.0
+      ],
+      [
+        10.0,
+        12.0
+      ],
+      [
+        7.0,
+        9.0
+      ]
+    ],
+    "id": "relic-94042e52ff2b",
+    "enPattern": "n a k"
+  },
+  {
+    "category": "relic",
+    "en": "Restore # Honour on picking up a Key",
+    "ko": "열쇠 획득 시 명예 # 회복",
+    "variants": [
+      {
+        "en": [
+          "Restore (25—35) Honour on picking up a Key"
+        ],
+        "ko": [
+          "열쇠 획득 시 명예 (25—35) 회복"
+        ],
+        "name": [
+          "of Donation",
+          "- 기부"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Restore (30—39) Honour on picking up a Key"
+        ],
+        "ko": [
+          "열쇠 획득 시 명예 (30—39) 회복"
+        ],
+        "name": [
+          "of Offering",
+          "- 공물"
+        ],
+        "level": 45
+      },
+      {
+        "en": [
+          "Restore (40—49) Honour on picking up a Key"
+        ],
+        "ko": [
+          "열쇠 획득 시 명예 (40—49) 회복"
+        ],
+        "name": [
+          "of Entrusting",
+          "- 의탁"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "Restore (50—59) Honour on picking up a Key"
+        ],
+        "ko": [
+          "열쇠 획득 시 명예 (50—59) 회복"
+        ],
+        "name": [
+          "of Bestowing",
+          "- 수여"
+        ],
+        "level": 72
+      },
+      {
+        "en": [
+          "Restore (60—75) Honour on picking up a Key"
+        ],
+        "ko": [
+          "열쇠 획득 시 명예 (60—75) 회복"
+        ],
+        "name": [
+          "of Bequeathing",
+          "- 유증"
+        ],
+        "level": 78
+      }
+    ],
+    "stat": "sanctum.stat_521869848",
+    "ranges": [
+      [
+        60.0,
+        75.0
+      ],
+      [
+        50.0,
+        59.0
+      ],
+      [
+        40.0,
+        49.0
+      ],
+      [
+        30.0,
+        39.0
+      ],
+      [
+        25.0,
+        35.0
+      ]
+    ],
+    "id": "relic-730dbf11218d",
+    "koPattern": "득 시 명",
+    "enPattern": "n pi"
+  },
+  {
+    "category": "relic",
+    "en": "Monsters have #% reduced Attack, Cast and Movement Speed",
+    "ko": "몬스터의 공격, 시전 및 이동 속도 #% 감소",
+    "variants": [
+      {
+        "en": [
+          "Monsters have 4% reduced Attack, Cast and Movement Speed"
+        ],
+        "ko": [
+          "몬스터의 공격, 시전 및 이동 속도 4% 감소"
+        ],
+        "name": [
+          "Time-warping",
+          "시간 왜곡"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "Monsters have 5% reduced Attack, Cast and Movement Speed"
+        ],
+        "ko": [
+          "몬스터의 공격, 시전 및 이동 속도 5% 감소"
+        ],
+        "name": [
+          "Chronomancy",
+          "시간술"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "Monsters have (6—7)% reduced Attack, Cast and Movement Speed"
+        ],
+        "ko": [
+          "몬스터의 공격, 시전 및 이동 속도 (6—7)% 감소"
+        ],
+        "name": [
+          "Temporal",
+          "시간의"
+        ],
+        "level": 78
+      }
+    ],
+    "ranges": [
+      [
+        6.0,
+        7.0
+      ]
+    ],
+    "id": "relic-c508cb3d47ad",
+    "enPattern": "uced a"
+  },
+  {
+    "category": "relic",
+    "en": "+#% to Maximum Honour Resistance",
+    "ko": "최대 명예 저항 #%",
+    "variants": [
+      {
+        "en": [
+          "+(2—3)% to Maximum Honour Resistance"
+        ],
+        "ko": [
+          "최대 명예 저항 +(2—3)%"
+        ],
+        "name": [
+          "of Excellence",
+          "- 탁월함"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "+(4—5)% to Maximum Honour Resistance"
+        ],
+        "ko": [
+          "최대 명예 저항 +(4—5)%"
+        ],
+        "name": [
+          "of Brilliance",
+          "- 광채"
+        ],
+        "level": 78
+      }
+    ],
+    "stat": "sanctum.stat_3096543632",
+    "ranges": [
+      [
+        4.0,
+        5.0
+      ],
+      [
+        2.0,
+        3.0
+      ]
+    ],
+    "id": "relic-8fcb59d4743d",
+    "koDB": "최대 명예 저항 +#%",
+    "koPattern": "대 명예 저"
+  },
+  {
+    "category": "relic",
+    "en": "#% chance if you were to lose all your Honour to have 1 Honour instead",
+    "ko": "명예를 모두 잃게 될 경우 #% 확률로 대신 명예 1 획득",
+    "variants": [
+      {
+        "en": [
+          "(5—8)% chance if you were to lose all your Honour to have 1 Honour instead"
+        ],
+        "ko": [
+          "명예를 모두 잃게 될 경우 (5—8)% 확률로 대신 명예 1 획득"
+        ],
+        "name": [
+          "Cheater's",
+          "반칙자의"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(9—12)% chance if you were to lose all your Honour to have 1 Honour instead"
+        ],
+        "ko": [
+          "명예를 모두 잃게 될 경우 (9—12)% 확률로 대신 명예 1 획득"
+        ],
+        "name": [
+          "Deceiver's",
+          "사기꾼의"
+        ],
+        "level": 75
+      }
+    ],
+    "stat": "sanctum.stat_3870327403",
+    "ranges": [
+      [
+        9.0,
+        12.0
+      ],
+      [
+        5.0,
+        8.0
+      ]
+    ],
+    "id": "relic-a6aa1feee780"
+  },
+  {
+    "category": "relic",
+    "en": "#% chance for each of your Keys to upgrade on completing a Floor",
+    "ko": "층 완료 시 각각의 열쇠가 #% 확률로 업그레이드",
+    "variants": [
+      {
+        "en": [
+          "(3—4)% chance for each of your Keys to upgrade on completing a Floor"
+        ],
+        "ko": [
+          "층 완료 시 각각의 열쇠가 (3—4)% 확률로 업그레이드"
+        ],
+        "name": [
+          "Enhancing",
+          "향상하는"
+        ],
+        "level": 1
+      },
+      {
+        "en": [
+          "(5—6)% chance for each of your Keys to upgrade on completing a Floor"
+        ],
+        "ko": [
+          "층 완료 시 각각의 열쇠가 (5—6)% 확률로 업그레이드"
+        ],
+        "name": [
+          "Reforging",
+          "재련하는"
+        ],
+        "level": 60
+      },
+      {
+        "en": [
+          "(7—9)% chance for each of your Keys to upgrade on completing a Floor"
+        ],
+        "ko": [
+          "층 완료 시 각각의 열쇠가 (7—9)% 확률로 업그레이드"
+        ],
+        "name": [
+          "Upgrading",
+          "승격의"
+        ],
+        "level": 77
+      }
+    ],
+    "stat": "sanctum.stat_2155917449",
+    "ranges": [
+      [
+        7.0,
+        9.0
+      ],
+      [
+        5.0,
+        6.0
+      ],
+      [
+        3.0,
+        4.0
+      ]
+    ],
+    "id": "relic-73172ab1b2f9",
+    "koPattern": "쇠가",
+    "enPattern": "oor"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Attack Skills",
+    "ko": "모든 공격 스킬 레벨 #",
+    "stat": "explicit.stat_3035140377",
+    "id": "core-0bf52fcb5dd3",
+    "koPattern": "^모든 공격 스"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Chaos Skills",
+    "ko": "모든 카오스 스킬 레벨 #",
+    "stat": "explicit.stat_67169579",
+    "id": "core-fbe9c618e01b",
+    "koPattern": "스 스",
+    "enPattern": "os sk"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Chaos Spell Skills",
+    "ko": "모든 카오스 주문 스킬 레벨 #",
+    "stat": "explicit.stat_4226189338",
+    "id": "core-6e64fe14ad6f",
+    "koPattern": "오스 주",
+    "enPattern": "os sp"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Cold Skills",
+    "ko": "모든 냉기 스킬 레벨 #",
+    "stat": "explicit.stat_1078455967",
+    "id": "core-a64fd8bb2966",
+    "koPattern": "냉기 스",
+    "enPattern": "old sk"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Cold Spell Skills",
+    "ko": "모든 냉기 주문 스킬 레벨 #",
+    "stat": "explicit.stat_2254480358",
+    "id": "core-e8925a577259",
+    "koPattern": "기 주문",
+    "enPattern": "ld sp"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Curse Skills",
+    "ko": "모든 저주 스킬 레벨 #",
+    "stat": "explicit.stat_805298720",
+    "id": "core-1e04e13fd514",
+    "koPattern": "든 저주",
+    "enPattern": "ll cur"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Elemental Skills",
+    "ko": "모든 원소 스킬 레벨 #",
+    "stat": "explicit.stat_2901213448",
+    "id": "core-df9aa2c54786",
+    "koPattern": "든 원소 스",
+    "enPattern": "l elemental sk"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Fire Skills",
+    "ko": "모든 화염 스킬 레벨 #",
+    "stat": "explicit.stat_599749213",
+    "id": "core-c8336bb8ae1f",
+    "koPattern": "화염 스",
+    "enPattern": "ire sk"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Fire Spell Skills",
+    "ko": "모든 화염 주문 스킬 레벨 #",
+    "stat": "explicit.stat_591105508",
+    "id": "core-f76e872e7e6a",
+    "koPattern": "든 화염 주",
+    "enPattern": "l fire sp"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Lightning Skills",
+    "ko": "모든 번개 스킬 레벨 #",
+    "stat": "explicit.stat_1147690586",
+    "id": "core-f88e54101fec",
+    "koPattern": "^모든 번개 스"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Lightning Spell Skills",
+    "ko": "모든 번개 주문 스킬 레벨 #",
+    "stat": "explicit.stat_1545858329",
+    "id": "core-35171a4b9431",
+    "koPattern": "개 주문",
+    "enPattern": "ning spel"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Mark Skills",
+    "ko": "모든 징표 스킬 레벨 #",
+    "stat": "explicit.stat_1992191903",
+    "id": "core-7e5f0709dca5",
+    "koPattern": "든 징",
+    "enPattern": "all mar"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Melee Skills",
+    "ko": "모든 근접 스킬 레벨 #",
+    "stat": "explicit.stat_9187492",
+    "id": "core-564f57c8a74f",
+    "koPattern": "든 근",
+    "enPattern": "ll me"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Minion Skills",
+    "ko": "모든 소환수 스킬 레벨 #",
+    "stat": "explicit.stat_2162097452",
+    "id": "core-d3166e2a5322",
+    "koPattern": "^모든 소환수 스"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Physical Spell Skills",
+    "ko": "모든 물리 주문 스킬 레벨 #",
+    "stat": "explicit.stat_1600707273",
+    "id": "core-37b8cd818bd7",
+    "koPattern": "든 물",
+    "enPattern": "all ph"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Projectile Skills",
+    "ko": "모든 투사체 스킬 레벨 #",
+    "stat": "explicit.stat_1202301673",
+    "id": "core-c46175ce07cd",
+    "koPattern": "든 투",
+    "enPattern": "ile sk"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Skills",
+    "ko": "모든 스킬 레벨 #",
+    "stat": "explicit.stat_4283407333",
+    "id": "core-1a2910e28c73",
+    "koPattern": "든 스킬 레",
+    "enPattern": "l of all ski"
+  },
+  {
+    "category": "core",
+    "en": "# to Level of all Spell Skills",
+    "ko": "모든 주문 스킬 레벨 #",
+    "stat": "explicit.stat_124131830",
+    "id": "core-15f61618d70c",
+    "koPattern": "든 주문 스",
+    "enPattern": "ll spell s"
+  },
+  {
+    "category": "core",
+    "en": "# to Spirit",
+    "ko": "정신력 #",
+    "stat": "explicit.stat_2704225257",
+    "id": "core-5817fc564ab3"
+  },
+  {
+    "category": "core",
+    "en": "# to maximum Life",
+    "ko": "생명력 최대치 #",
+    "stat": "explicit.stat_3299347043",
+    "id": "core-e406f653db7d"
+  },
+  {
+    "category": "core",
+    "en": "#% increased Movement Speed",
+    "ko": "이동 속도 #% 증가",
+    "stat": "explicit.stat_2250533757",
+    "id": "core-263330ac9f5c"
+  },
+  {
+    "category": "core",
+    "en": "#% to Chaos Resistance",
+    "ko": "카오스 저항 #%",
+    "stat": "explicit.stat_2923486259",
+    "id": "core-2e27cf281f7d"
+  },
+  {
+    "category": "core",
+    "en": "#% to Cold Resistance",
+    "ko": "냉기 저항 #%",
+    "stat": "explicit.stat_4220027924",
+    "id": "core-13019d69f9f4"
+  },
+  {
+    "category": "core",
+    "en": "#% to Fire Resistance",
+    "ko": "화염 저항 #%",
+    "stat": "explicit.stat_3372524247",
+    "id": "core-741b518e51e0"
+  },
+  {
+    "category": "core",
+    "en": "#% to Lightning Resistance",
+    "ko": "번개 저항 #%",
+    "stat": "explicit.stat_1671376347",
+    "id": "core-a01a0322e909"
+  },
+  {
+    "category": "core",
+    "en": "#% to all Elemental Resistances",
+    "ko": "모든 원소 저항 #%",
+    "stat": "explicit.stat_2901986750",
+    "id": "core-ca10a9fde6f1"
+  },
+  {
+    "category": "tablet",
+    "en": "# uses remaining",
+    "ko": "사용 횟수 #회 남음",
+    "stat": "pseudo.pseudo_number_of_uses_remaining",
+    "id": "tablet-a83e1a123de9",
+    "koPattern": "남음$",
+    "enPattern": "s remaining$"
+  },
+  {
+    "category": "waystone",
+    "en": "Waystone (Tier #)",
+    "ko": "경로석 (#등급)",
+    "id": "waystone-e6939e4e9804"
+  }
+]

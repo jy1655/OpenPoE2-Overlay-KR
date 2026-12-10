@@ -5,6 +5,7 @@
   import type { Config } from '../bindings/poe2filter/internal/filter/models'
   import type { State } from '../bindings/poe2filter/internal/engine/models'
   import ObservationData from './lib/ObservationData.svelte'
+  import RegexTools from './lib/regex/RegexTools.svelte'
   import Economy from './lib/Economy.svelte'
   import Toggle from './lib/Toggle.svelte'
   import QuickLinks from "./lib/QuickLinks.svelte"
@@ -101,7 +102,7 @@
     general: 'page.general',
   }
   let section = $state<Section>('rules')
-  let panelTab = $state<'filter' | 'economy'>('filter')
+  let panelTab = $state<'filter' | 'economy' | 'regex'>('filter')
   const sectionLabel = $derived(sections.flatMap((s) => s.items).find((s) => s.id === section)?.label ?? '')
   // Index of the user group open in the Groups page.
   let groupSel = $state(0)
@@ -1287,9 +1288,12 @@
         <Segmented small bind:value={panelTab} options={[
           { value: 'filter', label: t('nav.filter') },
           { value: 'economy', label: t('economy.title') },
+          { value: 'regex', label: t('rx.title') },
         ]} />
       </div>
-      {#if panelTab === 'economy'}
+      {#if panelTab === 'regex'}
+        <div class="scroll"><RegexTools league={cfg.league_name} /></div>
+      {:else if panelTab === 'economy'}
         <div class="scroll"><Economy league={cfg.league_name} unit={cfg.min_value_unit || 'exalted'} /></div>
       {:else}
       <div class="scroll panel-content">
