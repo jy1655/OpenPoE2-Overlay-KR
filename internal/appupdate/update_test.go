@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -340,5 +341,48 @@ func TestOversizedStoredSignatureRejected(t *testing.T) {
 	}
 	if validDownloaded(path, asset, "1.8.0") {
 		t.Fatal("oversized staged signature accepted")
+	}
+}
+func TestDownloadReleasesPartBeforeReportingFailure(t *testing.T) {
+	dir := t.TempDir()
+	server := signedServer(t, "v2.0.0", []byte("wrong digest"), strings.Repeat("0", 64), testSigner(t))
+	m := New(Options{CurrentVersion: "1.0.0", DataDir: dir, APIURL: server.URL + "/latest", Client: server.Client(), OnChange: func(st State) {
+		if st.Status == "available" && st.Error != "" {
+			matches, _ := filepath.Glob(filepath.Join(dir, "updates", "v2.0.0", "*.part"))
+			if len(matches) > 0 {
+				t.Error("retry was advertised before cleanup")
+			}
+		}
+	}})
+	if _, err := m.Check(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Download(context.Background()); err == nil {
+		t.Fatal("expected failed download")
+	}
+}
+
+func TestLaunchRequiresExclusiveVerification(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Windows file sharing")
+	}
+	payload := []byte("signed fixture")
+	sum := sha256.Sum256(payload)
+	dir := t.TempDir()
+	server := signedServer(t, "v2.0.0", payload, hex.EncodeToString(sum[:]), testSigner(t))
+	m := New(Options{CurrentVersion: "1.0.0", DataDir: dir, ExecutablePath: filepath.Join(dir, "app.exe"), APIURL: server.URL + "/latest", Client: server.Client()})
+	if _, err := m.Check(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Download(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	writable, err := os.OpenFile(m.downloadPathLocked(), os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer writable.Close()
+	if err := m.LaunchInstaller(); err == nil || !strings.Contains(err.Error(), "missing or changed") {
+		t.Fatalf("launch proceeded beyond verification: %v", err)
 	}
 }
