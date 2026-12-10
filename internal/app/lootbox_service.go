@@ -73,14 +73,14 @@ var lootBoxMaxHeight = lootBoxFrame + len(overlay.LootBoxFieldKeys)*lootBoxLine
 func lootBoxLines(fields []string) int { return max(1, len(fields)) }
 
 // GetLootStatus returns what the loot box shows.
-func (s *AppService) GetLootStatus() LootStatusView {
-	league := s.overlayClient.League()
+func (s *LootService) GetLootStatus() LootStatusView {
+	league := s.league()
 	mode, _ := s.invScanMode()
 	st := s.lootLog.State(league)
 	settings := s.settings.Get()
 	hotkey, fields := settings.InventoryScanHotkey, settings.LootBoxFields
-	v := LootStatusView{Mode: mode, Hotkey: hotkey, Fields: fields, Placing: s.boxes["loot"].isPlacing(), Phase: LootUnknown, ExpLeft: s.lootLog.ExpLeft(league)}
-	snap := s.eng.Prices()
+	v := LootStatusView{Mode: mode, Hotkey: hotkey, Fields: fields, Placing: s.box("loot").isPlacing(), Phase: LootUnknown, ExpLeft: s.lootLog.ExpLeft(league)}
+	snap := s.prices()
 	worth := func(sc *lootlog.Scan) float64 {
 		var sum float64
 		for name, n := range sc.Items {
@@ -130,39 +130,39 @@ func (s *AppService) GetLootStatus() LootStatusView {
 }
 
 // SetLootBox shows or hides the loot box over the game.
-func (s *AppService) SetLootBox(on bool) error {
+func (s *LootService) SetLootBox(on bool) error {
 	_, err := s.settings.Update(func(next *overlay.Settings) { next.LootBoxHidden = !on })
 	return err
 }
 
-func (s *AppService) lootBoxOn() bool {
+func (s *LootService) lootBoxOn() bool {
 	st := s.settings.Get()
 	return st.Enabled && st.InventoryScan != overlay.ScanOff && !st.LootBoxHidden
 }
 
-func (s *AppService) emitLootStatus() {
-	if s.app != nil {
-		s.app.Event.Emit("loot-status", s.GetLootStatus())
+func (s *LootService) emitLootStatus() {
+	if s.eventsAvailable() {
+		s.emit("loot-status", s.GetLootStatus())
 	}
 	s.syncLootBox()
 }
 
 // syncLootBox shows the loot box over the game while it is the active
 // window and the box is on, and hides it otherwise.
-func (s *AppService) syncLootBox() {
+func (s *LootService) syncLootBox() {
 	s.syncBox("loot", s.lootBoxOn, s.lootBoxRect)
 }
 
 // lootBoxRect is the box's place in client for the current settings.
-func (s *AppService) lootBoxRect(client image.Rectangle) image.Rectangle {
+func (s *LootService) lootBoxRect(client image.Rectangle) image.Rectangle {
 	st := s.settings.Get()
 	dpi := s.boxDPI()
-	return s.boxes["loot"].rect(client, &st, dpi, lootBoxWidth, lootBoxFrame+lootBoxLines(st.LootBoxFields)*lootBoxLine)
+	return s.box("loot").rect(client, &st, dpi, lootBoxWidth, lootBoxFrame+lootBoxLines(st.LootBoxFields)*lootBoxLine)
 }
 
 // PlaceLootBox starts placing the loot box over the game.
-func (s *AppService) PlaceLootBox() string {
-	if !s.boxes["loot"].beginPlacement(s.lootBoxRect) {
+func (s *LootService) PlaceLootBox() string {
+	if !s.box("loot").beginPlacement(s.lootBoxRect) {
 		return PlaceNoGame
 	}
 	s.lootChanged()
@@ -171,17 +171,19 @@ func (s *AppService) PlaceLootBox() string {
 
 // FinishLootBoxPlace ends placing; with save, the box keeps the place it
 // was dragged to, as a share of the game's client area.
-func (s *AppService) FinishLootBoxPlace(save bool) {
+func (s *LootService) FinishLootBoxPlace(save bool) {
 	if !s.finishPlacement("loot", save, true) {
 		return
 	}
 	s.lootChanged()
 }
 
-func (s *AppService) subscribeLoot(store settingsAccess) {
+func (s *LootService) subscribeLoot(store settingsAccess) {
 	store.Subscribe(func(old, next overlay.Settings) {
 		if old.Enabled != next.Enabled || old.InventoryScan != next.InventoryScan || old.LootBoxHidden != next.LootBoxHidden || !slices.Equal(old.LootBoxFields, next.LootBoxFields) {
 			s.lootChanged()
 		}
 	})
 }
+
+func (s *AppService) syncLootBox() { s.loot.syncLootBox() }

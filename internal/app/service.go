@@ -23,7 +23,7 @@ import (
 	"poe2filter/internal/filter"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/insights"
-	"poe2filter/internal/lootlog"
+
 	"poe2filter/internal/notices"
 	"poe2filter/internal/overlay"
 
@@ -177,10 +177,7 @@ type AppService struct {
 
 	invScan invScanState
 	ritual  ritualState
-	lootLog *lootlog.Store
-	// farmFollow keeps one read of the game's log into the loot log's
-	// session at a time.
-	farmFollow sync.Mutex
+	loot    LootService
 	// speedrun times each character's campaign from the game's log;
 	speedrun SpeedrunService
 	// notices are the home panel's notices and new marks.
@@ -214,7 +211,6 @@ func newAppService(meta Meta) *AppService {
 		kakaoSession:       session.NewKakao(meta.DataDir),
 		profiles:           profileclient.New(meta.DataDir),
 		expeditionLog:      expeditionhistory.New(meta.DataDir),
-		lootLog:            lootlog.New(meta.DataDir),
 	}
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.
@@ -273,7 +269,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		s.loadInvScanIcons()
 		go s.autoScanLoop(ctx)
 		go s.stashFeature.stashLoop(ctx)
-		go s.farmLoop(ctx)
+		go s.loot.farmLoop(ctx)
 		go s.speedrun.speedrunLoop(ctx)
 		go s.campaignGuide.campaignPanelLoop(ctx)
 		s.whispers.SetOnMerchant(s.sales.merchantSpoke)
@@ -282,7 +278,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		s.sales.applyTradeWhisperSettings()
 		s.whispers.SetOnArea(func(a overlay.Area) {
 			s.expeditionAreaEntered(a)
-			s.lootAreaEntered(a)
+			s.loot.lootAreaEntered(a)
 			s.campaignGuide.campaignAreaEntered(a)
 		})
 		go s.sales.tradeHistoryLoop()
@@ -848,7 +844,7 @@ func (s *AppService) subscribeSettings() {
 	s.subscribeChat(&s.settings)
 	s.subscribeInventory(&s.settings)
 	s.subscribeExpedition(&s.settings)
-	s.subscribeLoot(&s.settings)
+	s.loot.subscribeLoot(&s.settings)
 	s.speedrun.subscribeSpeedrun(&s.settings)
 	s.subscribeSheets(&s.settings)
 }

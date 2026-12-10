@@ -158,6 +158,7 @@ func Run(opt Options) {
 			application.NewService(svc.sales),
 			application.NewService(svc.stashFeature),
 			application.NewService(svc.economy),
+			application.NewService(&svc.loot),
 			application.NewService(&svc.speedrun),
 			application.NewService(svc.home),
 			application.NewService(svc.updates),

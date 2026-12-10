@@ -14,15 +14,15 @@ import (
 // ExportLootCSV asks where to save the current league's maps as a CSV
 // file (UTF-8 with a byte order mark, for Excel) and writes them. It
 // returns the path written, "" when the dialog was cancelled.
-func (s *AppService) ExportLootCSV() (string, error) {
-	league := s.overlayClient.League()
+func (s *LootService) ExportLootCSV() (string, error) {
+	league := s.league()
 	_, _, _, list := s.lootSessions(league)
 	if len(list) == 0 {
 		return "", errors.New(i18n.T("loot.csvEmpty"))
 	}
 	korean := i18n.Current() == i18n.KO
 	divineEx := 0.0
-	if snap := s.eng.Prices(); snap != nil {
+	if snap := s.prices(); snap != nil {
 		divineEx = overlay.QuoteCurrency(snap, "Divine Orb").DivineEx
 	}
 	var buf bytes.Buffer

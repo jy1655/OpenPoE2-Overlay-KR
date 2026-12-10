@@ -6,7 +6,7 @@
   // rewards chosen map by map.
   import { onDestroy, onMount } from 'svelte'
   import { Events, Window } from '@wailsio/runtime'
-  import { AppService, CampaignService, TradeService } from '../bindings/poe2filter/internal/app'
+  import { AppService, LootService, CampaignService, TradeService } from '../bindings/poe2filter/internal/app'
   import type { CampaignStatusView, ExpeditionEntry, ExpeditionHistoryView, LootLogView, LootMap, LootSessionView, TradeHistoryView, TradeSale } from '../bindings/poe2filter/internal/app/models'
   import type { Guide } from '../bindings/poe2filter/internal/campaign/models'
   import type { Run } from '../bindings/poe2filter/internal/lootlog/models'
@@ -53,7 +53,7 @@
   onMount(() => {
     TradeService.GetTradeHistory().then(accept).catch(() => {})
     AppService.GetExpeditionHistory().then((v) => (exp = v)).catch(() => {})
-    AppService.GetLootLog().then((v) => (loot = v)).catch(() => {})
+    LootService.GetLootLog().then((v) => (loot = v)).catch(() => {})
     AppService.GetOverlaySettings().then((s) => (settings = s)).catch(() => {})
     CampaignService.GetCampaignGuide().then((g) => (guide = g)).catch(() => {})
     CampaignService.GetCampaignStatus().then((v) => (campaign = v)).catch(() => {})
@@ -219,16 +219,16 @@
     return (m.runs ?? []).some((r) => r.unread || r.noBase || !r.fresh || (r.unsure ?? 0) > 0)
   }
   async function deleteLoot(m: LootMap) {
-    loot = await AppService.DeleteLootMap(String(m.at))
+    loot = await LootService.DeleteLootMap(String(m.at))
   }
   let lootPlaceError = $state('')
   async function placeLoot() {
-    lootPlaceError = (await AppService.PlaceLootBox()) ?? ''
+    lootPlaceError = (await LootService.PlaceLootBox()) ?? ''
   }
   async function setLootBox(on: boolean) {
-    await AppService.SetLootBox(on)
+    await LootService.SetLootBox(on)
     settings = await AppService.GetOverlaySettings()
-    loot = await AppService.GetLootLog()
+    loot = await LootService.GetLootLog()
   }
   const sessions = $derived(loot?.sessions ?? [])
   const current = $derived(sessions[0]?.open ? sessions[0] : null)
@@ -274,11 +274,11 @@
   async function saveEdit(ss: LootSessionView) {
     if (!editing) return
     if (editing.what === 'name') {
-      loot = await AppService.RenameLootSession(ss.id, nameDraft)
+      loot = await LootService.RenameLootSession(ss.id, nameDraft)
     } else {
       const n = parseFloat(costDraft.replace(',', '.'))
       const ex = n > 0 ? (costUnit === 'div' ? n * (loot?.divineEx ?? 0) : n) : 0
-      loot = await AppService.SetLootSessionCost(ss.id, ex)
+      loot = await LootService.SetLootSessionCost(ss.id, ex)
     }
     editing = null
   }
@@ -288,11 +288,11 @@
   }
   async function mergeSession(ss: LootSessionView) {
     if (!(await confirmAsk(t('loot.mergeConfirm', sessionTitle(ss)), t('loot.merge'), false))) return
-    loot = await AppService.MergeLootSession(ss.id)
+    loot = await LootService.MergeLootSession(ss.id)
   }
   async function deleteSession(ss: LootSessionView) {
     if (!(await confirmAsk(t('loot.deleteSessionConfirm', sessionTitle(ss)), t('loot.deleteSession')))) return
-    loot = await AppService.DeleteLootSession(ss.id)
+    loot = await LootService.DeleteLootSession(ss.id)
   }
   function inBox(key: string) {
     return (settings?.loot_box_fields ?? []).includes(key)
@@ -304,11 +304,11 @@
     })
   }
   async function newLootSession() {
-    loot = await AppService.StartLootSession()
+    loot = await LootService.StartLootSession()
   }
   async function clearLoot() {
     if (!(await confirmAsk(t('loot.clearConfirm'), t('loot.clear')))) return
-    loot = await AppService.ClearLootLog()
+    loot = await LootService.ClearLootLog()
   }
   // The league's maps as a CSV file for a spreadsheet (Excel reads it as
   // UTF-8: it starts with a byte order mark).
@@ -316,7 +316,7 @@
   async function exportLoot() {
     csvNote = ''
     try {
-      const path = await AppService.ExportLootCSV()
+      const path = await LootService.ExportLootCSV()
       if (path) csvNote = t('loot.csvSaved', path)
     } catch (e) {
       csvNote = String(e).replace(/^RuntimeError:\s*/i, '')
@@ -537,8 +537,8 @@
             <div class="place">
               {#if loot.placing}
                 <span class="muted small">{t('tracker.placeHint')}</span>
-                <button class="primary" onclick={() => AppService.FinishLootBoxPlace(true)}>{t('tracker.placeSave')}</button>
-                <button onclick={() => AppService.FinishLootBoxPlace(false)}>{t('tracker.placeCancel')}</button>
+                <button class="primary" onclick={() => LootService.FinishLootBoxPlace(true)}>{t('tracker.placeSave')}</button>
+                <button onclick={() => LootService.FinishLootBoxPlace(false)}>{t('tracker.placeCancel')}</button>
               {:else}
                 <button onclick={placeLoot}>{t('tracker.place')}</button>
                 {#if lootPlaceError === 'noGame'}<span class="muted small">{t('tracker.placeNoGame')}</span>{/if}

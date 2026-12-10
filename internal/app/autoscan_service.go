@@ -118,13 +118,13 @@ func (s *AppService) autoScanTick() time.Duration {
 	if s.screen.captureSource().foregroundGame() == 0 {
 		return autoPollSlow
 	}
-	s.placeLoot()
-	if !s.lootLog.InRest() {
+	s.loot.placeLoot()
+	if !s.loot.lootLog.InRest() {
 		st.last = nil
 		return autoPollSlow
 	}
 	wait := autoPollSlow
-	_, since, waiting := s.lootLog.Waiting(s.overlayClient.League())
+	_, since, waiting := s.loot.lootLog.Waiting(s.overlayClient.League())
 	if (waiting && time.Since(since) < autoFastFor) || !st.afterUntil.IsZero() {
 		wait = autoPollFast
 	}
@@ -135,7 +135,7 @@ func (s *AppService) autoScanTick() time.Duration {
 		s.loadInvScanIcons()
 		return wait
 	}
-	frame, err := s.beginRead(&s.screen.auto, readOptions{foreground: true, atHome: s.lootLog.InRest})
+	frame, err := s.beginRead(&s.screen.auto, readOptions{foreground: true, atHome: s.loot.lootLog.InRest})
 	if err != nil {
 		return wait
 	}
@@ -188,7 +188,7 @@ func (s *AppService) autoScanTick() time.Duration {
 			st.afterRead = readout{}
 			st.afterUntil = time.Now().Add(afterWindow)
 			st.readingUntil.Store(st.afterUntil.UnixMilli())
-			go s.emitLootStatus()
+			go s.loot.emitLootStatus()
 		}
 		for name, n := range items {
 			st.after[name] = max(st.after[name], n)
@@ -214,17 +214,17 @@ func (s *AppService) autoScanTick() time.Duration {
 			st.gold = gold
 		}
 	}
-	have := s.lootLog.State(league).Last != nil
+	have := s.loot.lootLog.State(league).Last != nil
 	if st.newBase(items, view.Unsure, overPanel, have) {
-		s.keepRead(items, view.Unsure, view.Doubts, readout{gold: st.gold})
+		s.loot.keepRead(items, view.Unsure, view.Doubts, readout{gold: st.gold})
 		have = true
 	}
 	var e readout
-	if readExp && have && s.lootLog.NeedExp(league) {
+	if readExp && have && s.loot.lootLog.NeedExp(league) {
 		e = s.readExpBar(frame)
 	}
 	if e.exp != nil || st.gold != nil {
-		if err := s.lootLog.SetReadout(league, e.exp, e.next, st.gold); err != nil {
+		if err := s.loot.lootLog.SetReadout(league, e.exp, e.next, st.gold); err != nil {
 			log.Printf("loot log: %v", err)
 		}
 	}
@@ -321,7 +321,7 @@ func (s *AppService) closeAfterLocked(now bool) {
 	st.readingUntil.Store(0)
 	st.last, st.kept = nil, items
 	st.gold = read.gold
-	if m := s.keepRead(items, unsure, doubts, read); m != nil {
+	if m := s.loot.keepRead(items, unsure, doubts, read); m != nil {
 		log.Printf("loot log: %s brought %.1f ex", m.Name, m.RunEx)
 	}
 }
