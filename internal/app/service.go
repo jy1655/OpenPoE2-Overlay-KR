@@ -102,6 +102,7 @@ type AppService struct {
 	notify             func(id, title, body string)
 	overlaySearches    *overlay.SearchStore
 	overlayClient      *trade.Client
+	modImpact          impactCache
 	overlayEvalMu      sync.Mutex
 	overlayEvalCache   map[string]overlayEvaluationCacheEntry
 	overlayEvalFlights map[string]*overlayEvaluationFlight
