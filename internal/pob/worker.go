@@ -41,20 +41,38 @@ type Skill struct {
 	Active int    `json:"active"`
 }
 
+type ItemMod struct {
+	Type    string `json:"type"`
+	Text    string `json:"text"`
+	Display string `json:"display,omitempty"`
+}
+
+type ItemDetail struct {
+	Name        string    `json:"name"`
+	BaseType    string    `json:"baseType"`
+	DisplayName string    `json:"displayName,omitempty"`
+	DisplayBase string    `json:"displayBase,omitempty"`
+	Rarity      string    `json:"rarity"`
+	ItemLevel   int       `json:"itemLevel"`
+	Mods        []ItemMod `json:"mods"`
+}
+
 type Slot struct {
-	Name   string `json:"name"`
-	Before Stats  `json:"before"`
-	After  Stats  `json:"after"`
+	Equipped *ItemDetail `json:"equipped,omitempty"`
+	Name     string      `json:"name"`
+	Before   Stats       `json:"before"`
+	After    Stats       `json:"after"`
 }
 type Result struct {
-	Planner       string   `json:"planner,omitempty"`
-	ItemClass     string   `json:"itemClass"`
-	Skills        []Skill  `json:"skills"`
-	SelectedSkill string   `json:"selectedSkill"`
-	BuildName     string   `json:"buildName"`
-	MainSkill     string   `json:"mainSkill"`
-	Slots         []Slot   `json:"slots"`
-	Warnings      []string `json:"warnings"`
+	Hovered       *ItemDetail `json:"hovered,omitempty"`
+	Planner       string      `json:"planner,omitempty"`
+	ItemClass     string      `json:"itemClass"`
+	Skills        []Skill     `json:"skills"`
+	SelectedSkill string      `json:"selectedSkill"`
+	BuildName     string      `json:"buildName"`
+	MainSkill     string      `json:"mainSkill"`
+	Slots         []Slot      `json:"slots"`
+	Warnings      []string    `json:"warnings"`
 }
 type reply struct {
 	Result *Result `json:"result,omitempty"`

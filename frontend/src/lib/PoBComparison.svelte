@@ -1,14 +1,32 @@
 <script lang="ts">
   import { AppService, PoBService } from '../../bindings/poe2filter/internal/app'
+  import type { Item } from '../../bindings/poe2filter/internal/overlay/models'
+  import type { EvaluatedListing } from '../../bindings/poe2filter/internal/trade/models'
   import { currentLang, locale, t } from './i18n.svelte'
   import { selectTarget } from './pobTarget'
+  import { hoveredItem, listingIcon } from './pobItem'
+  import PoBItemTooltip from './PoBItemTooltip.svelte'
   import { onMount } from 'svelte'
-  let { raw, onask }: { raw: string; onask: () => void } = $props()
+  let { item, listings, uniqueIcons, loadUniqueIcons, onask }: {
+    item: Item
+    listings?: EvaluatedListing[] | null
+    uniqueIcons: Record<string, string | undefined>
+    loadUniqueIcons: () => void
+    onask: () => void
+  } = $props()
   let result = $state<Awaited<ReturnType<typeof PoBService.CompareWithBuild>>>(null)
   let buildFile = $state<string>()
   let requestedSkill = $state('')
   let chosenSlot = $state('')
   const slot = $derived(selectTarget(result?.slots, chosenSlot))
+  const hovered = $derived(hoveredItem(item, result?.hovered))
+  const equipped = $derived(slot?.equipped)
+  const hoveredListing = $derived(listingIcon(hovered, listings))
+  const equippedListing = $derived(equipped ? listingIcon(equipped, listings) : '')
+  $effect(() => {
+    if (slot && ((hovered.rarity === 'unique' && !hoveredListing) ||
+        (equipped?.rarity === 'unique' && !equippedListing))) loadUniqueIcons()
+  })
   const slotKey = (itemClass: string) => 'pob.slot.' + itemClass
   const skillKey = (path: string) => 'pob.skill.' + path
   onMount(() => {
@@ -64,7 +82,7 @@
     if (!buildFile) return
     result = null
     error = ''
-    PoBService.CompareWithBuild(raw, buildFile, requestedSkill, currentLang()).then(value => {
+    PoBService.CompareWithBuild(item.raw, buildFile, requestedSkill, currentLang(), item.lang || '').then(value => {
       if (current) {
         chosenSlot = value ? localStorage.getItem(slotKey(value.itemClass)) ?? '' : ''
         result = value
@@ -109,6 +127,15 @@
             <span>{t('pob.noChange')}</span>
           {/each}
         </div>
+        <!-- Older data packs return stat deltas without reporting either item's details. -->
+        {#if result.hovered}
+          <div class="items">
+            <PoBItemTooltip label={t('pob.hovered')} item={hovered} other={equipped}
+              icon={hoveredListing || (hovered.rarity === 'unique' && uniqueIcons[hovered.name]) || ''} />
+            <PoBItemTooltip label={t('pob.equipped')} item={equipped} other={hovered}
+              icon={equippedListing || (equipped?.rarity === 'unique' && uniqueIcons[equipped.name]) || ''} />
+          </div>
+        {/if}
       {/if}
       {#each result.warnings ?? [] as warning}
         <div>{warning.startsWith('unparsed: ') ? t('pob.unparsed', warning.slice(10)) : t('pob.' + warning)}</div>
@@ -125,6 +152,7 @@
   button { color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 10px; cursor: pointer; }
   button[aria-pressed="true"] { background: #d7bc84; color: #211b11; }
   .slot { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 3px; }
+  .items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 5px; margin-top: 5px; }
   .up { color: #81d89c; }
   .down { color: #ff9991; }
 </style>

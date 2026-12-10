@@ -80,11 +80,37 @@ func TestRingComparison(t *testing.T) {
 			if i == 0 && j == 0 {
 				baseline = before
 			}
-			if slot.Name != fmt.Sprintf("Ring %d", j+1) || before != baseline || after-before != float64(life) {
+			if slot.Equipped != nil || slot.Name != fmt.Sprintf("Ring %d", j+1) || before != baseline || after-before != float64(life) {
 				t.Fatalf("%+v", slot)
 			}
 			t.Logf("%s Life %.0f -> %.0f", slot.Name, before, after)
 		}
+	}
+}
+
+func TestEquippedRingDetails(t *testing.T) {
+	dir := os.Getenv("OPENPOE2_POB_DIR")
+	if dir == "" {
+		t.Skip("set OPENPOE2_POB_DIR")
+	}
+	var c Client
+	defer c.Close()
+	const ring = "Item Class: Rings\nRarity: Rare\nNew Band\nIron Ring\n--------\nItem Level: 82\n--------\n+80 to maximum Life"
+	r, err := c.Compare(dir, filepath.Join("testdata", "skills.xml"), ring, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Hovered == nil || r.Hovered.Name != "New Band" || r.Hovered.ItemLevel != 82 || len(r.Slots) != 2 {
+		t.Fatalf("%+v", r)
+	}
+	left, right := r.Slots[0].Equipped, r.Slots[1].Equipped
+	if left == nil || left.Name != "Left Band" || left.BaseType != "Iron Ring" || left.Rarity != "rare" || left.ItemLevel != 61 ||
+		len(left.Mods) != 2 || left.Mods[0] != (ItemMod{Type: "implicit", Text: "Adds 1 to 4 Physical Damage to Attacks"}) ||
+		left.Mods[1] != (ItemMod{Type: "explicit", Text: "+30 to maximum Life"}) {
+		t.Fatalf("left ring: %+v", left)
+	}
+	if right == nil || right.BaseType != "Gold Ring" || right.Rarity != "normal" || right.ItemLevel != 40 {
+		t.Fatalf("right ring: %+v", right)
 	}
 }
 
@@ -196,6 +222,11 @@ func TestWeaponSetsAndSkills(t *testing.T) {
 		}
 		if slot.Name == "Weapon 1 Swap" {
 			delta -= 15
+			if slot.Equipped == nil || slot.Equipped.Name != "Old Hammer" || slot.Equipped.BaseType != "Wooden Club" {
+				t.Fatalf("swap weapon: %+v", slot.Equipped)
+			}
+		} else if slot.Equipped != nil {
+			t.Fatalf("%s unexpectedly occupied by %+v", slot.Name, slot.Equipped)
 		}
 		if slot.Before.Life != before || slot.After.Life-slot.Before.Life != delta || slot.After.DPS <= slot.Before.DPS {
 			t.Fatal(slot)

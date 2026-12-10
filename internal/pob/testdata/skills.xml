@@ -4,7 +4,19 @@ Rarity: RARE
 Old Hammer
 Wooden Club
 +15 to maximum Life
-</Item><ItemSet id="1"><Slot name="Weapon 1 Swap" itemId="1"/></ItemSet></Items>
+</Item><Item id="2">
+Rarity: RARE
+Left Band
+Iron Ring
+Item Level: 61
+Implicits: 1
+Adds 1 to 4 Physical Damage to Attacks
+{range:0.5}+(20-40) to maximum Life
+</Item><Item id="3">
+Rarity: NORMAL
+Gold Ring
+Item Level: 40
+</Item><ItemSet id="1"><Slot name="Weapon 1 Swap" itemId="1"/><Slot name="Ring 1" itemId="2"/><Slot name="Ring 2" itemId="3"/></ItemSet></Items>
   <Skills><Skill enabled="true" set1="true" set2="true" includeInFullDPS="true" label="Mapping">
     <Gem skillId="FrostboltPlayer" level="5" quality="0"/>
   </Skill><Skill enabled="true" set1="true" set2="true" includeInFullDPS="true">

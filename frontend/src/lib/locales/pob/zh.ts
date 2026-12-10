@@ -1,4 +1,9 @@
 export default {
+  'pob.hovered': "游標指向的物品",
+  'pob.equipped': "已裝備物品",
+  'pob.emptySlot': "空欄位",
+  'pob.implicit': "固定詞綴",
+  'pob.explicit': "隨機詞綴",
   'pob.title': "PoB comparison",
   'pob.pob_folder': "PoB installation folder",
   'pob.pob_build': "Build XML file",

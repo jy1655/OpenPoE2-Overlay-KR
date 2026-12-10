@@ -1,4 +1,9 @@
 export default {
+  'pob.hovered': "Предмет под курсором",
+  'pob.equipped': "Экипированный предмет",
+  'pob.emptySlot': "Пустая ячейка",
+  'pob.implicit': "Собственные свойства",
+  'pob.explicit': "Явные свойства",
   'pob.title': "PoB comparison",
   'pob.pob_folder': "PoB installation folder",
   'pob.pob_build': "Build XML file",

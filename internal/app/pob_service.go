@@ -1,24 +1,29 @@
 package app
 
 import (
+	"context"
 	"errors"
-	"github.com/wailsapp/wails/v3/pkg/application"
 	"os"
 	"path/filepath"
-	"poe2filter/internal/filter"
+	"time"
 
+	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"poe2filter/internal/filter"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/pob"
 )
 
 type PoBService struct {
+	catalog     *overlay.CatalogStore
+	thumbnails  itemThumbnailCache
 	settings    settingsAccess
 	pobClient   pob.Client
 	openFile    func() *application.OpenFileDialogStruct
 	dialogOwner func() application.Window
 }
 
-func (s *PoBService) CompareWithBuild(item, buildFile, skill, language string) (*pob.Result, error) {
+func (s *PoBService) CompareWithBuild(item, buildFile, skill, language, itemLang string) (*pob.Result, error) {
 	settings := s.settings.Get()
 	if settings.PoBBuild == "" {
 		return nil, nil
@@ -27,14 +32,43 @@ func (s *PoBService) CompareWithBuild(item, buildFile, skill, language string) (
 		skill = ""
 	}
 	result, err := s.pobClient.Compare(settings.PoBFolder, settings.PoBBuild, item, skill)
-	if err == nil && language == "ko" {
+	if err != nil {
+		return nil, err
+	}
+	if language == "ko" {
 		loc := overlay.LocaleByLang("ko")
 		result.MainSkill = loc.GemDisplayName(result.MainSkill)
 		for i := range result.Skills {
 			result.Skills[i].Name = loc.GemDisplayName(result.Skills[i].Name)
 		}
+		if itemLang == "" {
+			itemLang = "ko"
+		}
 	}
-	return result, err
+	if loc := overlay.LocaleByLang(itemLang); loc != nil && result.Hovered != nil {
+		var english, local overlay.Catalog
+		if s.catalog != nil && overlay.LocaleCatalog != nil {
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			defer cancel()
+			english, _ = s.catalog.Load(ctx)
+			local, _ = overlay.LocaleCatalog(itemLang)
+		}
+		localizePoBItem(result.Hovered, loc, english, local)
+		for _, slot := range result.Slots {
+			if slot.Equipped != nil {
+				localizePoBItem(slot.Equipped, loc, english, local)
+			}
+		}
+	}
+	return result, nil
+}
+
+func localizePoBItem(item *pob.ItemDetail, loc *overlay.Locale, english, local overlay.Catalog) {
+	item.DisplayName = loc.ItemDisplayName(item.Name)
+	item.DisplayBase = loc.ItemDisplayName(item.BaseType)
+	for i, mod := range item.Mods {
+		item.Mods[i].Display = overlay.LocalModLine(mod.Text, mod.Type, english, local)
+	}
 }
 
 func (s *PoBService) PickPoBPath(build bool) (string, error) {

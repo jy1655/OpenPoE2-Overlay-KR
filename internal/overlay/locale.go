@@ -646,6 +646,41 @@ func (l *Locale) labels(kept map[string]string, class string) map[string]string 
 	return out
 }
 
+// LocalModLine renders an English modifier already resolved by PoB. A
+// partial trade-search match can omit conditions, so only use exact wording.
+func LocalModLine(text, kind string, english, local Catalog) string {
+	id := exactStat(text, kind, english)
+	if id == "" && (kind == "crafted" || kind == "fractured" || kind == "desecrated") {
+		id = exactStat(text, "explicit", english)
+	}
+	if id == "" {
+		return ""
+	}
+	template := cachedEnglishStats(english)[id]
+	// normalizeStat deliberately ignores parenthesized words and literal
+	// numbers for trade searches. Check the whole template and extract only
+	// variable rolls, so fixed durations or conditions survive localization.
+	template = strings.ReplaceAll(template, " (Local)", "")
+	parts := strings.Split(template, "#")
+	for i, part := range parts {
+		parts[i] = regexp.QuoteMeta(part)
+	}
+	pattern := "(?i)^" + strings.Join(parts, `([+-]?\d+(?:\.\d+)?)`) + "$"
+	match := regexp.MustCompile(pattern).FindStringSubmatch(text)
+	if match == nil {
+		return ""
+	}
+	var values []float64
+	for _, value := range match[1:] {
+		n, err := strconv.ParseFloat(value, 64)
+		if err != nil {
+			return ""
+		}
+		values = append(values, n)
+	}
+	return LocalText(local, id, values)
+}
+
 // LocalText writes a stat in a language's catalog wording with the given
 // values ("" when the catalog has no such stat).
 func LocalText(local Catalog, statID string, values []float64) string {
