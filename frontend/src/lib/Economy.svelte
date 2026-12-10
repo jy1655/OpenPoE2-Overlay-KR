@@ -5,6 +5,7 @@
   import { currentLang, locale, t } from './i18n.svelte'
   import Segmented from './Segmented.svelte'
   import EconomyMarket from './EconomyMarket.svelte'
+  import EconomyRankings from './EconomyRankings.svelte'
   import EconomyTimeline from './EconomyTimeline.svelte'
   import EconomyConverter from './EconomyConverter.svelte'
 
@@ -14,7 +15,7 @@
   type Result<T> = { data: T; updated: string; attempt: string }
   const major = ['divine', 'exalted', 'chaos', 'annul', 'alch', 'regal', 'vaal', 'gcp', 'artificers', 'mirror']
   const categories = ['major', 'currency', 'ritual', 'essences', 'runes', 'fragments', 'all']
-  let view = $state<'rates' | 'map' | 'strength' | 'timeline' | 'convert'>('rates')
+  let view = $state<'rates' | 'map' | 'strength' | 'timeline' | 'rankings' | 'convert'>('rates')
   let category = $state('major')
   let query = $state('')
   let page = $state(0)
@@ -95,12 +96,15 @@
     { value: 'map', label: t('economy.view.map') },
     { value: 'strength', label: t('economy.view.strength') },
     { value: 'timeline', label: t('economy.view.timeline') },
+    { value: 'rankings', label: t('economy.view.rankings') },
     { value: 'convert', label: t('economy.view.convert') },
   ]} bind:value={view} />
   {#if view === 'map' || view === 'strength'}
     {#key league}<EconomyMarket {league} mode={view} />{/key}
   {:else if view === 'timeline'}
     {#key league}<EconomyTimeline {league} />{/key}
+  {:else if view === 'rankings'}
+    {#key league}<EconomyRankings {league} />{/key}
   {:else if view === 'convert'}
     {#key league}<EconomyConverter {league} />{/key}
   {:else}
@@ -145,6 +149,7 @@
 
 <style>
   .economy {display:grid;gap:10px;min-width:0}
+  .economy > :global(.seg) {flex-wrap:wrap}
   .heading,.controls,.paging {display:flex;align-items:center;gap:8px}
   .heading {justify-content:space-between}
   h2 {margin:0;font:600 18px var(--serif);color:var(--gold-bright)}

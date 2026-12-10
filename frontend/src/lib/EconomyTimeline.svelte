@@ -4,6 +4,7 @@
   import { EconomyService } from '../../bindings/poe2filter/internal/app'
   import { onMount } from 'svelte'
   import { locale, t } from './i18n.svelte'
+  import { divineChange, rankMarket } from './economyRanking'
   import Segmented from './Segmented.svelte'
   import EconomyTreemap from './EconomyTreemap.svelte'
   import {
@@ -57,6 +58,13 @@
   const tl = $derived(result?.data)
   const days = $derived(tl?.market.days ?? [])
   const n = $derived(days.length)
+  let weekNumber = $state(-1)
+  const weekCount = $derived(Math.ceil(n / 7))
+  const currentWeek = $derived(weekNumber < 0 ? weekCount - 1 : Math.min(weekNumber, weekCount - 1))
+  const startOfWeek = $derived(currentWeek * 7)
+  const endOfWeek = $derived(Math.min(startOfWeek + 6, n - 1))
+  const weekly = $derived(tl && n ? rankMarket({ currency: tl.market }, days[endOfWeek].slice(0, 10), endOfWeek - startOfWeek + 1) : null)
+  const weekFX = $derived(tl && n ? divineChange(tl.market, days[Math.max(0, startOfWeek - 1)].slice(0, 10), days[endOfWeek].slice(0, 10)) : null)
   const shown = $derived(day < 0 ? n - 1 : Math.min(day, n - 1))
   const lines = $derived.by(() => {
     if (!tl) return []
@@ -148,6 +156,17 @@
     </div>
     <small>{t('economy.timelineHint')}{#if !tl.volumeFull} {t('economy.volumePartial')}{/if}{#if tl.missing?.length} {t('economy.timelineMissing', tl.missing.join(', '))}{/if}</small>
 
+    <section>
+      <h3>{t('economy.weekSummary')}</h3>
+      <select aria-label={t('economy.weekSummary')} value={currentWeek} onchange={e => (weekNumber = Number(e.currentTarget.value))}>
+        {#each Array.from({ length: weekCount }, (_, i) => weekCount - i - 1) as w}
+          <option value={w}>{dateLabel(days[w * 7])} – {dateLabel(days[Math.min(w * 7 + 6, n - 1)])}</option>
+        {/each}
+      </select>
+      {#if weekly?.leader}
+        <p>{t('economy.timelineLeader', itemName(weekly.leader.entry), num(weekly.leader.value))} {#if weekFX != null}{t('economy.periodFX', pct(weekFX))}{/if}</p>
+      {:else}<p>{t('economy.insufficient')}</p>{/if}
+    </section>
     <h3>{t('economy.replay')}</h3>
     <div class="replay-controls">
       <button type="button" onclick={() => { if (!playing && shown >= n - 1) day = 0; playing = !playing }}>{playing ? t('economy.pause') : t('economy.play')}</button>
