@@ -5,6 +5,7 @@ import (
 	"image"
 
 	"poe2filter/internal/prices"
+	"poe2filter/internal/speedrun"
 )
 
 type eventOutput interface {
@@ -34,9 +35,10 @@ func (s *AppService) initFeatures() {
 		boxPlacement: s, eventOutput: s, priceData: s,
 		hidePanel: s.HidePanel, syncGrip: s.syncGrip, typeTradeWhisperLine: s.typeTradeWhisperLine,
 	}, &s.settings, s.overlayClient, &s.whispers, &s.stashFeature.highlight)
+	s.speedrun = SpeedrunService{store: speedrun.NewStore(dir), settings: &s.settings, eventOutput: s, boxPlacement: s, logPath: s.logPath, trackerVisible: func() bool { return s.sales.trackerVisible() }}
 	s.campaignGuide = newCampaignService(dir, campaignDependencies{
 		boxPlacement: s, eventOutput: s, campaignWorld: s, openPage: s.openPage,
-	}, &s.settings, screenPanels{s}, s.speedrun)
+	}, &s.settings, screenPanels{s}, s.speedrun.store)
 	s.economy = newEconomyService(dir, s.prices)
 }
 

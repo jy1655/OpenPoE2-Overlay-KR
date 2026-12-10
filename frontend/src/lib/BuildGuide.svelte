@@ -2,7 +2,7 @@
   import { onDestroy, onMount } from 'svelte'
   import { Service as Guides } from '../../bindings/poe2filter/internal/guides'
   import type { BuildView, Gem, Item, AtlasEffect, Variant } from '../../bindings/poe2filter/internal/guides/models'
-  import { AppService, PoBService } from '../../bindings/poe2filter/internal/app'
+  import { SpeedrunService, PoBService } from '../../bindings/poe2filter/internal/app'
   import { buildShop } from './regex/generator'
   import { t, currentLang } from './i18n.svelte'
 
@@ -111,7 +111,7 @@
   // lines (the speedrun reader keeps them).
   async function readLevel() {
     try {
-      const runs = (await AppService.GetSpeedrunRuns()) ?? []
+      const runs = (await SpeedrunService.GetSpeedrunRuns()) ?? []
       const last = runs.filter((r) => r.level > 0).sort((a, b) => b.last - a.last)[0]
       if (last) { level = last.level; logChar = last.char }
     } catch {

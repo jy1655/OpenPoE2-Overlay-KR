@@ -113,8 +113,8 @@ func (s *AppService) feedbackRedactor() feedback.Redactor {
 	if s.kakaoSession != nil {
 		red.Secrets = append(red.Secrets, s.kakaoSession.Load())
 	}
-	if s.speedrun != nil {
-		s.speedrun.With(func(b *speedrun.Book) bool {
+	if s.speedrun.store != nil {
+		s.speedrun.store.With(func(b *speedrun.Book) bool {
 			for _, r := range b.Runs {
 				red.Names = append(red.Names, r.Char)
 			}

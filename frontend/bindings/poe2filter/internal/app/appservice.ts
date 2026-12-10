@@ -31,9 +31,6 @@ import * as overlay$0 from "../overlay/models.js";
 import * as publicprofile$0 from "../publicprofile/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as speedrun$0 from "../speedrun/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as trade$0 from "../trade/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -245,13 +242,6 @@ export function DeleteSearchFolder(id: string): $CancellablePromise<overlay$0.Se
     return $Call.ByID(3261759658, id);
 }
 
-/**
- * DeleteSpeedrun forgets a run; its character starts no new one.
- */
-export function DeleteSpeedrun(id: string): $CancellablePromise<void> {
-    return $Call.ByID(1241089234, id);
-}
-
 export function DeleteUITheme(id: string): $CancellablePromise<uitheme$0.State> {
     return $Call.ByID(2475084489, id);
 }
@@ -374,14 +364,6 @@ export function FinishLootBoxPlace(save: boolean): $CancellablePromise<void> {
 }
 
 /**
- * FinishSpeedrunBoxPlace ends placing; with save, the box keeps the place it
- * was dragged to, as a share of the game's client area.
- */
-export function FinishSpeedrunBoxPlace(save: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2840233606, save);
-}
-
-/**
  * FitOverlay sets the compact overlay's height to the page's content (in page
  * pixels). A worth card or the hide panel fits within the normal height; a
  * search never gets shorter than it, only taller. The window keeps its top
@@ -490,29 +472,6 @@ export function GetOverlaySnapshot(): $CancellablePromise<overlay$0.Snapshot> {
 
 export function GetSavedOverlaySearches(): $CancellablePromise<overlay$0.SearchLibrary> {
     return $Call.ByID(2874335354);
-}
-
-/**
- * GetSpeedrunBest returns what a run is set against: the best of the other
- * kept runs (all of them when skip is "").
- */
-export function GetSpeedrunBest(skip: string): $CancellablePromise<speedrun$0.Best> {
-    return $Call.ByID(575541909, skip);
-}
-
-/**
- * GetSpeedrunRuns returns every kept run, the latest first, after reading
- * on what the game's log added.
- */
-export function GetSpeedrunRuns(): $CancellablePromise<$models.SpeedrunRunView[] | null> {
-    return $Call.ByID(575981173);
-}
-
-/**
- * GetSpeedrunStatus returns what the speedrun box shows.
- */
-export function GetSpeedrunStatus(): $CancellablePromise<$models.SpeedrunView> {
-    return $Call.ByID(2730184757);
 }
 
 export function GetStartupStatus(): $CancellablePromise<$models.StartupStatus> {
@@ -796,13 +755,6 @@ export function PlaceExpeditionStrip(): $CancellablePromise<string> {
  */
 export function PlaceLootBox(): $CancellablePromise<string> {
     return $Call.ByID(712626147);
-}
-
-/**
- * PlaceSpeedrunBox starts placing the speedrun box over the game.
- */
-export function PlaceSpeedrunBox(): $CancellablePromise<string> {
-    return $Call.ByID(760137081);
 }
 
 /**
@@ -1118,13 +1070,6 @@ export function SetMCPEnabled(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(1302337866, enabled);
 }
 
-/**
- * SetSpeedrunBox shows or hides the speedrun box over the game.
- */
-export function SetSpeedrunBox(on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(589713320, on);
-}
-
 export function SetStartupEnabled(enabled: boolean): $CancellablePromise<$models.StartupStatus> {
     return $Call.ByID(1350568245, enabled);
 }
@@ -1223,14 +1168,6 @@ export function SwitchProfile(name: string): $CancellablePromise<filter$0.Config
  */
 export function Themes(): $CancellablePromise<filter$0.Theme[] | null> {
     return $Call.ByID(2599442291);
-}
-
-/**
- * ToggleSpeedrunExpanded switches the box between the clock alone and every
- * act's split.
- */
-export function ToggleSpeedrunExpanded(): $CancellablePromise<void> {
-    return $Call.ByID(692705288);
 }
 
 /**

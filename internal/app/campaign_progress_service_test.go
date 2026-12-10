@@ -8,9 +8,9 @@ import (
 
 func TestCampaignProgressFollowsLogCharacter(t *testing.T) {
 	dir := t.TempDir()
-	s := &AppService{meta: Meta{DataDir: dir}, speedrun: speedrun.NewStore(dir)}
+	s := &AppService{meta: Meta{DataDir: dir}}
 	s.initFeatures()
-	s.speedrun.With(func(b *speedrun.Book) bool {
+	s.speedrun.store.With(func(b *speedrun.Book) bool {
 		b.Slice.Char = "LogHero"
 		return true
 	})
@@ -49,9 +49,9 @@ func TestCampaignProgressFollowsLogCharacter(t *testing.T) {
 
 func TestFeedbackRedactorNamesCharacters(t *testing.T) {
 	dir := t.TempDir()
-	s := &AppService{meta: Meta{DataDir: dir}, speedrun: speedrun.NewStore(dir)}
+	s := &AppService{meta: Meta{DataDir: dir}}
 	s.initFeatures()
-	s.speedrun.With(func(b *speedrun.Book) bool {
+	s.speedrun.store.With(func(b *speedrun.Book) bool {
 		b.Runs = append(b.Runs, &speedrun.Run{ID: "1", Char: "RunHero"})
 		return true
 	})

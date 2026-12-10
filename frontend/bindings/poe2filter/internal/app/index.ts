@@ -6,6 +6,7 @@ import * as CampaignService from "./campaignservice.js";
 import * as EconomyService from "./economyservice.js";
 import * as HomeService from "./homeservice.js";
 import * as PoBService from "./pobservice.js";
+import * as SpeedrunService from "./speedrunservice.js";
 import * as StashService from "./stashservice.js";
 import * as TradeService from "./tradeservice.js";
 import * as UpdateService from "./updateservice.js";
@@ -15,6 +16,7 @@ export {
     EconomyService,
     HomeService,
     PoBService,
+    SpeedrunService,
     StashService,
     TradeService,
     UpdateService

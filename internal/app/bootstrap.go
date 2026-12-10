@@ -158,6 +158,7 @@ func Run(opt Options) {
 			application.NewService(svc.sales),
 			application.NewService(svc.stashFeature),
 			application.NewService(svc.economy),
+			application.NewService(&svc.speedrun),
 			application.NewService(svc.home),
 			application.NewService(svc.updates),
 			application.NewService(svc.pob),
@@ -471,7 +472,7 @@ func (svc *AppService) hotkeyActions() map[string]func() {
 		"expedition_reset": func() { svc.ResetExpeditionMap() },
 		"stash":            func() { go svc.stashFeature.scanStash(true) },
 		"ritual":           func() { go svc.captureRitual() },
-		"speedrun":         func() { go svc.ToggleSpeedrunExpanded() },
+		"speedrun":         func() { go svc.speedrun.ToggleSpeedrunExpanded() },
 		"inventory_scan":   func() { go svc.captureInventory() },
 	}
 }

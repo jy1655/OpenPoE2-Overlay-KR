@@ -6,7 +6,7 @@
   // shows the whole room it may need.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../bindings/poe2filter/internal/app'
+  import { SpeedrunService } from '../bindings/poe2filter/internal/app'
   import type { SpeedrunView } from '../bindings/poe2filter/internal/app/models'
   import { boxDrag } from './lib/boxDrag'
   import { t } from './lib/i18n.svelte'
@@ -60,7 +60,7 @@
       el.style.overflow = 'hidden'
       el.style.userSelect = 'none'
     }
-    AppService.GetSpeedrunStatus().then((v) => (view = v)).catch(() => {})
+    SpeedrunService.GetSpeedrunStatus().then((v) => (view = v)).catch(() => {})
     const off = Events.On('speedrun-status', (event) => (view = event.data as SpeedrunView))
     const offLang = followAppLanguage()
     const timer = setInterval(() => (now = Date.now()), 250)
@@ -81,8 +81,8 @@
   <div class="box placing" use:boxDrag={{ box: 'speedrun' }}>
     <div class="line"><span class="drag">⠿ {t('earnings.drag')}</span></div>
     <div class="buttons">
-      <button title={t('tracker.placeSave')} onclick={() => AppService.FinishSpeedrunBoxPlace(true)}>✓ {t('earnings.save')}</button>
-      <button title={t('tracker.placeCancel')} onclick={() => AppService.FinishSpeedrunBoxPlace(false)}>✕</button>
+      <button title={t('tracker.placeSave')} onclick={() => SpeedrunService.FinishSpeedrunBoxPlace(true)}>✓ {t('earnings.save')}</button>
+      <button title={t('tracker.placeCancel')} onclick={() => SpeedrunService.FinishSpeedrunBoxPlace(false)}>✕</button>
     </div>
   </div>
 {:else if run && clocks}

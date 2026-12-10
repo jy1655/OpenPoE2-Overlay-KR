@@ -29,7 +29,7 @@ import (
 
 	"poe2filter/internal/profileclient"
 	"poe2filter/internal/session"
-	"poe2filter/internal/speedrun"
+
 	"poe2filter/internal/trade"
 	"poe2filter/internal/uitheme"
 )
@@ -182,7 +182,7 @@ type AppService struct {
 	// session at a time.
 	farmFollow sync.Mutex
 	// speedrun times each character's campaign from the game's log;
-	speedrun *speedrun.Store
+	speedrun SpeedrunService
 	// notices are the home panel's notices and new marks.
 	home *HomeService
 	// boxDrag follows a box being dragged (DragBox); grips are the boxes'
@@ -215,7 +215,6 @@ func newAppService(meta Meta) *AppService {
 		profiles:           profileclient.New(meta.DataDir),
 		expeditionLog:      expeditionhistory.New(meta.DataDir),
 		lootLog:            lootlog.New(meta.DataDir),
-		speedrun:           speedrun.NewStore(meta.DataDir),
 	}
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.
@@ -237,7 +236,7 @@ func newAppService(meta Meta) *AppService {
 		return nil
 	}
 	svc.pob = &PoBService{settings: &svc.settings, openFile: func() *application.OpenFileDialogStruct { return svc.app.Dialog.OpenFile() }, dialogOwner: svc.dialogOwner}
-	svc.updates = &UpdateService{meta: meta, speedrunLogPath: svc.speedrunLogPath}
+	svc.updates = &UpdateService{meta: meta, speedrunLogPath: svc.speedrun.speedrunLogPath}
 	svc.home = &HomeService{eventOutput: svc, notices: notices.NewStore(meta.DataDir), version: meta.Version, openPage: svc.openPage}
 	svc.subscribeSettings()
 	svc.initFeatures()
@@ -275,7 +274,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		go s.autoScanLoop(ctx)
 		go s.stashFeature.stashLoop(ctx)
 		go s.farmLoop(ctx)
-		go s.speedrunLoop(ctx)
+		go s.speedrun.speedrunLoop(ctx)
 		go s.campaignGuide.campaignPanelLoop(ctx)
 		s.whispers.SetOnMerchant(s.sales.merchantSpoke)
 		s.whispers.SetOnLoaded(s.loadingScreenOver)
@@ -304,7 +303,7 @@ func (s *AppService) ServiceShutdown() error {
 	}
 	s.live.StopAll()
 	s.eng.Stop()
-	if err := s.speedrun.Flush(); err != nil {
+	if err := s.speedrun.store.Flush(); err != nil {
 		log.Printf("speedrun: save: %v", err)
 	}
 	return nil
@@ -850,6 +849,6 @@ func (s *AppService) subscribeSettings() {
 	s.subscribeInventory(&s.settings)
 	s.subscribeExpedition(&s.settings)
 	s.subscribeLoot(&s.settings)
-	s.subscribeSpeedrun(&s.settings)
+	s.speedrun.subscribeSpeedrun(&s.settings)
 	s.subscribeSheets(&s.settings)
 }
