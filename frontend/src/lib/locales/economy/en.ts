@@ -104,6 +104,7 @@ export default {
   'economy.timelineFailure': "Could not load the league record.",
   'economy.timelineLoading': "Loading the league record… The first load takes up to half a minute.",
   'economy.leagueStart': "League start {0}",
+  'economy.historyPartial': "Showing records from {0}. Older daily history exists, so earlier weeks may be missing.",
   'economy.dayN': "Days recorded: {0}",
   'economy.basketNow': "Basket index {0}",
   'economy.dayLabel': "Day {0}",

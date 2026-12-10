@@ -177,6 +177,10 @@ def main():
     if not args.pages and not args.trade_data:
         parser.error('--pages must include at least one modifier page unless --trade-data is selected')
     args.output.mkdir(parents=True, exist_ok=True)
+    # A failed retry may have overwritten some of the previous generation.
+    # Only a completed scrape may advertise those files for reuse.
+    manifest_path = args.output / 'manifest.json'
+    manifest_path.unlink(missing_ok=True)
     raw_dir = args.output / 'raw'
     raw_dir.mkdir(exist_ok=True)
     manifest = {'fetched_at_utc': datetime.now(timezone.utc).isoformat(), 'lang': args.lang,
@@ -229,9 +233,8 @@ def main():
                 time.sleep(args.delay)
             _, provenance = download(url, args.output / name)
             manifest['sources'].append(provenance)
-    manifest_path = args.output / 'manifest.json'
-    write_json(manifest_path, manifest)
     write_json(args.output / 'summary.json', summary)
+    write_json(manifest_path, manifest)
     print(json.dumps({'currency_definitions': summary.get('currency_definitions'),
                       'currency_types': summary.get('currency_types'), 'validation': summary['validation']}))
 

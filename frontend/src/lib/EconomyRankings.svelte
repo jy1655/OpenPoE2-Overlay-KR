@@ -30,7 +30,7 @@
         if (!active) return
         try {
           const r = await EconomyService.EconomyMarket(serverLeague, key, { day: -1, window: 1, base: 'exalted', metric: 'value', minTraded: 0, top: 1, width: 1, height: 1 }) as Result<MarketView>
-          data[key] = r.data
+          data[key] = { ...r.data, coveredThrough: r.data.truncated ? undefined : r.updated.slice(0, 10) }
           if (r.data.truncated) partial.push(key)
           if (r.updated !== r.attempt) cached = true
         } catch { partial.push(key) }

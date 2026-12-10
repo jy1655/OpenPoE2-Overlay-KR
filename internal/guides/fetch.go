@@ -24,6 +24,8 @@ const (
 	ListTTL = 3 * time.Hour
 	// DocTTL is how long a fetched note is kept; notes gain hotfix lines.
 	DocTTL = 6 * time.Hour
+	// Bump when a parser change requires fetching the source again.
+	docCacheVersion = 1
 	// RequestGap spaces the requests: one at a time, never faster than this.
 	RequestGap = 1500 * time.Millisecond
 	// communityLimit is how many recent posts one list request asks for;
@@ -107,6 +109,7 @@ type cachedList struct {
 }
 
 type cachedDoc struct {
+	Version   int         `json:"version"`
 	FetchedAt int64       `json:"fetchedAt"`
 	Title     string      `json:"title"`
 	Lines     []PatchLine `json:"lines"`
@@ -215,7 +218,7 @@ func (f *Fetcher) fetchList(ctx context.Context, ls listSource) ([]PatchSource, 
 		// nothing more.
 		now := f.Now().UnixMilli()
 		for _, src := range list {
-			_ = f.writeJSON(f.path("doc", src.Kind, hostOf(src.Host), src.ID), cachedDoc{FetchedAt: now, Title: src.Title, Lines: docs[src.ID]})
+			_ = f.writeJSON(f.path("doc", src.Kind, hostOf(src.Host), src.ID), cachedDoc{Version: docCacheVersion, FetchedAt: now, Title: src.Title, Lines: docs[src.ID]})
 		}
 		return list, nil
 	}
@@ -230,13 +233,13 @@ func (f *Fetcher) fetchList(ctx context.Context, ls listSource) ([]PatchSource, 
 	return list, nil
 }
 
-// Doc returns a note's lines, fetching it when the cache lacks it or it is
-// older than DocTTL. A failed fetch falls back to an older copy.
+// Doc reuses fresh lines parsed by the current version. A failed refresh
+// falls back to the cached lines, including ones from an older parser.
 func (f *Fetcher) Doc(ctx context.Context, src PatchSource, force bool) (cachedDoc, error) {
 	path := f.path("doc", src.Kind, hostOf(src.Host), src.ID)
 	var cached cachedDoc
 	have := f.readJSON(path, &cached)
-	if have && !force && f.fresh(cached.FetchedAt, DocTTL) {
+	if have && cached.Version == docCacheVersion && !force && f.fresh(cached.FetchedAt, DocTTL) {
 		return cached, nil
 	}
 	var lines []PatchLine
@@ -261,7 +264,7 @@ func (f *Fetcher) Doc(ctx context.Context, src PatchSource, force bool) (cachedD
 		}
 		return cachedDoc{}, err
 	}
-	cached = cachedDoc{FetchedAt: f.Now().UnixMilli(), Title: src.Title, Lines: lines}
+	cached = cachedDoc{Version: docCacheVersion, FetchedAt: f.Now().UnixMilli(), Title: src.Title, Lines: lines}
 	_ = f.writeJSON(path, cached)
 	return cached, nil
 }

@@ -65,6 +65,7 @@ export type Timeline = {
   basket: number[]
   volume: number[]
   volumeFull: boolean
+  historyTruncated: boolean
   replay: MarketView
   missing?: string[]
 }

@@ -101,6 +101,8 @@ def craft_pages():
 # --- fetch ------------------------------------------------------------------
 
 def fetch(work):
+    # Invalidate the previous success before replacing any of its inputs.
+    (work / 'fetch.json').unlink(missing_ok=True)
     sources = []
 
     def save(url, path):
@@ -228,6 +230,9 @@ def weigh(work, previous):
 # --- build --------------------------------------------------------------------
 
 def build(work):
+    for manifest in (work / 'fetch.json', work / 'poe2db' / 'manifest.json'):
+        if not manifest.is_file():
+            raise SystemExit(f'Incomplete fetch ({manifest.name} missing). Run again without --skip-fetch.')
     staging = work / 'staging'
     staging.mkdir(exist_ok=True)
     weights = weigh(work, read(CRAFT / 'weight-overrides.json')['pages'])

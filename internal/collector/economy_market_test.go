@@ -1,12 +1,39 @@
 package collector
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
+	"io"
 	"math"
+	"net/http"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
+
+type marketTransport func(*http.Request) (*http.Response, error)
+
+func (f marketTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestFetchMarketEmptyIntermediatePage(t *testing.T) {
+	client := &http.Client{Transport: marketTransport(func(r *http.Request) (*http.Response, error) {
+		body := `{"Pages":3,"Items":[]}`
+		switch r.URL.Query().Get("page") {
+		case "1":
+			body = `{"Pages":3,"Items":[{"ItemId":1,"ApiId":"omen","PriceLogs":[{"Price":1,"Quantity":2,"Time":"2026-06-01T00:00:00Z"}]}]}`
+		case "2":
+		default:
+			return nil, fmt.Errorf("unexpected request %s", r.URL)
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})}
+	s, err := FetchMarket(context.Background(), client, "Standard", "ritual", nil)
+	if err != nil || len(s.Items) != 1 || !ViewMarket(s, MarketQuery{}).Truncated {
+		t.Fatalf("items=%d truncated=%v err=%v", len(s.Items), s.Truncated, err)
+	}
+}
 
 func approx(a, b float64) bool { return math.Abs(a-b) < 1e-6 }
 

@@ -125,7 +125,7 @@
   {:else if !result}<p role="status">{t('economy.timelineLoading')}</p>
   {:else if tl && n}
     <div class="summary">
-      <span>{t('economy.leagueStart', dateLabel(tl.start))}</span>
+      <span>{t(tl.historyTruncated ? 'economy.historyPartial' : 'economy.leagueStart', dateLabel(tl.start))}</span>
       <span>{t('economy.dayN', n)}</span>
       <span>{t('economy.basketNow', num(tl.basket[n - 1]))}</span>
     </div>
@@ -135,12 +135,12 @@
       {/each}
     </div>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-    <svg class="chart" viewBox="0 0 {W} {H + VH + 18}" role="img" aria-label={t('economy.timeline')}
+    <svg class="chart" viewBox="0 0 {W} {H + VH + 18}" role="img" aria-label={t(tl.historyTruncated ? 'economy.historyPartial' : 'economy.timeline', dateLabel(tl.start))}
       onpointermove={pointer} onpointerleave={() => (hover = -1)} onclick={() => { if (hover >= 0) { day = hover; playing = false } }}>
       {#each gridLines as g}<line x1="0" x2={W} y1={y(g)} y2={y(g)} class="grid" /><text x="4" y={y(g) - 3} class="axis">{num(g)}</text>{/each}
       {#each ticks as i}
         <line x1={x(i)} x2={x(i)} y1="0" y2={H + VH} class="tick" />
-        <text x={x(i) + 3} y={H + VH + 14} class="axis">{t('economy.dayLabel', i + 1)}</text>
+        <text x={x(i) + 3} y={H + VH + 14} class="axis">{tl.historyTruncated ? dateLabel(days[i]) : t('economy.dayLabel', i + 1)}</text>
       {/each}
       {#each tl.volume as v, i}{#if v > 0}
         <rect x={x(i) - W / n / 2} y={H + VH - (v / peak) * (VH - 6)} width={Math.max(W / n - 1, 1)} height={(v / peak) * (VH - 6)} class="vol" />
@@ -150,7 +150,7 @@
       {#if hover >= 0}<line x1={x(hover)} x2={x(hover)} y1="0" y2={H + VH} class="hover" />{/if}
     </svg>
     <div class="readout">
-      <strong>{dateLabel(days[readout])} · {t('economy.dayLabel', readout + 1)}</strong>
+      <strong>{dateLabel(days[readout])}{#if !tl.historyTruncated} · {t('economy.dayLabel', readout + 1)}{/if}</strong>
       {#each visible as l (l.key)}{#if (l.values[readout] ?? 0) > 0}<span style:color={l.colour}>{l.label} {num(l.values[readout])}</span>{/if}{/each}
       {#if tl.volume[readout] > 0}<span>{t('economy.tradedTotal')} {divineOn(readout) > 0 ? num(inDivine(tl.volume[readout], divineOn(readout))) + ' div' : num(tl.volume[readout]) + ' ex'}</span>{/if}
     </div>
@@ -171,7 +171,7 @@
     <div class="replay-controls">
       <button type="button" onclick={() => { if (!playing && shown >= n - 1) day = 0; playing = !playing }}>{playing ? t('economy.pause') : t('economy.play')}</button>
       <input type="range" min="0" max={n - 1} value={shown} aria-label={t('economy.replay')} oninput={e => { day = Number((e.currentTarget as HTMLInputElement).value); playing = false; selected = -1 }} />
-      <span>{dateLabel(days[shown])} · {t('economy.dayLabel', shown + 1)}</span>
+      <span>{dateLabel(days[shown])}{#if !tl.historyTruncated} · {t('economy.dayLabel', shown + 1)}{/if}</span>
       <div class="seg"><Segmented small options={[{ value: 1, label: t('economy.h24') }, { value: 3, label: t('economy.h72') }]} bind:value={span} /></div>
     </div>
     {#if tl.replay.tiles?.length}
