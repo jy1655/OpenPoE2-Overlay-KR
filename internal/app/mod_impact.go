@@ -101,15 +101,7 @@ func (cache *impactCache) analyze(ctx context.Context, host string, queries []tr
 				break
 			}
 		} else if median > 0 {
-			ratio := baseline / median
-			row := ImpactRow{Ratio: ratio}
-			switch {
-			case ratio >= 1.35:
-				row.Label = "key"
-			case ratio >= 1.1:
-				row.Label = "notable"
-			}
-			rows[i-1] = row
+			rows[i-1] = impactRow(baseline / median)
 		}
 		progress(i + 1)
 	}
@@ -147,4 +139,15 @@ func impactMedian(listings []trade.EvaluatedListing, divine, chaos float64) floa
 	}
 	slices.Sort(values)
 	return (values[(len(values)-1)/2] + values[len(values)/2]) / 2
+}
+
+func impactRow(ratio float64) ImpactRow {
+	row := ImpactRow{Ratio: ratio}
+	switch {
+	case ratio >= 1.35:
+		row.Label = "key"
+	case ratio >= 1.1:
+		row.Label = "notable"
+	}
+	return row
 }

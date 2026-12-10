@@ -66,10 +66,16 @@ var (
 
 // fetchBase is the API a language's listings are fetched from.
 func (c *Client) fetchBase(lang string) string {
-	if host := FetchHosts[lang]; host != "" && c.Host() != KakaoHost {
-		return "https://" + host + "/api/trade2"
+	return "https://" + c.ListingHost(lang) + "/api/trade2"
+}
+
+// ListingHost identifies the market that serves listings in the given language.
+func (c *Client) ListingHost(lang string) string {
+	edition := c.Host()
+	if localized := FetchHosts[lang]; localized != "" && edition != KakaoHost {
+		return localized
 	}
-	return c.apiBase()
+	return edition
 }
 
 type EvaluatedProperty struct {
@@ -203,6 +209,7 @@ type evaluatedFetchResponse struct {
 		Item struct {
 			W               int    `json:"w"`
 			H               int    `json:"h"`
+			League          string `json:"league"`
 			Stack           int    `json:"stackSize"`
 			Name            string `json:"name"`
 			TypeLine        string `json:"typeLine"`
@@ -339,7 +346,7 @@ func (c *Client) Evaluate(ctx context.Context, in EvaluateRequest) (Evaluation, 
 	if len(ids) > FetchPageSize {
 		ids = ids[:FetchPageSize]
 	}
-	out.Listings, err = c.FetchEvaluatedIn(ctx, in.Lang, search.ID, ids)
+	out.Listings, err = c.fetchEvaluatedPage(ctx, in.Lang, search.ID, ids, false, league)
 	if err != nil {
 		return Evaluation{}, err
 	}
@@ -358,10 +365,10 @@ func (c *Client) FetchEvaluated(ctx context.Context, searchID string, ids []stri
 
 // FetchEvaluatedIn is FetchEvaluated with the listings in a game language.
 func (c *Client) FetchEvaluatedIn(ctx context.Context, lang, searchID string, ids []string) ([]EvaluatedListing, error) {
-	return c.fetchEvaluatedPage(ctx, lang, searchID, ids, false)
+	return c.fetchEvaluatedPage(ctx, lang, searchID, ids, false, c.League())
 }
 
-func (c *Client) fetchEvaluatedPage(ctx context.Context, lang, searchID string, ids []string, includeUnpriced bool) ([]EvaluatedListing, error) {
+func (c *Client) fetchEvaluatedPage(ctx context.Context, lang, searchID string, ids []string, includeUnpriced bool, league string) ([]EvaluatedListing, error) {
 	if searchID == "" || len(ids) == 0 {
 		return []EvaluatedListing{}, nil
 	}
@@ -385,6 +392,9 @@ func (c *Client) fetchEvaluatedPage(ctx context.Context, lang, searchID string, 
 	if fetchReq.URL.Host == KakaoHost {
 		lang = "ko"
 	}
+	if league != "" {
+		c.observe(fetchReq.URL.Host, lang, league, fetched)
+	}
 	return decodeListings(fetched, lang, includeUnpriced), nil
 }
 
@@ -395,6 +405,7 @@ func (c *Client) FetchLiveToken(ctx context.Context, token string) ([]EvaluatedL
 	if len(token) < 8 || len(token) > 8192 || !liveTokenRE.MatchString(token) {
 		return nil, fmt.Errorf("invalid live search token")
 	}
+	league := c.League()
 	req, err := http.NewRequest(http.MethodGet, c.apiBase()+"/fetch/"+token, nil)
 	if err != nil {
 		return nil, err
@@ -407,6 +418,7 @@ func (c *Client) FetchLiveToken(ctx context.Context, token string) ([]EvaluatedL
 	if req.URL.Host == KakaoHost {
 		lang = "ko"
 	}
+	c.observe(req.URL.Host, lang, league, fetched)
 	return evaluatedListings(fetched, lang), nil
 }
 

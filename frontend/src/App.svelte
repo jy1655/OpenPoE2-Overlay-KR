@@ -4,6 +4,7 @@
   import { AppService, type Meta } from '../bindings/poe2filter/internal/app'
   import type { Config } from '../bindings/poe2filter/internal/filter/models'
   import type { State } from '../bindings/poe2filter/internal/engine/models'
+  import ObservationData from './lib/ObservationData.svelte'
   import Toggle from './lib/Toggle.svelte'
   import HotkeyInput from './lib/HotkeyInput.svelte'
   import AccountLink from './lib/AccountLink.svelte'
@@ -1965,6 +1966,11 @@
                       </div>
                     </section>
                     {#if section === 'priceCheck'}
+                      <section class="card">
+                        <Toggle bind:checked={() => overlaySettings?.observe_listings ?? false, (v) => { if (overlaySettings) overlaySettings.observe_listings = v }}
+                          label={t('obs.enable')} hint={t('obs.hint')} onchange={queueOverlaySave} />
+                        <ObservationData />
+                      </section>
                       <section class="card">
                         <h2>{t('pob.title')}</h2>
                         {#each ['pob_folder', 'pob_build'] as field}

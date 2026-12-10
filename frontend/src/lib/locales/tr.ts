@@ -1,4 +1,13 @@
 export const tr: Record<string, string> = {
+  'obs.enable': "Collect local price data",
+  'obs.hint': "Save fetched item details and prices only on this PC. Seller names are excluded. You can delete the data at any time.",
+  'obs.count': "Stored listings: {0}",
+  'obs.clear': "Delete data",
+  'obs.confirm': "Delete all locally observed listings?",
+  'obs.error': "Unable to access local price data.",
+  'obs.sample': "Local data · {0} listings",
+  'obs.reanalyze': "Analyze again on trade site",
+  'obs.tradeResult': "Trade search results",
   'impact.title': "Modifier price impact",
   'impact.start': "Analyze modifier impact",
   'impact.auto': "Auto-analyze rare items",

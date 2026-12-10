@@ -268,6 +268,42 @@ func (l *Locale) BaseClass(base string) string {
 	return categoryClasses[item.category]
 }
 
+// English listings often omit the class property (for example, jewellery).
+var englishBaseClasses = sync.OnceValue(func() map[string]string {
+	out := map[string]string{}
+	for _, item := range LocaleByLang("ko").items {
+		if class := categoryClasses[item.category]; class != "" {
+			out[item.en] = class
+		}
+	}
+	return out
+})
+
+// ObservationBase resolves trade bases without a catalog or network request.
+func (l *Locale) ObservationBase(base, class string) (string, string) {
+	if l != nil {
+		if item, ok := l.item(base); ok {
+			base = item.en
+		}
+	}
+	if known := englishBaseClasses()[base]; known != "" {
+		class = known
+	}
+	return base, class
+}
+
+// TradeRarity normalizes a localized rarity when the listing uses a translated enum.
+func (l *Locale) TradeRarity(value string) string {
+	if l != nil {
+		for _, key := range []string{"RARITY_NORMAL", "RARITY_MAGIC", "RARITY_RARE", "RARITY_UNIQUE", "RARITY_GEM", "RARITY_CURRENCY"} {
+			if value != "" && strings.EqualFold(value, l.local[key]) {
+				return strings.ToLower(l.en[key])
+			}
+		}
+	}
+	return strings.ToLower(value)
+}
+
 // headerKeys are the "Key: value" lines whose key is translated and whose
 // value is kept (numbers, ranges).
 var headerKeys = []string{"ITEM_LEVEL", "GEM_LEVEL", "STACK_SIZE", "SOCKETS", "QUALITY", "PHYSICAL_DAMAGE",

@@ -10,7 +10,7 @@ import (
 // PublicReader pins the edition and league for a whole collection. It
 // shares the application's HTTP transport and quota, but has no session.
 func (c *Client) PublicReader() *Client {
-	return &Client{retryPublicReads: true, http: c.http, league: c.League(), kakao: c.Host() == KakaoHost, Search: c.Search, Fetch: c.Fetch}
+	return &Client{Observe: c.Observe, retryPublicReads: true, http: c.http, league: c.League(), kakao: c.Host() == KakaoHost, Search: c.Search, Fetch: c.Fetch}
 }
 
 type StashPosition struct {
@@ -55,7 +55,7 @@ func (c *Client) CollectStash(ctx context.Context, account, currency string, amo
 				found[id] = true
 			}
 			for page := range slices.Chunk(pending, FetchPageSize) {
-				batch, err := c.fetchEvaluatedPage(ctx, "", pageResult.ID, page, currency == "")
+				batch, err := c.fetchEvaluatedPage(ctx, "", pageResult.ID, page, currency == "", "")
 				if err != nil {
 					return err
 				}

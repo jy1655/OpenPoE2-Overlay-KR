@@ -483,7 +483,9 @@
       <button class="search-button" disabled={loading} onclick={() => evaluate(true)}>{loading ? t('ov.searching') : t('ov.search')}</button>
       {#if !quote && choices.some(choice => choice.mod.statId)}
         {#key revision}
-          <ModImpact labels={enabledChoices.map(({ mod }) => mod.display || mod.text)} makeQueries={impactQueries}
+          <ModImpact itemClass={item.class} base={item.baseType} lang={item.lang ?? ''} rarity={item.rarity} level={item.itemLevel}
+            ids={enabledChoices.map(({ mod }) => mod.weightStats?.length || mod.altStatIds?.length ? '' : mod.statId)}
+            labels={enabledChoices.map(({ mod }) => mod.display || mod.text)} makeQueries={impactQueries}
             rare={item.rarity === 'rare'} evaluated={!!result} searching={loading} />
         {/key}
       {/if}
