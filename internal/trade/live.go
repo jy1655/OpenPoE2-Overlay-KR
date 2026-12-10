@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"net/url"
+
 	"slices"
 	"sync"
 	"time"
@@ -99,7 +99,7 @@ type LiveManager struct {
 
 func NewLiveManager(opts LiveOptions) *LiveManager {
 	if opts.Dial == nil {
-		opts.Dial = dialLiveSocket
+		opts.Dial = opts.Client.dialLiveSocket
 	}
 
 	if len(opts.Backoff) == 0 {
@@ -319,8 +319,8 @@ func (m *LiveManager) wait(ctx context.Context, failures int) bool {
 }
 
 func (m *LiveManager) loop(ctx context.Context, run *liveRun, in EvaluateRequest) {
-	host := m.opts.Client.Host()
-	base := "wss://" + host + "/api/trade2/live/poe2/"
+	ed := m.opts.Client.Edition()
+	host := ed.Host()
 	var searchID, league string
 	failures := 0
 	closes := 0 // sockets in a row that closed soon after opening
@@ -348,7 +348,7 @@ func (m *LiveManager) loop(ctx context.Context, run *liveRun, in EvaluateRequest
 			searchID, league = search.ID, got
 			m.update(ctx, run, func(s *LiveState) {
 				s.SearchID = searchID
-				s.TradeURL = fmt.Sprintf("https://"+host+"/trade2/search/poe2/%s/%s/live", url.PathEscape(league), searchID)
+				s.TradeURL = ed.LiveURL(league, searchID)
 			})
 		}
 
@@ -359,7 +359,7 @@ func (m *LiveManager) loop(ctx context.Context, run *liveRun, in EvaluateRequest
 			header.Set("Cookie", "POESESSID="+session)
 		}
 		dialCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
-		sock, err := m.opts.Dial(dialCtx, base+url.PathEscape(league)+"/"+searchID, header)
+		sock, err := m.opts.Dial(dialCtx, ed.SocketURL(league, searchID), header)
 		cancel()
 		if ctx.Err() != nil {
 			if sock != nil {
@@ -548,8 +548,8 @@ func (s websocketSocket) Read(ctx context.Context) ([]byte, error) {
 
 func (s websocketSocket) Close() error { return s.conn.Close(websocket.StatusNormalClosure, "") }
 
-func dialLiveSocket(ctx context.Context, u string, header http.Header) (LiveSocket, error) {
-	conn, resp, err := websocket.Dial(ctx, u, &websocket.DialOptions{HTTPHeader: header, HTTPClient: &http.Client{CheckRedirect: tradeRedirect}})
+func (c *Client) dialLiveSocket(ctx context.Context, u string, header http.Header) (LiveSocket, error) {
+	conn, resp, err := websocket.Dial(ctx, u, &websocket.DialOptions{HTTPHeader: header, HTTPClient: &http.Client{CheckRedirect: c.Edition().CheckRedirect}})
 	if err != nil {
 		if resp != nil && resp.StatusCode != http.StatusSwitchingProtocols {
 			return nil, &APIError{Status: resp.StatusCode, Body: "live search handshake refused"}

@@ -49,13 +49,7 @@ func logPathForExe(exe string) string {
 
 func GameEdition(hwnd uintptr) (edition string, needsAdmin bool) {
 	pid := WindowPID(hwnd)
-	name := strings.ToLower(filepath.Base(gameImage(pid)))
-	if strings.HasPrefix(name, "pathofexile") && strings.HasSuffix(name, ".exe") {
-		edition = "international"
-		if strings.HasSuffix(name, "_kg.exe") {
-			edition = "kakao"
-		}
-	}
+	edition = executableEdition(gameImage(pid))
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
 	if err != nil {
 		return edition, true
@@ -82,4 +76,37 @@ func integrityLevel(token windows.Token) uint32 {
 	}
 	sid := (*windows.Tokenmandatorylabel)(unsafe.Pointer(&buf[0])).Label.Sid
 	return sid.SubAuthority(uint32(sid.SubAuthorityCount() - 1))
+}
+
+func executableEdition(image string) string {
+	name := strings.ToLower(filepath.Base(image))
+	if !strings.HasPrefix(name, "pathofexile") || !strings.HasSuffix(name, ".exe") {
+		return ""
+	}
+	if strings.HasSuffix(name, "_kg.exe") {
+		return "kakao"
+	}
+	return "international"
+}
+
+func ObservedGameEdition() string {
+	if hwnd := gameWindow(); hwnd != 0 {
+		if ed, _ := GameEdition(hwnd); ed != "" {
+			return ed
+		}
+	}
+	// A headless run can find the game even while its window is minimized.
+	snap, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return ""
+	}
+	defer windows.CloseHandle(snap)
+	var entry windows.ProcessEntry32
+	entry.Size = uint32(unsafe.Sizeof(entry))
+	for err = windows.Process32First(snap, &entry); err == nil; err = windows.Process32Next(snap, &entry) {
+		if ed := executableEdition(windows.UTF16ToString(entry.ExeFile[:])); ed != "" {
+			return ed
+		}
+	}
+	return ""
 }

@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/invscan"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
@@ -15,13 +16,12 @@ import (
 )
 
 func TestPublicAndLegacyPriceHistoryScopes(t *testing.T) {
-	c := trade.NewClient("Standard", 1)
-	c.SetKakao(true)
+	c := trade.NewClient(edition.Kakao(), "Standard", 1)
 	cfg := overlay.DefaultSettings()
 	cfg.StashAccount = "Example#1234"
 	cfg.StashTabs = "Maps\nGear"
 	current := scopeFor(c, cfg)
-	legacy := stashScope{trade.KakaoHost, "Standard", cfg.StashAccount, cfg.StashCurrency, cfg.StashAmount, []string{"Gear", "Maps"}}
+	legacy := stashScope{edition.Kakao().Host(), "Standard", cfg.StashAccount, cfg.StashCurrency, cfg.StashAmount, []string{"Gear", "Maps"}}
 	if current.Currency != "" || current.Amount != 0 || current.file("") == legacy.file("") {
 		t.Fatal(current)
 	}

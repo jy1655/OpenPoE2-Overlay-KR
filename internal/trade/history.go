@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"poe2filter/internal/edition"
 	"regexp"
 	"strings"
 	"time"
@@ -105,18 +106,18 @@ func (c *Client) HistoryNextIn() time.Duration {
 // TradeHistory fetches the account's latest sales in league. It never waits
 // for the quota: when there is no room it returns a *HistoryWaitError.
 func (c *Client) TradeHistory(ctx context.Context, league string) ([]HistorySale, error) {
-	return c.TradeHistoryForHost(ctx, league, c.Host())
+	return c.TradeHistoryForEdition(ctx, league, c.Edition())
 }
 
-// TradeHistoryForHost pins the request to the account whose sales file is being updated.
-func (c *Client) TradeHistoryForHost(ctx context.Context, league, host string) ([]HistorySale, error) {
-	if c.cookieFor(host) == "" {
+// TradeHistoryForEdition pins the request to the account whose sales file is being updated.
+func (c *Client) TradeHistoryForEdition(ctx context.Context, league string, ed edition.Edition) ([]HistorySale, error) {
+	if c.cookieFor(ed.CookieDomain()) == "" {
 		return nil, ErrSignedOut
 	}
 	if wait := c.History.NextIn(); wait > 0 {
 		return nil, &HistoryWaitError{In: wait}
 	}
-	u := fmt.Sprintf("%s/history/%s", "https://"+host+"/api/trade2", url.PathEscape(league))
+	u := fmt.Sprintf("%s/history/%s", ed.APIBase(), url.PathEscape(league))
 	req, err := http.NewRequest(http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err

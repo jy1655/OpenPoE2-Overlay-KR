@@ -15,6 +15,7 @@ import (
 	"poe2filter/internal/appupdate"
 	"poe2filter/internal/assets"
 	"poe2filter/internal/datapack"
+	"poe2filter/internal/edition"
 	"poe2filter/internal/engine"
 	"poe2filter/internal/filter"
 	"poe2filter/internal/i18n"
@@ -82,8 +83,8 @@ func Run(opt Options) {
 
 	if opt.Headless {
 		setting := overlay.LoadSettings(filepath.Join(opt.DataDir, "overlay.json")).GameEdition
-		kakao := useKakao(setting, "")
-		eng := engine.New(engine.Options{Dir: opt.DataDir, OutPath: opt.OutPath, Kakao: func() bool { return kakao }})
+		ed := edition.NewSource(setting, overlay.ObservedGameEdition())
+		eng := engine.New(engine.Options{Dir: opt.DataDir, OutPath: opt.OutPath, Edition: ed})
 		if err := eng.RunOnce(context.Background()); err != nil {
 			fmt.Fprintln(os.Stderr, "HATA:", err)
 			os.Exit(1)
@@ -387,7 +388,7 @@ func Run(opt Options) {
 		}
 	})
 	svc.eng = engine.New(engine.Options{
-		Kakao:    func() bool { return svc.overlayClient.Host() == trade.KakaoHost },
+		Edition:  svc.editions,
 		Dir:      opt.DataDir,
 		OutPath:  opt.OutPath,
 		OnChange: svc.changed,

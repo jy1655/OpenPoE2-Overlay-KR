@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"poe2filter/internal/edition"
 	"slices"
 	"strings"
 	"sync"
@@ -20,7 +21,6 @@ import (
 
 	browserextension "poe2filter/browser-extension"
 	"poe2filter/internal/i18n"
-	"poe2filter/internal/trade"
 )
 
 // Connecting the browser: the app opens pathofexile.com with a one-time code
@@ -36,9 +36,6 @@ const (
 	// chromiumExtensionID follows from the public key in the manifest, so it
 	// is the same on every install; Chromium puts it in the Origin header.
 	chromiumExtensionID = "amajldbklpbnbmbeepkmhialdgncfdpj"
-	// linkURL is a pathofexile.com page that loads without a redirect, so
-	// the fragment survives whether or not the player is signed in.
-	linkURL = "https://www.pathofexile.com/trade2"
 	// extensionWait is how long the app waits to hear from the extension
 	// before it offers to install it.
 	extensionWait = 12 * time.Second
@@ -118,7 +115,7 @@ func (s *AppService) ConnectBrowser(openBrowser bool) BrowserLinkStatus {
 		s.endLink(code)
 	}()
 	if openBrowser && s.app != nil {
-		if err := s.app.Browser.OpenURL(linkURL + "#mrw-link=" + code); err != nil {
+		if err := s.app.Browser.OpenURL(edition.International().BrowserLinkPage() + "#mrw-link=" + code); err != nil {
 			return s.setLinkError(err)
 		}
 		s.armExtensionWait()
@@ -154,7 +151,8 @@ func (s *AppService) BrowserLinkState() BrowserLinkStatus {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	st := BrowserLinkStatus{State: l.state, Error: l.err, Connected: s.overlayClient.SignedIn(), Rules: s.overlayClient.Search.Status().Rules}
-	if s.overlayClient.Host() == trade.KakaoHost {
+	page := s.overlayClient.Edition().BrowserLinkPage()
+	if page == "" {
 		st.Kakao = true
 		st.State = LinkIdle
 		st.Error = ""
@@ -171,7 +169,7 @@ func (s *AppService) BrowserLinkState() BrowserLinkStatus {
 		st.AccountName = s.session.AccountName()
 	}
 	if l.code != "" && st.State != LinkLinked {
-		st.URL = linkURL + "#mrw-link=" + l.code
+		st.URL = page + "#mrw-link=" + l.code
 	}
 	st.ExtensionOutdated = l.seenVersion != "" && l.seenVersion != bundledExtensionVersion()
 	return st

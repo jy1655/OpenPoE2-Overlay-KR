@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/session"
 	"poe2filter/internal/trade"
 )
@@ -13,7 +14,7 @@ import (
 func newLinkTestService(t *testing.T) *AppService {
 	s := &AppService{
 		session:          session.New(t.TempDir()),
-		overlayClient:    trade.NewInteractiveClient("Standard", 1),
+		overlayClient:    trade.NewInteractiveClient(edition.International(), "Standard", 1),
 		overlayEvalCache: map[string]overlayEvaluationCacheEntry{},
 	}
 	s.link.code, s.link.state = "code-0123456789abcdef", LinkWaiting

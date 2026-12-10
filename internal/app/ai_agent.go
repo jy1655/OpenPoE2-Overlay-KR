@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"poe2filter/internal/overlay"
-	"poe2filter/internal/trade"
 )
 
 // The overlay projects only the displayed game data. Never marshal an item,
@@ -92,10 +91,7 @@ func (s *AppService) OpenAIQuestion() {
 }
 
 func (s *AppService) SendAIQuestion(c AIContext, copyOnly bool) (string, error) {
-	edition := "international"
-	if s.overlayClient.Host() == trade.KakaoHost {
-		edition = "kakao"
-	}
+	edition := s.overlayClient.Edition().ID()
 	prompt := buildAIPrompt(c, s.overlayClient.League(), edition, s.GetCampaignStatus())
 	mode := s.GetOverlaySettings().AIDelivery
 	if copyOnly || mode == "clipboard" {

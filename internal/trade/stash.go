@@ -10,7 +10,7 @@ import (
 // PublicReader pins the edition and league for a whole collection. It
 // shares the application's HTTP transport and quota, but has no session.
 func (c *Client) PublicReader() *Client {
-	return &Client{Observe: c.Observe, retryPublicReads: true, http: c.http, league: c.League(), kakao: c.Host() == KakaoHost, Search: c.Search, Fetch: c.Fetch}
+	return &Client{Observe: c.Observe, retryPublicReads: true, http: c.http, league: c.League(), editions: c.Edition(), Search: c.Search, Fetch: c.Fetch}
 }
 
 type StashPosition struct {

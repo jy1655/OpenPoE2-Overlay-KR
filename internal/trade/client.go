@@ -14,13 +14,8 @@ import (
 	"sync"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/useragent"
-)
-
-const (
-	GlobalHost = "www.pathofexile.com"
-	KakaoHost  = "poe.kakaogames.com"
-	apiBase    = "https://" + GlobalHost + "/api/trade2"
 )
 
 // Client is a rate-limited PoE2 trade API client.
@@ -36,13 +31,10 @@ type Client struct {
 	// History paces the sales history, whose quota is per account.
 	History *Limiter
 
-	// session is the player's pathofexile.com session (POESESSID). Only the
-	// interactive client gets one, and it is sent only to pathofexile.com.
-	// Signed-in searches get GGG's higher limits (e.g. Weighted Sum groups).
+	// Only interactive clients load sessions. Each cookie belongs to one edition.
 	sessionMu        sync.RWMutex
-	session          string
-	kakaoSession     string
-	kakao            bool
+	sessions         map[string]string
+	editions         edition.Provider
 	retryPublicReads bool
 }
 
@@ -62,46 +54,34 @@ func (c *Client) SetLeague(league string) {
 
 // SetSession sets, or with "" clears, the pathofexile.com session.
 func (c *Client) SetSession(value string) {
-	c.sessionMu.Lock()
-	c.session = value
-	c.sessionMu.Unlock()
+	c.setSession(edition.International(), value)
 }
-
-func (c *Client) SetKakaoSession(value string) {
+func (c *Client) SetKakaoSession(value string) { c.setSession(edition.Kakao(), value) }
+func (c *Client) setSession(ed edition.Edition, value string) {
 	c.sessionMu.Lock()
 	defer c.sessionMu.Unlock()
-	c.kakaoSession = value
-}
-
-func (c *Client) SetKakao(on bool) {
-	c.sessionMu.Lock()
-	defer c.sessionMu.Unlock()
-	c.kakao = on
-}
-
-func (c *Client) Host() string {
-	c.sessionMu.RLock()
-	defer c.sessionMu.RUnlock()
-	if c.kakao {
-		return KakaoHost
+	if c.sessions == nil {
+		c.sessions = make(map[string]string)
 	}
-	return GlobalHost
+	c.sessions[ed.SessionKey()] = value
 }
-
-func (c *Client) apiBase() string { return "https://" + c.Host() + "/api/trade2" }
-
+func (c *Client) Edition() edition.Edition {
+	if c.editions == nil {
+		return edition.International()
+	}
+	return c.editions.Current()
+}
+func (c *Client) Host() string    { return c.Edition().Host() }
+func (c *Client) apiBase() string { return c.Edition().APIBase() }
 func (c *Client) cookieFor(host string) string {
+	ed := c.Edition()
+	if ed.CookieDomain() != host {
+		return ""
+	}
 	c.sessionMu.RLock()
 	defer c.sessionMu.RUnlock()
-	if c.kakao && host == KakaoHost {
-		return c.kakaoSession
-	}
-	if !c.kakao && host == GlobalHost {
-		return c.session
-	}
-	return ""
+	return c.sessions[ed.SessionKey()]
 }
-
 func (c *Client) sessionValue() string { return c.cookieFor(c.Host()) }
 
 // SignedIn reports whether searches go out with a session.
@@ -110,21 +90,22 @@ func (c *Client) SignedIn() bool {
 }
 
 // NewClient creates a client that uses at most budget (0..1) of the IP quota.
-func NewClient(league string, budget float64) *Client {
+func NewClient(ed edition.Provider, league string, budget float64) *Client {
 	return &Client{
-		http:    &http.Client{Timeout: 30 * time.Second, CheckRedirect: tradeRedirect},
-		league:  league,
-		Search:  NewLimiter(budget, SearchSeedRules),
-		Fetch:   NewLimiter(budget, FetchSeedRules),
-		History: NewLimiter(budget, HistorySeedRules),
+		http:     &http.Client{Timeout: 30 * time.Second, CheckRedirect: ed.Current().CheckRedirect},
+		editions: ed,
+		league:   league,
+		Search:   NewLimiter(budget, SearchSeedRules),
+		Fetch:    NewLimiter(budget, FetchSeedRules),
+		History:  NewLimiter(budget, HistorySeedRules),
 	}
 }
 
 // NewInteractiveClient keeps the same rate-limit budgets as NewClient but
 // allows the small bursts intended for user-initiated searches. It does not
 // weaken the per-window or server-reported quota checks.
-func NewInteractiveClient(league string, budget float64) *Client {
-	client := NewClient(league, budget)
+func NewInteractiveClient(ed edition.Provider, league string, budget float64) *Client {
+	client := NewClient(ed, league, budget)
 	client.Search.SetEvenPacing(false)
 	client.Fetch.SetEvenPacing(false)
 	client.History.SetEvenPacing(false)
@@ -358,7 +339,8 @@ func (c *Client) FetchListings(ctx context.Context, searchID string, ids []strin
 	if len(ids) > 10 {
 		ids = ids[:10]
 	}
-	u := fmt.Sprintf("%s/fetch/%s?query=%s&realm=poe2", c.apiBase(), strings.Join(ids, ","), url.QueryEscape(searchID))
+	ed := c.Edition()
+	u := fmt.Sprintf("%s/fetch/%s?query=%s&realm=poe2", ed.APIBase(), strings.Join(ids, ","), url.QueryEscape(searchID))
 	req, err := http.NewRequest(http.MethodGet, u, nil)
 	if err != nil {
 		return nil, err
@@ -387,14 +369,14 @@ func (c *Client) FetchListings(ctx context.Context, searchID string, ids []strin
 			if i == 0 && len(p.Values) == 0 {
 				l.Class = NormalizeClass(p.Name)
 			}
-			quality := strings.Contains(p.Name, "Quality") || (req.URL.Host == KakaoHost && strings.Contains(p.Name, "퀄리티"))
+			quality := strings.Contains(p.Name, "Quality") || (ed.TradeLanguage("") == "ko" && strings.Contains(p.Name, "퀄리티"))
 			if quality && len(p.Values) > 0 && len(p.Values[0]) > 0 {
 				if s, ok := p.Values[0][0].(string); ok {
 					l.Quality, _ = strconv.Atoi(digits.FindString(s))
 				}
 			}
 		}
-		if req.URL.Host == KakaoHost && c.KakaoBaseClass != nil {
+		if ed.TradeLanguage("") == "ko" && c.KakaoBaseClass != nil {
 			if class := c.KakaoBaseClass(l.BaseType); class != "" {
 				l.Class = class
 			}

@@ -8,7 +8,6 @@ import (
 
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/overlay"
-	"poe2filter/internal/trade"
 )
 
 var standardLinks = []struct{ id, url string }{
@@ -27,15 +26,12 @@ var standardLinks = []struct{ id, url string }{
 
 func (s *AppService) QuickLinks() []overlay.QuickLink {
 	cfg := s.GetOverlaySettings()
-	host := s.overlayClient.Host()
+	ed := s.overlayClient.Edition()
 	links := make([]overlay.QuickLink, 0, len(standardLinks)+len(cfg.CustomLinks))
 	for _, def := range standardLinks {
 		address, key := def.url, def.id
 		if def.id == "trade" {
-			address = "https://" + host + "/trade2"
-			if host != trade.KakaoHost {
-				key = "global"
-			}
+			address, key = ed.QuickLink()
 		}
 		links = append(links, overlay.QuickLink{ID: def.id, Label: i18n.T("links." + key), URL: address})
 	}

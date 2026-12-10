@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/prices"
 	"poe2filter/internal/trade"
 )
@@ -28,8 +29,7 @@ func TestFetchedObservationPrivacyAndDeletion(t *testing.T) {
 	http.DefaultTransport = observationTransport{}
 	t.Cleanup(func() { http.DefaultTransport = original })
 	s := AppService{meta: Meta{DataDir: t.TempDir(), Version: "v-test"}}
-	client := trade.NewInteractiveClient("Test", 1)
-	client.SetKakao(true)
+	client := trade.NewInteractiveClient(edition.Kakao(), "Test", 1)
 	client.SetKakaoSession("private-session")
 	client.Observe = s.observeListings
 	fetch := func(c *trade.Client) {

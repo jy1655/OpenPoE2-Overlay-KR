@@ -5,30 +5,22 @@ import (
 	"errors"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/session"
 	"poe2filter/internal/trade"
 )
 
-func useKakao(setting, observed string) bool {
-	return setting == "kakao" || (setting != "international" && observed != "international")
-}
-
-func (s *AppService) applyEditionLocked() bool {
-	on := useKakao(s.overlaySettings.GameEdition, s.observedEdition)
-	if s.overlayClient == nil || (s.overlayClient.Host() == trade.KakaoHost) == on {
+func (s *AppService) applyEditionLocked(observed string) bool {
+	if s.editions == nil || !s.editions.Update(s.overlaySettings.GameEdition, observed) {
 		return false
 	}
 	s.recentSeller = ""
-	s.overlayClient.SetKakao(on)
 	return true
 }
 
 func (s *AppService) editionChanged() {
 	s.refreshQuickLinks()
 	s.live.StopAll()
-	if s.eng != nil {
-		s.eng.UpdateTradeEdition()
-	}
 	s.kickTradeHistory()
 	s.emitBrowserAccount()
 }
@@ -37,8 +29,7 @@ func (s *AppService) SaveKakaoSession(value string) error {
 	if !session.Valid(value) {
 		return session.ErrInvalid
 	}
-	probe := trade.NewInteractiveClient(s.overlayClient.League(), 1)
-	probe.SetKakao(true)
+	probe := trade.NewInteractiveClient(edition.Kakao(), s.overlayClient.League(), 1)
 	probe.SetKakaoSession(value)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -52,19 +43,7 @@ func (s *AppService) SaveKakaoSession(value string) error {
 		return err
 	}
 	s.overlayClient.SetKakaoSession(value)
-	// The session probe already fetched a page. Keep it in the Kakao archive
-	// when tracking is enabled, without spending another history request.
-	if on, _, _ := s.tradeHistoryOn(); on {
-		_, saveErr := s.history.kakaoStore.Merge(probe.League(), sales, time.Now())
-		if saveErr != nil {
-			s.history.mu.Lock()
-			s.history.status, s.history.err = HistoryError, saveErr.Error()
-			s.history.mu.Unlock()
-		}
-		if s.overlayClient.Host() == trade.KakaoHost {
-			s.emitTradeHistory(s.GetTradeHistory())
-		}
-	}
+	s.recordProbedSales(probe.Edition(), probe.League(), sales)
 	s.live.StopAll()
 	s.emitBrowserAccount()
 	return nil
@@ -77,7 +56,7 @@ func (s *AppService) ClearKakaoSession() error {
 		return err
 	}
 	s.overlayClient.SetKakaoSession("")
-	if s.overlayClient.Host() == trade.KakaoHost {
+	if s.overlayClient.Edition().ID() == edition.Kakao().ID() {
 		s.live.StopAll()
 	}
 	s.emitBrowserAccount()

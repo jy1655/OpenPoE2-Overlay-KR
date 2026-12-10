@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"poe2filter/internal/edition"
 )
 
 type hideoutTransport struct {
@@ -33,7 +35,7 @@ func (t *hideoutTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 func TestHideoutTravel(t *testing.T) {
 	const token = "hideout-token-0123456789abcdef"
-	c := NewInteractiveClient("Standard", 1)
+	c := NewInteractiveClient(edition.International(), "Standard", 1)
 	if err := c.TravelToHideout(context.Background(), token); !errors.Is(err, ErrNotSignedIn) {
 		t.Fatalf("signed out: %v", err)
 	}

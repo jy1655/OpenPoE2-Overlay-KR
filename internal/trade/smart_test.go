@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/prices"
 )
 
 func smartScanner(t *testing.T) *Scanner {
 	t.Helper()
-	s := NewScanner(NewClient("Forbidden Rites", 1), filepath.Join(t.TempDir(), "scan.json"), nil)
+	s := NewScanner(NewClient(edition.International(), "Forbidden Rites", 1), filepath.Join(t.TempDir(), "scan.json"), nil)
 	s.SetRefresh(RefreshPolicy{Error: time.Hour, Empty: 72 * time.Hour, Hot: 12 * time.Hour, Normal: 24 * time.Hour})
 	p := DefaultSmart
 	s.SetSmart(&p)
@@ -266,7 +267,7 @@ func TestNewLeagueStartsWithLastLeaguesValuables(t *testing.T) {
 func TestImportOwnTakesOnlyThisMachinesKeys(t *testing.T) {
 	weights := map[string]int{"office": 50, "home": 50}
 	office, _ := ShardFilter("office", weights)
-	src := NewScanner(NewClient("Forbidden Rites", 1), filepath.Join(t.TempDir(), "a.json"), nil)
+	src := NewScanner(NewClient(edition.International(), "Forbidden Rites", 1), filepath.Join(t.TempDir(), "a.json"), nil)
 	now := time.Now().UTC()
 	var mine, theirs int
 	for i := 0; i < 40; i++ {
@@ -283,7 +284,7 @@ func TestImportOwnTakesOnlyThisMachinesKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dst := NewScanner(NewClient("Forbidden Rites", 1), filepath.Join(t.TempDir(), "b.json"), nil)
+	dst := NewScanner(NewClient(edition.International(), "Forbidden Rites", 1), filepath.Join(t.TempDir(), "b.json"), nil)
 	dst.SetShard(office)
 	res, err := dst.ImportOwn(raw)
 	if err != nil || res.Added != mine || mine == 0 || theirs == 0 {

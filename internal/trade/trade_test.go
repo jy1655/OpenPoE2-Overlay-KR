@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"testing"
 	"time"
+
+	"poe2filter/internal/edition"
 )
 
 func TestTrimmedMean(t *testing.T) {
@@ -277,7 +279,7 @@ func TestListingsInAnotherLanguage(t *testing.T) {
 		"Qualität": "Quality"}
 	FetchHosts["de"] = "de.pathofexile.com"
 	defer func() { delete(PropertyNames, "de"); delete(FetchHosts, "de") }()
-	if got := new(Client).fetchBase("de"); got != "https://de.pathofexile.com/api/trade2" || new(Client).fetchBase("") != apiBase {
+	if got := new(Client).fetchBase("de"); got != "https://de.pathofexile.com/api/trade2" || new(Client).fetchBase("") != edition.International().APIBase() {
 		t.Fatalf("fetch base %q", got)
 	}
 	var response evaluatedFetchResponse

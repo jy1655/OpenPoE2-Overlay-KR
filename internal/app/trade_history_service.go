@@ -5,9 +5,11 @@ import (
 	"errors"
 	"image"
 	"log"
+	"path/filepath"
 	"sync"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/trade"
 	"poe2filter/internal/tradehistory"
@@ -43,13 +45,12 @@ const (
 )
 
 type tradeHistoryState struct {
-	mu         sync.Mutex
-	store      *tradehistory.Store
-	kakaoStore *tradehistory.Store
-	appStart   time.Time
-	status     string
-	err        string
-	fetching   bool
+	mu       sync.Mutex
+	stores   map[string]*tradehistory.Store
+	appStart time.Time
+	status   string
+	err      string
+	fetching bool
 	// The in-flight request may finish after the player cleared its host.
 	fetchingStore *tradehistory.Store
 	// lastTry is when a request last went out; lastAnge when a merchant
@@ -92,11 +93,27 @@ type TradeHistoryView struct {
 	Placing bool `json:"placing"`
 }
 
-func (h *tradeHistoryState) storeFor(host string) *tradehistory.Store {
-	if host == trade.KakaoHost {
-		return h.kakaoStore
+func newHistoryStores(dir string) map[string]*tradehistory.Store {
+	stores := make(map[string]*tradehistory.Store)
+	for _, ed := range []edition.Edition{edition.Kakao(), edition.International()} {
+		stores[ed.ID()] = tradehistory.New(filepath.Join(dir, ed.HistoryDir()))
 	}
-	return h.store
+	return stores
+}
+
+func (s *AppService) recordProbedSales(ed edition.Edition, league string, sales []trade.HistorySale) {
+	if on, _, _ := s.tradeHistoryOn(); !on {
+		return
+	}
+	h := &s.history
+	h.mu.Lock()
+	if _, err := h.stores[ed.ID()].Merge(league, sales, time.Now()); err != nil {
+		h.status, h.err = HistoryError, err.Error()
+	}
+	h.mu.Unlock()
+	if s.overlayClient.Edition().ID() == ed.ID() {
+		s.emitTradeHistory(s.GetTradeHistory())
+	}
 }
 
 func (s *AppService) tradeHistoryOn() (history, overlayOn bool, corner string) {
@@ -134,7 +151,7 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 	} else if !v.SignedIn {
 		v.Status = HistorySignedOut
 	}
-	store := h.storeFor(s.overlayClient.Host())
+	store := h.stores[s.overlayClient.Edition().ID()]
 	sales, at, readErr := store.Read(league)
 	if readErr != nil {
 		v.Status, v.Error = HistoryError, readErr.Error()
@@ -171,7 +188,7 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 
 // GetSalesReport uses the same current exchange rates as the tracker.
 func (s *AppService) GetSalesReport(league, from, to string) (tradehistory.Report, error) {
-	store := s.history.storeFor(s.overlayClient.Host())
+	store := s.history.stores[s.overlayClient.Edition().ID()]
 	if league == "" {
 		league = s.overlayClient.League()
 	}
@@ -208,7 +225,7 @@ func (s *AppService) RefreshTradeHistory() TradeHistoryView {
 func (s *AppService) ClearTradeHistory() (TradeHistoryView, error) {
 	h := &s.history
 	h.mu.Lock()
-	store := h.storeFor(s.overlayClient.Host())
+	store := h.stores[s.overlayClient.Edition().ID()]
 	err := store.Clear()
 	if err == nil && h.fetchingStore == store {
 		h.fetchingStore = nil
@@ -230,15 +247,15 @@ func (s *AppService) fetchTradeHistory() {
 		h.mu.Unlock()
 		return
 	}
-	host := s.overlayClient.Host()
-	h.fetchingStore = h.storeFor(host)
+	ed := s.overlayClient.Edition()
+	h.fetchingStore = h.stores[ed.ID()]
 	h.fetching = true
 	h.mu.Unlock()
 	s.emitTradeHistory(s.GetTradeHistory())
 
 	league := s.overlayClient.League()
 	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
-	sales, err := s.overlayClient.TradeHistoryForHost(ctx, league, host)
+	sales, err := s.overlayClient.TradeHistoryForEdition(ctx, league, ed)
 	var waited *trade.HistoryWaitError
 	if !errors.As(err, &waited) && !errors.Is(err, trade.ErrSignedOut) {
 		h.mu.Lock()

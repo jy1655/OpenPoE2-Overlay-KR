@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/feedback"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/speedrun"
-	"poe2filter/internal/trade"
 )
 
 // Bug reports and feature requests (Settings > App > 버그·제안). There is
@@ -133,11 +133,11 @@ func (s *AppService) feedbackRedactor() feedback.Redactor {
 // feedbackDiagnostics gathers "진단 정보 포함".
 func (s *AppService) feedbackDiagnostics() feedback.Diagnostics {
 	st := s.GetOverlaySettings()
-	effective := "국제판"
-	if s.overlayClient != nil && s.overlayClient.Host() == trade.KakaoHost {
-		effective = "카카오게임즈"
+	effective := edition.International().DisplayName()
+	if s.overlayClient != nil {
+		effective = s.overlayClient.Edition().DisplayName()
 	}
-	setting := map[string]string{"kakao": "카카오게임즈", "international": "국제판"}[st.GameEdition]
+	setting := map[string]string{edition.Kakao().ID(): edition.Kakao().DisplayName(), edition.International().ID(): edition.International().DisplayName()}[st.GameEdition]
 	if setting == "" {
 		setting = "자동"
 	}

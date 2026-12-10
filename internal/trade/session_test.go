@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"poe2filter/internal/edition"
 )
 
 type captureTransport struct{ cookies map[string]string }
@@ -19,7 +21,8 @@ func (t *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 func TestSessionIsSentOnlyToPathOfExile(t *testing.T) {
 	const fake = "0123456789abcdef0123456789abcdef" // not a real session
 	capture := &captureTransport{cookies: map[string]string{}}
-	c := NewInteractiveClient("Standard", 1)
+	source := edition.NewSource("international", "")
+	c := NewInteractiveClient(source, "Standard", 1)
 	c.http.Transport = capture
 	get := func(u string) {
 		req, _ := http.NewRequest(http.MethodGet, u, nil)
@@ -43,17 +46,17 @@ func TestSessionIsSentOnlyToPathOfExile(t *testing.T) {
 		t.Fatal("the session leaked to another host")
 	}
 	c.SetKakaoSession("kakao-test-value")
-	get("https://" + KakaoHost + "/api/trade2/fetch/x")
-	if capture.cookies[KakaoHost] != "" {
+	get("https://" + edition.Kakao().Host() + "/api/trade2/fetch/x")
+	if capture.cookies[edition.Kakao().Host()] != "" {
 		t.Fatal("international localized fetch carried a cookie")
 	}
-	c.SetKakao(true)
-	get("https://" + GlobalHost + "/api/trade2/data/static")
-	get("https://" + KakaoHost + "/api/trade2/data/static")
-	if capture.cookies[KakaoHost] != "POESESSID=kakao-test-value" || capture.cookies[GlobalHost] != "" {
+	source.Update("kakao", "")
+	get("https://" + edition.International().Host() + "/api/trade2/data/static")
+	get("https://" + edition.Kakao().Host() + "/api/trade2/data/static")
+	if capture.cookies[edition.Kakao().Host()] != "POESESSID=kakao-test-value" || capture.cookies[edition.International().Host()] != "" {
 		t.Fatal("wrong edition cookie")
 	}
-	c.SetKakao(false)
+	source.Update("international", "")
 	c.SetSession("")
 	get("https://www.pathofexile.com/api/trade2/data/static")
 	if capture.cookies["www.pathofexile.com"] != "" {

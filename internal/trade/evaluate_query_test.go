@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+
+	"poe2filter/internal/edition"
 )
 
 func f64(v float64) *float64 { return &v }
@@ -109,7 +111,7 @@ func TestEvaluateSortDefaultsAndValidation(t *testing.T) {
 }
 
 func TestFetchEvaluatedRejectsBadIDs(t *testing.T) {
-	c := NewInteractiveClient("Standard", 0.4)
+	c := NewInteractiveClient(edition.International(), "Standard", 0.4)
 	if _, err := c.FetchEvaluated(t.Context(), "abc", []string{"../x"}); err == nil {
 		t.Fatal("expected invalid id error")
 	}

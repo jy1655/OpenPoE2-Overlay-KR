@@ -16,6 +16,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/prices"
 )
 
@@ -31,11 +32,11 @@ type Store struct {
 }
 
 func New(dataDir string) *Store {
-	return &Store{path: filepath.Join(dataDir, "data", "pathofexile.session")}
+	return &Store{path: filepath.Join(dataDir, "data", edition.International().SessionKey())}
 }
 
 func NewKakao(dataDir string) *Store {
-	return &Store{path: filepath.Join(dataDir, "data", "kakao.session")}
+	return &Store{path: filepath.Join(dataDir, "data", edition.Kakao().SessionKey())}
 }
 
 func Valid(value string) bool { return valid.MatchString(value) }

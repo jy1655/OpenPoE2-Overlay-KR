@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/prices"
 )
 
 func newTestScanner(t *testing.T, league string) *Scanner {
 	t.Helper()
-	return NewScanner(NewClient(league, 0.4), filepath.Join(t.TempDir(), "scan.json"), nil)
+	return NewScanner(NewClient(edition.International(), league, 0.4), filepath.Join(t.TempDir(), "scan.json"), nil)
 }
 
 func priced(base string, ex float64, at time.Time) *keyState {

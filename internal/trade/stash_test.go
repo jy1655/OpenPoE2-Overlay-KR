@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"poe2filter/internal/edition"
 )
 
 type stashTestAPI struct {
@@ -21,7 +23,7 @@ type stashTestAPI struct {
 }
 
 func (a *stashTestAPI) RoundTrip(req *http.Request) (*http.Response, error) {
-	if req.URL.Host != KakaoHost || req.Header.Get("Cookie") != "" {
+	if req.URL.Host != edition.Kakao().Host() || req.Header.Get("Cookie") != "" {
 		a.t.Fatal("public reader sent wrong host or credentials")
 	}
 	var result any
@@ -94,8 +96,7 @@ func (a *stashTestAPI) RoundTrip(req *http.Request) (*http.Response, error) {
 
 func TestStashSplitAndFetch(t *testing.T) {
 	api := &stashTestAPI{t: t}
-	c := NewInteractiveClient("League", 1)
-	c.SetKakao(true)
+	c := NewInteractiveClient(edition.Kakao(), "League", 1)
 	c.SetKakaoSession("test")
 	c.http.Transport = api
 	c.Fetch = NewLimiter(1, []Rule{{Hits: 10000, Period: time.Second}})

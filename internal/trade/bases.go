@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/prices"
 	"poe2filter/internal/useragent"
 )
@@ -36,7 +37,7 @@ func EquipmentBaseTypes(ctx context.Context, cachePath string) ([]string, error)
 		raw, _ = os.ReadFile(cachePath)
 	}
 	if raw == nil {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, apiBase+"/data/items", nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, edition.International().APIBase()+"/data/items", nil)
 		if err != nil {
 			return nil, err
 		}

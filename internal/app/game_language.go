@@ -82,10 +82,7 @@ func (s *AppService) searchLang(searchID string) string {
 // language=…); the edition supplies a fallback when the setting is missing. Item text the game
 // copies says its language itself; this is for what is read off the screen.
 func (s *AppService) gameLanguage() string {
-	fallback := ""
-	if s.overlayClient.Host() == trade.KakaoHost {
-		fallback = "ko"
-	}
+	fallback := s.overlayClient.Edition().TradeLanguage("")
 	dir := filter.GetPoE2GameDir()
 	if dir == "" {
 		return fallback

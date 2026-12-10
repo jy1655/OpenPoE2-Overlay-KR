@@ -19,6 +19,7 @@ import (
 
 	"poe2filter/internal/appupdate"
 	"poe2filter/internal/campaign"
+	"poe2filter/internal/edition"
 	"poe2filter/internal/engine"
 	"poe2filter/internal/expeditionhistory"
 	"poe2filter/internal/filter"
@@ -32,7 +33,6 @@ import (
 	"poe2filter/internal/session"
 	"poe2filter/internal/speedrun"
 	"poe2filter/internal/trade"
-	"poe2filter/internal/tradehistory"
 	"poe2filter/internal/uitheme"
 )
 
@@ -155,12 +155,12 @@ type AppService struct {
 
 	// The pathofexile.com session from the browser extension (encrypted on
 	// disk) and the state of an ongoing "connect browser" request.
-	session         *session.Store
-	kakaoSession    *session.Store
-	kakaoSessionMu  sync.Mutex
-	observedEdition string // guarded by overlayMu
-	adminWarnedPID  uint32 // focus watcher only
-	link            browserLink
+	session        *session.Store
+	kakaoSession   *session.Store
+	kakaoSessionMu sync.Mutex
+	editions       *edition.Source
+	adminWarnedPID uint32 // focus watcher only
+	link           browserLink
 
 	// profiles talks to the public profile server.
 	profiles *profileclient.Client
@@ -218,25 +218,27 @@ func newAppService(meta Meta) *AppService {
 	meta.MaxItemGroups = filter.MaxItemGroups
 	settingsPath := filepath.Join(meta.DataDir, "overlay.json")
 	sessions := session.New(meta.DataDir)
+	settings := loadOverlaySettings(meta.DataDir, settingsPath)
+	editions := edition.NewSource(settings.GameEdition, overlay.ObservedGameEdition())
 	svc := &AppService{
+		editions:            editions,
 		uiThemes:            uitheme.New(filepath.Join(meta.DataDir, "ui_themes.json")),
 		meta:                meta,
 		signal:              make(chan struct{}, 1),
 		overlaySettingsPath: settingsPath,
-		overlaySettings:     loadOverlaySettings(meta.DataDir, settingsPath),
+		overlaySettings:     settings,
 		overlayCatalog:      overlay.NewCatalogStore(meta.DataDir),
 		overlaySearches:     overlay.NewSearchStore(filepath.Join(meta.DataDir, "overlay_searches.json")),
-		overlayClient:       trade.NewInteractiveClient(filter.LoadConfig(filepath.Join(meta.DataDir, "config.json")).LeagueName, 0.8),
+		overlayClient:       trade.NewInteractiveClient(editions, filter.LoadConfig(filepath.Join(meta.DataDir, "config.json")).LeagueName, 0.8),
 		overlayEvalCache:    make(map[string]overlayEvaluationCacheEntry),
 		overlayEvalFlights:  make(map[string]*overlayEvaluationFlight),
 		session:             sessions,
 		kakaoSession:        session.NewKakao(meta.DataDir),
 		profiles:            profileclient.New(meta.DataDir),
 		history: tradeHistoryState{
-			store:      tradehistory.New(meta.DataDir),
-			kakaoStore: tradehistory.New(filepath.Join(meta.DataDir, "kakao")),
-			appStart:   time.Now(),
-			kick:       make(chan struct{}, 1),
+			stores:   newHistoryStores(meta.DataDir),
+			appStart: time.Now(),
+			kick:     make(chan struct{}, 1),
 		},
 		expeditionLog: expeditionhistory.New(meta.DataDir),
 		lootLog:       lootlog.New(meta.DataDir),
@@ -249,7 +251,6 @@ func newAppService(meta Meta) *AppService {
 	svc.overlayClient.Observe = svc.observeListings
 	svc.overlayClient.SetSession(sessions.Load())
 	svc.overlayClient.SetKakaoSession(svc.kakaoSession.Load())
-	svc.applyEditionLocked()
 	svc.setupGameLanguages()
 	svc.overlayTiers = overlay.NewTierStore(meta.DataDir, svc.overlayCatalog.Load)
 	svc.live = newLiveManager(svc)

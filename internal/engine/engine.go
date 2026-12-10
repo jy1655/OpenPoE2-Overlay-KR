@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"poe2filter/internal/collector"
+	"poe2filter/internal/edition"
 	"poe2filter/internal/filter"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/insights"
@@ -31,7 +32,7 @@ import (
 
 // Options configures an Engine.
 type Options struct {
-	Kakao    func() bool
+	Edition  edition.Provider
 	Dir      string                   // folder for config and data
 	OutPath  string                   // write the filter here instead of the game folder
 	OnChange func()                   // called (possibly often) when State changes
@@ -156,6 +157,9 @@ type Engine struct {
 
 // New loads (and migrates) the config from opt.Dir.
 func New(opt Options) *Engine {
+	if opt.Edition == nil {
+		opt.Edition = edition.Kakao()
+	}
 	e := &Engine{opt: opt, dataDir: filepath.Join(opt.Dir, "data"), stop: make(chan struct{})}
 	e.shared = shared.New(filepath.Join(e.dataDir, "shared"))
 	e.cfg = filter.LoadConfig(e.configPath())
@@ -277,10 +281,7 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 	e.leagueMu.Lock()
 	e.leaguesTried = time.Now()
 	e.leagueMu.Unlock()
-	host := trade.KakaoHost
-	if !e.usesKakao() {
-		host = trade.GlobalHost
-	}
+	host := e.opt.Edition.Current().Host()
 	list, err := fetchLeagues(ctx, nil, host)
 	if err != nil {
 		e.logf("%s", i18n.T("log.leaguesFailed", err))
@@ -501,8 +502,7 @@ func (e *Engine) ensureScanner(run bool) {
 			e.scanCancel()
 			e.scanCancel = nil
 		}
-		client := trade.NewClient(cfg.LeagueName, float64(cfg.ScanBudgetPct)/100)
-		client.SetKakao(e.usesKakao())
+		client := trade.NewClient(e.opt.Edition, cfg.LeagueName, float64(cfg.ScanBudgetPct)/100)
 		client.KakaoBaseClass = func(base string) string { return overlay.LocaleByLang("ko").BaseClass(base) }
 		e.scanner = trade.NewScanner(client, filepath.Join(e.dataDir, "exceptional_scan.json"),
 			func(s string) { e.logf("%s", s) })
@@ -526,16 +526,6 @@ func (e *Engine) ensureScanner(run bool) {
 		ctx, cancel := context.WithCancel(context.Background())
 		e.scanCancel = cancel
 		go e.scanner.Run(ctx)
-	}
-}
-
-func (e *Engine) usesKakao() bool { return e.opt.Kakao == nil || e.opt.Kakao() }
-
-func (e *Engine) UpdateTradeEdition() {
-	e.scanMu.Lock()
-	defer e.scanMu.Unlock()
-	if e.scanner != nil {
-		e.scanner.SetKakao(e.usesKakao())
 	}
 }
 

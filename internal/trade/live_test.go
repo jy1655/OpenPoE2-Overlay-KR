@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/prices"
 )
 
@@ -22,7 +23,7 @@ func TestLiveScan(t *testing.T) {
 	if err != nil {
 		t.Fatalf("snapshot: %v", err)
 	}
-	client := NewClient(market.League, 0.4)
+	client := NewClient(edition.International(), market.League, 0.4)
 	s := NewScanner(client, filepath.Join(t.TempDir(), "state.json"), func(m string) { t.Log(m) })
 	s.SetMarket(market)
 	s.SetCandidates([]Candidate{{Base: "Cavalry Boots"}, {Base: "Sekhema Sandals"}})
@@ -49,7 +50,7 @@ func TestLiveScan(t *testing.T) {
 }
 
 func TestLiveEvaluateMageblood(t *testing.T) {
-	client := NewClient("Forbidden Rites", 1)
+	client := NewClient(edition.International(), "Forbidden Rites", 1)
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
 	result, err := client.Evaluate(ctx, EvaluateRequest{

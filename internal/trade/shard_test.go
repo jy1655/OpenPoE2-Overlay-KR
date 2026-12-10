@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/prices"
 )
 
@@ -89,7 +90,7 @@ func (a *scanAPI) RoundTrip(req *http.Request) (*http.Response, error) {
 
 func TestIlvlBucketsAreKeysOfTheirOwn(t *testing.T) {
 	api := &scanAPI{}
-	client := NewInteractiveClient("Forbidden Rites", 1)
+	client := NewInteractiveClient(edition.International(), "Forbidden Rites", 1)
 	client.http.Transport = api
 	s := NewScanner(client, filepath.Join(t.TempDir(), "scan.json"), nil)
 	s.SetMarket(&prices.Snapshot{Rates: prices.Rates{DivineEx: 400}})
@@ -161,7 +162,7 @@ func TestIlvlBucketsAreKeysOfTheirOwn(t *testing.T) {
 }
 
 func TestShardedScannerOnlySearchesItsKeys(t *testing.T) {
-	client := NewClient("Forbidden Rites", 1)
+	client := NewClient(edition.International(), "Forbidden Rites", 1)
 	s := NewScanner(client, filepath.Join(t.TempDir(), "scan.json"), nil)
 	s.SetCandidates([]Candidate{{Base: "A"}, {Base: "B"}, {Base: "C"}, {Base: "D"}, {Base: "E"}})
 	s.SetIlvlBuckets([]IlvlBucket{{Min: 79, Max: 81}, {Min: 82}})

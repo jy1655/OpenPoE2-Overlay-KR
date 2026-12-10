@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+
+	"poe2filter/internal/edition"
 )
 
 // liveAPI answers the trade API calls a live search makes.
@@ -89,7 +91,7 @@ type liveHarness struct {
 func newLiveHarness(t *testing.T, signedIn bool) *liveHarness {
 	t.Helper()
 	h := &liveHarness{api: &liveAPI{}, sockets: make(chan *fakeSocket, 8), found: make(chan []EvaluatedListing, 8)}
-	client := NewInteractiveClient("Forbidden Rites", 1)
+	client := NewInteractiveClient(edition.International(), "Forbidden Rites", 1)
 	client.http.Transport = h.api
 	if signedIn {
 		client.SetSession("sess")
@@ -285,7 +287,7 @@ func TestLiveSearchBacksOffWhenGGGSaysTryAgainLater(t *testing.T) {
 	var mu sync.Mutex
 	var dials []time.Time
 	var lastErr error
-	client := NewInteractiveClient("Forbidden Rites", 1)
+	client := NewInteractiveClient(edition.International(), "Forbidden Rites", 1)
 	client.http.Transport = &liveAPI{}
 	client.SetSession("sess")
 	m := NewLiveManager(LiveOptions{
@@ -325,7 +327,7 @@ func TestLiveSearchBacksOffWhenGGGSaysTryAgainLater(t *testing.T) {
 func TestKakaoLiveEndpoint(t *testing.T) {
 	h := newLiveHarness(t, true)
 	c := h.manager.opts.Client
-	c.SetKakao(true)
+	c.editions = edition.Kakao()
 	c.SetKakaoSession("kakao-test")
 	if err := h.manager.Start("test", "Kakao", EvaluateRequest{BaseType: "Utility Belt"}); err != nil {
 		t.Fatal(err)

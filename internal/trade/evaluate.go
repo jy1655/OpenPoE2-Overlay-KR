@@ -11,6 +11,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"poe2filter/internal/edition"
 )
 
 type SelectedStat struct {
@@ -71,11 +73,7 @@ func (c *Client) fetchBase(lang string) string {
 
 // ListingHost identifies the market that serves listings in the given language.
 func (c *Client) ListingHost(lang string) string {
-	edition := c.Host()
-	if localized := FetchHosts[lang]; localized != "" && edition != KakaoHost {
-		return localized
-	}
-	return edition
+	return c.Edition().ListingHost(FetchHosts[lang])
 }
 
 type EvaluatedProperty struct {
@@ -331,7 +329,7 @@ func (c *Client) Evaluate(ctx context.Context, in EvaluateRequest) (Evaluation, 
 	}
 	out := Evaluation{
 		SearchID:  search.ID,
-		TradeURL:  fmt.Sprintf("https://"+c.Host()+"/trade2/search/poe2/%s/%s", url.PathEscape(league), search.ID),
+		TradeURL:  c.Edition().SearchURL(league, search.ID),
 		Total:     search.Total,
 		ResultIDs: search.Result,
 		Listings:  []EvaluatedListing{},
@@ -389,9 +387,7 @@ func (c *Client) fetchEvaluatedPage(ctx context.Context, lang, searchID string, 
 	if err := c.do(ctx, c.Fetch, fetchReq, &fetched); err != nil {
 		return nil, err
 	}
-	if fetchReq.URL.Host == KakaoHost {
-		lang = "ko"
-	}
+	lang = edition.ForListingHost(fetchReq.URL.Host).TradeLanguage(lang)
 	if league != "" {
 		c.observe(fetchReq.URL.Host, lang, league, fetched)
 	}
@@ -414,10 +410,7 @@ func (c *Client) FetchLiveToken(ctx context.Context, token string) ([]EvaluatedL
 	if err := c.do(ctx, c.Fetch, req, &fetched); err != nil {
 		return nil, err
 	}
-	lang := ""
-	if req.URL.Host == KakaoHost {
-		lang = "ko"
-	}
+	lang := edition.ForListingHost(req.URL.Host).TradeLanguage("")
 	c.observe(req.URL.Host, lang, league, fetched)
 	return evaluatedListings(fetched, lang), nil
 }

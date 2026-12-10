@@ -12,6 +12,7 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/trade"
@@ -70,7 +71,7 @@ func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Setting
 		return old, err
 	}
 	s.overlaySettings = next
-	changedEdition := s.applyEditionLocked()
+	changedEdition := s.applyEditionLocked("")
 	s.overlayMu.Unlock()
 	if changedEdition {
 		s.editionChanged()
@@ -542,11 +543,11 @@ func (s *AppService) PreviewOverlay() {
 }
 
 func (s *AppService) OpenTradePage(rawURL string) error {
-	if !trade.IsSearchURL(rawURL) {
+	if !edition.IsSearchURL(rawURL) {
 		return errors.New("invalid Path of Exile trade URL")
 	}
 	// Korean players read the same search on the Korean trade site.
-	return s.app.Browser.OpenURL(trade.SiteURL(rawURL, s.overlayClient.Host() == trade.KakaoHost))
+	return s.app.Browser.OpenURL(s.overlayClient.Edition().SiteURL(rawURL))
 }
 
 type priceEvent int

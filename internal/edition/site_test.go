@@ -1,4 +1,4 @@
-package trade
+package edition
 
 import "testing"
 
@@ -18,7 +18,11 @@ func TestSiteURL(t *testing.T) {
 		{"https://evil.example/trade2/search/poe2/x", true, "https://evil.example/trade2/search/poe2/x"},
 	}
 	for _, c := range cases {
-		if got := SiteURL(c.in, c.korean); got != c.want {
+		ed := International()
+		if c.korean {
+			ed = Kakao()
+		}
+		if got := ed.SiteURL(c.in); got != c.want {
 			t.Errorf("SiteURL(%q, %v) = %q, want %q", c.in, c.korean, got, c.want)
 		}
 	}

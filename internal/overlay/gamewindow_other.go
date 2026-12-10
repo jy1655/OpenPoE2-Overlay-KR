@@ -26,3 +26,5 @@ func SetPassivePrice(uintptr, bool)     {}
 func WatchMovement(uintptr, bool) error { return nil }
 
 func ShowPriceInactive(uintptr) {}
+
+func ObservedGameEdition() string { return "" }

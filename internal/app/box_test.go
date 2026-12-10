@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/engine"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/trade"
-	"poe2filter/internal/tradehistory"
 )
 
 type recordingBox struct {
@@ -73,9 +73,8 @@ func TestBoxDragSavedPositionRoundTrip(t *testing.T) {
 			s.overlaySettings.Enabled = false
 			s.overlaySettings.Normalize()
 			s.eng = &engine.Engine{}
-			s.history.store = tradehistory.New(t.TempDir())
-			s.history.kakaoStore = s.history.store
-			s.overlayClient = trade.NewInteractiveClient("Standard", 1)
+			s.history.stores = newHistoryStores(t.TempDir())
+			s.overlayClient = trade.NewInteractiveClient(edition.International(), "Standard", 1)
 			s.overlaySettingsPath = filepath.Join(t.TempDir(), "overlay.json")
 			b := s.boxes[d.name]
 			w := b.window.(*recordingBox)

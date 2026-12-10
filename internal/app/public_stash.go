@@ -132,10 +132,7 @@ func (s *AppService) GetStashCurrencies() ([]StashCurrencyOption, error) {
 	if err != nil {
 		return nil, err
 	}
-	lang := s.gameLanguage()
-	if s.overlayClient.Host() == trade.KakaoHost {
-		lang = "ko"
-	}
+	lang := s.overlayClient.Edition().TradeLanguage(s.gameLanguage())
 	loc := overlay.LocaleByLang(lang)
 	var options []StashCurrencyOption
 	for _, e := range currencies {
@@ -361,8 +358,8 @@ func (s *AppService) collectPublic(ctx context.Context, c *trade.Client, scope s
 		snap = nil
 	}
 	var loc *overlay.Locale
-	if scope.Host == trade.KakaoHost {
-		loc = overlay.LocaleByLang("ko")
+	if lang := c.Edition().TradeLanguage(""); lang != "" {
+		loc = overlay.LocaleByLang(lang)
 	}
 	display := overlay.LocaleByLang(s.gameLanguage())
 	var items []PublicStashItem

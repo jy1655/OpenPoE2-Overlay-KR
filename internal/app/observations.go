@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	_ "modernc.org/sqlite"
+	"poe2filter/internal/edition"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
 	"poe2filter/internal/trade"
@@ -31,10 +32,7 @@ func (s *AppService) observationPath() string {
 }
 
 func observationHost(host string) string {
-	if host == trade.KakaoHost {
-		return "kakao"
-	}
-	return "international"
+	return edition.ForListingHost(host).ObservationLabel()
 }
 
 func (s *AppService) observeListings(host, lang string, project func() []trade.Observation) {

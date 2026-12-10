@@ -60,10 +60,7 @@ func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 	if active {
 		edition, admin := overlay.GameEdition(hwnd)
 		s.overlayMu.Lock()
-		if edition != "" {
-			s.observedEdition = edition
-		}
-		changed := s.applyEditionLocked()
+		changed := s.applyEditionLocked(edition)
 		s.overlayMu.Unlock()
 		if changed {
 			s.editionChanged()

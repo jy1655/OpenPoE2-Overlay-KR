@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/trade"
 )
 
@@ -45,7 +46,7 @@ func TestModImpact(t *testing.T) {
 			if tc.withCount < 5 {
 				wantCalls = 1
 			}
-			for _, host := range []string{trade.KakaoHost, trade.GlobalHost} {
+			for _, host := range []string{edition.Kakao().Host(), edition.International().Host()} {
 				before := calls
 				for range 2 {
 					rows, err := cache.analyze(context.Background(), host, queries, 10, 1, sample, func(int) {})
