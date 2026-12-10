@@ -78,6 +78,7 @@ export interface CampaignStatusView {
     "actId": string;
     "actEn": string;
     "actTr": string;
+    "actKo": string;
 }
 
 /**
@@ -617,6 +618,7 @@ export interface SpeedrunActView {
     "act": string;
     "en": string;
     "tr": string;
+    "ko": string;
     "world": number;
     "town": number;
     "trial": number;
@@ -634,10 +636,12 @@ export interface SpeedrunActView {
 }
 
 /**
- * SpeedrunDeathArea is an area of an act and how many deaths were there.
+ * SpeedrunDeathArea is an area of an act and how many deaths were there,
+ * with its name in the Korean client (empty when the guide lacks it).
  */
 export interface SpeedrunDeathArea {
     "name": string;
+    "nameKo": string;
     "count": number;
 }
 
@@ -662,6 +666,7 @@ export interface SpeedrunRunView {
     "level": number;
     "live": boolean;
     "area": string;
+    "areaKo": string;
 
     /**
      * AreaKind is the kind of the area the character is in (world, town,

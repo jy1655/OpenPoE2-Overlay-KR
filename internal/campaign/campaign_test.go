@@ -2,8 +2,8 @@ package campaign
 
 import (
 	"regexp"
+	"strings"
 	"testing"
-	"unicode/utf8"
 )
 
 // The ids the game logs for the campaign's areas (from a character's whole
@@ -45,14 +45,27 @@ const lineChars = 44
 // The lines the box has room for under its title.
 const boxLines = 16
 
-func noteLines(s string) int { return (utf8.RuneCountInString(s) + lineChars - 1) / lineChars }
+// noteLines counts a wide letter (Hangul and the like, about twice a Latin
+// letter's width) as two.
+func noteLines(s string) int {
+	n := 0
+	for _, r := range s {
+		n++
+		if r >= 0x1100 {
+			n++
+		}
+	}
+	return (n + lineChars - 1) / lineChars
+}
 
 func TestNotesAreCompleteAndFitTheBox(t *testing.T) {
 	seen := map[string]bool{}
 	kinds := map[string]bool{KindMust: true, KindOptional: true, KindTip: true, KindNext: true}
 	mark := regexp.MustCompile(`[<>{}\[\]]`)
+	// Every number of a note (levels, stats, counts) must stay in its Korean.
+	digits := regexp.MustCompile(`[0-9]+`)
 	for _, act := range Load().Acts {
-		if act.ID == "" || act.EN == "" || act.TR == "" || len(act.Areas) == 0 {
+		if act.ID == "" || act.EN == "" || act.TR == "" || act.KO == "" || len(act.Areas) == 0 {
 			t.Errorf("act %q is incomplete", act.ID)
 		}
 		for _, a := range act.Areas {
@@ -62,25 +75,31 @@ func TestNotesAreCompleteAndFitTheBox(t *testing.T) {
 				}
 				seen[id] = true
 			}
-			if a.Name == "" || len(a.Notes) == 0 {
+			if a.Name == "" || a.KO == "" || len(a.Notes) == 0 {
 				t.Errorf("%s is incomplete", a.ID)
 			}
-			en, tr := 0, 0
+			en, tr, ko := 0, 0, 0
 			for _, n := range a.Notes {
 				if !kinds[n.Kind] {
 					t.Errorf("%s: kind %q", a.ID, n.Kind)
 				}
-				if n.EN == "" || n.TR == "" {
-					t.Errorf("%s: a note lacks a language: %q / %q", a.ID, n.EN, n.TR)
+				if n.EN == "" || n.TR == "" || n.KO == "" {
+					t.Errorf("%s: a note lacks a language: %q / %q / %q", a.ID, n.EN, n.TR, n.KO)
 				}
-				if mark.MatchString(n.EN) || mark.MatchString(n.TR) {
-					t.Errorf("%s: markup in %q / %q", a.ID, n.EN, n.TR)
+				if mark.MatchString(n.EN) || mark.MatchString(n.TR) || mark.MatchString(n.KO) {
+					t.Errorf("%s: markup in %q / %q / %q", a.ID, n.EN, n.TR, n.KO)
+				}
+				for _, num := range digits.FindAllString(n.EN, -1) {
+					if !strings.Contains(n.KO, num) {
+						t.Errorf("%s: %q lacks %s of %q", a.ID, n.KO, num, n.EN)
+					}
 				}
 				en += noteLines(n.EN)
 				tr += noteLines(n.TR)
+				ko += noteLines(n.KO)
 			}
-			if en > boxLines || tr > boxLines {
-				t.Errorf("%s: %d/%d lines do not fit the box's %d", a.ID, en, tr, boxLines)
+			if en > boxLines || tr > boxLines || ko > boxLines {
+				t.Errorf("%s: %d/%d/%d lines do not fit the box's %d", a.ID, en, tr, ko, boxLines)
 			}
 		}
 	}

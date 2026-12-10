@@ -49,7 +49,7 @@
 
   function actLabel(key: string): string {
     const a = acts.find((x) => x.act === key)
-    if (a) return say({ en: a.en, tr: a.tr })
+    if (a) return say(a)
     const n = key.slice(1)
     return key.startsWith('P') ? `Interlude ${n}` : `Act ${n}`
   }
@@ -101,7 +101,7 @@
       {/if}
     </div>
     <div class="sub">
-      <span>{currentAct ? say({ en: currentAct.en, tr: currentAct.tr }) : run.done ? t('speedrun.finished') : ''}</span>
+      <span>{currentAct ? say(currentAct) : run.done ? t('speedrun.finished') : ''}</span>
       <span class="real" title={t('speedrun.realHint')}>{t('speedrun.realShort')} {runClock(clocks.real)}</span>
     </div>
     {#if view?.expanded}
@@ -110,7 +110,7 @@
           {@const mark = splitMark(a, segs[i], best)}
           {@const pb = best?.splits?.[a.act]}
           <li class:current={a === currentAct}>
-            <span class="name">{say({ en: a.en, tr: a.tr })}</span>
+            <span class="name">{say(a)}</span>
             {#if a.split > 0}
               <span class="d {mark}">{pb !== undefined ? runDelta(a.split - pb) : ''}</span>
               <span class="t">{runClock(a.split)}</span>

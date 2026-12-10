@@ -16,19 +16,22 @@ const (
 	KindNext     = "next"     // where to go on
 )
 
-// Note is one thing to watch for in an area, in English and Turkish.
+// Note is one thing to watch for in an area, in English, Turkish and Korean.
 type Note struct {
 	Kind string `json:"kind"`
 	EN   string `json:"en"`
 	TR   string `json:"tr"`
+	KO   string `json:"ko,omitempty"`
 }
 
 // Area is one campaign area. ID is what the game logs for it, Also the other
-// ids the same area can be built under; Name is its name in the game.
+// ids the same area can be built under; Name is its name in the game, KO
+// the name the Korean client shows on its loading screen.
 type Area struct {
 	ID    string   `json:"id"`
 	Also  []string `json:"also,omitempty"`
 	Name  string   `json:"name"`
+	KO    string   `json:"ko,omitempty"`
 	Notes []Note   `json:"notes"`
 }
 
@@ -37,6 +40,7 @@ type Act struct {
 	ID    string `json:"id"`
 	EN    string `json:"en"`
 	TR    string `json:"tr"`
+	KO    string `json:"ko,omitempty"`
 	Areas []Area `json:"areas"`
 }
 

@@ -10,7 +10,7 @@
   import { boxDrag } from './lib/boxDrag'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
-  import { noteMark, say } from './lib/campaign'
+  import { areaLang, areaName, noteMark, say } from './lib/campaign'
 
   let view = $state<CampaignStatusView | null>(null)
   const placing = $derived(!!view?.placing)
@@ -48,8 +48,8 @@
 {:else if area}
   <div class="box">
     <div class="head">
-      <span class="name" lang="en">{area.name}</span>
-      {#if view}<span class="act">{say({ en: view.actEn, tr: view.actTr })}</span>{/if}
+      <span class="name" lang={areaLang(area)}>{areaName(area)}</span>
+      {#if view}<span class="act">{say({ en: view.actEn, tr: view.actTr, ko: view.actKo })}</span>{/if}
     </div>
     <ul>
       {#each area.notes as note, i (i)}
