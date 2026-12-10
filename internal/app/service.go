@@ -188,12 +188,13 @@ type AppService struct {
 
 	// invScanWindow shows the inventory's currency worth over the game
 	// (the inventory scan's shortcut); invScan holds the icons and the card.
-	invScanWindow application.Window
-	invScan       invScanState
-	stashWindow   application.Window
-	stash         stashState
-	publicStash   publicStashState
-	lootLog       *lootlog.Store
+	invScanWindow  application.Window
+	invScan        invScanState
+	saleCellWindow application.Window
+	stashWindow    application.Window
+	stash          stashState
+	publicStash    publicStashState
+	lootLog        *lootlog.Store
 	// farmFollow keeps one read of the game's log into the loot log's
 	// session at a time.
 	farmFollow sync.Mutex

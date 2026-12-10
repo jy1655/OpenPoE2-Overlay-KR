@@ -47,6 +47,7 @@ func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Setting
 	s.overlayMu.Lock()
 	old := s.overlaySettings
 	// Custom links have their own editor. Other windows may hold older settings.
+	next.TradeWhispers.TabSides = old.TradeWhispers.TabSides
 	next.CustomLinks = old.CustomLinks
 	next.CampaignBox = old.CampaignBox // edited by SetCampaignBox and the guide shortcut
 	if err := next.DistinctHotkeys(); (next.Enabled || next.ChatEnabled) && err != nil {

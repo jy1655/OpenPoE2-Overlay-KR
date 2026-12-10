@@ -580,6 +580,9 @@ export interface TradeWhisper {
  * TradeWhisperSettings set the trade whisper panel.
  */
 export interface TradeWhisperSettings {
+    "auto_highlight": boolean;
+    "tab_sides"?: { [_ in string]?: number } | null;
+
     /**
      * V is the settings' version: 0 for a file written before the panel
      * existed, which then gets the defaults.

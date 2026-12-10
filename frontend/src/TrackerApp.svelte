@@ -14,6 +14,7 @@
   import { followAppLanguage } from './lib/windowLang'
   import { clock, money, relative, until } from './lib/format'
   import { currencyInfo } from './lib/currencies.svelte'
+  import SalesReport from './lib/SalesReport.svelte'
   import Toggle from './lib/Toggle.svelte'
   import { BOX_ONLY, FIGURES, doubtText, duration, fieldLabel, fieldValue, liveTimes, signedShort, type FarmData } from './lib/farm'
   import { areaLang, areaName, noteMark, say } from './lib/campaign'
@@ -38,6 +39,7 @@
   let now = $state(Date.now())
   let query = $state('')
   let busy = $state(false)
+  let clearError = $state('')
   let settings = $state<Settings | null>(null)
 
   function accept(next: TradeHistoryView) {
@@ -103,7 +105,9 @@
 
   async function clearAll() {
     if (!(await confirmAsk(t('tracker.clearConfirm'), t('tracker.clear')))) return
-    accept(await AppService.ClearTradeHistory())
+    clearError = ''
+    try { accept(await AppService.ClearTradeHistory()) }
+    catch (e) { clearError = String(e) }
   }
 
   async function resetMap() {
@@ -842,6 +846,7 @@
           <span class="sub">{t('tracker.sales', view.leagueTotal.count)} · {view.league}</span>
         </div>
       </div>
+      <SalesReport current={view.league} revision={view} />
       {#if unpriced(view.leagueTotal)}
         <p class="muted small">{t('tracker.unpriced', unpriced(view.leagueTotal))}</p>
       {/if}
@@ -900,6 +905,7 @@
         <div class="end">
           <button class="link" onclick={() => saveSettings((s) => (s.trade_history = false))}>{t('tracker.turnOff')}</button>
           <button class="link" onclick={clearAll}>{t('tracker.clear')}</button>
+          {#if clearError}<span role="alert">{clearError}</span>{/if}
         </div>
       </div>
     {/if}

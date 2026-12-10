@@ -43,6 +43,7 @@
   <p class="desc">{t('tw.desc')}</p>
   <Toggle bind:checked={settings.enabled} label={t('tw.enable')} hint={t('tw.enableHint')} onchange={onchange} />
   {#if settings.enabled}
+    <Toggle bind:checked={settings.auto_highlight} label={t('selling.auto')} onchange={onchange} />
     <label class="field"><span>{t('tw.corner')}</span>
       <select bind:value={settings.corner} onchange={onchange}>
         {#each corners as c (c)}<option value={c}>{t('tw.corner.' + c)}</option>{/each}

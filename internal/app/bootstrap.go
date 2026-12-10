@@ -302,6 +302,12 @@ func Run(opt Options) {
 	})
 	stashWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) { stashWindow.Hide(); e.Cancel() })
 	svc.stashWindow = stashWindow
+	svc.saleCellWindow = app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name: "sale-cell", Title: "OpenPoE2", Width: 40, Height: 40,
+		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
+		BackgroundType: application.BackgroundTypeTransparent, BackgroundColour: application.NewRGBA(0, 0, 0, 0),
+		IgnoreMouseEvents: true, Windows: application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle}, URL: "/sale-cell.html",
+	})
 	invScanWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		invScanWindow.Hide()
 		e.Cancel()

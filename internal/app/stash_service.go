@@ -111,27 +111,37 @@ func (s *AppService) scanStash(manual bool) {
 	s.overlayMu.RUnlock()
 	now := time.Now()
 	hwnd := overlay.ForegroundWindow()
-	if !settings.Enabled || !overlay.IsGameWindow(hwnd) {
+	card := s.selectedWhisper()
+	cellWindow := s.saleCellWindow
+	highlight := settings.TradeWhispers.Enabled && card.ID != 0 && cellWindow != nil
+	if (!settings.Enabled && !highlight) || !overlay.IsGameWindow(hwnd) {
+		if s.saleCellWindow != nil && s.saleCellWindow.IsVisible() {
+			s.saleCellWindow.Hide()
+		}
 		if w.IsVisible() {
 			w.Hide()
 		}
 		return
 	}
-	checkVisible := !manual && !settings.StashAuto
-	if checkVisible {
-		if !w.IsVisible() {
-			return
-		}
-		if st.expires.IsZero() || now.After(st.expires) || !stashAtHome(hwnd) {
-			w.Hide()
-			return
-		}
-		if st.view.Grid.Cols == 0 {
-			return
-		}
+	if !settings.Enabled && w.IsVisible() {
+		w.Hide()
 	}
-	if !checkVisible && !st.due(now, manual) {
+	checkVisible := !manual && !settings.StashAuto
+	validateValue := checkVisible && w.IsVisible() && st.view.Grid.Cols != 0 && now.Before(st.expires)
+	if checkVisible && w.IsVisible() && !now.Before(st.expires) {
+		w.Hide()
+	}
+	valueDue := settings.Enabled && !checkVisible && st.due(now, manual)
+	if !validateValue && !valueDue && !highlight {
 		return
+	}
+	shownCell := false
+	if highlight {
+		defer func() {
+			if !shownCell && cellWindow.IsVisible() {
+				cellWindow.Hide()
+			}
+		}()
 	}
 	client, ok := overlay.GameClient()
 	if !ok {
@@ -151,8 +161,9 @@ func (s *AppService) scanStash(manual bool) {
 			st.expires = now.Add(invScanNoticeFor)
 		}
 	}
-	if !stashAtHome(hwnd) {
-		if manual {
+	atHome := stashAtHome(hwnd)
+	if !atHome && !highlight {
+		if manual && settings.Enabled {
 			publish(StashView{Message: "home"})
 		} else if w.IsVisible() {
 			w.Hide()
@@ -169,11 +180,14 @@ func (s *AppService) scanStash(manual bool) {
 	if w.IsVisible() && !overlay.ExcludeFromCapture(uintptr(w.NativeWindow()), true) {
 		w.Hide()
 	}
+	if highlight && cellWindow.IsVisible() && !overlay.ExcludeFromCapture(uintptr(cellWindow.NativeWindow()), true) {
+		cellWindow.Hide()
+	}
 	back := s.boxesOutOfRead(area)
 	img, err := overlay.CaptureScreenRect(area)
 	back()
 	if err != nil {
-		if manual {
+		if manual && settings.Enabled {
 			publish(StashView{Message: "error"})
 		} else {
 			w.Hide()
@@ -182,6 +196,34 @@ func (s *AppService) scanStash(manual bool) {
 	}
 	pic := invscan.FromImage(img, img.Bounds())
 	g, ok := invscan.DetectStash(pic, height)
+	if highlight {
+		target := card.Whisper
+		side := settings.TradeWhispers.TabSides[target.Tab]
+		grid := g
+		// A manually chosen grid can still be placed when a full tab hides
+		// its separators. Require the stash title before using this fallback.
+		if !ok && (side == 12 || side == 24) {
+			if s.stashHeaderVisible(pic, img, height) {
+				grid = invscan.Align(pic, invscan.StashGuess(height, side))
+			}
+		}
+		if rect, valid := saleCell(grid, side, target.X, target.Y); valid && s.matchesBoundTab(settings, grid, invscan.StashTabHash(pic, height), target.Tab) && overlay.ForegroundWindow() == hwnd {
+			showOver(cellWindow, rect.Add(client.Min))
+			giveFocusBack(cellWindow)
+			shownCell = s.selectedWhisper().ID == card.ID
+		}
+	}
+	if !atHome {
+		if manual && settings.Enabled {
+			publish(StashView{Message: "home"})
+		} else if w.IsVisible() {
+			w.Hide()
+		}
+		return
+	}
+	if !validateValue && !valueDue {
+		return
+	}
 	if checkVisible {
 		if !ok || g.Cols != st.view.Grid.Cols || st.tabHash != invscan.StashTabHash(pic, height) || overlay.ForegroundWindow() != hwnd {
 			w.Hide()
@@ -191,27 +233,16 @@ func (s *AppService) scanStash(manual bool) {
 		}
 		return
 	}
-	heading := invscan.StashHeadingHash(pic, height)
-	if heading != st.heading {
-		st.headingChecked = false
-		st.headingKnown = false
-	}
 	if !ok {
-		// Only OCR a stable header, once. A moving game world with a closed
-		// stash should not continually invoke Windows text recognition.
-		if !manual && heading == st.heading && !st.headingChecked {
-			st.headingKnown = overlay.StashTitle(img.SubImage(invscan.StashHeading(height)).(*image.RGBA), s.gameLanguage())
-			st.headingChecked = true
-		}
-		st.heading = heading
-		if manual || st.headingKnown {
+		known := !manual && s.stashHeaderVisible(pic, img, height)
+		if manual || known {
 			publish(StashView{Message: "unsupported"})
 		} else if w.IsVisible() {
 			w.Hide()
 		}
 		return
 	}
-	st.heading, st.headingKnown, st.headingChecked = heading, true, true
+	st.heading, st.headingKnown, st.headingChecked = invscan.StashHeadingHash(pic, height), true, true
 	st.tabHash = invscan.StashTabHash(pic, height)
 	if v, ok := s.publicStashView(settings, g, st.tabHash, manual); ok {
 		publish(v)
@@ -249,6 +280,20 @@ func (s *AppService) scanStash(manual bool) {
 		view.Delta = st.record(key, now, ex, rate)
 	}
 	publish(view)
+}
+
+// Only run OCR once on a stable heading. A closed stash usually shows a
+// moving game world. The scan holds stash.mu throughout the frame.
+func (s *AppService) stashHeaderVisible(pic invscan.Img, img *image.RGBA, height int) bool {
+	st := &s.stash
+	heading := invscan.StashHeadingHash(pic, height)
+	if st.heading != heading {
+		st.heading, st.headingChecked, st.headingKnown = heading, false, false
+	} else if !st.headingChecked {
+		st.headingKnown = overlay.StashTitle(img.SubImage(invscan.StashHeading(height)).(*image.RGBA), s.gameLanguage())
+		st.headingChecked = true
+	}
+	return st.headingKnown
 }
 
 func (st *stashState) record(key stashKey, now time.Time, ex, rate float64) *float64 {

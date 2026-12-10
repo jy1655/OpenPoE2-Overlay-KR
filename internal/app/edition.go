@@ -42,7 +42,8 @@ func (s *AppService) SaveKakaoSession(value string) error {
 	probe.SetKakaoSession(value)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if _, err := probe.TradeHistory(ctx, probe.League()); err != nil {
+	sales, err := probe.TradeHistory(ctx, probe.League())
+	if err != nil {
 		return errors.New("카카오 거래소에서 세션을 확인할 수 없습니다.")
 	}
 	s.kakaoSessionMu.Lock()
@@ -51,6 +52,19 @@ func (s *AppService) SaveKakaoSession(value string) error {
 		return err
 	}
 	s.overlayClient.SetKakaoSession(value)
+	// The session probe already fetched a page. Keep it in the Kakao archive
+	// when tracking is enabled, without spending another history request.
+	if on, _, _ := s.tradeHistoryOn(); on {
+		_, saveErr := s.history.kakaoStore.Merge(probe.League(), sales, time.Now())
+		if saveErr != nil {
+			s.history.mu.Lock()
+			s.history.status, s.history.err = HistoryError, saveErr.Error()
+			s.history.mu.Unlock()
+		}
+		if s.overlayClient.Host() == trade.KakaoHost {
+			s.emitTradeHistory(s.GetTradeHistory())
+		}
+	}
 	s.live.StopAll()
 	s.emitBrowserAccount()
 	return nil

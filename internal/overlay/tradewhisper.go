@@ -338,6 +338,8 @@ func oneLine(text string) string {
 
 // TradeWhisperSettings set the trade whisper panel.
 type TradeWhisperSettings struct {
+	AutoHighlight bool           `json:"auto_highlight"`
+	TabSides      map[string]int `json:"tab_sides,omitempty"`
 	// V is the settings' version: 0 for a file written before the panel
 	// existed, which then gets the defaults.
 	V       int  `json:"v"`

@@ -4,11 +4,13 @@ import (
 	"errors"
 	"image"
 	"log"
+	"maps"
 	"strings"
 	"sync"
 	"time"
 
 	"poe2filter/internal/gamesounds"
+	"poe2filter/internal/invscan"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
 )
@@ -52,6 +54,7 @@ type TradeWhisperCard struct {
 type tradeWhisperState struct {
 	mu        sync.Mutex
 	cards     []TradeWhisperCard
+	selected  int
 	next      int
 	lastSound time.Time
 }
@@ -71,6 +74,7 @@ func (s *AppService) applyTradeWhisperSettings() {
 	if !st.Enabled {
 		s.tradeWhisper.mu.Lock()
 		s.tradeWhisper.cards = nil
+		s.tradeWhisper.selected = 0
 		s.tradeWhisper.mu.Unlock()
 	}
 	s.tradeWhispersChanged()
@@ -94,6 +98,9 @@ func (s *AppService) tradeWhisperArrived(l overlay.WhisperLine, at time.Time) {
 		at = time.Now()
 	}
 	id := s.addTradeWhisper(s.tradeWhisperCard(l.Name, w, at, false))
+	if st.AutoHighlight && w.HasPosition {
+		s.selectSaleCell(id)
+	}
 	s.tradeWhisperSound(st)
 	s.tradeWhispersChanged()
 	s.scheduleTradeWhisperHide(id, st.AutoHideSeconds)
@@ -249,6 +256,33 @@ func (s *AppService) TradeWhisperAction(id int, action string) error {
 	if card == nil {
 		return errors.New("the whisper is gone")
 	}
+	if action == "highlight" {
+		s.selectSaleCell(id)
+		return nil
+	}
+	if action == "grid-auto" || action == "grid-normal" || action == "grid-quad" {
+		s.overlayMu.Lock()
+		defer s.overlayMu.Unlock()
+		next := s.overlaySettings
+		sides := maps.Clone(next.TradeWhispers.TabSides)
+		if sides == nil {
+			sides = map[string]int{}
+		}
+		switch action {
+		case "grid-normal":
+			sides[card.Whisper.Tab] = 12
+		case "grid-quad":
+			sides[card.Whisper.Tab] = 24
+		default:
+			delete(sides, card.Whisper.Tab)
+		}
+		next.TradeWhispers.TabSides = sides
+		if err := overlay.SaveSettings(s.overlaySettingsPath, next); err != nil {
+			return err
+		}
+		s.overlaySettings = next
+		return nil
+	}
 	line, err := overlay.TradeWhisperCommand(action, card.Buyer, card.Whisper.Item, s.tradeWhisperSettings())
 	if err != nil {
 		return err
@@ -286,6 +320,9 @@ func (s *AppService) tradeWhispersChanged() {
 	if s.app != nil {
 		s.app.Event.Emit("trade-whispers", s.GetTradeWhispers())
 	}
+	if s.selectedWhisper().ID == 0 && s.saleCellWindow != nil {
+		s.saleCellWindow.Hide()
+	}
 	s.syncTradeWhisperPanel()
 }
 
@@ -315,6 +352,33 @@ func (s *AppService) syncTradeWhisperPanel() {
 	r := tradeWhisperRect(client, st.Corner, dpi, n)
 	showOver(w, r)
 	giveFocusBack(w)
+}
+
+func (s *AppService) selectSaleCell(id int) {
+	s.tradeWhisper.mu.Lock()
+	s.tradeWhisper.selected = id
+	s.tradeWhisper.mu.Unlock()
+}
+
+func (s *AppService) selectedWhisper() TradeWhisperCard {
+	t := &s.tradeWhisper
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for _, card := range t.cards {
+		if card.ID == t.selected && card.Whisper.HasPosition {
+			return card
+		}
+	}
+	return TradeWhisperCard{}
+}
+
+// saleCell maps the whisper's one-based coordinates into physical client pixels.
+// A remembered side also prevents painting a target on the wrong grid size.
+func saleCell(g invscan.Grid, side, x, y int) (image.Rectangle, bool) {
+	if (side != 0 && side != g.Cols) || x < 1 || y < 1 || x > g.Cols || y > g.Rows {
+		return image.Rectangle{}, false
+	}
+	return g.Rect(x-1, y-1), true
 }
 
 // tradeWhisperRect is the panel's place for n cards in the game's client

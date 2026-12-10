@@ -590,6 +590,21 @@ func (s *AppService) publicStashView(cfg overlay.Settings, g invscan.Grid, hash 
 	return tradeStashView(st.book, s.eng.Config().MinValueUnit, st.bindings[key], g, cfg.StashThreshold), true
 }
 
+func (s *AppService) matchesBoundTab(cfg overlay.Settings, g invscan.Grid, hash uint64, name string) bool {
+	if cfg.StashAccount == "" || cfg.StashScreenOnly {
+		return true
+	}
+	scope := scopeFor(s.overlayClient, cfg)
+	st := &s.publicStash
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	if st.path != scope.file(s.meta.DataDir) {
+		return true
+	}
+	active := st.bindings[stashKey{scope.League, g.Cols, hash}]
+	return active == "" || active == name
+}
+
 func tradeStashView(b stashBook, unit, active string, g invscan.Grid, threshold float64) StashView {
 	last := b.History[len(b.History)-1]
 	v := StashView{Grid: g, Unit: "ex", Recorded: last.At, Unknown: last.Unknown}

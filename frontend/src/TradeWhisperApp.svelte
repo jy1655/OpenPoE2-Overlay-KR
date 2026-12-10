@@ -14,6 +14,7 @@
   // Keep in step with tradeWhisperMaxShown in trade_whisper_service.go.
   const MAX_SHOWN = 4
 
+  let sides = $state<Record<string, number | undefined>>({})
   let cards = $state<TradeWhisperCard[]>([])
   let status = $state<Record<number, string>>({})
   const shown = $derived(cards.slice(0, MAX_SHOWN))
@@ -25,6 +26,7 @@
       el.style.overflow = 'hidden'
       el.style.userSelect = 'none'
     }
+    AppService.GetOverlaySettings().then(s => sides = s.trade_whispers.tab_sides ?? {}).catch(() => {})
     AppService.GetTradeWhispers().then((list) => (cards = list ?? [])).catch(() => {})
     const off = Events.On('trade-whispers', (event) => (cards = (event.data as TradeWhisperCard[] | null) ?? []))
     const offLang = followAppLanguage()
@@ -39,7 +41,9 @@
   async function act(card: TradeWhisperCard, action: string) {
     try {
       await AppService.TradeWhisperAction(card.id, action)
-      if (action !== 'close') flash(card.id, card.sample ? t('tw.sampleSent') : t('tw.sent'))
+      if (action.startsWith('grid-')) {
+        sides = {...sides, [card.whisper.tab]: action === 'grid-quad' ? 24 : action === 'grid-normal' ? 12 : 0}
+      } else if (action !== 'close' && action !== 'highlight') flash(card.id, card.sample ? t('tw.sampleSent') : t('tw.sent'))
     } catch (e) {
       flash(card.id, String(e).replace(/^RuntimeError:\s*/i, ''))
     }
@@ -96,6 +100,11 @@
         {#if w.hasPosition}
           <span class="tab" title={w.tab}>{t('tw.tab', w.tab)}</span>
           <span>{t('tw.position', w.x, w.y)}</span>
+          <button onclick={() => act(card, 'highlight')}>{t('selling.locate')}</button>
+          <select aria-label={t('selling.grid')} value={sides[w.tab] || 0}
+            onchange={(e) => act(card, e.currentTarget.value === '24' ? 'grid-quad' : e.currentTarget.value === '12' ? 'grid-normal' : 'grid-auto')}>
+            <option value="0">{t('selling.detect')}</option><option value="12">12×12</option><option value="24">24×24</option>
+          </select>
         {/if}
         {#if status[card.id]}<span class="status">{status[card.id]}</span>
         {:else if w.note}<span class="note" title={w.note}>“{w.note}”</span>{/if}
@@ -213,10 +222,11 @@
     font-size: 11.5px;
   }
   .tab {
-    max-width: 45%;
+    font-weight: 700; color: #ffe39d; flex: 1; min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .where button,.where select { padding: 0 3px; font-size: 11px; }
   .note {
     overflow: hidden;
     text-overflow: ellipsis;

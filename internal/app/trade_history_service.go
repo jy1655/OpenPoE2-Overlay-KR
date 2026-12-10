@@ -50,6 +50,8 @@ type tradeHistoryState struct {
 	status     string
 	err        string
 	fetching   bool
+	// The in-flight request may finish after the player cleared its host.
+	fetchingStore *tradehistory.Store
 	// lastTry is when a request last went out; lastAnge when a merchant
 	// line last led to one.
 	lastTry  time.Time
@@ -133,7 +135,11 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 		v.Status = HistorySignedOut
 	}
 	store := h.storeFor(s.overlayClient.Host())
-	if at := store.Fetched(league); !at.IsZero() {
+	sales, at, readErr := store.Read(league)
+	if readErr != nil {
+		v.Status, v.Error = HistoryError, readErr.Error()
+	}
+	if !at.IsZero() {
 		v.FetchedAt = at.UnixMilli()
 	}
 	v.NextInSec = int((s.overlayClient.HistoryNextIn() + time.Second - 1) / time.Second)
@@ -148,7 +154,7 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 	if snap != nil {
 		v.DivineEx = snap.Rates.DivineEx
 	}
-	sales := store.Sales(league)
+
 	v.Sales = make([]TradeSale, len(sales))
 	for i, sale := range sales {
 		v.Sales[i].HistorySale = sale
@@ -163,6 +169,35 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 	return v
 }
 
+// GetSalesReport uses the same current exchange rates as the tracker.
+func (s *AppService) GetSalesReport(league, from, to string) (tradehistory.Report, error) {
+	store := s.history.storeFor(s.overlayClient.Host())
+	if league == "" {
+		league = s.overlayClient.League()
+	}
+	unit := s.eng.Config().MinValueUnit
+	if unit != "divine" && unit != "chaos" {
+		unit = "exalted"
+	}
+	snap := s.eng.Prices()
+	report, err := store.Report(league, from, to, time.Local, func(amount float64, currency string) (float64, bool) {
+		if currency == unit {
+			return amount, true
+		}
+		if snap == nil {
+			return 0, false
+		}
+		rate, ok := snap.ToEx(1, unit)
+		if !ok || rate <= 0 {
+			return 0, false
+		}
+		ex, ok := snap.ToEx(amount, currency)
+		return ex / rate, ok
+	})
+	report.Unit = unit
+	return report, err
+}
+
 // RefreshTradeHistory asks the trade site now, when the quota allows.
 func (s *AppService) RefreshTradeHistory() TradeHistoryView {
 	s.fetchTradeHistory()
@@ -171,7 +206,14 @@ func (s *AppService) RefreshTradeHistory() TradeHistoryView {
 
 // ClearTradeHistory forgets the kept sales of every league.
 func (s *AppService) ClearTradeHistory() (TradeHistoryView, error) {
-	err := s.history.storeFor(s.overlayClient.Host()).Clear()
+	h := &s.history
+	h.mu.Lock()
+	store := h.storeFor(s.overlayClient.Host())
+	err := store.Clear()
+	if err == nil && h.fetchingStore == store {
+		h.fetchingStore = nil
+	}
+	h.mu.Unlock()
 	view := s.GetTradeHistory()
 	s.emitTradeHistory(view)
 	return view, err
@@ -188,13 +230,14 @@ func (s *AppService) fetchTradeHistory() {
 		h.mu.Unlock()
 		return
 	}
+	host := s.overlayClient.Host()
+	h.fetchingStore = h.storeFor(host)
 	h.fetching = true
 	h.mu.Unlock()
 	s.emitTradeHistory(s.GetTradeHistory())
 
 	league := s.overlayClient.League()
 	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
-	host := s.overlayClient.Host()
 	sales, err := s.overlayClient.TradeHistoryForHost(ctx, league, host)
 	var waited *trade.HistoryWaitError
 	if !errors.As(err, &waited) && !errors.Is(err, trade.ErrSignedOut) {
@@ -214,12 +257,17 @@ func (s *AppService) fetchTradeHistory() {
 		status, errText = HistoryError, err.Error()
 		log.Printf("trade history: %v", err)
 	default:
-		if _, mergeErr := h.storeFor(host).Merge(league, sales, time.Now()); mergeErr != nil {
-			status, errText = HistoryError, mergeErr.Error()
-			log.Printf("trade history: save: %v", mergeErr)
+		h.mu.Lock()
+		if store := h.fetchingStore; store != nil {
+			if _, mergeErr := store.Merge(league, sales, time.Now()); mergeErr != nil {
+				status, errText = HistoryError, mergeErr.Error()
+				log.Printf("trade history: save: %v", mergeErr)
+			}
 		}
+		h.mu.Unlock()
 	}
 	h.mu.Lock()
+	h.fetchingStore = nil
 	h.fetching, h.status, h.err = false, status, errText
 	h.mu.Unlock()
 	s.emitTradeHistory(s.GetTradeHistory())

@@ -46,6 +46,9 @@ import * as speedrun$0 from "../speedrun/models.js";
 import * as trade$0 from "../trade/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as tradehistory$0 from "../tradehistory/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as uitheme$0 from "../uitheme/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -568,6 +571,13 @@ export function GetOverlaySettings(): $CancellablePromise<overlay$0.Settings> {
 
 export function GetOverlaySnapshot(): $CancellablePromise<overlay$0.Snapshot> {
     return $Call.ByID(1981238389);
+}
+
+/**
+ * GetSalesReport uses the same current exchange rates as the tracker.
+ */
+export function GetSalesReport(league: string, $from: string, to: string): $CancellablePromise<tradehistory$0.Report> {
+    return $Call.ByID(2481300035, league, $from, to);
 }
 
 export function GetSavedOverlaySearches(): $CancellablePromise<overlay$0.SearchLibrary> {
