@@ -49,6 +49,9 @@ type Settings struct {
 	// ExpeditionHotkey reads Expedition's Runeshape Combinations panel off
 	// the screen once and writes each reward's price beside it.
 	ExpeditionHotkey string `json:"expedition_hotkey"`
+	// RitualHotkey reads the Ritual reward window off the screen once and
+	// writes each item's price and its rank for the tribute beside it.
+	RitualHotkey string `json:"ritual_hotkey"`
 	// ChatEnabled turns on Commands: shortcuts that type a line into the
 	// game's chat. Like the overlay it sends keys to the game, so it starts
 	// off. The keys are taken only while the game is the active window, so
@@ -236,7 +239,7 @@ const DefaultExpeditionCorner = "top-left"
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{MainScale: 100, CloseMode: CloseOnClick, GuideHotkey: "Alt+G", SellerHotkey: "Ctrl+End", DBHotkey: "Alt+D", LinksHotkey: "Alt+L", ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", QuickFilterHotkey: "Alt+Shift+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), AIHotkey: "Alt+V", AIDelivery: "clipboard", PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
+	return Settings{MainScale: 100, CloseMode: CloseOnClick, GuideHotkey: "Alt+G", SellerHotkey: "Ctrl+End", DBHotkey: "Alt+D", LinksHotkey: "Alt+L", ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", QuickFilterHotkey: "Alt+Shift+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), AIHotkey: "Alt+V", AIDelivery: "clipboard", PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T", RitualHotkey: "Alt+R"}
 }
 
 // DefaultLiveSound is a short chime distinct from the loot filter's drops.
@@ -262,7 +265,7 @@ func (s Settings) uses(key string) bool {
 // DistinctHotkeys reports whether every shortcut differs from the others.
 func (s Settings) DistinctHotkeys() error {
 	seen := map[string]bool{}
-	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.QuickFilterHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.SpeedrunHotkey, s.PanelHotkey, s.AIHotkey, s.DBHotkey, s.LinksHotkey, s.GuideHotkey, s.SellerHotkey}
+	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.QuickFilterHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.RitualHotkey, s.SpeedrunHotkey, s.PanelHotkey, s.AIHotkey, s.DBHotkey, s.LinksHotkey, s.GuideHotkey, s.SellerHotkey}
 	for _, c := range s.Commands {
 		keys = append(keys, c.Hotkey)
 	}
@@ -377,6 +380,7 @@ func (s *Settings) Normalize() {
 	}
 	s.StashAccount = strings.TrimSpace(s.StashAccount)
 	s.StashHotkey = strings.TrimSpace(s.StashHotkey)
+	s.RitualHotkey = strings.TrimSpace(s.RitualHotkey)
 	s.StashThreshold = max(0, s.StashThreshold)
 	s.InventoryScanHotkey = strings.TrimSpace(s.InventoryScanHotkey)
 	if strings.EqualFold(s.InventoryScanHotkey, "Alt+I") && (s.uses("Alt+I") || slices.ContainsFunc([]string{s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey}, func(k string) bool { return strings.EqualFold(k, "Alt+I") })) {
@@ -495,6 +499,9 @@ func LoadSettings(path string) Settings {
 		if fields["links_hotkey"] == nil {
 			s.LinksHotkey = ""
 		}
+		if fields["ritual_hotkey"] == nil {
+			s.RitualHotkey = ""
+		}
 		if fields["ai_hotkey"] == nil {
 			s.AIHotkey = ""
 			candidate := s
@@ -518,6 +525,14 @@ func LoadSettings(path string) Settings {
 			s.DBHotkey = "Alt+D"
 			if s.DistinctHotkeys() != nil {
 				s.DBHotkey = ""
+			}
+		}
+		if fields["ritual_hotkey"] == nil {
+			// An overlay.json from before the Ritual reader gets Alt+R unless
+			// another shortcut has it.
+			s.RitualHotkey = "Alt+R"
+			if s.DistinctHotkeys() != nil {
+				s.RitualHotkey = ""
 			}
 		}
 		if fields["links_hotkey"] == nil {

@@ -170,3 +170,17 @@ OpenPoE2 simulator rules without consulting POE2_HTC code or data.
 The optimizer uses the bundled PoE2DB tables (CC BY-NC-SA 3.0), supplementary
 Craft of Exile weights including Krakenbul / Prohibited Library measurements,
 and the application's price snapshot. See frontend/public/craft/data/LICENSE.txt.
+
+internal/invscan/data/special_tabs.json, and the Ritual window and special tab
+measurements in internal/invscan/ritual.go and special.go
+    The slot layout of Path of Exile 2's special stash tabs (slot centres,
+    sizes and item names at 2560x1440, the controller UI's offset, the
+    folder drop), the Ritual reward grid's cell size and top edge, and the
+    filled-slot thresholds are taken from poe2pricer
+    (https://github.com/saxe78/poe2pricer, data/ui/stash-tabs.json and
+    src/Poe2Pricer.Core/Tuning.cs), which is under the MIT licence:
+    Copyright (c) 2026 saxe78. The permission notice is the MIT text
+    reproduced above. The slot names come from the game's StashTabLayout
+    tables and belong to Grinding Gear Games. No pictures of the game are
+    taken from it; the tab is told by comparing its filled slots with the
+    item icons OpenPoE2 already downloads.

@@ -557,7 +557,7 @@
   // that open its window, and its shortcuts.
   type HotkeyField =
     | 'guide_hotkey' | 'seller_hotkey' | 'db_hotkey' | 'links_hotkey' | 'ai_hotkey' | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'quick_filter_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
-    | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'stash_hotkey' | 'inventory_scan_hotkey'
+    | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'stash_hotkey' | 'inventory_scan_hotkey' | 'ritual_hotkey'
   const overlayPages: Record<OverlayPage, { points: string[]; images: string[]; open: { label: string; run: () => unknown }[] }> = {
     priceCheck: {
       points: ['ovp.price.1', 'ovp.price.2', 'ovp.price.3', 'ovp.price.4', 'ovp.price.5'],
@@ -2090,6 +2090,7 @@
                         {@render hkRow('expedition_hotkey', 'hk.read', 'hk.readHint')}
                         {@render hkRow('expedition_undo_hotkey', 'hk.undo', 'expedition.undoHotkeyHint')}
                         {@render hkRow('expedition_reset_hotkey', 'hk.reset', 'expedition.resetHotkeyHint')}
+                        {@render hkRow('ritual_hotkey', 'ritual.hotkey', 'ritual.hotkeyHint')}
                       {:else if section === 'tracker'}
                         {@render hkRow('tracker_hotkey', 'hk.trackerKey', 'tracker.hotkeyHint')}
                       {:else}
@@ -2102,6 +2103,7 @@
                         <h2>{t('stash.title')}</h2>
                         <PublicStashSettings settings={overlaySettings} save={queueOverlaySave} saving={overlaySaveState==='saving' || overlaySaveState==='error'} />
                         {@render hkRow('stash_hotkey', 'stash.title', 'stash.hint')}
+                        <p class="desc">{t('stash.specialHint')}</p>
                         <Toggle bind:checked={overlaySettings.stash_auto} label={t('stash.auto')} onchange={queueOverlaySave} />
                         <label class="field"><span>{t('stash.threshold')}</span><input type="number" min="0" step="any" bind:value={overlaySettings.stash_threshold} onchange={queueOverlaySave} /></label>
                       </section>

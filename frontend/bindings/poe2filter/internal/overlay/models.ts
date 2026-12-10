@@ -296,6 +296,12 @@ export interface Settings {
     "expedition_hotkey": string;
 
     /**
+     * RitualHotkey reads the Ritual reward window off the screen once and
+     * writes each item's price and its rank for the tribute beside it.
+     */
+    "ritual_hotkey": string;
+
+    /**
      * ChatEnabled turns on Commands: shortcuts that type a line into the
      * game's chat. Like the overlay it sends keys to the game, so it starts
      * off. The keys are taken only while the game is the active window, so

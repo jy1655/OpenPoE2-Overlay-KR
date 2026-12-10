@@ -330,3 +330,30 @@ func parallel(n int, f func(int)) {
 	close(next)
 	wg.Wait()
 }
+
+// Agrees tells how well a cell (cut with Pad around it) shows one of the
+// named items, for a slot whose item is fixed by its place (a special stash
+// tab): the rough shape match against the icons of those names only, so an
+// orb's tiers, which share one icon, all agree. It returns the best name
+// and its score (−1 when no icon of the names is loaded).
+func (m *Matcher) Agrees(cell Img, names []string) (string, float64) {
+	if len(m.icons) == 0 || cell.W == 0 || cell.H == 0 {
+		return "", -1
+	}
+	f := float64(coarseCell) / float64(m.cell)
+	small := cell.Resize(max(1, int(float64(cell.W)*f+0.5)), max(1, int(float64(cell.H)*f+0.5)))
+	best, bestScore := "", -1.0
+	for i, ic := range m.icons {
+		for _, e := range ic.Entries {
+			for _, name := range names {
+				if e.Name != name {
+					continue
+				}
+				if s, _ := NCC(small, m.coarse[i]); s > bestScore {
+					best, bestScore = name, s
+				}
+			}
+		}
+	}
+	return best, bestScore
+}

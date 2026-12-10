@@ -380,3 +380,6 @@ func dot(a, b [37]float64) float64 {
 	}
 	return s
 }
+
+// Crop copies r of m (mask included); r is clipped to the picture.
+func (m Img) Crop(r image.Rectangle) Img { return m.crop(r) }
