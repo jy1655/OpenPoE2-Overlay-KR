@@ -31,9 +31,6 @@ import * as iteminfo$0 from "../iteminfo/models.js";
 import * as overlay$0 from "../overlay/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as pob$0 from "../pob/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as publicprofile$0 from "../publicprofile/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -175,10 +172,6 @@ export function ClearObservations(): $CancellablePromise<void> {
  */
 export function CommunityLinks(): $CancellablePromise<string[] | null> {
     return $Call.ByID(2447826607);
-}
-
-export function CompareWithBuild(item: string, buildFile: string, skill: string, language: string): $CancellablePromise<pob$0.Result | null> {
-    return $Call.ByID(1744960940, item, buildFile, skill, language);
 }
 
 /**
@@ -355,10 +348,6 @@ export function ExoticNeverSink(): $CancellablePromise<filter$0.ExoticEntry[] | 
  */
 export function ExplainItem(raw: string): $CancellablePromise<$models.FilterExplanation> {
     return $Call.ByID(3149791955, raw);
-}
-
-export function ExportBuildPlanner(): $CancellablePromise<string> {
-    return $Call.ByID(1365067791);
 }
 
 /**
@@ -883,10 +872,6 @@ export function ParseCraftText(raw: string): $CancellablePromise<overlay$0.Snaps
  */
 export function ParseOverlayText(raw: string): $CancellablePromise<overlay$0.Snapshot> {
     return $Call.ByID(4205673987, raw);
-}
-
-export function PickPoBPath(build: boolean): $CancellablePromise<string> {
-    return $Call.ByID(1593172486, build);
 }
 
 /**

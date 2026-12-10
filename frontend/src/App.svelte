@@ -5,7 +5,7 @@
   import { onMount } from 'svelte'
   import MCPSettings from './lib/MCPSettings.svelte'
   import { Events, Window } from '@wailsio/runtime'
-  import { AppService, TradeService, type Meta } from '../bindings/poe2filter/internal/app'
+  import { AppService, PoBService, TradeService, type Meta } from '../bindings/poe2filter/internal/app'
   import type { Config } from '../bindings/poe2filter/internal/filter/models'
   import type { State } from '../bindings/poe2filter/internal/engine/models'
   import ObservationData from './lib/ObservationData.svelte'
@@ -359,7 +359,7 @@
 
   async function pickPoBPath(key: 'pob_build' | 'pob_folder') {
     try {
-      const path = await AppService.PickPoBPath(key === 'pob_build')
+      const path = await PoBService.PickPoBPath(key === 'pob_build')
       if (path && overlaySettings) {
         overlaySettings[key] = path
         queueOverlaySave()

@@ -2,7 +2,7 @@
   import { onDestroy, onMount } from 'svelte'
   import { Service as Guides } from '../../bindings/poe2filter/internal/guides'
   import type { BuildView, Gem, Item, AtlasEffect, Variant } from '../../bindings/poe2filter/internal/guides/models'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { AppService, PoBService } from '../../bindings/poe2filter/internal/app'
   import { buildShop } from './regex/generator'
   import { t, currentLang } from './i18n.svelte'
 
@@ -100,7 +100,7 @@
 
   async function pickFile() {
     try {
-      const path = await AppService.PickPoBPath(true)
+      const path = await PoBService.PickPoBPath(true)
       if (path) { input = path; await load(path) }
     } catch (err) {
       error = String(err)

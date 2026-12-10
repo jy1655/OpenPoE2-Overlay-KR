@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { AppService, PoBService } from '../../bindings/poe2filter/internal/app'
   import { currentLang, locale, t } from './i18n.svelte'
   import { selectTarget } from './pobTarget'
   import { onMount } from 'svelte'
   let { raw, onask }: { raw: string; onask: () => void } = $props()
-  let result = $state<Awaited<ReturnType<typeof AppService.CompareWithBuild>>>(null)
+  let result = $state<Awaited<ReturnType<typeof PoBService.CompareWithBuild>>>(null)
   let buildFile = $state<string>()
   let requestedSkill = $state('')
   let chosenSlot = $state('')
@@ -64,7 +64,7 @@
     if (!buildFile) return
     result = null
     error = ''
-    AppService.CompareWithBuild(raw, buildFile, requestedSkill, currentLang()).then(value => {
+    PoBService.CompareWithBuild(raw, buildFile, requestedSkill, currentLang()).then(value => {
       if (current) {
         chosenSlot = value ? localStorage.getItem(slotKey(value.itemClass)) ?? '' : ''
         result = value

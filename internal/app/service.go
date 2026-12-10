@@ -28,7 +28,7 @@ import (
 	"poe2filter/internal/lootlog"
 	"poe2filter/internal/notices"
 	"poe2filter/internal/overlay"
-	"poe2filter/internal/pob"
+
 	"poe2filter/internal/profileclient"
 	"poe2filter/internal/session"
 	"poe2filter/internal/speedrun"
@@ -102,7 +102,7 @@ type AppService struct {
 	// Overlay preferences are application-wide and intentionally separate from
 	// filter profiles. The two windows share the latest captured item.
 	overlayMu      sync.RWMutex
-	pobClient      pob.Client
+	pob            *PoBService
 	settings       settingsStore
 	overlayCatalog *overlay.CatalogStore
 	overlayTiers   *overlay.TierStore
@@ -244,6 +244,7 @@ func newAppService(meta Meta) *AppService {
 		}
 		return nil
 	}
+	svc.pob = &PoBService{settings: &svc.settings, openFile: func() *application.OpenFileDialogStruct { return svc.app.Dialog.OpenFile() }, dialogOwner: svc.dialogOwner}
 	svc.subscribeSettings()
 	svc.initFeatures()
 	return svc
@@ -307,7 +308,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 func (s *AppService) ServiceShutdown() error {
 	s.stopMCP()
 	s.stashFeature.CancelStashRecord()
-	s.pobClient.Close()
+	s.pob.pobClient.Close()
 	if s.updateCancel != nil {
 		s.updateCancel()
 	}
@@ -933,7 +934,7 @@ func (s *AppService) Quit() { s.app.Quit() }
 func (s *AppService) subscribeSettings() {
 	s.subscribeEdition(&s.settings)
 	s.subscribeQuickLinks(&s.settings)
-	s.subscribePob(&s.settings)
+	s.pob.subscribePob(&s.settings)
 	s.subscribeWindows(&s.settings)
 	s.subscribeChat(&s.settings)
 	s.subscribeInventory(&s.settings)

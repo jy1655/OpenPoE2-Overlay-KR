@@ -4,12 +4,14 @@
 import * as AppService from "./appservice.js";
 import * as CampaignService from "./campaignservice.js";
 import * as EconomyService from "./economyservice.js";
+import * as PoBService from "./pobservice.js";
 import * as StashService from "./stashservice.js";
 import * as TradeService from "./tradeservice.js";
 export {
     AppService,
     CampaignService,
     EconomyService,
+    PoBService,
     StashService,
     TradeService
 };

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { AppService, PoBService } from '../../bindings/poe2filter/internal/app'
   import type { BuildMatch } from '../../bindings/poe2filter/internal/filter/models'
   import { currentLang, t } from './i18n.svelte'
   let { active, path }: { active?: BuildMatch | null; path: string } = $props()
@@ -10,7 +10,7 @@
     busy = true; message = ''
     try {
       if (action === 'preview') preview = await AppService.PreviewBuildFilter()
-      else if (action === 'export') message = t('buildMatch.load', await AppService.ExportBuildPlanner())
+      else if (action === 'export') message = t('buildMatch.load', await PoBService.ExportBuildPlanner())
       else { await AppService.SetBuildFilter(action === 'apply' ? preview : null); preview = null; message = t('quick.saved') }
     } catch(e) { message = t('buildMatch.failed') + ' ' + String(e) }
     finally {busy = false}
