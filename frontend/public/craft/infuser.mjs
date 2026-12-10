@@ -1,3 +1,4 @@
+import { chance } from './draw.mjs';
 import { t } from './i18n.mjs';
 // Quality limits and the Vaal Infusers.
 //
@@ -67,8 +68,8 @@ export function infuseReason(item, data, id) {
 
 export function applyInfuser(item, data, id, random = Math.random) {
   const q = currentQuality(item, data), max = maxQuality(item);
-  if (random() < corruptChance(q, max)) return { ...item, corrupted: true };
-  const step = item.ilvl >= 82 && random() < 1 / 6 ? 2 : 1;
+  if (chance(random, corruptChance(q, max))) return { ...item, corrupted: true };
+  const step = item.ilvl >= 82 && chance(random, 1 / 6) ? 2 : 1;
   const next = Math.min(max + infuserBeyond, q + step);
   return jewellery(data) ? { ...item, catalyst: { ...item.catalyst, quality: next } } : { ...item, quality: next };
 }

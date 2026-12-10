@@ -1,3 +1,4 @@
+import { indexOfDraw } from './draw.mjs';
 import { t } from './i18n.mjs';
 import { candidates, chooseWeighted, roll, overlaps, count, removeMod, removable, sideLimit, isFull, isCrafted, craftedLimit, overfull } from './engine.mjs';
 import { filterOmenRows } from './omens.mjs';
@@ -87,22 +88,22 @@ export function applySpecial(item, data, rule, random = Math.random, effects=noO
     // Contempt: half the time +1 Suffix (a crafted prefix), half the time +1
     // Prefix (a crafted suffix). A random affix on the crafted modifier's side
     // makes way.
-    const rows = liquidOutcomes(next, data, rule), row = rows[Math.floor(random() * rows.length)];
+    const rows = liquidOutcomes(next, data, rule), row = rows[indexOfDraw(random, rows.length)];
     const options = removable(next, { side: row.affix }).filter(i => !isCrafted(next.mods[i]));
-    if (options.length) next = removeMod(next, options[Math.floor(random() * options.length)]);
+    if (options.length) next = removeMod(next, options[indexOfDraw(random, options.length)]);
     next.mods.push(roll(row, random));
     return next;
   }
   if (rule.operation === 'essence') {
-    if (rule.removes) { const options = removable(next,effects.removal || {}); next = removeMod(next,options[Math.floor(random()*options.length)]); }
+    if (rule.removes) { const options = removable(next,effects.removal || {}); next = removeMod(next,options[indexOfDraw(random, options.length)]); }
     const rows = availableEssences(next,data,rule);
     // Multiple guaranteed attribute variants are equiprobable in this prototype.
-    next.mods.push(roll(rows[Math.floor(random()*rows.length)],random));
+    next.mods.push(roll(rows[indexOfDraw(random, rows.length)],random));
     next.rarity = 'Rare'; return next;
   }
   if (isFull(next)) {
     const options = removable(next,{side:effects.side});
-    next = removeMod(next,options[Math.floor(random()*options.length)]);
+    next = removeMod(next,options[indexOfDraw(random, options.length)]);
   }
   // The bone decides the side; the options come only when the modifier is
   // revealed at the Well of Souls. Until then the item is used as it is (a
