@@ -1275,7 +1275,7 @@
     <header>
       <img src="/emblem.png" alt="" class="emblem" />
       <div class="brand">
-        <h1 lang="en">{t('app.title')}</h1>
+        <h1 lang="en">{t('app.title')}{#if appUpdate?.currentVersion}<small class="app-version"> v{appUpdate.currentVersion}</small>{/if}</h1>
         {#if cfg}
           <LeagueMenu
             league={cfg.league_name}
@@ -3767,4 +3767,5 @@
   .font-row { display: flex; align-items: center; gap: 8px; }
   .font-row input[type='range'] { flex: 1; accent-color: var(--gold-bright); }
   .font-row input[type='number'] { width: 4.5rem; }
+  .app-version { font-size: 0.6em; font-weight: 400; opacity: 0.7; margin-left: 0.3em; }
 </style>

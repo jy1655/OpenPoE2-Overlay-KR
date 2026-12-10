@@ -12,12 +12,12 @@ type Feature struct {
 // Features are the features that can show as new. An id names the menu
 // entry that carries the dot (see the frontend's features.svelte.ts).
 var Features = []Feature{
-	{ID: "panel.economy", Since: "2.27.0"},
-	{ID: "panel.regex", Since: "2.27.0"},
-	{ID: "settings.patchNotes", Since: "2.27.0"},
-	{ID: "settings.buildGuide", Since: "2.27.0"},
-	{ID: "settings.feedback", Since: "2.27.0"},
-	{ID: "tracker.progress", Since: "2.27.0"},
+	{ID: "panel.economy", Since: "0.1.0"},
+	{ID: "panel.regex", Since: "0.1.0"},
+	{ID: "settings.patchNotes", Since: "0.1.0"},
+	{ID: "settings.buildGuide", Since: "0.1.0"},
+	{ID: "settings.feedback", Since: "0.1.0"},
+	{ID: "tracker.progress", Since: "0.1.0"},
 }
 
 // newMinorLines is how many minor versions a feature stays new for after
