@@ -104,6 +104,7 @@ func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 	s.syncLootBox()
 	s.syncCampaignBox()
 	s.syncTradeWhisperPanel()
+	s.syncCheatSheet()
 }
 
 // overGame tells whether hwnd is one of the app's small windows over the

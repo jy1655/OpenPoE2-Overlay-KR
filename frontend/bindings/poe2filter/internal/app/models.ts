@@ -66,6 +66,53 @@ export interface AIContext {
     "Comparison": string[] | null;
 }
 
+/**
+ * ArbitrageCycle is a round A → item → B → A with the item's Korean name.
+ */
+export interface ArbitrageCycle {
+    "item": string;
+
+    /**
+     * From is the currency spent and got back, Via the one the item is sold
+     * for ("exalted", "chaos", "divine").
+     */
+    "from": string;
+    "via": string;
+
+    /**
+     * BuyEx and SellEx are one item's price on the two markets, in Exalted.
+     */
+    "buyEx": number;
+    "sellEx": number;
+
+    /**
+     * Gain is the return less one (0.12: 12% more than put in).
+     */
+    "gain": number;
+
+    /**
+     * Units is the smaller of the two markets' traded units.
+     */
+    "units": number;
+    "korean"?: string;
+}
+
+/**
+ * ArbitrageView is the economy tab's arbitrage hints: the rounds over
+ * minGain from the filter's price snapshot, and when it was made.
+ */
+export interface ArbitrageView {
+    "updated": string;
+    "league": string;
+    "cycles": ArbitrageCycle[] | null;
+
+    /**
+     * Paired counts the items priced on two or more exchange markets: with
+     * none (a snapshot made from other sources) no round can be told.
+     */
+    "paired": number;
+}
+
 export interface BrowserLinkStatus {
     "kakao": boolean;
     "state": string;
@@ -160,6 +207,23 @@ export interface CampaignStatusView {
     "layout": campaign$0.Layout | null;
     "layoutOn": boolean;
     "layoutAt": number;
+}
+
+/**
+ * CheatSheetView is what the sheet box shows: the sheet's id (a builtin
+ * one, or the player's), with the player's sheet when it is one.
+ */
+export interface CheatSheetView {
+    "id": string;
+    "sheet"?: overlay$0.CheatSheet | null;
+    "scale": number;
+
+    /**
+     * Index and Count place the sheet among the ones the shortcut steps
+     * through ("2 / 3").
+     */
+    "index": number;
+    "count": number;
 }
 
 /**

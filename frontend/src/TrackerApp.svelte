@@ -307,6 +307,18 @@
     if (!(await confirmAsk(t('loot.clearConfirm'), t('loot.clear')))) return
     loot = await AppService.ClearLootLog()
   }
+  // The league's maps as a CSV file for a spreadsheet (Excel reads it as
+  // UTF-8: it starts with a byte order mark).
+  let csvNote = $state('')
+  async function exportLoot() {
+    csvNote = ''
+    try {
+      const path = await AppService.ExportLootCSV()
+      if (path) csvNote = t('loot.csvSaved', path)
+    } catch (e) {
+      csvNote = String(e).replace(/^RuntimeError:\s*/i, '')
+    }
+  }
 
   // Which map groups are folded open: the current map unless closed, the
   // others only when opened.
@@ -709,6 +721,8 @@
 
         <div class="card options">
           <p class="muted small">{t('loot.note')}</p>
+          <button class="link" title={t('loot.csvHint')} onclick={exportLoot}>{t('loot.csv')}</button>
+          {#if csvNote}<p class="muted small" role="status">{csvNote}</p>{/if}
           <button class="link" onclick={clearLoot}>{t('loot.clear')}</button>
         </div>
       {/if}

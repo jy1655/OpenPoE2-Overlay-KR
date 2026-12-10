@@ -176,6 +176,19 @@ type Settings struct {
 	// TradeWhispers sets the panel that shows buyers' trade whispers over
 	// the game (tradewhisper.go); it starts off.
 	TradeWhispers TradeWhisperSettings `json:"trade_whispers"`
+	// InfoHotkey reads the item under the cursor and shows each modifier's
+	// tier and roll (internal/iteminfo).
+	InfoHotkey string `json:"info_hotkey"`
+	// SheetHotkey steps through the cheat sheets in SheetIDs over the game
+	// (shown one after another, then hidden). SheetScale is their size in
+	// percent; they sit at SheetCorner, or where the player dragged them
+	// (SheetX/Y as with the earnings overlay).
+	SheetHotkey string   `json:"sheet_hotkey"`
+	SheetIDs    []string `json:"sheet_ids"`
+	SheetScale  int      `json:"sheet_scale,omitempty"`
+	SheetCorner string   `json:"sheet_corner,omitempty"`
+	SheetX      float64  `json:"sheet_x,omitempty"`
+	SheetY      float64  `json:"sheet_y,omitempty"`
 }
 
 // The loot box's lines, in the order it shows them: the scan's state, the
@@ -233,14 +246,27 @@ const (
 	defaultSpeedrunY = 0.55
 )
 
+// The cheat sheet starts on the right, under the minimap.
+const (
+	defaultSheetX = 0.70
+	defaultSheetY = 0.25
+)
+
+// MaxSheets caps the sheets the shortcut steps through.
+const MaxSheets = 12
+
 // DefaultExpeditionCorner keeps the Expedition box apart from the earnings.
 const DefaultExpeditionCorner = "top-left"
 
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{MainScale: 100, CloseMode: CloseOnClick, GuideHotkey: "Alt+G", SellerHotkey: "Ctrl+End", DBHotkey: "Alt+D", LinksHotkey: "Alt+L", ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", QuickFilterHotkey: "Alt+Shift+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), AIHotkey: "Alt+V", AIDelivery: "clipboard", PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T", RitualHotkey: "Alt+R"}
+	return Settings{MainScale: 100, CloseMode: CloseOnClick, GuideHotkey: "Alt+G", SellerHotkey: "Ctrl+End", DBHotkey: "Alt+D", LinksHotkey: "Alt+L", ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", QuickFilterHotkey: "Alt+Shift+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), AIHotkey: "Alt+V", AIDelivery: "clipboard", PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T", RitualHotkey: "Alt+R", InfoHotkey: "Alt+W", SheetHotkey: "Alt+C", SheetIDs: slices.Clone(DefaultSheetIDs), SheetScale: 100}
 }
+
+// DefaultSheetIDs are the cheat sheets the sheet shortcut steps through on
+// a new install: the app's own, made from its data (see cheatsheet.go).
+var DefaultSheetIDs = []string{"builtin:keys", "builtin:rewards", "builtin:waystone"}
 
 // DefaultLiveSound is a short chime distinct from the loot filter's drops.
 const DefaultLiveSound = "ShExalted"
@@ -265,7 +291,7 @@ func (s Settings) uses(key string) bool {
 // DistinctHotkeys reports whether every shortcut differs from the others.
 func (s Settings) DistinctHotkeys() error {
 	seen := map[string]bool{}
-	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.QuickFilterHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.RitualHotkey, s.SpeedrunHotkey, s.PanelHotkey, s.AIHotkey, s.DBHotkey, s.LinksHotkey, s.GuideHotkey, s.SellerHotkey}
+	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.QuickFilterHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.RitualHotkey, s.SpeedrunHotkey, s.PanelHotkey, s.AIHotkey, s.DBHotkey, s.LinksHotkey, s.GuideHotkey, s.SellerHotkey, s.InfoHotkey, s.SheetHotkey}
 	for _, c := range s.Commands {
 		keys = append(keys, c.Hotkey)
 	}
@@ -463,6 +489,27 @@ func (s *Settings) Normalize() {
 	s.SpeedrunX = min(max(s.SpeedrunX, 0), 1)
 	s.SpeedrunY = min(max(s.SpeedrunY, 0), 1)
 	s.TradeWhispers.Normalize()
+	s.InfoHotkey = strings.TrimSpace(s.InfoHotkey)
+	s.SheetHotkey = strings.TrimSpace(s.SheetHotkey)
+	if s.SheetScale == 0 {
+		s.SheetScale = 100
+	}
+	s.SheetScale = min(max(s.SheetScale, 50), 200)
+	if !slices.Contains(EarningsCorners, s.SheetCorner) {
+		s.SheetCorner, s.SheetX, s.SheetY = EarningsCustom, defaultSheetX, defaultSheetY
+	}
+	s.SheetX = min(max(s.SheetX, 0), 1)
+	s.SheetY = min(max(s.SheetY, 0), 1)
+	if s.SheetIDs == nil {
+		s.SheetIDs = slices.Clone(DefaultSheetIDs)
+	}
+	var sheets []string
+	for _, id := range s.SheetIDs {
+		if id = strings.TrimSpace(id); id != "" && !slices.Contains(sheets, id) && len(sheets) < MaxSheets {
+			sheets = append(sheets, id)
+		}
+	}
+	s.SheetIDs = append([]string{}, sheets...)
 	if s.LootBoxFields == nil {
 		s.LootBoxFields = slices.Clone(DefaultLootBoxFields)
 	} else {
@@ -489,6 +536,12 @@ func LoadSettings(path string) Settings {
 		}
 		if fields["guide_hotkey"] == nil {
 			s.GuideHotkey = ""
+		}
+		if fields["info_hotkey"] == nil {
+			s.InfoHotkey = ""
+		}
+		if fields["sheet_hotkey"] == nil {
+			s.SheetHotkey = ""
 		}
 		if fields["seller_hotkey"] == nil {
 			s.SellerHotkey = ""
@@ -557,6 +610,20 @@ func LoadSettings(path string) Settings {
 			s.QuickFilterHotkey = "Alt+Shift+H"
 			if s.DistinctHotkeys() != nil {
 				s.QuickFilterHotkey = ""
+			}
+		}
+		// Shortcuts added later: a player who already gave the key to
+		// something else keeps it, and the new one starts without a key.
+		if fields["info_hotkey"] == nil {
+			s.InfoHotkey = "Alt+W"
+			if s.DistinctHotkeys() != nil {
+				s.InfoHotkey = ""
+			}
+		}
+		if fields["sheet_hotkey"] == nil {
+			s.SheetHotkey = "Alt+C"
+			if s.DistinctHotkeys() != nil {
+				s.SheetHotkey = ""
 			}
 		}
 	}

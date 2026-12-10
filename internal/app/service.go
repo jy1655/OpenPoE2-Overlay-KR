@@ -174,6 +174,11 @@ type AppService struct {
 	frontendFS fs.FS
 	well       wellState
 	lastItem   copiedItem
+	// itemInfo holds the item info card's tables and the item alert rules
+	// (iteminfo_service.go); sheets the cheat sheets over the game
+	// (cheatsheet_service.go).
+	itemInfo itemInfoState
+	sheets   sheetState
 
 	// The tracker window (kept open beside the game) and the earnings
 	// overlay; history is the trade history they show.

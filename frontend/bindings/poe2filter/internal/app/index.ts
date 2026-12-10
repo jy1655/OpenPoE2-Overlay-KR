@@ -8,10 +8,13 @@ export {
 
 export type {
     AIContext,
+    ArbitrageCycle,
+    ArbitrageView,
     BrowserLinkStatus,
     CampaignCharacterView,
     CampaignProgressView,
     CampaignStatusView,
+    CheatSheetView,
     ChromiumBrowser,
     CraftImport,
     CraftPrices,

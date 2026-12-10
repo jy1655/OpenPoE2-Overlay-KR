@@ -359,6 +359,22 @@ func Run(opt Options) {
 		e.Cancel()
 	})
 
+	// The cheat sheets the sheet shortcut shows over the game.
+	sheetWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name: "cheatsheet", Title: "OpenPoE2 · Cheat sheet", Width: sheetWidth, Height: sheetHeight,
+		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
+		BackgroundType:    application.BackgroundTypeTransparent,
+		BackgroundColour:  application.NewRGBA(0, 0, 0, 0),
+		IgnoreMouseEvents: true,
+		Windows:           application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle},
+		URL:               "/?view=cheatsheet",
+	})
+	sheetWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		sheetWindow.Hide()
+		e.Cancel()
+	})
+	svc.sheets.window = sheetWindow
+
 	// Buyers' trade whispers: like a grip, the window takes the mouse for
 	// its buttons but never the focus, and is only as tall as its cards.
 	tradeWhisperWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
@@ -521,6 +537,12 @@ func Run(opt Options) {
 		}
 		if s.HideHotkey != "" {
 			list = append(list, [2]any{s.HideHotkey, svc.captureHide})
+		}
+		if s.InfoHotkey != "" {
+			list = append(list, [2]any{s.InfoHotkey, svc.captureInfo})
+		}
+		if s.SheetHotkey != "" {
+			list = append(list, [2]any{s.SheetHotkey, func() { go svc.stepCheatSheet() }})
 		}
 		if s.AIHotkey != "" {
 			list = append(list, [2]any{s.AIHotkey, svc.OpenAIQuestion})

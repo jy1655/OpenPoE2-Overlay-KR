@@ -254,4 +254,9 @@ var en = map[string]string{
 	"links.dc":                        "DCInside PoE2",
 	"links.pob":                       "Path of Building PoE2 releases",
 	"hk.noSeller":                     "No instant-buyout listing to travel to.",
+	// Item info, alerts, cheat sheets, map export (feat/b4-iteminfo).
+	"sheet.errType": "Pick a PNG, JPG, WebP or GIF image.",
+	"sheet.errSize": "The image is larger than 8 MB.",
+	"sheet.errMany": "You can keep up to 30 cheat sheets.",
+	"loot.csvEmpty": "No maps recorded in this league yet.",
 }

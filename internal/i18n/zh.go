@@ -241,4 +241,9 @@ var zh = map[string]string{
 	"links.dc":                        "DCInside PoE2",
 	"links.pob":                       "Path of Building PoE2 releases",
 	"hk.noSeller":                     "No instant-buyout listing to travel to.",
+	// Item info, alerts, cheat sheets, map export (feat/b4-iteminfo).
+	"sheet.errType": "請選擇 PNG、JPG、WebP 或 GIF 圖片。",
+	"sheet.errSize": "圖片大於 8 MB。",
+	"sheet.errMany": "最多可保存 30 張速查表。",
+	"loot.csvEmpty": "此聯盟尚無地圖紀錄。",
 }

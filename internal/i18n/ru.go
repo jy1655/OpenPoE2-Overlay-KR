@@ -258,4 +258,9 @@ var ru = map[string]string{
 	"links.dc":                        "DCInside PoE2",
 	"links.pob":                       "Path of Building PoE2 releases",
 	"hk.noSeller":                     "No instant-buyout listing to travel to.",
+	// Item info, alerts, cheat sheets, map export (feat/b4-iteminfo).
+	"sheet.errType": "Выберите изображение PNG, JPG, WebP или GIF.",
+	"sheet.errSize": "Изображение больше 8 МБ.",
+	"sheet.errMany": "Можно хранить до 30 шпаргалок.",
+	"loot.csvEmpty": "В этой лиге ещё нет записанных карт.",
 }

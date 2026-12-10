@@ -238,4 +238,9 @@ var tr = map[string]string{
 	"links.dc":                        "DCInside PoE2",
 	"links.pob":                       "Path of Building PoE2 releases",
 	"hk.noSeller":                     "No instant-buyout listing to travel to.",
+	// Item info, alerts, cheat sheets, map export (feat/b4-iteminfo).
+	"sheet.errType": "PNG, JPG, WebP veya GIF görseli seçin.",
+	"sheet.errSize": "Görsel 8 MB'tan büyük.",
+	"sheet.errMany": "En fazla 30 kopya kâğıdı saklanabilir.",
+	"loot.csvEmpty": "Bu ligde henüz kayıtlı harita yok.",
 }

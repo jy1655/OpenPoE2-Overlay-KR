@@ -31,6 +31,9 @@ import * as filter$0 from "../filter/models.js";
 import * as insights$0 from "../insights/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as iteminfo$0 from "../iteminfo/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as overlay$0 from "../overlay/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -60,6 +63,14 @@ import * as $models from "./models.js";
  */
 export function AddCampaignCharacter(name: string): $CancellablePromise<$models.CampaignProgressView> {
     return $Call.ByID(3735468913, name);
+}
+
+/**
+ * AddCheatSheetImage asks for an image file and copies it in as a new
+ * sheet; a cancelled dialog returns an empty sheet.
+ */
+export function AddCheatSheetImage(name: string): $CancellablePromise<overlay$0.CheatSheet> {
+    return $Call.ByID(3387882059, name);
 }
 
 /**
@@ -110,6 +121,20 @@ export function CancelStashRecord(): $CancellablePromise<void> {
 
 export function ChangeQuickRule(rule: filter$0.QuickRule, undo: boolean, groupName: string): $CancellablePromise<void> {
     return $Call.ByID(1829709786, rule, undo, groupName);
+}
+
+/**
+ * CheatSheetImage returns a sheet's image as a data URL.
+ */
+export function CheatSheetImage(id: string): $CancellablePromise<string> {
+    return $Call.ByID(2259213732, id);
+}
+
+/**
+ * CheatSheets lists the player's own sheets.
+ */
+export function CheatSheets(): $CancellablePromise<overlay$0.CheatSheet[] | null> {
+    return $Call.ByID(401615876);
 }
 
 /**
@@ -195,6 +220,13 @@ export function CreateUITheme(sourceID: string, name: string): $CancellablePromi
 }
 
 /**
+ * CurrentCheatSheet returns the sheet showing ("" id when none).
+ */
+export function CurrentCheatSheet(): $CancellablePromise<$models.CheatSheetView> {
+    return $Call.ByID(2237798804);
+}
+
+/**
  * DefaultChatCommands are the game command shortcuts a new install starts
  * with, for the settings page's "restore defaults".
  */
@@ -207,6 +239,14 @@ export function DefaultChatCommands(): $CancellablePromise<overlay$0.ChatCommand
  */
 export function DefaultConfig(): $CancellablePromise<filter$0.Config> {
     return $Call.ByID(2004697416);
+}
+
+/**
+ * DeleteCheatSheet removes one of the player's sheets and takes it out of
+ * the picked ones.
+ */
+export function DeleteCheatSheet(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2038190436, id);
 }
 
 /**
@@ -339,6 +379,15 @@ export function EvaluateOverlay($in: trade$0.EvaluateRequest, refresh: boolean):
 }
 
 /**
+ * ExchangeArbitrage lists the Currency Exchange rounds that returned more
+ * than minGainPct percent at the last price snapshot's averages. Indicative
+ * only: averages of completed trades, not offers on the book.
+ */
+export function ExchangeArbitrage(minGainPct: number): $CancellablePromise<$models.ArbitrageView> {
+    return $Call.ByID(225790295, minGainPct);
+}
+
+/**
  * ExoticCandidates lists the copied item's base and named explicit
  * modifiers (as the advanced copy writes them) for Alt+E's "add to Exotic".
  * Only Normal, Magic and Rare gear qualifies.
@@ -383,6 +432,15 @@ export function ExportBuildPlanner(): $CancellablePromise<string> {
  */
 export function ExportFilter(): $CancellablePromise<string> {
     return $Call.ByID(1852886141);
+}
+
+/**
+ * ExportLootCSV asks where to save the current league's maps as a CSV
+ * file (UTF-8 with a byte order mark, for Excel) and writes them. It
+ * returns the path written, "" when the dialog was cancelled.
+ */
+export function ExportLootCSV(): $CancellablePromise<string> {
+    return $Call.ByID(1303955863);
 }
 
 /**
@@ -535,6 +593,13 @@ export function GetHome(): $CancellablePromise<$models.HomeView> {
  */
 export function GetInvScanView(): $CancellablePromise<$models.InvScanView> {
     return $Call.ByID(1020670814);
+}
+
+/**
+ * GetItemAlerts returns the player's item alert rules.
+ */
+export function GetItemAlerts(): $CancellablePromise<overlay$0.AlertRule[] | null> {
+    return $Call.ByID(253709575);
 }
 
 /**
@@ -713,6 +778,27 @@ export function ImportScan(): $CancellablePromise<trade$0.ImportResult | null> {
  */
 export function InstallAppUpdate(): $CancellablePromise<void> {
     return $Call.ByID(3880796138);
+}
+
+/**
+ * ItemAlertPresets are levelling rules to start from.
+ */
+export function ItemAlertPresets(): $CancellablePromise<overlay$0.AlertRule[] | null> {
+    return $Call.ByID(2400943352);
+}
+
+/**
+ * ItemAlertStats lists the stats a rule can ask for, in the editor's order.
+ */
+export function ItemAlertStats(): $CancellablePromise<string[] | null> {
+    return $Call.ByID(767222879);
+}
+
+/**
+ * ItemInfo returns the tiers and rolls of the item last read.
+ */
+export function ItemInfo(): $CancellablePromise<iteminfo$0.Info> {
+    return $Call.ByID(1782072342);
 }
 
 /**
@@ -1180,6 +1266,13 @@ export function ResetProfile(): $CancellablePromise<filter$0.Config> {
 }
 
 /**
+ * SaveCheatSheetText adds a text sheet (id "") or changes one.
+ */
+export function SaveCheatSheetText(id: string, name: string, text: string): $CancellablePromise<overlay$0.CheatSheet> {
+    return $Call.ByID(2296806329, id, name, text);
+}
+
+/**
  * SaveConfig stores new settings and returns them normalised.
  */
 export function SaveConfig(c: filter$0.Config): $CancellablePromise<filter$0.Config> {
@@ -1211,6 +1304,13 @@ export function SaveEconomyPresets(list: $models.EconomyPreset[] | null): $Cance
  */
 export function SaveGameScreenshot(): $CancellablePromise<$models.ScreenshotResult> {
     return $Call.ByID(4327038);
+}
+
+/**
+ * SaveItemAlerts keeps the rules and returns them as kept.
+ */
+export function SaveItemAlerts(rules: overlay$0.AlertRule[] | null): $CancellablePromise<overlay$0.AlertRule[] | null> {
+    return $Call.ByID(3518710152, rules);
 }
 
 export function SaveKakaoSession(value: string): $CancellablePromise<void> {
@@ -1368,6 +1468,13 @@ export function SetSpeedrunBox(on: boolean): $CancellablePromise<void> {
 
 export function SetStartupEnabled(enabled: boolean): $CancellablePromise<$models.StartupStatus> {
     return $Call.ByID(1350568245, enabled);
+}
+
+/**
+ * ShowCheatSheet shows the sheet at index i of the picked ones (-1 hides).
+ */
+export function ShowCheatSheet(i: number): $CancellablePromise<void> {
+    return $Call.ByID(3958852302, i);
 }
 
 export function ShowCraft(): $CancellablePromise<void> {

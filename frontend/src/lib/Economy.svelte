@@ -6,6 +6,7 @@
   import Segmented from './Segmented.svelte'
   import EconomyMarket from './EconomyMarket.svelte'
   import EconomyTimeline from './EconomyTimeline.svelte'
+  import EconomyConverter from './EconomyConverter.svelte'
 
   let { league, unit }: { league: string; unit: string } = $props()
   type Item = { id: number; key: string; name: string; korean?: string; category: string; price: number }
@@ -15,7 +16,7 @@
   const names = new Map(Object.values(currency).map(i => [i.id, i.ko]))
   const major = ['divine', 'exalted', 'chaos', 'annul', 'alch', 'regal', 'vaal', 'gcp', 'artificers', 'mirror']
   const categories = ['major', 'currency', 'ritual', 'essences', 'runes', 'fragments', 'all']
-  let view = $state<'rates' | 'map' | 'strength' | 'timeline'>('rates')
+  let view = $state<'rates' | 'map' | 'strength' | 'timeline' | 'convert'>('rates')
   let category = $state('major')
   let query = $state('')
   let page = $state(0)
@@ -96,11 +97,14 @@
     { value: 'map', label: t('economy.view.map') },
     { value: 'strength', label: t('economy.view.strength') },
     { value: 'timeline', label: t('economy.view.timeline') },
+    { value: 'convert', label: t('economy.view.convert') },
   ]} bind:value={view} />
   {#if view === 'map' || view === 'strength'}
     {#key league}<EconomyMarket {league} mode={view} />{/key}
   {:else if view === 'timeline'}
     {#key league}<EconomyTimeline {league} />{/key}
+  {:else if view === 'convert'}
+    {#key league}<EconomyConverter {league} />{/key}
   {:else}
   <div class="controls">
     <select aria-label={t('economy.category')} bind:value={category} onchange={() => page = 0}>

@@ -19,6 +19,7 @@ import CampaignBoxApp from './CampaignBoxApp.svelte'
 import SpeedrunBoxApp from './SpeedrunBoxApp.svelte'
 import GripApp from './GripApp.svelte'
 import TradeWhisperApp from './TradeWhisperApp.svelte'
+import CheatSheetApp from './CheatSheetApp.svelte'
 import { installWheelNumbers } from './lib/wheelNumbers'
 import { followUIZoom } from './lib/uiZoom'
 import { followUITheme } from './lib/uiTheme'
@@ -41,6 +42,7 @@ else if (view === 'campaignbox') mount(CampaignBoxApp, { target })
 else if (view === 'speedrunbox') mount(SpeedrunBoxApp, { target })
 else if (view === 'grip') mount(GripApp, { target })
 else if (view === 'tradewhispers') mount(TradeWhisperApp, { target })
+else if (view === 'cheatsheet') mount(CheatSheetApp, { target })
 else mount(App, { target, props: { win: view === 'settings' ? 'settings' : 'panel' } })
 installWheelNumbers()
 if (view === 'overlay' || view === 'craft' || view === 'market') followUIZoom(view)
