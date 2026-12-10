@@ -19,7 +19,7 @@ import (
 
 	"poe2filter/internal/edition"
 	"poe2filter/internal/engine"
-	"poe2filter/internal/expeditionhistory"
+
 	"poe2filter/internal/filter"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/insights"
@@ -173,7 +173,7 @@ type AppService struct {
 	itemInfo itemInfoState
 	sheets   sheetState
 
-	expeditionLog *expeditionhistory.Store
+	history ExpeditionHistoryService
 
 	invScan invScanState
 	ritual  ritualState
@@ -210,7 +210,6 @@ func newAppService(meta Meta) *AppService {
 		session:            sessions,
 		kakaoSession:       session.NewKakao(meta.DataDir),
 		profiles:           profileclient.New(meta.DataDir),
-		expeditionLog:      expeditionhistory.New(meta.DataDir),
 	}
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.
@@ -277,7 +276,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		s.whispers.SetOnWhisper(s.sales.tradeWhisperArrived)
 		s.sales.applyTradeWhisperSettings()
 		s.whispers.SetOnArea(func(a overlay.Area) {
-			s.expeditionAreaEntered(a)
+			s.history.expeditionAreaEntered(a)
 			s.loot.lootAreaEntered(a)
 			s.campaignGuide.campaignAreaEntered(a)
 		})

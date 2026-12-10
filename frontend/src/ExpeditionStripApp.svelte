@@ -6,7 +6,7 @@
   // takes the mouse so it can be dragged.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../bindings/poe2filter/internal/app'
+  import { ExpeditionHistoryService } from '../bindings/poe2filter/internal/app'
   import type { ExpeditionEntry, ExpeditionHistoryView } from '../bindings/poe2filter/internal/app/models'
   import { boxDrag } from './lib/boxDrag'
   import { t } from './lib/i18n.svelte'
@@ -38,7 +38,7 @@
       el.style.overflow = 'hidden'
       el.style.userSelect = 'none'
     }
-    AppService.GetExpeditionHistory().then((v) => (view = v)).catch(() => {})
+    ExpeditionHistoryService.GetExpeditionHistory().then((v) => (view = v)).catch(() => {})
     const off = Events.On('expedition-history', (event) => (view = event.data as ExpeditionHistoryView))
     const offLang = followAppLanguage()
     return () => {
@@ -62,8 +62,8 @@
     {#if placing}
       <div class="line"><span class="k">⠿ {t('earnings.drag')}</span></div>
       <div class="line buttons">
-        <button title={t('tracker.placeSave')} onclick={() => AppService.FinishExpeditionPlace(true)}>✓ {t('earnings.save')}</button>
-        <button title={t('tracker.placeCancel')} onclick={() => AppService.FinishExpeditionPlace(false)}>✕</button>
+        <button title={t('tracker.placeSave')} onclick={() => ExpeditionHistoryService.FinishExpeditionPlace(true)}>✓ {t('earnings.save')}</button>
+        <button title={t('tracker.placeCancel')} onclick={() => ExpeditionHistoryService.FinishExpeditionPlace(false)}>✕</button>
       </div>
     {:else if view}
       <div class="line"><span class="k">{t('earnings.expedition')} · {t('earnings.map')}</span><span class="v num">{worth(view.mapTotal.valueEx)}</span></div>

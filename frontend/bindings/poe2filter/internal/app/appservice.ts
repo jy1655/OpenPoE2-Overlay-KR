@@ -112,13 +112,6 @@ export function ChromiumBrowsers(): $CancellablePromise<$models.ChromiumBrowser[
     return $Call.ByID(342838824);
 }
 
-/**
- * ClearExpeditionHistory forgets the chosen rewards of every league.
- */
-export function ClearExpeditionHistory(): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(1134481667);
-}
-
 export function ClearKakaoSession(): $CancellablePromise<void> {
     return $Call.ByID(3952964713);
 }
@@ -189,14 +182,6 @@ export function DefaultConfig(): $CancellablePromise<filter$0.Config> {
  */
 export function DeleteCheatSheet(id: string): $CancellablePromise<void> {
     return $Call.ByID(2038190436, id);
-}
-
-/**
- * DeleteExpeditionChoice forgets one choice, named by when it was made
- * (RFC 3339 as the history shows it).
- */
-export function DeleteExpeditionChoice(at: string): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(2679628490, at);
 }
 
 export function DeleteOverlaySearch(id: string): $CancellablePromise<overlay$0.SearchLibrary> {
@@ -316,14 +301,6 @@ export function FetchOverlayListings(searchID: string, ids: string[] | null): $C
 }
 
 /**
- * FinishExpeditionPlace ends placing; with save, the box keeps the place it
- * was dragged to, as a share of the game's client area.
- */
-export function FinishExpeditionPlace(save: boolean): $CancellablePromise<void> {
-    return $Call.ByID(340303392, save);
-}
-
-/**
  * FitOverlay sets the compact overlay's height to the page's content (in page
  * pixels). A worth card or the hide panel fits within the normal height; a
  * search never gets shorter than it, only taller. The window keeps its top
@@ -350,13 +327,6 @@ export function GetConfig(): $CancellablePromise<filter$0.Config> {
 
 export function GetCraftPrices(): $CancellablePromise<$models.CraftPrices> {
     return $Call.ByID(673939037);
-}
-
-/**
- * GetExpeditionHistory returns the current league's chosen rewards.
- */
-export function GetExpeditionHistory(): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(1461137244);
 }
 
 /**
@@ -683,13 +653,6 @@ export function ParseOverlayText(raw: string): $CancellablePromise<overlay$0.Sna
 }
 
 /**
- * PlaceExpeditionStrip starts placing the Expedition box over the game.
- */
-export function PlaceExpeditionStrip(): $CancellablePromise<string> {
-    return $Call.ByID(2583894443);
-}
-
-/**
  * PrepareBrowserExtension writes the extension into the data folder, where
  * the browser can load it ("Load unpacked"), and returns that folder.
  */
@@ -844,14 +807,6 @@ export function ReportProfile(id: string, reason: string, note: string): $Cancel
 }
 
 /**
- * ResetExpeditionMap forgets every choice of the current map, for choosing
- * again from the start.
- */
-export function ResetExpeditionMap(): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(2766594263);
-}
-
-/**
  * ResetProfile puts the active profile's filter settings back at their
  * defaults (see filter.ResetRules) and rewrites the filter.
  */
@@ -951,13 +906,6 @@ export function SendFeedback(kind: string, title: string, body: string): $Cancel
 
 export function SetBuildFilter(m: filter$0.BuildMatch | null): $CancellablePromise<void> {
     return $Call.ByID(42827547, m);
-}
-
-/**
- * SetExpeditionStrip shows or hides the chosen reward over the game.
- */
-export function SetExpeditionStrip(on: boolean): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(3695132590, on);
 }
 
 /**
@@ -1095,13 +1043,6 @@ export function TravelToHideout(token: string): $CancellablePromise<void> {
  */
 export function UIZoom(window: string): $CancellablePromise<number> {
     return $Call.ByID(2495769444, window);
-}
-
-/**
- * UndoExpeditionChoice takes back the latest choice of the current map.
- */
-export function UndoExpeditionChoice(): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(4248233631);
 }
 
 /**

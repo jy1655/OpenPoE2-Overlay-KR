@@ -185,7 +185,7 @@ func (s *AppService) hideExpeditionOnClick(seq int) {
 		if down && !held {
 			if overlay.LeftButtonDown() {
 				if x, y, ok := overlay.CursorPosition(); ok {
-					s.expeditionClicked(seq, x, y)
+					s.history.expeditionClicked(seq, x, y)
 				}
 			}
 			s.hideExpedition()
@@ -428,7 +428,7 @@ func cssColor(rgba string) string {
 func (s *AppService) subscribeExpedition(store settingsAccess) {
 	store.Subscribe(func(old, next overlay.Settings) {
 		if old.Enabled != next.Enabled || old.ExpeditionStripHidden != next.ExpeditionStripHidden || old.ExpeditionStripNames != next.ExpeditionStripNames {
-			s.expeditionChanged()
+			s.history.expeditionChanged()
 		}
 	})
 }

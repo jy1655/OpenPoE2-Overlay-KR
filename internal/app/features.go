@@ -4,6 +4,7 @@ import (
 	"errors"
 	"image"
 
+	"poe2filter/internal/expeditionhistory"
 	"poe2filter/internal/lootlog"
 	"poe2filter/internal/prices"
 	"poe2filter/internal/speedrun"
@@ -36,6 +37,11 @@ func (s *AppService) initFeatures() {
 		boxPlacement: s, eventOutput: s, priceData: s,
 		hidePanel: s.HidePanel, syncGrip: s.syncGrip, typeTradeWhisperLine: s.typeTradeWhisperLine,
 	}, &s.settings, s.overlayClient, &s.whispers, &s.stashFeature.highlight)
+	s.history = ExpeditionHistoryService{
+		eventOutput: s, boxPlacement: s, priceData: s, settings: &s.settings,
+		store: expeditionhistory.New(dir), expedition: &s.expedition,
+		league: s.overlayClient.League, sessionStart: s.sales.sessionStart,
+	}
 	s.loot = LootService{boxPlacement: s, eventOutput: s, priceData: s, lootLog: lootlog.New(dir), settings: &s.settings, autoScan: &s.autoScan, league: func() string { return s.overlayClient.League() }, logPath: s.logPath, trackerVisible: s.sales.trackerVisible, invScanMode: s.invScanMode, closeAfterIfDue: s.closeAfterIfDue, saveToFile: s.saveToFile}
 	s.speedrun = SpeedrunService{store: speedrun.NewStore(dir), settings: &s.settings, eventOutput: s, boxPlacement: s, logPath: s.logPath, trackerVisible: func() bool { return s.sales.trackerVisible() }}
 	s.campaignGuide = newCampaignService(dir, campaignDependencies{

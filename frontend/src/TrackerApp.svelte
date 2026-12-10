@@ -6,7 +6,7 @@
   // rewards chosen map by map.
   import { onDestroy, onMount } from 'svelte'
   import { Events, Window } from '@wailsio/runtime'
-  import { AppService, LootService, CampaignService, TradeService } from '../bindings/poe2filter/internal/app'
+  import { AppService, ExpeditionHistoryService, LootService, CampaignService, TradeService } from '../bindings/poe2filter/internal/app'
   import type { CampaignStatusView, ExpeditionEntry, ExpeditionHistoryView, LootLogView, LootMap, LootSessionView, TradeHistoryView, TradeSale } from '../bindings/poe2filter/internal/app/models'
   import type { Guide } from '../bindings/poe2filter/internal/campaign/models'
   import type { Run } from '../bindings/poe2filter/internal/lootlog/models'
@@ -52,7 +52,7 @@
   let timer: ReturnType<typeof setInterval> | undefined
   onMount(() => {
     TradeService.GetTradeHistory().then(accept).catch(() => {})
-    AppService.GetExpeditionHistory().then((v) => (exp = v)).catch(() => {})
+    ExpeditionHistoryService.GetExpeditionHistory().then((v) => (exp = v)).catch(() => {})
     LootService.GetLootLog().then((v) => (loot = v)).catch(() => {})
     AppService.GetOverlaySettings().then((s) => (settings = s)).catch(() => {})
     CampaignService.GetCampaignGuide().then((g) => (guide = g)).catch(() => {})
@@ -115,25 +115,25 @@
 
   async function resetMap() {
     if (!(await confirmAsk(t('expedition.hist.resetConfirm'), t('expedition.hist.reset')))) return
-    exp = await AppService.ResetExpeditionMap()
+    exp = await ExpeditionHistoryService.ResetExpeditionMap()
   }
 
   async function deleteChoice(e: ExpeditionEntry) {
-    exp = await AppService.DeleteExpeditionChoice(String(e.at))
+    exp = await ExpeditionHistoryService.DeleteExpeditionChoice(String(e.at))
   }
 
   async function clearExpedition() {
     if (!(await confirmAsk(t('expedition.hist.clearConfirm'), t('expedition.hist.clear')))) return
-    exp = await AppService.ClearExpeditionHistory()
+    exp = await ExpeditionHistoryService.ClearExpeditionHistory()
   }
 
   let expPlaceError = $state('')
   async function placeExpedition() {
-    expPlaceError = (await AppService.PlaceExpeditionStrip()) ?? ''
+    expPlaceError = (await ExpeditionHistoryService.PlaceExpeditionStrip()) ?? ''
   }
 
   async function setStrip(on: boolean) {
-    exp = await AppService.SetExpeditionStrip(on)
+    exp = await ExpeditionHistoryService.SetExpeditionStrip(on)
     settings = await AppService.GetOverlaySettings()
   }
 
@@ -750,8 +750,8 @@
             <div class="place">
               {#if exp.placing}
                 <span class="muted small">{t('tracker.placeHint')}</span>
-                <button class="primary" onclick={() => AppService.FinishExpeditionPlace(true)}>{t('tracker.placeSave')}</button>
-                <button onclick={() => AppService.FinishExpeditionPlace(false)}>{t('tracker.placeCancel')}</button>
+                <button class="primary" onclick={() => ExpeditionHistoryService.FinishExpeditionPlace(true)}>{t('tracker.placeSave')}</button>
+                <button onclick={() => ExpeditionHistoryService.FinishExpeditionPlace(false)}>{t('tracker.placeCancel')}</button>
               {:else}
                 <button onclick={placeExpedition}>{t('tracker.place')}</button>
                 {#if expPlaceError === 'noGame'}<span class="muted small">{t('tracker.placeNoGame')}</span>{/if}
