@@ -1499,9 +1499,10 @@ window.addEventListener('message',event => {
       if (!choices.has(id)) choices.set(id, { id, target, label: `T${row.tier} · ${mt(row)}` });
     }
     parent.postMessage({ type: 'craft-planner-context', context: {
-      item, data: data(), rules, specials, omens, lang: currentLang(),
+      item, data: data(), rules, specials, omens, corruption: corruptContext(), lang: currentLang(),
       names: Object.fromEntries(Object.entries(materials).map(([id, r]) => [id, cur(id, r)])),
       prices: { ...Object.fromEntries(Object.entries(materials).map(([id, r]) => [id, payment(id, r).unit_ex])), exalted: 1 },
+      modNames: Object.fromEntries(data().mods.map(m => [m.source_id, mt(m)])),
       choices: [...choices.values()], initial: simTarget ? JSON.stringify([simTarget.key, simTarget.tier]) : '',
       finished: item.mods.filter(m => !m.unrevealed).map(m => JSON.stringify([lineKey(m), m.tier])),
       base: $('item-name').textContent, date: manifest.fetched_at_utc, league: prices.league, priceAt: prices.generated_at

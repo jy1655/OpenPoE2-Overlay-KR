@@ -1,3 +1,4 @@
+import { indexOfDraw } from './draw.mjs';
 import { t } from './i18n.mjs';
 import { isCatalyst, catalystReason, applyCatalyst } from './catalyst.mjs';
 import { isInfuser, infuseReason, applyInfuser } from './infuser.mjs';
@@ -58,7 +59,7 @@ function removeRandom(item, removal, random) {
   let next = item;
   for (let i = 0; i < (removal.count || 1); i++) {
     const options = removable(next, removal);
-    next = removeMod(next, options[Math.floor(random() * options.length)]);
+    next = removeMod(next, options[indexOfDraw(random, options.length)]);
   }
   return next;
 }
@@ -93,12 +94,14 @@ export function candidates(item, data, { pool = rollPools(item), minimum = 1, ra
 export function chooseWeighted(rows, random = Math.random) {
   const total = rows.reduce((sum, row) => sum + row.weight, 0);
   if (!total) throw new Error(t('err.noAffix'));
+  if (random.weighted) return random.weighted(rows, total);
   let needle = random() * total;
   for (const row of rows) { needle -= row.weight; if (needle < 0) return row; }
   return rows.at(-1);
 }
 
 export function roll(row, random = Math.random) {
+  if (random.tiersOnly) return row;
   const values = row.ranges.map(({ min, max }) => Number.isInteger(min) && Number.isInteger(max)
     ? min + Math.floor(random() * (max - min + 1))
     : Number((min + random() * (max - min)).toFixed(2)));
@@ -215,7 +218,7 @@ export function applyCurrency(item, data, id, rule, random = Math.random, remova
   if (rule.afterTrigger === 'catalyst') return applyCatalyst(next, id);
   if (rule.afterTrigger === 'infuse') return applyInfuser(next, data, id, random);
   if (rule.afterTrigger === 'fracture') {
-    const options = fracturable(next), index = options[Math.floor(random() * options.length)];
+    const options = fracturable(next), index = options[indexOfDraw(random, options.length)];
     next.mods[index] = { ...next.mods[index], fractured: true };
     return next;
   }

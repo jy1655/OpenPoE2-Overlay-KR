@@ -1,3 +1,4 @@
+import { indexOfDraw } from './draw.mjs';
 import { t } from './i18n.mjs';
 import { candidates, chooseWeighted, roll } from './engine.mjs';
 
@@ -92,17 +93,17 @@ export function corrupt(item, data, context = {}, random = Math.random) {
   const reason = corruptReason(item);
   if (reason) throw new Error(reason);
   const outcomes = corruptOutcomes(item, data, context);
-  const outcome = outcomes[Math.floor(random() * outcomes.length)];
+  const outcome = outcomes[indexOfDraw(random, outcomes.length)];
   let next = { ...item, mods: [...item.mods], corrupted: true }, detail = 0;
   if (outcome === 'reroll') {
     // Each replaced affix is a removal and a fresh roll from the normal pool
     // (with the socketed runes' pools), like a Chaos Orb without its rules
     // on which side; fractured and unrevealed affixes stay.
-    const want = 1 + Math.floor(random() * 3);
+    const want = 1 + indexOfDraw(random, 3);
     for (let i = 0; i < want; i++) {
       const options = loose(next);
       if (!options.length) break;
-      const { m: gone, index } = options[Math.floor(random() * options.length)];
+      const { m: gone, index } = options[indexOfDraw(random, options.length)];
       const without = { ...next, mods: next.mods.filter((_, j) => j !== index) };
       // On a jewel the new affix takes the old one's side, whatever the limit.
       const rows = context.classId === 'jewel'
@@ -112,10 +113,10 @@ export function corrupt(item, data, context = {}, random = Math.random) {
       next = { ...without, mods: [...without.mods, roll(chooseWeighted(rows, random), random)] };
       detail++;
     }
-  } else if (outcome === 'scale') {
+  } else if (outcome === 'scale' && !random.tiersOnly) {
     next = scaleAll(next, random, false);
   } else if (outcome === 'remove') {
-    const options = loose(next), { index } = options[Math.floor(random() * options.length)];
+    const options = loose(next), { index } = options[indexOfDraw(random, options.length)];
     next.mods = next.mods.filter((_, j) => j !== index);
   } else if (outcome === 'extra') {
     next.mods.push(roll(chooseWeighted(pastLimits(next, data), random), random));
@@ -124,11 +125,11 @@ export function corrupt(item, data, context = {}, random = Math.random) {
     next.sockets = (context.sockets || 0) + 1;
     detail = next.sockets;
   } else if (outcome === 'quality') {
-    next.quality = Math.min(quality.max, (context.quality ?? 20) + 1 + Math.floor(random() * 3));
+    next.quality = Math.min(quality.max, (context.quality ?? 20) + 1 + indexOfDraw(random, 3));
     detail = next.quality;
   } else if (outcome === 'enchant') {
     const rows = enchantRows(data);
-    next.enchant = roll(rows[Math.floor(random() * rows.length)], random);
+    next.enchant = roll(rows[indexOfDraw(random, rows.length)], random);
   }
   return { item: next, outcome, detail, odds: 1 / outcomes.length };
 }

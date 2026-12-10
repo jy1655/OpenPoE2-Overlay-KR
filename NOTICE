@@ -148,3 +148,11 @@ Game content © Grinding Gear Games. PoE2DB data and these adaptations are
 licensed under CC BY-NC-SA 3.0 (https://creativecommons.org/licenses/by-nc-sa/3.0/).
 build/atlas/build_passives.py extracts node IDs, names and stat text, strips
 keyword markup and applies the project's Korean trade glossary where available.
+
+Crafting route optimizer (frontend/public/craft/optimizer*.mjs)
+Clean-room implementation of finite Markov decision processes, policy iteration
+and budget-constrained optimization. Implemented from general techniques and
+OpenPoE2 simulator rules without consulting POE2_HTC code or data.
+The optimizer uses the bundled PoE2DB tables (CC BY-NC-SA 3.0), supplementary
+Craft of Exile weights including Krakenbul / Prohibited Library measurements,
+and the application's price snapshot. See frontend/public/craft/data/LICENSE.txt.

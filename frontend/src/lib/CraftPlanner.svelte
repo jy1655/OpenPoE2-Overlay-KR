@@ -2,7 +2,7 @@
   type Choice = { id: string, label: string, target: { key: string, tier: number } }
   export type PlannerContext = {
     choices: Choice[], initial: string, finished: string[], names: Record<string, string>, prices: Record<string, number | null>,
-    base: string, item: { ilvl: number }, date: string, league?: string, priceAt?: string, lang: string
+    modNames: Record<string,string>, base: string, item: { ilvl: number }, date: string, league?: string, priceAt?: string, lang: string
   }
   type Row = { path: string[][], label?: string, restart?: boolean, restartOnMiss?: boolean, chaos?: boolean, estimated?: boolean,
     probability?: number, attempts?: number, cost?: number, reason?: string,
@@ -12,6 +12,7 @@
 </script>
 
 <script lang="ts">
+  import CraftOptimizer from './CraftOptimizer.svelte'
   import { onMount } from 'svelte'
   import { t } from './i18n.svelte'
   let { context, close }: { context: PlannerContext, close: () => void } = $props()
@@ -150,6 +151,7 @@
       <button onclick={() => save(g)}>{t('planner.save')}</button>
     {/if}
   {/if}
+  <CraftOptimizer {context} targets={selected.map(id => choice(id)!.target)} {basePrice} {replicaPrice} {money} {fmt} />
   {#if saved.length}<h3>{t('planner.saved')}</h3>{#each saved as g}
     <details><summary>{g.title}</summary><strong>{g.lines[0]}</strong><ol>{#each g.lines.slice(1) as line}<li>{line}</li>{/each}</ol>
       {#if g.alternatives.length}<p>{t('planner.alternatives')} · {g.alternatives.join(' / ')}</p>{/if}<small>{g.assumptions}</small></details>
