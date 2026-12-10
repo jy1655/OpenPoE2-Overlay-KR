@@ -2,14 +2,15 @@ package guides
 
 import (
 	_ "embed"
-	"encoding/json"
-	"poe2filter/docs/ko"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"poe2filter/docs/ko"
+	"poe2filter/internal/datapack"
 )
 
 // Patch-note filters. Lines are tagged from their wording alone; there is no
@@ -171,7 +172,7 @@ func NewGemMatcher(english map[string]string, support map[string]bool) *GemMatch
 
 func guideMatcher(english map[string]string, support map[string]bool) *GemMatcher {
 	var passives map[string]string
-	if err := json.Unmarshal(passiveNames, &passives); err != nil {
+	if err := datapack.Decode("internal/guides/passive_names.json", passiveNames, &passives); err != nil {
 		panic(err)
 	}
 	items := map[string]string{}

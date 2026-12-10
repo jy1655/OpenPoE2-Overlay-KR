@@ -27,6 +27,18 @@ func Message(version, sha256Hex string) []byte {
 
 // Sign returns the base64 signature for version and sha256Hex with the seed.
 func Sign(seedB64, version, sha256Hex string) (string, error) {
+	return sign(seedB64, sha256Hex, Message(version, sha256Hex))
+}
+
+func dataMessage(id, sum string) []byte {
+	return []byte(fmt.Sprintf("openpoe2-data-v1\n%s\n%s\n", id, strings.ToLower(sum)))
+}
+
+func SignData(seed, id, sum string) (string, error) {
+	return sign(seed, sum, dataMessage(id, sum))
+}
+
+func sign(seedB64, sha256Hex string, msg []byte) (string, error) {
 	seed, err := base64.StdEncoding.DecodeString(strings.TrimSpace(seedB64))
 	if err != nil || len(seed) != ed25519.SeedSize {
 		return "", errors.New("signing key must be a base64 Ed25519 seed")
@@ -34,12 +46,20 @@ func Sign(seedB64, version, sha256Hex string) (string, error) {
 	if _, err := hex.DecodeString(sha256Hex); err != nil || len(sha256Hex) != 64 {
 		return "", errors.New("invalid SHA-256")
 	}
-	sig := ed25519.Sign(ed25519.NewKeyFromSeed(seed), Message(version, sha256Hex))
+	sig := ed25519.Sign(ed25519.NewKeyFromSeed(seed), msg)
 	return base64.StdEncoding.EncodeToString(sig), nil
 }
 
 // Verify checks a base64 signature for version and sha256Hex.
 func Verify(sigB64, version, sha256Hex string) error {
+	return verify(sigB64, Message(version, sha256Hex))
+}
+
+func VerifyData(sig, id, sum string) error {
+	return verify(sig, dataMessage(id, sum))
+}
+
+func verify(sigB64 string, msg []byte) error {
 	pub, err := base64.StdEncoding.DecodeString(PublicKey)
 	if err != nil || len(pub) != ed25519.PublicKeySize {
 		return errors.New("update public key is invalid")
@@ -48,7 +68,7 @@ func Verify(sigB64, version, sha256Hex string) error {
 	if err != nil || len(sig) != ed25519.SignatureSize {
 		return errors.New("update signature is malformed")
 	}
-	if !ed25519.Verify(ed25519.PublicKey(pub), Message(version, sha256Hex), sig) {
+	if !ed25519.Verify(ed25519.PublicKey(pub), msg, sig) {
 		return errors.New("update signature does not match this release")
 	}
 	return nil

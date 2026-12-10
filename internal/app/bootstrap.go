@@ -14,9 +14,9 @@ import (
 
 	"poe2filter/internal/appupdate"
 	"poe2filter/internal/assets"
+	"poe2filter/internal/datapack"
 	"poe2filter/internal/engine"
 	"poe2filter/internal/filter"
-	"poe2filter/internal/guides"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/platform"
@@ -26,6 +26,7 @@ import (
 
 func init() {
 	application.RegisterEvent[engine.State]("state")
+	application.RegisterEvent[PatchStatus]("game-patch")
 	application.RegisterEvent[appupdate.State]("app-update")
 	application.RegisterEvent[overlay.Snapshot]("overlay-item")
 	application.RegisterEvent[trade.EvaluateRequest]("overlay-query")
@@ -69,6 +70,8 @@ func Run(opt Options) {
 			go appupdate.CleanupAfterStart(opt.CleanupUpdate, exe)
 		}
 	}
+	datapack.Load(opt.DataDir)
+	opt.Frontend = datapack.Frontend{FS: opt.Frontend}
 	if !opt.Headless {
 		keepCrashLog(opt.DataDir, opt.Version)
 	}
@@ -95,8 +98,14 @@ func Run(opt Options) {
 		GameDir:  filter.GetPoE2GameDir(),
 		TestMode: opt.OutPath != "",
 	})
+	svc.initPatch()
 	svc.frontendFS = opt.Frontend
 	notifier := notifications.New()
+	notifier.OnNotificationResponse(func(result notifications.NotificationResult) {
+		if result.Error == nil && result.Response.ID == "game-patch" {
+			application.InvokeAsync(func() { svc.ShowSettings("patchNotes") })
+		}
+	})
 	svc.updater = appupdate.New(appupdate.Options{
 		CurrentVersion: opt.Version,
 		DataDir:        opt.DataDir,
@@ -143,7 +152,7 @@ func Run(opt Options) {
 		Services: []application.Service{
 			application.NewService(svc),
 			application.NewService(notifier),
-			application.NewService(guides.NewService(opt.DataDir)),
+			application.NewService(svc.patch.guides),
 		},
 		Assets: application.AssetOptions{Handler: application.AssetFileServerFS(opt.Frontend), Middleware: sameOriginRuntime},
 		SingleInstance: &application.SingleInstanceOptions{
@@ -471,6 +480,24 @@ func Run(opt Options) {
 		}
 		m.Add(i18n.T("tray.update")).OnClick(func(*application.Context) { _ = svc.UpdateNow() })
 		if !platform.StoreBuild {
+			st := svc.updater.State()
+			if st.Status == "available" || st.Status == "ready" {
+				menu := m.AddSubmenu(i18n.T("patch.newApp", st.LatestVersion))
+				menu.Add(i18n.T("patch.notes")).OnClick(func(*application.Context) { _ = svc.OpenAppUpdatePage() })
+				if st.CanInstall {
+					menu.Add(i18n.T("patch.install")).OnClick(func(*application.Context) {
+						svc.showPanel()
+						go func() {
+							if svc.updater.State().Status == "available" {
+								if _, err := svc.DownloadAppUpdate(); err != nil {
+									return
+								}
+							}
+							_ = svc.InstallAppUpdate()
+						}()
+					})
+				}
+			}
 			m.Add(i18n.T("tray.appUpdate")).OnClick(func(*application.Context) {
 				svc.showPanel()
 				go func() { _, _ = svc.CheckForAppUpdate() }()

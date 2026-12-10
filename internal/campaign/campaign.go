@@ -4,8 +4,9 @@ package campaign
 
 import (
 	_ "embed"
-	"encoding/json"
 	"sync"
+
+	"poe2filter/internal/datapack"
 )
 
 // The kinds of note, as the box and the tracker mark them.
@@ -59,7 +60,7 @@ var credit string
 // Load returns the guide; callers must not change it.
 var Load = sync.OnceValue(func() *Guide {
 	g := &Guide{}
-	if err := json.Unmarshal(guideJSON, g); err != nil {
+	if err := datapack.Decode("internal/campaign/guide.json", guideJSON, g); err != nil {
 		panic("campaign: guide.json: " + err.Error())
 	}
 	g.Credit = credit

@@ -58,6 +58,10 @@ import * as uitheme$0 from "../uitheme/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
+export function ActiveDataPack(): $CancellablePromise<boolean> {
+    return $Call.ByID(686532322);
+}
+
 /**
  * AddCampaignCharacter adds a character profile by hand and shows it.
  */
@@ -97,6 +101,10 @@ export function AnalyzeModImpact(run: string, queries: trade$0.EvaluateRequest[]
     return $Call.ByID(4119823443, run, queries);
 }
 
+export function AutoDownloadUpdates(): $CancellablePromise<boolean> {
+    return $Call.ByID(2696178588);
+}
+
 export function BindStashTab(name: string): $CancellablePromise<void> {
     return $Call.ByID(3893176930, name);
 }
@@ -123,6 +131,10 @@ export function ChangeQuickRule(rule: filter$0.QuickRule, undo: boolean, groupNa
     return $Call.ByID(1829709786, rule, undo, groupName);
 }
 
+export function CheckDataUpdate(): $CancellablePromise<string> {
+    return $Call.ByID(1375049182);
+}
+
 /**
  * CheatSheetImage returns a sheet's image as a data URL.
  */
@@ -142,6 +154,10 @@ export function CheatSheets(): $CancellablePromise<overlay$0.CheatSheet[] | null
  */
 export function CheckForAppUpdate(): $CancellablePromise<appupdate$0.State> {
     return $Call.ByID(2181989680);
+}
+
+export function CheckGamePatch(): $CancellablePromise<$models.PatchStatus> {
+    return $Call.ByID(3813017809);
 }
 
 /**
@@ -644,6 +660,10 @@ export function GetOverlaySettings(): $CancellablePromise<overlay$0.Settings> {
 
 export function GetOverlaySnapshot(): $CancellablePromise<overlay$0.Snapshot> {
     return $Call.ByID(1981238389);
+}
+
+export function GetPatchStatus(): $CancellablePromise<$models.PatchStatus> {
+    return $Call.ByID(3227958701);
 }
 
 /**
@@ -1365,6 +1385,10 @@ export function SendAIQuestion(c: $models.AIContext, copyOnly: boolean): $Cancel
  */
 export function SendFeedback(kind: string, title: string, body: string): $CancellablePromise<$models.FeedbackResult> {
     return $Call.ByID(2138693524, kind, title, body);
+}
+
+export function SetAutoDownloadUpdates(enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(935166766, enabled);
 }
 
 export function SetBuildFilter(m: filter$0.BuildMatch | null): $CancellablePromise<void> {

@@ -39,6 +39,7 @@ type State struct {
 	Status         string `json:"status"`
 	CurrentVersion string `json:"currentVersion"`
 	LatestVersion  string `json:"latestVersion,omitempty"`
+	ReleaseNotes   string `json:"releaseNotes,omitempty"`
 	ReleaseURL     string `json:"releaseUrl,omitempty"`
 	Progress       int    `json:"progress,omitempty"`
 	Error          string `json:"error,omitempty"`
@@ -54,6 +55,7 @@ type githubAsset struct {
 }
 
 type githubRelease struct {
+	Body       string        `json:"body"`
 	TagName    string        `json:"tag_name"`
 	HTMLURL    string        `json:"html_url"`
 	Draft      bool          `json:"draft"`
@@ -237,8 +239,8 @@ func (m *Manager) Check(ctx context.Context) (State, error) {
 		Status:         "up_to_date",
 		CurrentVersion: m.current,
 		LatestVersion:  latest,
-		ReleaseURL:     release.HTMLURL,
-		CheckedAtMs:    now.UnixMilli(),
+		ReleaseURL:     release.HTMLURL, ReleaseNotes: release.Body,
+		CheckedAtMs: now.UnixMilli(),
 	}
 	if compareVersions(latest, m.current) > 0 {
 		m.state.Status = "available"
@@ -466,6 +468,7 @@ func (m *Manager) loadCache() {
 	latest := normaliseVersion(m.release.TagName)
 	m.asset = findReleaseAsset(m.release, latest)
 	m.state.LatestVersion = latest
+	m.state.ReleaseNotes = m.release.Body
 	m.state.ReleaseURL = m.release.HTMLURL
 	m.state.CheckedAtMs = m.cache.CheckedAt.UnixMilli()
 	m.state.Status = "up_to_date"

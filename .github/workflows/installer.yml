@@ -1,0 +1,21 @@
+name: Check Windows installer
+on:
+  pull_request:
+    paths:
+      - 'build/windows/setup.nsi'
+      - 'build/windows/icon.ico'
+      - '.github/workflows/installer.yml'
+      - '.github/workflows/release.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y nsis
+      - name: Compile the installer with a fixture payload
+        run: |
+          echo fixture > openpoe2-windows-amd64.exe
+          makensis -NOCD -INPUTCHARSET UTF8 -V3 build/windows/setup.nsi
+          test -s OpenPoE2-Setup.exe

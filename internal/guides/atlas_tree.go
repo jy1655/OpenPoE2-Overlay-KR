@@ -4,7 +4,6 @@ import (
 	_ "embed"
 	"encoding/base64"
 	"encoding/binary"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/url"
@@ -13,13 +12,15 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"poe2filter/internal/datapack"
 )
 
 //go:embed atlas_nodes.json
 var atlasData []byte
 var atlasNodes = sync.OnceValue(func() map[int][][2]string {
 	var nodes map[int][][2]string
-	if err := json.Unmarshal(atlasData, &nodes); err != nil {
+	if err := datapack.Decode("internal/guides/atlas_nodes.json", atlasData, &nodes); err != nil {
 		panic(err)
 	}
 	return nodes

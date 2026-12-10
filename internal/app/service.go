@@ -69,6 +69,7 @@ type Meta struct {
 // AppService is the API the panel calls. Its methods are exposed to the
 // frontend through generated bindings.
 type AppService struct {
+	patch        patchChecker
 	filterEditMu sync.Mutex
 	mcpState     mcpState
 	economyMu    sync.Mutex
@@ -339,15 +340,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		if s.updater != nil {
 			var updateCtx context.Context
 			updateCtx, s.updateCancel = context.WithCancel(ctx)
-			go func() {
-				select {
-				case <-time.After(5 * time.Second):
-				case <-updateCtx.Done():
-					return
-				}
-				_, _ = s.updater.CheckIfDue(updateCtx)
-				s.notifyAvailableUpdate()
-			}()
+			go s.scheduledChecks(updateCtx)
 		}
 	})
 	return nil
@@ -372,6 +365,9 @@ func (s *AppService) ServiceShutdown() error {
 func (s *AppService) appUpdateChanged(st appupdate.State) {
 	if s.app != nil {
 		s.app.Event.Emit("app-update", st)
+		if s.relabel != nil && st.Status != "downloading" {
+			application.InvokeAsync(s.relabel)
+		}
 	}
 }
 
@@ -862,9 +858,13 @@ func (s *AppService) CheckForAppUpdate() (appupdate.State, error) {
 	if s.updater == nil {
 		return appupdate.State{}, errors.New("application updater is not available")
 	}
-	st, err := s.updater.Check(context.Background())
+	ctx := context.Background()
+	st, err := s.updater.Check(ctx)
 	if err == nil {
 		s.notifyAvailableUpdate()
+		if st.Status == "available" && st.CanInstall && s.AutoDownloadUpdates() {
+			return s.updater.Download(ctx)
+		}
 	}
 	return st, err
 }

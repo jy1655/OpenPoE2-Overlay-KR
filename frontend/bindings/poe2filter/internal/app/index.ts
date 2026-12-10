@@ -49,6 +49,7 @@ export type {
     MCPCard,
     MCPConfig,
     Meta,
+    PatchStatus,
     PublicStashItem,
     PublishInfo,
     ScreenshotResult,

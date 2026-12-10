@@ -6,9 +6,10 @@ package atlas
 
 import (
 	_ "embed"
-	"encoding/json"
 	"strings"
 	"sync"
+
+	"poe2filter/internal/datapack"
 )
 
 // The damage types a boss can deal, as maps.json names them.
@@ -67,7 +68,7 @@ var mapsJSON []byte
 
 var loaded = sync.OnceValues(func() (*Table, map[string]int) {
 	t := &Table{}
-	if err := json.Unmarshal(mapsJSON, t); err != nil {
+	if err := datapack.Decode("internal/atlas/maps.json", mapsJSON, t); err != nil {
 		panic("atlas: maps.json: " + err.Error())
 	}
 	byID := make(map[string]int, len(t.Maps))

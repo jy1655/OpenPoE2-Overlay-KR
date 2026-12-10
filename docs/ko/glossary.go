@@ -3,8 +3,9 @@ package glossary
 
 import (
 	_ "embed"
-	"encoding/json"
 	"sync"
+
+	"poe2filter/internal/datapack"
 )
 
 //go:embed glossary.json
@@ -17,7 +18,7 @@ type Entry struct {
 
 var Load = sync.OnceValue(func() struct{ Items, Stats map[string]Entry } {
 	var terms struct{ Items, Stats map[string]Entry }
-	if err := json.Unmarshal(data, &terms); err != nil {
+	if err := datapack.Decode("docs/ko/glossary.json", data, &terms); err != nil {
 		panic(err)
 	}
 	return terms

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PatchCheck from './lib/PatchCheck.svelte'
   import { onMount } from 'svelte'
   import { Events, Window } from '@wailsio/runtime'
   import { AppService } from '../bindings/poe2filter/internal/app'
@@ -138,6 +139,7 @@
     <button title={t('window.close')} aria-label={t('window.close')} onclick={() => AppService.HideCraft()}>×</button>
   </header>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
+  <PatchCheck tools={['craft','community','locale']} />
   <div class="body">
     <iframe bind:this={frame} src={frameSrc} title={t('craft.open')}></iframe>
     {#if planner}

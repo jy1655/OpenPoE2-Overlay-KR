@@ -79,7 +79,17 @@ export const presetLimit = 20
 export const mapWidth = 1000
 export const mapHeight = 560
 
-const names = new Map(Object.values(currency).map(i => [i.id, i.ko]))
+export const names = new Map(Object.values(currency).map(i => [i.id, i.ko]))
+
+export async function loadPackCurrency() {
+  const response = await fetch('/patch-data/glossary.json')
+  if (!response.ok) return
+  const data: { currency: typeof currency } = await response.json()
+  const entries = Object.values(data.currency)
+  if (!entries.every(entry => typeof entry.id === 'string' && typeof entry.ko === 'string')) return
+  names.clear()
+  for (const entry of entries) names.set(entry.id, entry.ko)
+}
 
 export function itemName(item: MarketItem | undefined): string {
   if (!item) return ''

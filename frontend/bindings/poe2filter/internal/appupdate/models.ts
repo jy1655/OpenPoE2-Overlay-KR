@@ -8,6 +8,7 @@ export interface State {
     "status": string;
     "currentVersion": string;
     "latestVersion"?: string;
+    "releaseNotes"?: string;
     "releaseUrl"?: string;
     "progress"?: number;
     "error"?: string;
