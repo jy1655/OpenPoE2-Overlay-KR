@@ -7,6 +7,7 @@
   import ObservationData from './lib/ObservationData.svelte'
   import Economy from './lib/Economy.svelte'
   import Toggle from './lib/Toggle.svelte'
+  import QuickLinks from "./lib/QuickLinks.svelte"
   import HotkeyInput from './lib/HotkeyInput.svelte'
   import AccountLink from './lib/AccountLink.svelte'
   import PublicProfiles from './lib/PublicProfiles.svelte'
@@ -530,7 +531,7 @@
   // Each overlay feature has its own page: what it does, pictures, buttons
   // that open its window, and its shortcuts.
   type HotkeyField =
-    | 'ai_hotkey' | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
+    | 'db_hotkey' | 'links_hotkey' | 'ai_hotkey' | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
     | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'stash_hotkey' | 'inventory_scan_hotkey'
   const overlayPages: Record<OverlayPage, { points: string[]; images: string[]; open: { label: string; run: () => unknown }[] }> = {
     priceCheck: {
@@ -1446,6 +1447,8 @@
           {/if}
         </section>
 
+        <section class="card"><QuickLinks editable /></section>
+
         {#if community.length}
           <section class="card community">
             <h2>{t('community.title')}</h2>
@@ -2027,6 +2030,8 @@
                             <option value="codex">Codex CLI</option>
                           </select>
                         </label>
+                        {@render hkRow('db_hotkey', 'links.dbAction', 'links.dbHint')}
+                        {@render hkRow('links_hotkey', 'links.title', 'links.menuHint')}
                         {@render hkRow('market_hotkey', 'hk.market', 'hk.marketHint')}
                         {@render hkRow('hide_hotkey', 'hk.hide', 'hk.hideHint')}
                       {:else if section === 'craft'}

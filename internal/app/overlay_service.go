@@ -46,6 +46,8 @@ func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Setting
 	next.Normalize()
 	s.overlayMu.Lock()
 	old := s.overlaySettings
+	// Custom links have their own editor. Other windows may hold older settings.
+	next.CustomLinks = old.CustomLinks
 	if err := next.DistinctHotkeys(); (next.Enabled || next.ChatEnabled) && err != nil {
 		s.overlayMu.Unlock()
 		return old, err
@@ -569,6 +571,12 @@ func (s *AppService) captureItem(mode string) {
 	if err != nil {
 		// Whatever the parser tripped on, the copy was not a game item.
 		s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.notAnItem"), Mode: mode})
+		return
+	}
+	if mode == "db" {
+		if err := s.openItemDB(item); err != nil {
+			s.showOverlaySnapshot(overlay.Snapshot{Error: err.Error()})
+		}
 		return
 	}
 	if shown != "" {

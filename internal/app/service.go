@@ -124,6 +124,7 @@ type AppService struct {
 	zoomMu         sync.Mutex
 	pageZoom       map[string]float64
 	overlayDraft   trade.EvaluateRequest
+	linksWindow    application.Window
 	overlayWindow  application.Window
 	marketWindow   application.Window
 	craftWindow    application.Window
@@ -429,9 +430,7 @@ func (s *AppService) ShowSettings(section string) {
 func (s *AppService) applyLanguage(cfg filter.Config, before i18n.Lang) {
 	if lang := i18n.Resolve(cfg.Language); lang != before {
 		i18n.Set(lang)
-		if s.relabel != nil {
-			s.relabel()
-		}
+		s.refreshQuickLinks()
 	}
 }
 

@@ -215,6 +215,12 @@ export interface ItemProperty {
     "value": string;
 }
 
+export interface QuickLink {
+    "id": string;
+    "label": string;
+    "url": string;
+}
+
 export interface SavedSearch {
     "id": string;
     "name": string;
@@ -250,6 +256,9 @@ export interface SelectOption {
  * Settings are stored in overlay.json next to config.json.
  */
 export interface Settings {
+    "db_hotkey": string;
+    "links_hotkey": string;
+    "custom_links": QuickLink[] | null;
     "observe_listings": boolean;
 
     /**

@@ -427,6 +427,10 @@
     <strong>OpenPoE2</strong>
     {#if item}<span class="league">{mode === 'hide' ? t('hide.title') : t('ov.priceCheck', item.rarity)}</span>{/if}
     <QuotaBadge />
+    {#if item && mode !== 'hide'}
+      <button class="ai-button" title={t('links.dbAction')} aria-label={t('links.dbAction')}
+        onclick={() => item && AppService.OpenCardItemDB(item.rarity, item.name, item.baseType).catch(() => { error = t('links.failed') })}>DB</button>
+    {/if}
     <button class="ai-button" onclick={openQuestion}>{t('ai.ask')}</button>
     <button title={t('craft.open')} aria-label={t('craft.open')} onclick={() => AppService.ShowCraftFromOverlay()}>⚒</button>
     <button title={t('ov.openMarket')} onclick={openMarket}>▣</button>

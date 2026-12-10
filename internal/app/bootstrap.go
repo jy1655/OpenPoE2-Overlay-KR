@@ -411,11 +411,21 @@ func Run(opt Options) {
 		e.Cancel()
 	})
 
+	svc.linksWindow = app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name: "quicklinks", Title: "OpenPoE2", Width: 310, Height: 440, AlwaysOnTop: true, Hidden: true, Frameless: true,
+		BackgroundColour: svc.uiThemeBackground(), Windows: application.WindowsWindow{HiddenOnTaskbar: true}, URL: "/?view=quicklinks",
+	})
+	svc.linksWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) { svc.linksWindow.Hide(); e.Cancel() })
+
 	trayMenu := func() *application.Menu {
 		m := app.NewMenu()
 		m.Add(i18n.T("tray.open")).OnClick(func(*application.Context) { svc.showPanel() })
 		m.Add(i18n.T("tray.settings")).OnClick(func(*application.Context) { svc.ShowSettings("") })
 		m.Add(i18n.T("tray.tracker")).OnClick(func(*application.Context) { svc.ShowTracker() })
+		links := m.AddSubmenu(i18n.T("links.title"))
+		for _, link := range svc.QuickLinks() {
+			links.Add(link.Label).OnClick(func(*application.Context) { _ = svc.OpenQuickLink(link.ID) })
+		}
 		m.Add(i18n.T("tray.update")).OnClick(func(*application.Context) { _ = svc.UpdateNow() })
 		if !platform.StoreBuild {
 			m.Add(i18n.T("tray.appUpdate")).OnClick(func(*application.Context) {
@@ -454,6 +464,20 @@ func Run(opt Options) {
 			return nil
 		}
 		list := [][2]any{{s.Hotkey, svc.captureOverlay}, {s.MarketHotkey, svc.toggleMarketFromHotkey}, {s.CraftHotkey, svc.toggleCraftFromHotkey}}
+		if s.DBHotkey != "" {
+			list = append(list, [2]any{s.DBHotkey, func() { svc.captureItem("db") }})
+		}
+		if s.LinksHotkey != "" {
+			list = append(list, [2]any{s.LinksHotkey, func() {
+				if svc.linksWindow.IsVisible() {
+					svc.linksWindow.Hide()
+				} else {
+					svc.positionOverlayWindow(svc.linksWindow)
+					svc.linksWindow.Show()
+					svc.linksWindow.Focus()
+				}
+			}})
+		}
 		if s.HideHotkey != "" {
 			list = append(list, [2]any{s.HideHotkey, svc.captureHide})
 		}

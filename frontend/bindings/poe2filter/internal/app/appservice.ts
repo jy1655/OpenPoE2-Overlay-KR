@@ -739,6 +739,13 @@ export function OpenBrowserExtensionFolder(): $CancellablePromise<string> {
 }
 
 /**
+ * OpenCardItemDB uses the displayed item, including a unique selected on the card.
+ */
+export function OpenCardItemDB(rarity: string, name: string, base: string): $CancellablePromise<void> {
+    return $Call.ByID(2019326926, rarity, name, base);
+}
+
+/**
  * OpenCommunityLink opens one of the fixed community addresses in the default
  * browser. The frontend only names the button; it never supplies a URL.
  */
@@ -775,6 +782,10 @@ export function OpenGameFolder(): $CancellablePromise<void> {
  */
 export function OpenLinkIn(id: string): $CancellablePromise<void> {
     return $Call.ByID(3314316502, id);
+}
+
+export function OpenQuickLink(id: string): $CancellablePromise<void> {
+    return $Call.ByID(1319796144, id);
 }
 
 export function OpenStartupSettings(): $CancellablePromise<void> {
@@ -931,6 +942,10 @@ export function PublishProfile(name: string, meta: publicprofile$0.Meta): $Cance
     return $Call.ByID(4062430093, name, meta);
 }
 
+export function QuickLinks(): $CancellablePromise<overlay$0.QuickLink[] | null> {
+    return $Call.ByID(711187757);
+}
+
 /**
  * Quit exits the application.
  */
@@ -1017,6 +1032,10 @@ export function SaveConfig(c: filter$0.Config): $CancellablePromise<filter$0.Con
  */
 export function SaveCraftLibrary(data: string): $CancellablePromise<void> {
     return $Call.ByID(348271293, data);
+}
+
+export function SaveCustomLinks(links: overlay$0.QuickLink[] | null): $CancellablePromise<void> {
+    return $Call.ByID(3439804060, links);
 }
 
 export function SaveKakaoSession(value: string): $CancellablePromise<void> {

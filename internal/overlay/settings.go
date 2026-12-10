@@ -11,12 +11,16 @@ import (
 	"slices"
 	"strings"
 
+	"poe2filter/internal/i18n"
 	"poe2filter/internal/prices"
 )
 
 // Settings are stored in overlay.json next to config.json.
 type Settings struct {
-	ObserveListings bool `json:"observe_listings"`
+	DBHotkey        string      `json:"db_hotkey"`
+	LinksHotkey     string      `json:"links_hotkey"`
+	CustomLinks     []QuickLink `json:"custom_links"`
+	ObserveListings bool        `json:"observe_listings"`
 	// ObserveNoticeSeen records that the one-time notice about local
 	// collection (on by default) was acknowledged.
 	ObserveNoticeSeen bool   `json:"observe_notice_seen"`
@@ -208,7 +212,7 @@ const DefaultExpeditionCorner = "top-left"
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), AIHotkey: "Alt+V", AIDelivery: "clipboard", PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
+	return Settings{DBHotkey: "Alt+D", LinksHotkey: "Alt+L", ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), AIHotkey: "Alt+V", AIDelivery: "clipboard", PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
 }
 
 // DefaultLiveSound is a short chime distinct from the loot filter's drops.
@@ -234,7 +238,7 @@ func (s Settings) uses(key string) bool {
 // DistinctHotkeys reports whether every shortcut differs from the others.
 func (s Settings) DistinctHotkeys() error {
 	seen := map[string]bool{}
-	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.SpeedrunHotkey, s.PanelHotkey, s.AIHotkey}
+	keys := []string{s.Hotkey, s.MarketHotkey, s.CraftHotkey, s.HideHotkey, s.ExpeditionHotkey, s.TrackerHotkey, s.ExpeditionUndoHotkey, s.ExpeditionResetHotkey, s.InventoryScanHotkey, s.StashHotkey, s.SpeedrunHotkey, s.PanelHotkey, s.AIHotkey, s.DBHotkey, s.LinksHotkey}
 	for _, c := range s.Commands {
 		keys = append(keys, c.Hotkey)
 	}
@@ -268,12 +272,17 @@ const (
 // DefaultChatCommands: hideout, do not disturb, invite and a ready reply to
 // whoever whispered last.
 func DefaultChatCommands() []ChatCommand {
-	return []ChatCommand{
+	commands := []ChatCommand{
 		{Hotkey: "F5", Text: "/hideout"},
 		{Hotkey: "F6", Text: "/dnd"},
 		{Hotkey: "F7", Text: "/invite " + LastWhisperer},
 		{Hotkey: "F8", Text: "@" + LastWhisperer + " Sold, sorry."},
 	}
+	if i18n.Current() == i18n.KO {
+		commands[3].Text = "@" + LastWhisperer + " 죄송합니다, 이미 판매되었습니다."
+		commands = append(commands, ChatCommand{Text: "@" + LastWhisperer + " 잠시만 기다려 주세요."}, ChatCommand{Text: "@" + LastWhisperer + " 감사합니다!"})
+	}
+	return commands
 }
 
 // ChatCommands are the commands ready to bind: a shortcut and a line each.
@@ -437,6 +446,12 @@ func LoadSettings(path string) Settings {
 		// Older settings take priority over the newly introduced defaults.
 		var fields map[string]json.RawMessage
 		_ = json.Unmarshal(raw, &fields)
+		if fields["db_hotkey"] == nil {
+			s.DBHotkey = ""
+		}
+		if fields["links_hotkey"] == nil {
+			s.LinksHotkey = ""
+		}
 		if fields["ai_hotkey"] == nil {
 			s.AIHotkey = ""
 			candidate := s
@@ -453,6 +468,19 @@ func LoadSettings(path string) Settings {
 			s.Normalize()
 			if s.DistinctHotkeys() != nil {
 				s.StashHotkey = ""
+			}
+		}
+		s.Normalize()
+		if fields["db_hotkey"] == nil {
+			s.DBHotkey = "Alt+D"
+			if s.DistinctHotkeys() != nil {
+				s.DBHotkey = ""
+			}
+		}
+		if fields["links_hotkey"] == nil {
+			s.LinksHotkey = "Alt+L"
+			if s.DistinctHotkeys() != nil {
+				s.LinksHotkey = ""
 			}
 		}
 	}

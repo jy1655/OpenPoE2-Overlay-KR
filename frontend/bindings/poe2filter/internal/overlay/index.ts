@@ -13,6 +13,7 @@ export type {
     ItemGroup,
     ItemMod,
     ItemProperty,
+    QuickLink,
     SavedSearch,
     SearchFolder,
     SearchLibrary,

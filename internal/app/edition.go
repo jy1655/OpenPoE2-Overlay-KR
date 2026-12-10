@@ -23,6 +23,7 @@ func (s *AppService) applyEditionLocked() bool {
 }
 
 func (s *AppService) editionChanged() {
+	s.refreshQuickLinks()
 	s.live.StopAll()
 	if s.eng != nil {
 		s.eng.UpdateTradeEdition()
