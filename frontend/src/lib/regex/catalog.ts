@@ -1,7 +1,14 @@
 import modifiers from './modifiers.json'
 import type { Category, Choices, Language, Mode, Modifier } from './generator'
 
-export const catalog: Modifier[] = modifiers
+export let catalog: Modifier[] = modifiers
+export async function loadPackModifiers() {
+  const response = await fetch('/patch-data/modifiers.json')
+  if (response.ok) {
+    const data = await response.json()
+    if (Array.isArray(data)) catalog = data
+  }
+}
 export const dangerKey = 'openpoe2.regex.danger.v1'
 export const presetsKey = 'openpoe2.regex.favourites.v1'
 export interface Preset {

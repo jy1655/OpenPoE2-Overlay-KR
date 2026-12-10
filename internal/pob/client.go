@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"sync"
 	"time"
+
+	"poe2filter/internal/datapack"
 )
 
 func DetectFolder() string {
@@ -82,6 +84,7 @@ func (c *Client) request(folder, build string, req Request) (*Result, error) {
 		}
 		cmd := exec.Command(exe, "--pob-worker", build)
 		cmd.Dir = folder
+		cmd.Env = append(os.Environ(), "OPENPOE2_WORKER_PACK="+datapack.WorkerPath())
 		input, err := cmd.StdinPipe()
 		if err != nil {
 			return nil, err

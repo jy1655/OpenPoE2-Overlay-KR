@@ -779,6 +779,12 @@ export interface Meta {
     "maxItemGroups": number;
 }
 
+export interface PatchStatus {
+    "version": string;
+    "date": number;
+    "stale": string[] | null;
+}
+
 export interface PublicStashItem {
     "Name": string;
     "Tab": string;

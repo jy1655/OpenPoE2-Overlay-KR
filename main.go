@@ -5,9 +5,11 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"poe2filter/internal/localmcp"
 
 	"poe2filter/internal/app"
+	"poe2filter/internal/datapack"
+	"poe2filter/internal/localmcp"
+	"poe2filter/internal/platform"
 	"poe2filter/internal/pob"
 )
 
@@ -19,6 +21,7 @@ var frontend embed.FS
 
 func main() {
 	if len(os.Args) == 3 && os.Args[1] == "--pob-worker" {
+		datapack.LoadWorker(os.Getenv("OPENPOE2_WORKER_PACK"))
 		if pob.Worker(os.Args[2], os.Stdin, os.Stdout) != nil {
 			os.Exit(1)
 		}
@@ -34,7 +37,15 @@ func main() {
 	waitPID := flag.Int("wait-pid", 0, "wait for this process before applying an update (internal)")
 	cleanupUpdate := flag.String("cleanup-update", "", "remove staged updater after a successful start (internal)")
 	mcpMode := flag.Bool("mcp", false, "connect an MCP stdio client to the running overlay")
+	enableStartup := flag.Bool("enable-startup", false, "enable startup for this installation")
 	flag.Parse()
+	if *enableStartup {
+		st, err := platform.Startup(enableStartup)
+		if err != nil || !st.Enabled {
+			os.Exit(1)
+		}
+		return
+	}
 	if *mcpMode {
 		if err := localmcp.Relay(*dataDir, os.Stdin, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, localmcp.ErrUnavailable)

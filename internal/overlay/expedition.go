@@ -3,7 +3,6 @@ package overlay
 import (
 	"cmp"
 	_ "embed"
-	"encoding/json"
 	"fmt"
 	"math"
 	"regexp"
@@ -11,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"poe2filter/internal/datapack"
 )
 
 // runeshapeJSON is the Runeshape Combinations recipe table, built from
@@ -34,7 +35,7 @@ var runeRecipes = sync.OnceValue(func() []RuneRecipe {
 	var table struct {
 		Recipes []RuneRecipe `json:"recipes"`
 	}
-	_ = json.Unmarshal(runeshapeJSON, &table)
+	_ = datapack.Decode("internal/overlay/data/runeshape.json", runeshapeJSON, &table)
 	return table.Recipes
 })
 

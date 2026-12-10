@@ -52,6 +52,16 @@ func TestSignRejectsBadInput(t *testing.T) {
 	}
 }
 
+func TestSignatureDomains(t *testing.T) {
+	seed := testKey(t)
+	sum := strings.Repeat("ab", 32)
+	app, _ := Sign(seed, "20261210", sum)
+	data, err := SignData(seed, "20261210", sum)
+	if err != nil || VerifyData(data, "20261210", sum) != nil || VerifyData(app, "20261210", sum) == nil || Verify(data, "20261210", sum) == nil {
+		t.Fatal("signature domains overlap or valid pack rejected")
+	}
+}
+
 func TestEmbeddedKeyIsValid(t *testing.T) {
 	pub, err := base64.StdEncoding.DecodeString(PublicKey)
 	if err != nil || len(pub) != ed25519.PublicKeySize {

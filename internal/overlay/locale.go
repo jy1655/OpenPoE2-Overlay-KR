@@ -2,13 +2,14 @@ package overlay
 
 import (
 	"embed"
-	"encoding/json"
 	"path"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
+
+	"poe2filter/internal/datapack"
 )
 
 // Items copied from a game client in another language are turned into the
@@ -88,7 +89,7 @@ func Locales() []*Locale {
 				continue
 			}
 			var f localeFile
-			if json.Unmarshal(raw, &f) != nil || f.Lang == "" {
+			if datapack.Decode("internal/overlay/data/locale/"+e.Name(), raw, &f) != nil || f.Lang == "" {
 				continue
 			}
 			locales = append(locales, newLocale(f))

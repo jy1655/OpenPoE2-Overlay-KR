@@ -55,7 +55,7 @@ func signedServer(t *testing.T, tag string, payload []byte, digest string, sig f
 			if sig != nil {
 				assets = append(assets, githubAsset{Name: releaseAssetName + signatureSuffix, Size: 90, BrowserDownloadURL: server.URL + "/sig"})
 			}
-			_ = json.NewEncoder(w).Encode(githubRelease{TagName: tag, HTMLURL: "https://github.com/jy1655/openpoe2/releases/tag/" + tag, Assets: assets})
+			_ = json.NewEncoder(w).Encode(githubRelease{Body: "update notes", TagName: tag, HTMLURL: "https://github.com/jy1655/openpoe2/releases/tag/" + tag, Assets: assets})
 		case "/asset":
 			_, _ = w.Write(payload)
 		case "/sig":
@@ -108,7 +108,7 @@ func TestCheckAndVerifiedDownload(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if st.Status != "available" || st.LatestVersion != "1.8.0" {
+	if st.Status != "available" || st.LatestVersion != "1.8.0" || st.ReleaseNotes != "update notes" {
 		t.Fatalf("unexpected check state: %+v", st)
 	}
 	st, err = m.Download(context.Background())
@@ -130,7 +130,7 @@ func TestCheckAndVerifiedDownload(t *testing.T) {
 	// A new manager restores the cached result instead of forgetting the known
 	// update during the daily no-request window.
 	cached := New(Options{CurrentVersion: "1.7.0", DataDir: dir, ExecutablePath: exe})
-	if got := cached.State(); got.Status != "ready" || got.LatestVersion != "1.8.0" {
+	if got := cached.State(); got.Status != "ready" || got.LatestVersion != "1.8.0" || got.ReleaseNotes != "update notes" {
 		t.Fatalf("cached state not restored: %+v", got)
 	}
 
@@ -238,10 +238,10 @@ func TestFindReleaseAssetAcceptsLegacyVersionedName(t *testing.T) {
 
 func TestFailedRefreshKeepsReadyUpdate(t *testing.T) {
 	m := New(Options{CurrentVersion: "1.7.0", DataDir: t.TempDir()})
-	m.state = State{Status: "ready", CurrentVersion: "1.7.0", LatestVersion: "1.8.0"}
+	m.state = State{Status: "ready", CurrentVersion: "1.7.0", LatestVersion: "1.8.0", ReleaseNotes: "update notes"}
 	m.fallback = m.state
 	st, err := m.fail(os.ErrDeadlineExceeded)
-	if err == nil || st.Status != "ready" || st.LatestVersion != "1.8.0" || st.Error == "" {
+	if err == nil || st.Status != "ready" || st.LatestVersion != "1.8.0" || st.ReleaseNotes != "update notes" || st.Error == "" {
 		t.Fatalf("ready fallback was lost: %+v, %v", st, err)
 	}
 }

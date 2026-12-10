@@ -2,9 +2,10 @@ package campaign
 
 import (
 	_ "embed"
-	"encoding/json"
 	"net/url"
 	"sync"
+
+	"poe2filter/internal/datapack"
 )
 
 // The campaign areas' layout pictures and where to read more about an
@@ -57,7 +58,7 @@ var layoutsJSON []byte
 // Layouts returns the manifest; callers must not change it.
 var Layouts = sync.OnceValue(func() *LayoutManifest {
 	m := &LayoutManifest{}
-	if err := json.Unmarshal(layoutsJSON, m); err != nil {
+	if err := datapack.Decode("internal/campaign/layouts.json", layoutsJSON, m); err != nil {
 		panic("campaign: layouts.json: " + err.Error())
 	}
 	return m

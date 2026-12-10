@@ -37,6 +37,7 @@
   import type { State as AppUpdateState } from '../bindings/poe2filter/internal/appupdate/models'
   import PublicStashSettings from './PublicStashSettings.svelte'
   import TradeWhisperSettings from './lib/TradeWhisperSettings.svelte'
+  import PatchCheck from './lib/PatchCheck.svelte'
   import PatchNotes from './lib/PatchNotes.svelte'
   import BuildGuide from './lib/BuildGuide.svelte'
   import Notices from './lib/Notices.svelte'
@@ -144,6 +145,11 @@
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   let saveSeq = 0
   let actionError = $state('')
+  let autoDownload = $state(false)
+  async function setAuto(enabled: boolean) {
+    try { await AppService.SetAutoDownloadUpdates(enabled); autoDownload = enabled }
+    catch (err) { appUpdateActionError = String(err) }
+  }
   let appUpdateActionError = $state('')
   let themes = $state<Theme[]>([])
   let nsThemes = $state<Theme[]>([])
@@ -252,6 +258,7 @@
     ;(async () => {
       meta = await AppService.GetMeta()
       appUpdate = await AppService.GetAppUpdateState()
+      autoDownload = await AppService.AutoDownloadUpdates()
       themes = (await AppService.Themes()) ?? []
       nsThemes = (await AppService.NeverSinkThemes()) ?? []
       styleOptions = (await AppService.StyleOptions()) ?? styleOptions
@@ -704,6 +711,7 @@
   async function installAppUpdate() {
     appUpdateActionError = ''
     try {
+      if (appUpdate?.status === 'available') appUpdate = await AppService.DownloadAppUpdate()
       await AppService.InstallAppUpdate()
     } catch (e) {
       appUpdateActionError = String(e)
@@ -1316,12 +1324,22 @@
         ]} />
       </div>
       {#if panelTab === 'regex'}
-        <div class="scroll"><RegexTools league={cfg.league_name} /></div>
+        <div class="scroll"><PatchCheck tools={['regex']} /><RegexTools league={cfg.league_name} /></div>
       {:else if panelTab === 'economy'}
         <div class="scroll"><Economy league={cfg.league_name} unit={cfg.min_value_unit || 'exalted'} /></div>
       {:else}
       <div class="scroll panel-content">
         <div class="panel-column">
+        <PatchCheck home />
+        {#if appUpdate && ['available','ready','downloading'].includes(appUpdate.status)}
+          <section class="card">
+            <h2>{t('patch.newApp', appUpdate.latestVersion ?? '')}</h2>
+            {#if appUpdate.releaseNotes}<details><summary>{t('patch.notes')}</summary><p style="white-space:pre-wrap">{appUpdate.releaseNotes}</p></details>{/if}
+            {#if appUpdate.canInstall}<button disabled={appUpdate.status === 'downloading'} onclick={installAppUpdate}>{appUpdate.status === 'downloading' ? t('appUpdate.downloading', appUpdate.progress ?? 0) : t('patch.install')}</button>{/if}
+            <button onclick={openAppUpdatePage}>{t('appUpdate.release')}</button>
+            {#if appUpdateActionError || appUpdate.error}<p class="error">{appUpdateActionError || appUpdate.error}</p>{/if}
+          </section>
+        {/if}
         <Notices />
         <!-- Status -->
         <section class="card status {status.tone}">
@@ -2151,6 +2169,7 @@
               {:else if section === 'feedback'}
                 <div class="narrow"><Feedback /></div>
               {:else if section === 'buildGuide'}
+                <PatchCheck tools={['pob','atlas','passives','glossary','locale']} />
                 <BuildGuide savedBuild={overlaySettings?.pob_build ?? ''} />
               {:else if section === 'account'}
                 <div class="narrow">
@@ -2245,6 +2264,7 @@
                   />
                 </div>
               {:else if section === 'updates'}
+                <section class="card"><h2>{t('patch.title')}</h2><PatchCheck settings /></section>
                 <div class="cols">
                   <section class="card">
                     <h2>{t('auto.title')}</h2>
@@ -2264,6 +2284,7 @@
                   {#if appUpdate?.status !== 'disabled'}
                     <section class="card">
                       <h2>{t('appUpdate.title')}</h2>
+                      <Toggle checked={autoDownload} label={t('patch.auto')} onchange={setAuto} />
                       <p class="desc">{t('appUpdate.desc')}</p>
                       {#if appUpdate?.status === 'checking'}
                         <p class="desc hint">{t('appUpdate.checking')}</p>

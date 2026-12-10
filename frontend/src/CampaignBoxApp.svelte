@@ -10,6 +10,7 @@
   import { Events } from '@wailsio/runtime'
   import { AppService } from '../bindings/poe2filter/internal/app'
   import type { CampaignProgressView, CampaignStatusView } from '../bindings/poe2filter/internal/app/models'
+  import PatchCheck from './lib/PatchCheck.svelte'
   import { boxDrag } from './lib/boxDrag'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
@@ -102,6 +103,7 @@
       <span class="name" lang={areaLang(map)}>{areaName(map)}</span>
       <span class="act">{t('atlas.map')}</span>
     </div>
+    <PatchCheck tools={['atlas']} />
     <ul>
       {#if biomes(map).length}
         <li class="tip"><span class="mark">·</span><span>{t('atlas.biomes')}: {biomes(map).join(', ')}</span></li>

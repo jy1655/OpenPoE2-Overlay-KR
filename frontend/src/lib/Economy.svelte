@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Call } from '@wailsio/runtime'
   import { onMount } from 'svelte'
-  import { currency } from '../../../docs/ko/glossary.json'
+  import { names } from './economyMarket'
   import { currentLang, locale, t } from './i18n.svelte'
   import Segmented from './Segmented.svelte'
   import EconomyMarket from './EconomyMarket.svelte'
@@ -12,7 +12,6 @@
   type Series = { daily: number[]; day: number | null; week: number | null; trend: number | null; span: number }
   type Result<T> = { data: T; updated: string; attempt: string }
   const api = 'poe2filter/internal/app.AppService.'
-  const names = new Map(Object.values(currency).map(i => [i.id, i.ko]))
   const major = ['divine', 'exalted', 'chaos', 'annul', 'alch', 'regal', 'vaal', 'gcp', 'artificers', 'mirror']
   const categories = ['major', 'currency', 'ritual', 'essences', 'runes', 'fragments', 'all']
   let view = $state<'rates' | 'map' | 'strength' | 'timeline'>('rates')

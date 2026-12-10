@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PatchCheck from './lib/PatchCheck.svelte'
   // The tracker: an ordinary window meant to stay open beside the game. Its
   // tabs grow one by one: the account's merchant sales, and the Expedition
   // rewards chosen map by map.
@@ -438,6 +439,7 @@
 
   <section class="body">
     {#if tab === 'campaign'}
+      <PatchCheck tools={['atlas','passives','layouts','campaign']} />
       <div class="act-picker sub-tabs">
         <button class:on={campaignView === 'guide'} onclick={() => (campaignView = 'guide')}>{t('speedrun.tabGuide')}</button>
         <button class:on={campaignView === 'times'} onclick={() => (campaignView = 'times')}>{t('speedrun.tabTimes')}</button>

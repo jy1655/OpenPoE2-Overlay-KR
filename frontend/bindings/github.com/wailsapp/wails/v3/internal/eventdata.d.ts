@@ -26,6 +26,7 @@ declare module "@wailsio/runtime" {
         interface CustomEvents {
             "app-update": appupdate$0.State;
             "craft-import": app$0.CraftImport;
+            "game-patch": app$0.PatchStatus;
             "overlay-item": overlay$0.Snapshot;
             "overlay-query": trade$0.EvaluateRequest;
             "state": engine$0.State;

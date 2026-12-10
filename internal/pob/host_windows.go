@@ -9,6 +9,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"poe2filter/internal/datapack"
 )
 
 //go:embed lua/*.lua
@@ -43,7 +45,7 @@ func newHost() (*host, error) {
 			return nil, err
 		}
 		// Lua's file loader skips a leading interpreter directive.
-		src := string(data)
+		src := string(datapack.Bytes("internal/pob/lua/"+name+".lua", data))
 		if strings.HasPrefix(src, "#") {
 			_, src, _ = strings.Cut(src, "\n")
 		}
