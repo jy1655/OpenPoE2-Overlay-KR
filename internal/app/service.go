@@ -103,6 +103,7 @@ type AppService struct {
 	overlaySearches    *overlay.SearchStore
 	overlayClient      *trade.Client
 	modImpact          impactCache
+	observationsMu     sync.Mutex
 	overlayEvalMu      sync.Mutex
 	overlayEvalCache   map[string]overlayEvaluationCacheEntry
 	overlayEvalFlights map[string]*overlayEvaluationFlight
@@ -245,6 +246,7 @@ func newAppService(meta Meta) *AppService {
 	}
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.
+	svc.overlayClient.Observe = svc.observeListings
 	svc.overlayClient.SetSession(sessions.Load())
 	svc.overlayClient.SetKakaoSession(svc.kakaoSession.Load())
 	svc.applyEditionLocked()

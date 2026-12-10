@@ -1,4 +1,13 @@
 export const ko: Record<string, string> = {
+  'obs.enable': "시세 데이터 로컬 수집",
+  'obs.hint': "조회한 매물의 아이템 정보와 가격만 이 PC에 저장합니다. 판매자 이름은 저장하지 않으며, 수집한 데이터는 언제든 삭제할 수 있습니다.",
+  'obs.count': "저장된 매물 {0}건",
+  'obs.clear': "데이터 삭제",
+  'obs.confirm': "이 PC에 저장한 매물 데이터를 모두 삭제할까요?",
+  'obs.error': "로컬 시세 데이터를 처리하지 못했습니다.",
+  'obs.sample': "로컬 데이터 {0}건",
+  'obs.reanalyze': "거래소로 다시 분석",
+  'obs.tradeResult': "거래소 조회 결과",
   'impact.title': "옵션별 시세 영향",
   'impact.start': "옵션 영향 분석",
   'impact.auto': "희귀 아이템 자동 분석",

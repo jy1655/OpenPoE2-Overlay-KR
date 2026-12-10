@@ -25,6 +25,7 @@ const (
 
 // Client is a rate-limited PoE2 trade API client.
 type Client struct {
+	Observe func(host, lang string, project func() []Observation)
 	// KakaoBaseClass translates a Korean listing base into its English filter class for the scanner.
 	KakaoBaseClass func(string) string
 	http           *http.Client

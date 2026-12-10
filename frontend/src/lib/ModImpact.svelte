@@ -4,7 +4,13 @@
   import type { EvaluateRequest } from '../../bindings/poe2filter/internal/trade/models'
   import { locale, t } from './i18n.svelte'
 
-  let { labels, makeQueries, rare, evaluated, searching }: {
+  let { ids, itemClass, base, rarity, lang, level, labels, makeQueries, rare, evaluated, searching }: {
+    ids: string[]
+    itemClass: string
+    base: string
+    lang: string
+    rarity: string
+    level: number
     labels: string[]
     makeQueries: () => EvaluateRequest[]
     rare: boolean
@@ -21,6 +27,22 @@
   let rows = $state<Row[]>([])
   let failed = $state(false)
   let pending: ReturnType<typeof Call.ByName> | undefined
+
+  let local = $state<(Row & { samples: number })[]>([])
+  let localFailed = $state(false)
+
+  $effect(() => {
+    const query = [itemClass, base, rarity, lang, level, ids]
+    // Recheck after the card's own fetch has added its observations.
+    void evaluated
+    let current = true
+    const request = Call.ByName('poe2filter/internal/app.AppService.LocalModImpact', ...query)
+    request.then(result => { if (current) { local = result ?? []; localFailed = false } })
+      .catch(() => { if (current) localFailed = true })
+    function reset() { current = false; request.cancel(); local = []; localFailed = false }
+    const off = Events.On('observations-cleared', reset)
+    return () => { current = false; request.cancel(); off() }
+  })
 
   async function start() {
     if (active || !labels.length) return
@@ -72,15 +94,23 @@
 <section>
     <div class="controls">
       <button disabled={!labels.length || (searching && !active)} onclick={() => active ? cancel() : start()}>
-        {active ? t('impact.cancel') : t('impact.start')}
+        {active ? t('impact.cancel') : t(local.some(row => row.samples) ? 'obs.reanalyze' : 'impact.start')}
       </button>
       {#if active}<small role="status">{t('impact.progress', done, labels.length + 1)}</small>{/if}
       <label><input type="checkbox" bind:checked={auto} onchange={(e) => localStorage.setItem(preference, String(e.currentTarget.checked))} />{t('impact.auto')}</label>
     </div>
     {#if !labels.length}<small>{t('impact.select')}</small>{/if}
     {#if failed}<p role="alert">{t('impact.failed')}</p>{/if}
+    {#if localFailed}<small role="alert">{t('obs.error')}</small>{/if}
+    {#each local as row, index}
+      {#if row.samples}
+        <div class="row"><span>{labels[index]} <small>{t('obs.sample', row.samples)}</small></span>
+          <b>{row.label ? t('impact.' + row.label) : ''} {row.ratio.toLocaleString(locale(), {maximumFractionDigits: 2})}×</b>
+        </div>
+      {/if}
+    {/each}
     {#if rows.length}
-      <strong>{t('impact.title')}</strong>
+      <strong>{t('obs.tradeResult')}</strong>
       {#each rows as row, index}
         <div class="row"><span>{labels[index]}</span>
           <b>{row.label ? t('impact.' + row.label) : ''} {row.ratio ? row.ratio.toLocaleString(locale(), {maximumFractionDigits: 2}) + '×' : t('impact.insufficient')}</b>
