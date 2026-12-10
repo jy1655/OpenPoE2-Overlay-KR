@@ -1,6 +1,6 @@
 export const ko = {
   'title': "제작 시뮬레이터",
-  'subtitle': "MrW · 장비 제작",
+  'subtitle': "OpenPoE2 · 장비 제작",
   'undo': "되돌리기",
   'save': "저장",
   'item': "아이템",

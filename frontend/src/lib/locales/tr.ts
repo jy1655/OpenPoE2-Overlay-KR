@@ -86,7 +86,7 @@ export const tr: Record<string, string> = {
   'craft.openMarket': 'Pazarda düzenle',
   'craft.priceNone': "Bu roll'larla ilan yok. Geniş'i dene ya da pazarda bir affix'i çıkar.",
   'craft.priceNoneBroad': "%10 aşağısında da ilan yok. Pazarda en nadir affix'i çıkarıp dene.",
-  'app.title': 'MrW Overlay',
+  'app.title': 'OpenPoE2',
   'header.settings': 'Ayarlar',
   'header.leaguePick': 'Ligi değiştir',
   'header.leagueAutoTag': 'otomatik',

@@ -89,7 +89,7 @@ export const ko: Record<string, string> = {
   'craft.priceNone': "속성 수치가 정확히 일치하는 매물이 없어요. 범위를 넓혀 검색하거나 거래소에서 속성 하나를 빼 보세요.",
   'craft.priceNoneBroad': "수치를 10% 낮춰도 매물이 없어요. 거래소에서 가장 희귀한 속성을 빼 보세요.",
   // Header
-  'app.title': "MrW Overlay",
+  'app.title': "OpenPoE2",
   'header.settings': "설정",
   'header.leaguePick': "리그 변경",
   'header.leagueAutoTag': "자동",
@@ -178,7 +178,7 @@ export const ko: Record<string, string> = {
   'chatOff.body': "{0} 같은 단축키로 채팅 명령어를 입력해요. 게임 창이 활성화된 동안만 작동해요. 다른 오버레이와 단축키가 겹치지 않도록 기본값은 꺼짐이에요.",
   'chatOff.hideHint': "이 카드를 숨겨요. 나중에 설정에서 게임 명령어를 켤 수 있어요.",
   'account.title': "pathofexile.com 계정",
-  'account.desc': "로그인한 상태로 검색하면 가중치 합계 그룹 등에서 GGG의 더 높은 한도를 적용받아요. 연결하면 브라우저 확장 프로그램이 pathofexile.com 세션 쿠키와 계정 이름을 이 PC의 앱에 전달해요. 둘 다 Windows DPAPI로 암호화해 저장하며 MrW Overlay 서버에는 전송하지 않아요. 세션은 요청한 거래 작업에 사용하고, 계정 이름은 메인 창에 복사 버튼과 함께 표시해요. 연결을 해제하면 둘 다 삭제해요.",
+  'account.desc': "로그인한 상태로 검색하면 가중치 합계 그룹 등에서 GGG의 더 높은 한도를 적용받아요. 연결하면 브라우저 확장 프로그램이 pathofexile.com 세션 쿠키와 계정 이름을 이 PC의 앱에 전달해요. 둘 다 Windows DPAPI로 암호화해 저장하며 다른 서버로 보내지 않아요. 세션은 요청한 거래 작업에 사용하고, 계정 이름은 메인 창에 복사 버튼과 함께 표시해요. 연결을 해제하면 둘 다 삭제해요.",
   'account.connected': "연결됨 · 로그인 상태로 검색해요",
   'account.notConnected': "연결 안 됨 · 로그아웃 상태로 검색해요.",
   'account.connect': "브라우저 연결",

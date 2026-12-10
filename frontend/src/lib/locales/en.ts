@@ -89,7 +89,7 @@ export const en: Record<string, string> = {
   'craft.priceNone': 'No listing with these exact rolls. Try Broad, or open the market to drop an affix.',
   'craft.priceNoneBroad': 'No listing even 10% lower. Open the market and drop the rarest affix.',
   // Header
-  'app.title': 'MrW Overlay',
+  'app.title': 'OpenPoE2',
   'header.settings': 'Settings',
   'header.leaguePick': 'Change league',
   'header.leagueAutoTag': 'auto',

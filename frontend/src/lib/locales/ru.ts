@@ -91,7 +91,7 @@ export const ru: Record<string, string> = {
   'craft.priceNone': 'Нет лотов с точно такими роллами. Попробуйте «Шире» или откройте рынок и уберите аффикс.',
   'craft.priceNoneBroad': 'Нет лотов даже на 10% ниже. Откройте рынок и уберите самый редкий аффикс.',
   // Header
-  'app.title': 'MrW Overlay',
+  'app.title': 'OpenPoE2',
   'header.settings': 'Настройки',
   'header.leaguePick': 'Сменить лигу',
   'header.leagueAutoTag': 'авто',

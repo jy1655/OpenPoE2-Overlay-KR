@@ -86,7 +86,7 @@ export const zh: Record<string, string> = {
   'craft.openMarket': '在市場中編輯',
   'craft.priceNone': '沒有完全相同數值的上架。試試寬鬆，或在市場中移除一個詞綴。',
   'craft.priceNoneBroad': '即使低 10% 也沒有上架。在市場中移除最稀有的詞綴再試。',
-  'app.title': 'MrW Overlay',
+  'app.title': 'OpenPoE2',
   'header.settings': '設定',
   'header.leaguePick': '切換聯盟',
   'header.leagueAutoTag': '自動',
