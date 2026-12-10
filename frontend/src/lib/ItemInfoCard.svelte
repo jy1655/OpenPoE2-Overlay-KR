@@ -2,7 +2,7 @@
   // The item info card (Alt+W): each modifier's tier (T1 is the best) and
   // where its roll sits within the tier's range, with the item levels that
   // open better tiers. In the price card's look (OverlayItemCard).
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { ItemInfoService } from '../../bindings/poe2filter/internal/app'
   import type { Info, Mod } from '../../bindings/poe2filter/internal/iteminfo/models'
   import type { Item } from '../../bindings/poe2filter/internal/overlay/models'
   import { currentLang, t } from './i18n.svelte'
@@ -15,7 +15,7 @@
     const raw = item.raw
     info = null
     failed = false
-    AppService.ItemInfo().then((value) => { if (item.raw === raw) info = value }).catch(() => { if (item.raw === raw) failed = true })
+    ItemInfoService.ItemInfo().then((value) => { if (item.raw === raw) info = value }).catch(() => { if (item.raw === raw) failed = true })
   })
 
   const korean = $derived(currentLang() === 'ko')

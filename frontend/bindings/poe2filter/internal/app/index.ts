@@ -7,6 +7,7 @@ import * as CheatSheetService from "./cheatsheetservice.js";
 import * as EconomyService from "./economyservice.js";
 import * as ExpeditionHistoryService from "./expeditionhistoryservice.js";
 import * as HomeService from "./homeservice.js";
+import * as ItemInfoService from "./iteminfoservice.js";
 import * as LiveSearchService from "./livesearchservice.js";
 import * as LootService from "./lootservice.js";
 import * as PoBService from "./pobservice.js";
@@ -22,6 +23,7 @@ export {
     EconomyService,
     ExpeditionHistoryService,
     HomeService,
+    ItemInfoService,
     LiveSearchService,
     LootService,
     PoBService,

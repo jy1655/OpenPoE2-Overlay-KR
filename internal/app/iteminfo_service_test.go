@@ -11,11 +11,12 @@ import (
 // a build they sit under craft/data of the public folder, which the
 // service finds the same way.
 func TestItemInfoFromLastItem(t *testing.T) {
-	s := &AppService{frontendFS: os.DirFS("../../frontend/public"), meta: Meta{DataDir: t.TempDir()}}
+	var snapshot overlay.Snapshot
+	s := &ItemInfoService{frontendFS: os.DirFS("../../frontend/public"), dir: t.TempDir(), currentItem: func() *overlay.Item { return snapshot.Item }}
 	if _, err := s.ItemInfo(); err == nil {
 		t.Fatal("no item read yet, still an answer")
 	}
-	s.overlaySnapshot = overlay.Snapshot{Mode: "info", Item: &overlay.Item{Class: "Boots", Rarity: "rare", BaseType: "Rough Greaves", ItemLevel: 30,
+	snapshot = overlay.Snapshot{Mode: "info", Item: &overlay.Item{Class: "Boots", Rarity: "rare", BaseType: "Rough Greaves", ItemLevel: 30,
 		Raw: "{ Prefix Modifier \"Stalwart\" (Tier: 6) — Life }\n+50(40-59) to maximum Life"}}
 	info, err := s.ItemInfo()
 	if err != nil {
@@ -27,7 +28,7 @@ func TestItemInfoFromLastItem(t *testing.T) {
 }
 
 func TestItemAlertRulesKeptAndMatched(t *testing.T) {
-	s := &AppService{meta: Meta{DataDir: t.TempDir()}}
+	s := &ItemInfoService{dir: t.TempDir()}
 	rules, err := s.GetItemAlerts()
 	if err != nil || len(rules) != 0 {
 		t.Fatalf("first read = %v, %v", rules, err)
@@ -43,7 +44,7 @@ func TestItemAlertRulesKeptAndMatched(t *testing.T) {
 		t.Fatalf("matches = %+v", got)
 	}
 	// A fresh service reads the same rules back from the file.
-	again := &AppService{meta: s.meta}
+	again := &ItemInfoService{dir: s.dir}
 	if rules, err := again.GetItemAlerts(); err != nil || len(rules) != 1 || rules[0].Name != "장화 이속" {
 		t.Fatalf("reload = %+v, %v", rules, err)
 	}

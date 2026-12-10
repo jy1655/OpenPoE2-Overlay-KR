@@ -22,9 +22,6 @@ import * as filter$0 from "../filter/models.js";
 import * as insights$0 from "../insights/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as iteminfo$0 from "../iteminfo/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as overlay$0 from "../overlay/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -298,13 +295,6 @@ export function GetInvScanView(): $CancellablePromise<$models.InvScanView> {
 }
 
 /**
- * GetItemAlerts returns the player's item alert rules.
- */
-export function GetItemAlerts(): $CancellablePromise<overlay$0.AlertRule[] | null> {
-    return $Call.ByID(253709575);
-}
-
-/**
  * This configuration is only exposed to the settings window.
  */
 export function GetMCPConfig(): $CancellablePromise<$models.MCPConfig> {
@@ -398,27 +388,6 @@ export function ImportProfile(): $CancellablePromise<string> {
  */
 export function ImportScan(): $CancellablePromise<trade$0.ImportResult | null> {
     return $Call.ByID(1818670661);
-}
-
-/**
- * ItemAlertPresets are levelling rules to start from.
- */
-export function ItemAlertPresets(): $CancellablePromise<overlay$0.AlertRule[] | null> {
-    return $Call.ByID(2400943352);
-}
-
-/**
- * ItemAlertStats lists the stats a rule can ask for, in the editor's order.
- */
-export function ItemAlertStats(): $CancellablePromise<string[] | null> {
-    return $Call.ByID(767222879);
-}
-
-/**
- * ItemInfo returns the tiers and rolls of the item last read.
- */
-export function ItemInfo(): $CancellablePromise<iteminfo$0.Info> {
-    return $Call.ByID(1782072342);
 }
 
 /**
@@ -729,13 +698,6 @@ export function SaveCustomLinks(links: overlay$0.QuickLink[] | null): $Cancellab
  */
 export function SaveGameScreenshot(): $CancellablePromise<$models.ScreenshotResult> {
     return $Call.ByID(4327038);
-}
-
-/**
- * SaveItemAlerts keeps the rules and returns them as kept.
- */
-export function SaveItemAlerts(rules: overlay$0.AlertRule[] | null): $CancellablePromise<overlay$0.AlertRule[] | null> {
-    return $Call.ByID(3518710152, rules);
 }
 
 export function SaveKakaoSession(value: string): $CancellablePromise<void> {

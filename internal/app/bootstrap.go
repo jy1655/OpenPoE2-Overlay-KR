@@ -102,6 +102,7 @@ func Run(opt Options) {
 	})
 	svc.updates.initPatch()
 	svc.frontendFS = opt.Frontend
+	svc.itemInfo.frontendFS = opt.Frontend
 	notifier := notifications.New()
 	notifier.OnNotificationResponse(func(result notifications.NotificationResult) {
 		if result.Error == nil && result.Response.ID == "game-patch" {
@@ -160,6 +161,7 @@ func Run(opt Options) {
 			application.NewService(svc.sales),
 			application.NewService(svc.stashFeature),
 			application.NewService(svc.economy),
+			application.NewService(&svc.itemInfo),
 			application.NewService(svc.profiles),
 			application.NewService(svc.liveSearch),
 			application.NewService(&svc.sheets),

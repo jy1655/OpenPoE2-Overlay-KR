@@ -37,6 +37,7 @@ func (s *AppService) initFeatures() {
 		boxPlacement: s, eventOutput: s, priceData: s,
 		hidePanel: s.HidePanel, syncGrip: s.syncGrip, typeTradeWhisperLine: s.typeTradeWhisperLine,
 	}, &s.settings, s.overlayClient, &s.whispers, &s.stashFeature.highlight)
+	s.itemInfo = ItemInfoService{dir: dir, currentItem: s.currentItem, previewSound: s.PreviewGameSound}
 	s.sheets = CheatSheetService{eventOutput: s, boxPlacement: s, settings: &s.settings, dir: dir, pickFile: s.pickFile}
 	s.history = ExpeditionHistoryService{
 		eventOutput: s, boxPlacement: s, priceData: s, settings: &s.settings,
