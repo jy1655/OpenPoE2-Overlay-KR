@@ -245,7 +245,7 @@ go test ./...     # Go testleri
 cd frontend && npm run check   # tipler, çeviriler, kodlama
 ```
 
-Uygulamaya yeni bir dil eklemek için `frontend/src/lib/locales/en.ts` ve `internal/i18n/en.go` dosyalarını kopyalayıp çevir; denetimler eksik anahtarları bildirir. `internal/overlay/data/locale/` altındaki oyun dili tabloları `python build/locale/build_locale.py <dil>` ile yeniden üretilir; her dilden kopyalanan eşyalar `internal/overlay/testdata/locale/` altında test edilir.
+Uygulamaya yeni bir dil eklemek için `frontend/src/lib/locales/*/en.ts` ve `internal/i18n/en.go` dosyalarını kopyalayıp çevir; denetimler eksik anahtarları bildirir. `internal/overlay/data/locale/` altındaki oyun dili tabloları `python build/locale/build_locale.py <dil>` ile yeniden üretilir; her dilden kopyalanan eşyalar `internal/overlay/testdata/locale/` altında test edilir.
 
 ## Teşekkürler
 

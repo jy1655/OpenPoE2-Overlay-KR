@@ -1,0 +1,1 @@
+Put new strings in the matching feature folder (create en.ts, ko.ts, ru.ts, tr.ts and zh.ts for a new feature), then run `npm run check:locales -- --update <feature>` from `frontend` to refresh its snapshot.

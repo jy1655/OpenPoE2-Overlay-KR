@@ -1,0 +1,15 @@
+export default {
+  'craft.open': 'Theoretical Craft',
+  'craft.preparing': 'Preparing price query…',
+  'craft.unmatched': 'Some affixes are missing from the trade catalog: ',
+  'craft.sent': 'Craft sent to the market window.',
+  'craft.priced': 'Price search done; the listings are on the right.',
+  'craft.priceTitle': 'Market price',
+  'craft.priceMods': '{0} affixes searched',
+  'craft.priceMods.one': '{0} affix searched',
+  'craft.openMarket': 'Edit in market',
+  'craft.priceNone': 'No listing with these exact rolls. Try Broad, or open the market to drop an affix.',
+  'craft.priceNoneBroad': 'No listing even 10% lower. Open the market and drop the rarest affix.',
+  'craft.fullscreen': 'Full screen (F11, or double-click the title bar)',
+  'craft.restoreSize': 'Restore size (F11)',
+}

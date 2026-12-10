@@ -2,11 +2,7 @@
 // produces (status steps, tray, notifications); this one covers the UI chrome.
 //
 // Filters match items by their English names, independently of the UI language.
-import { en } from './locales/en'
-import { tr } from './locales/tr'
-import { zh } from './locales/zh'
-import { ko } from './locales/ko'
-import { ru } from './locales/ru'
+import { en, ko, ru, tr, zh } from './locales'
 
 export type Lang = 'en' | 'tr' | 'zh-Hant' | 'ru' | 'ko'
 

@@ -1,0 +1,15 @@
+export default {
+  'craft.open': "제작 시뮬레이터",
+  'craft.preparing': "시세 검색 준비 중…",
+  'craft.unmatched': "거래 목록에서 찾을 수 없는 속성: ",
+  'craft.sent': "제작한 아이템을 거래소 창으로 보냈어요.",
+  'craft.priced': "시세 검색을 마쳤어요. 오른쪽에서 매물을 확인하세요.",
+  'craft.priceTitle': "거래소 시세",
+  'craft.priceMods': "속성 {0}개로 검색",
+  'craft.priceMods.one': "속성 {0}개로 검색",
+  'craft.openMarket': "거래소에서 편집",
+  'craft.priceNone': "속성 수치가 정확히 일치하는 매물이 없어요. 범위를 넓혀 검색하거나 거래소에서 속성 하나를 빼 보세요.",
+  'craft.priceNoneBroad': "수치를 10% 낮춰도 매물이 없어요. 거래소에서 가장 희귀한 속성을 빼 보세요.",
+  'craft.fullscreen': "전체 화면(F11 또는 제목 표시줄 두 번 클릭)",
+  'craft.restoreSize': "원래 크기로 복원(F11)",
+}

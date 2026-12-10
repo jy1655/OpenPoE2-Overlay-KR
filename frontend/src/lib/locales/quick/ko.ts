@@ -1,0 +1,18 @@
+export default {
+  'quick.title': "빠른 필터 편집",
+  'quick.hotkey': "아이템 위에서 단축키를 눌러 필터 규칙을 편집합니다.",
+  'quick.scope': "적용 범위",
+  'quick.base': "이 기본 유형",
+  'quick.level': "이 기본 유형의 최소 아이템 레벨",
+  'quick.unique': "이 고유 아이템",
+  'quick.currency': "이 화폐 유형",
+  'quick.shared': "필터는 고유 이름을 구분할 수 없습니다. 이 기본 유형에 해당하는 고유 아이템이 하나로 확인될 때만 선택할 수 있습니다.",
+  'quick.hide': "이 아이템 숨기기",
+  'quick.show': "강조",
+  'quick.default': "기본으로",
+  'quick.remove': "삭제",
+  'quick.undo': "마지막 변경 취소",
+  'quick.saved': "저장했습니다. 필터 생성이 끝나면 게임에서 필터를 다시 불러오세요.",
+  'quick.empty': "저장한 빠른 규칙이 없습니다.",
+  'quick.failed': "규칙을 저장하지 못했습니다.",
+}

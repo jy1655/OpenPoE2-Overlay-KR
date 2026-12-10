@@ -1,0 +1,18 @@
+export default {
+  'quick.title': "Quick filter edits",
+  'quick.hotkey': "Edit filter rules for the item under the cursor.",
+  'quick.scope': "Apply to",
+  'quick.base': "This base type",
+  'quick.level': "This base at item level ≥",
+  'quick.unique': "This unique",
+  'quick.currency': "This currency type",
+  'quick.shared': "Unique scope requires an identified item and exactly one known unique on its base.",
+  'quick.hide': "Hide this item",
+  'quick.show': "Highlight",
+  'quick.default': "Restore default",
+  'quick.remove': "Remove",
+  'quick.undo': "Undo last change",
+  'quick.saved': "Saved. Reload the filter in game after generation finishes.",
+  'quick.empty': "No quick rules saved.",
+  'quick.failed': "Could not save rule.",
+}

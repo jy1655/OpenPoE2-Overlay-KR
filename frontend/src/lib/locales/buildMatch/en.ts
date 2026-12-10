@@ -1,0 +1,15 @@
+export default {
+  'buildMatch.title': "Build-matched filter",
+  'buildMatch.active': "Applied build: {0}",
+  'buildMatch.pick': "Select your PoB build XML in the price-check settings first.",
+  'buildMatch.preview': "Preview changes",
+  'buildMatch.bases': "Highlighted bases",
+  'buildMatch.classes': "Equipped classes",
+  'buildMatch.stats': "Key equipment modifiers",
+  'buildMatch.hide': "Hidden classes (normal, unsocketed, zero quality)",
+  'buildMatch.apply': "Apply these rules",
+  'buildMatch.off': "Turn off build matching",
+  'buildMatch.export': "Export to in-game Build Planner",
+  'buildMatch.load': "Saved. Open Build Planner in game and select the build by name from the load list. File: {0}",
+  'buildMatch.failed': "Check the build and PoB installation paths. Export requires PoB 0.24.0 or later.",
+}

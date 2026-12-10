@@ -1,0 +1,15 @@
+export default {
+  'buildMatch.title': "빌드 맞춤 필터",
+  'buildMatch.active': "적용 중인 빌드: {0}",
+  'buildMatch.pick': "시세 확인 설정에서 PoB 빌드 XML 파일을 먼저 선택하세요.",
+  'buildMatch.preview': "적용 전 미리보기",
+  'buildMatch.bases': "강조할 기본 유형",
+  'buildMatch.classes': "착용 중인 아이템 종류",
+  'buildMatch.stats': "장비의 주요 속성",
+  'buildMatch.hide': "숨길 종류 (일반 등급 · 홈 없음 · 퀄리티 0)",
+  'buildMatch.apply': "이 규칙 적용",
+  'buildMatch.off': "빌드 맞춤 필터 끄기",
+  'buildMatch.export': "게임용 빌드 플래너로 내보내기",
+  'buildMatch.load': "저장했습니다. 게임에서 패시브 스킬 트리를 열고 왼쪽 위 빌드 플래너에서 빌드 이름을 선택하세요. 파일 위치: {0}",
+  'buildMatch.failed': "빌드와 PoB 설치 경로를 확인하세요. 게임용 내보내기에는 PoB 0.24.0 이상이 필요합니다.",
+}
