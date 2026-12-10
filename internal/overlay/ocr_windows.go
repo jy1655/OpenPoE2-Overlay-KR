@@ -312,6 +312,13 @@ func recognizeRGBA(img *image.RGBA) ([]OcrLine, error) {
 	return recognizeRGBAWith(img, recognizeLines)
 }
 
+// ReadEnglishImage uses the installed English pack independently of the game language.
+func ReadEnglishImage(img *image.RGBA) ([]OcrLine, error) {
+	return recognizeRGBAWith(img, func(p []byte, w, h int) ([]OcrLine, error) {
+		return recognizeWithLanguage(p, w, h, "en-US", false)
+	})
+}
+
 // StashTitle reads only the panel heading, with the game's own recognizer.
 // The stash watcher never changes the language of another screen read.
 func StashTitle(img *image.RGBA, lang string) bool {

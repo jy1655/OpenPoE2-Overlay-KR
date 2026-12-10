@@ -37,4 +37,10 @@ export default {
   'pn.ref.item': "Item",
   'pn.ref.passive': "Passive skill",
   'pn.question': "Ask a question about this change",
+  'pn.image': "Yama notu görseli",
+  'pn.imageRead': "İngilizce metni oku · Oyun terimlerini Korece göster",
+  'pn.imageReading': "Görsel okunuyor…",
+  'pn.imageEmpty': "İngilizce metin algılanmadı.",
+  'pn.imageError': "Görsel okunamadı. Yeniden deneyin.",
+  'pn.imageLanguage': "Windows Ayarları → Zaman ve dil → Dil seçenekleri bölümünden İngilizce metin tanımayı yükleyin.",
 }

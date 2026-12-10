@@ -37,4 +37,10 @@ export default {
   'pn.ref.item': "Item",
   'pn.ref.passive': "Passive skill",
   'pn.question': "Ask a question about this change",
+  'pn.image': "Patch note image",
+  'pn.imageRead': "Read English text · Korean game terms",
+  'pn.imageReading': "Reading image…",
+  'pn.imageEmpty': "No English text recognized.",
+  'pn.imageError': "Could not read this image. Try again.",
+  'pn.imageLanguage': "Install English text recognition in Windows Settings → Time & language → Language options.",
 }

@@ -9,4 +9,13 @@ export default {
   'ai.opened': "Terminal opened.",
   'ai.failed': "Could not deliver the question. Check the CLI installation or copy to clipboard.",
   'ai.matches': "{0} matching listings",
+  'ai.voiceInput': "Korean voice input",
+  'ai.voiceHint': "Toggle the microphone in the AI question box. Review the text recognized on this PC before sending.",
+  'ai.voiceStart': "Dictate in Korean",
+  'ai.voiceStarting': "Starting microphone…",
+  'ai.voiceStop': "Finish dictation",
+  'ai.voiceFinishing': "Recognizing…",
+  'ai.voiceLanguage': "Add Korean speech in Windows Settings → Time & language → Speech and try again. A local Korean dictation engine is required.",
+  'ai.voiceEmpty': "No speech recognized. Please try again.",
+  'ai.voiceUnavailable': "Check your default microphone, Windows microphone permissions and local Korean dictation support.",
 }

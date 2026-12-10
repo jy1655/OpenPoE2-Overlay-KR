@@ -1,6 +1,7 @@
 package guides
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"html"
@@ -49,12 +50,13 @@ type PatchEntry struct {
 
 // PatchLine is a line of a patch note.
 type PatchLine struct {
-	Kind    string   `json:"kind"`  // "heading", "item", "text"
-	Level   int      `json:"level"` // heading level, or list depth (1 = top)
-	Text    string   `json:"text"`
-	Section string   `json:"section"` // the heading it is under
-	Tags    []string `json:"tags"`    // "buff", "nerf", "change", "new"
-	Refs    []GemRef `json:"refs"`    // gems the line names
+	Kind     string   `json:"kind"`  // "heading", "item", "text", "image"
+	Level    int      `json:"level"` // heading level, or list depth (1 = top)
+	Text     string   `json:"text"`
+	ImageURL string   `json:"imageUrl,omitempty"`
+	Section  string   `json:"section"` // the heading it is under
+	Tags     []string `json:"tags"`    // "buff", "nerf", "change", "new"
+	Refs     []GemRef `json:"refs"`    // gems the line names
 }
 
 // PatchDoc is a patch note in one language.
@@ -235,30 +237,48 @@ func CommunityLines(doc communityNode) []PatchLine {
 			for _, c := range n.Content {
 				walk(c, depth+1)
 			}
-		case "listItem":
-			// The item's own paragraphs make one line; nested lists follow.
-			var own []string
-			for _, c := range n.Content {
-				if c.Type == "bulletList" || c.Type == "orderedList" {
-					continue
-				}
-				if t := nodeText(c); t != "" {
-					own = append(own, t)
-				}
+		case "listItem", "paragraph", "blockquote":
+			kind, level := "text", 0
+			if n.Type == "listItem" {
+				kind, level = "item", max(depth, 1)
 			}
-			if len(own) > 0 {
-				lines = append(lines, PatchLine{Kind: "item", Level: max(depth, 1), Text: strings.Join(own, " "), Section: section})
+			// Images may be inline in paragraphs and nested inside list items.
+			var buf strings.Builder
+			flush := func() {
+				if t := cleanText(buf.String()); t != "" {
+					lines = append(lines, PatchLine{Kind: kind, Level: level, Text: t, Section: section})
+				}
+				buf.Reset()
 			}
-			for _, c := range n.Content {
-				if c.Type == "bulletList" || c.Type == "orderedList" {
+			var inline func(communityNode)
+			inline = func(c communityNode) {
+				switch c.Type {
+				case "image", "bulletList", "orderedList":
+					flush()
 					walk(c, depth)
+				case "text":
+					buf.WriteString(c.Text)
+				case "hardBreak":
+					buf.WriteByte(' ')
+				default:
+					if c.Type == "paragraph" {
+						buf.WriteByte(' ')
+					}
+					for _, child := range c.Content {
+						inline(child)
+					}
 				}
 			}
-		case "paragraph", "blockquote":
-			if t := nodeText(n); t != "" {
-				lines = append(lines, PatchLine{Kind: "text", Text: t, Section: section})
+			for _, c := range n.Content {
+				inline(c)
 			}
-		case "image", "horizontalRule", "hardBreak":
+			flush()
+		case "image":
+			var attrs struct{ Src, Alt, Title string }
+			if json.Unmarshal(n.Attrs, &attrs) == nil {
+				lines = appendImage(lines, attrs.Src, cmp.Or(attrs.Alt, attrs.Title), section)
+			}
+		case "horizontalRule", "hardBreak":
 		default:
 			for _, c := range n.Content {
 				walk(c, depth)
@@ -447,6 +467,11 @@ func htmlLines(s string) []PatchLine {
 			}
 		}
 		switch name {
+		case "img":
+			if !closing {
+				flush()
+				lines = appendImage(lines, imageAttr(attrs, "src"), imageAttr(attrs, "alt"), section)
+			}
 		case "strong", "b":
 			if closing {
 				bold = max(bold-1, 0)

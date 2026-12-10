@@ -212,7 +212,10 @@ func Run(opt Options) {
 			svc.HideOverlay()
 		}
 	})
-	overlayWindow.OnWindowEvent(events.Common.WindowHide, func(*application.WindowEvent) { svc.syncPriceInput() })
+	overlayWindow.OnWindowEvent(events.Common.WindowHide, func(*application.WindowEvent) {
+		svc.voice.abort()
+		svc.syncPriceInput()
+	})
 	overlayWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		overlayWindow.Hide()
 		e.Cancel()

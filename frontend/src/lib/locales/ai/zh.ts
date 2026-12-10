@@ -9,4 +9,13 @@ export default {
   'ai.opened': "Terminal opened.",
   'ai.failed': "Could not deliver the question. Check the CLI installation or copy to clipboard.",
   'ai.matches': "{0} matching listings",
+  'ai.voiceInput': "韓語語音輸入",
+  'ai.voiceHint': "在 AI 問題欄中開啟或關閉麥克風。請在送出前確認本機辨識的文字。",
+  'ai.voiceStart': "韓語聽寫",
+  'ai.voiceStarting': "正在啟動麥克風…",
+  'ai.voiceStop': "完成聽寫",
+  'ai.voiceFinishing': "正在辨識…",
+  'ai.voiceLanguage': "請前往 Windows 設定 → 時間與語言 → 語音，新增韓語語音套件後再試一次。需要支援本機韓語聽寫的辨識引擎。",
+  'ai.voiceEmpty': "未辨識到語音，請重試。",
+  'ai.voiceUnavailable': "請檢查預設麥克風、Windows 麥克風權限及本機韓語聽寫支援。",
 }

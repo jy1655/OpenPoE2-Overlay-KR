@@ -9,4 +9,13 @@ export default {
   'ai.opened': "Terminal opened.",
   'ai.failed': "Could not deliver the question. Check the CLI installation or copy to clipboard.",
   'ai.matches': "{0} matching listings",
+  'ai.voiceInput': "Голосовой ввод на корейском",
+  'ai.voiceHint': "Включите микрофон в поле вопроса ИИ. Перед отправкой проверьте текст, распознанный на этом компьютере.",
+  'ai.voiceStart': "Диктовать по-корейски",
+  'ai.voiceStarting': "Запуск микрофона…",
+  'ai.voiceStop': "Завершить диктовку",
+  'ai.voiceFinishing': "Распознавание…",
+  'ai.voiceLanguage': "Добавьте корейский речевой пакет в Windows через Параметры → Время и язык → Речь и повторите попытку. Нужен локальный движок для диктовки на корейском.",
+  'ai.voiceEmpty': "Речь не распознана. Попробуйте ещё раз.",
+  'ai.voiceUnavailable': "Проверьте микрофон по умолчанию, разрешения Windows для микрофона и поддержку локальной диктовки на корейском.",
 }

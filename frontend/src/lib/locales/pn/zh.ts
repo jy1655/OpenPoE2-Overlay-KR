@@ -37,4 +37,10 @@ export default {
   'pn.ref.item': "Item",
   'pn.ref.passive': "Passive skill",
   'pn.question': "Ask a question about this change",
+  'pn.image': "更新說明圖片",
+  'pn.imageRead': "辨識英文並顯示韓文遊戲術語",
+  'pn.imageReading': "正在辨識圖片…",
+  'pn.imageEmpty': "未辨識到英文。",
+  'pn.imageError': "無法辨識此圖片，請再試一次。",
+  'pn.imageLanguage': "請在 Windows 設定 → 時間與語言 → 語言選項中安裝英文文字辨識。",
 }

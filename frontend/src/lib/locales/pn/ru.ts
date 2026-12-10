@@ -37,4 +37,10 @@ export default {
   'pn.ref.item': "Item",
   'pn.ref.passive': "Passive skill",
   'pn.question': "Ask a question about this change",
+  'pn.image': "Изображение из описания обновления",
+  'pn.imageRead': "Прочитать английский текст с игровыми терминами на корейском",
+  'pn.imageReading': "Чтение изображения…",
+  'pn.imageEmpty': "Английский текст не распознан.",
+  'pn.imageError': "Не удалось прочитать изображение. Повторите попытку.",
+  'pn.imageLanguage': "Установите распознавание английского текста в параметрах Windows → Время и язык → Языковые параметры.",
 }
