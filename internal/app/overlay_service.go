@@ -494,7 +494,7 @@ func (s *AppService) OpenTradePage(rawURL string) error {
 		return errors.New("invalid Path of Exile trade URL")
 	}
 	// Korean players read the same search on the Korean trade site.
-	return s.app.Browser.OpenURL(trade.SiteURL(rawURL, i18n.Current() == "ko"))
+	return s.app.Browser.OpenURL(trade.SiteURL(rawURL, preferKoreanTrade(string(i18n.Current()), gameLanguage())))
 }
 
 func (s *AppService) captureOverlay() { s.captureItem("") }
@@ -1030,4 +1030,10 @@ func hasWeightGroup(in trade.EvaluateRequest) bool {
 		}
 	}
 	return false
+}
+
+// preferKoreanTrade reports whether trade pages open on kr.pathofexile.com:
+// when the app or the game runs in Korean.
+func preferKoreanTrade(uiLang, gameLang string) bool {
+	return uiLang == "ko" || gameLang == "ko"
 }
