@@ -47,7 +47,7 @@ var en = map[string]string{
 	"notify.leagueTitle":     "Now following %s",
 	"notify.leagueGoneTitle": "League no longer listed",
 	"notify.leagueGoneBody":  "%s is not on the trade site's league list. Pick the current league in Settings → General, or choose Automatic.",
-	"log.leagueSwitched":     "New league: %s → %s (automatic league). The filter is being updated for it.",
+	"log.leagueSwitched":     "Automatic league: %s → %s. The filter is being updated for it.",
 	"log.leagueGone":         "[Warning] %s is no longer on the trade site's league list; prices may be stale. Pick a league in Settings → General.",
 	"notify.appUpdateTitle":  "Application update available",
 	"notify.appUpdateBody":   "Version %s is ready to download.",

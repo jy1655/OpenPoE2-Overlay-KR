@@ -124,7 +124,7 @@ type Engine struct {
 	// leaguesTried is the last fetch attempt; a failed one waits
 	// leagueRetryDelay before the next.
 	leaguesTried time.Time
-	// autoLeague is the last collector.AutoLeague pick, the league an
+	// autoLeague is the last collector.AppLeague pick, the league an
 	// automatic config follows. goneNotified is the hand-picked league whose
 	// leaving the list was already announced. leagueSwitched names the league
 	// just switched to, for the next "filter updated" notification.
@@ -249,6 +249,11 @@ func (e *Engine) loadLeagues() {
 	e.leagueMu.Lock()
 	e.leagues, e.leaguesAt = lc.Leagues, lc.FetchedAt
 	e.autoLeague, e.goneNotified = lc.Auto, lc.GoneNotified
+	if lc.Auto != "" && !containsFold(lc.Leagues, lc.Auto) {
+		// Saved by a version that kept an ended league: fetch again at once,
+		// so the automatic league moves on without waiting for the TTL.
+		e.leaguesAt = time.Time{}
+	}
 	e.leagueMu.Unlock()
 }
 
@@ -286,7 +291,7 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 	if prev == "" && cfg.LeagueAuto {
 		prev = cfg.LeagueName
 	}
-	e.autoLeague = collector.AutoLeague(list, known, prev)
+	e.autoLeague = collector.AppLeague(list, known, prev)
 	e.leagues, e.leaguesAt = list, now
 	pick := e.autoLeague
 	gone := !cfg.LeagueAuto && !containsFold(list, cfg.LeagueName) && !strings.EqualFold(e.goneNotified, cfg.LeagueName)
@@ -346,7 +351,7 @@ func (e *Engine) currentAutoLeague() string {
 	e.leagueMu.Lock()
 	defer e.leagueMu.Unlock()
 	if e.autoLeague == "" {
-		e.autoLeague = collector.AutoLeague(e.leagues, nil, "")
+		e.autoLeague = collector.AppLeague(e.leagues, nil, "")
 	}
 	return e.autoLeague
 }

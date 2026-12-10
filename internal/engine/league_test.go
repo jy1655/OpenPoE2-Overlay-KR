@@ -104,3 +104,51 @@ func TestOldConfigOnTheDefaultLeagueBecomesAutomatic(t *testing.T) {
 		}
 	}
 }
+
+func TestAutomaticLeagueFallsBackToStandardBetweenLeagues(t *testing.T) {
+	e := newTestEngine(t)
+	serveLeagues(t, e, "Forbidden Rites", "HC Forbidden Rites", "Standard", "Hardcore")
+	e.refreshLeagues(context.Background())
+	if got := e.Config().LeagueName; got != "Forbidden Rites" {
+		t.Fatalf("league = %q", got)
+	}
+
+	serveLeagues(t, e, "Standard", "Hardcore")
+	if !e.refreshLeagues(context.Background()) {
+		t.Fatal("an ended league should switch to Standard")
+	}
+	if cfg := e.Config(); cfg.LeagueName != "Standard" || !cfg.LeagueAuto {
+		t.Fatalf("league = %q auto=%v", cfg.LeagueName, cfg.LeagueAuto)
+	}
+
+	serveLeagues(t, e, "Next League", "HC Next League", "Standard", "Hardcore")
+	if !e.refreshLeagues(context.Background()) {
+		t.Fatal("the next league should take over from Standard")
+	}
+	if got := e.Config().LeagueName; got != "Next League" {
+		t.Fatalf("league = %q", got)
+	}
+}
+
+func TestSavedEndedLeagueIsFetchedAgainAtOnce(t *testing.T) {
+	for _, tc := range []struct {
+		auto  string
+		stale bool
+	}{{"Forbidden Rites", true}, {"Standard", false}} {
+		dir := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(dir, "data"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		data := []byte(`{"fetched_at":"` + time.Now().Format(time.RFC3339) + `","leagues":["Standard","Hardcore"],"auto":"` + tc.auto + `"}`)
+		if err := os.WriteFile(filepath.Join(dir, "data", "leagues.json"), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		e := New(Options{Dir: dir})
+		if got := e.Leagues(); len(got) != 2 {
+			t.Fatalf("%s: saved list not loaded: %v", tc.auto, got)
+		}
+		if got := e.leagueListStale(); got != tc.stale {
+			t.Errorf("%s: stale = %v, want %v", tc.auto, got, tc.stale)
+		}
+	}
+}
