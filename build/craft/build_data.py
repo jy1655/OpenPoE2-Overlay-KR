@@ -399,6 +399,9 @@ def main():
         'generated_at': now, 'rules': special, 'runes': runes})
     write(args.out / 'currency-rules.source.json', rules)
     wanted = {f'https://poe2db.tw/us/{p}' for p in pages_used}
+    # build_ko.py's provenance of i18n-ko.json; run it again after a refresh,
+    # since the Korean texts are matched to these rows.
+    previous = read(args.out / 'manifest.json') if (args.out / 'manifest.json').exists() else {}
     write(args.out / 'manifest.json', {
         'fetched_at_utc': scraped_manifest['fetched_at_utc'],
         'built_at_utc': now,
@@ -409,6 +412,7 @@ def main():
         'license': 'CC BY-NC-SA 3.0, data from https://poe2db.tw (see LICENSE.txt)',
         'rune_weights': {'source': weights_file['source'], 'data_file': weights_file['data_file']},
         'weight_overrides': {'source': overrides_file['source'], 'data_file': overrides_file['data_file']},
+        **({'ko': previous['ko']} if 'ko' in previous else {}),
     })
     (args.out / 'LICENSE.txt').write_text(LICENSE, encoding='utf-8')
     print(f'{len(classes)} classes, {len(pages_used)} pages, {len(bases)} bases, {len(essences)} essences, '

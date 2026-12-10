@@ -6,6 +6,11 @@ build_data.py turns the output into the app's craft data; refresh_data.py
 runs both.
 
     python build/craft/scrape_poe2db.py --pages Gloves_str Rings --output <dir>
+
+--lang kr downloads PoE2DB's Korean edition of the same pages (same modifier
+rows in the same order, game text in Korean) for build_ko.py; the currency
+rules and the English-only checks are skipped there. Keep the output folder
+outside the repository: raw pages are never committed.
 """
 import argparse
 import hashlib
@@ -89,8 +94,13 @@ class LiteralParser:
         return float(match[0]) if any(c in match[0] for c in '.eE') else int(match[0])
 
 
+USER_AGENT = 'OpenPoE2/dev (contact: https://github.com/jy1655/openpoe2)'
+# PoE2DB's language editions this scraper reads.
+LANGS = ('us', 'kr')
+
+
 def download(url, path):
-    request = urllib.request.Request(url, headers={'User-Agent': 'MrW-Overlay-CraftData/0.3 (+https://github.com/kadircelebi/mrw-overlay-poe2)'})
+    request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
     with urllib.request.urlopen(request, timeout=45) as response:
         raw = response.read()
         metadata = {'url': url, 'status': response.status,
@@ -98,6 +108,18 @@ def download(url, path):
                     'last_modified': response.headers.get('Last-Modified')}
     path.write_bytes(raw)
     return raw.decode('utf-8'), metadata
+
+
+# The trade site's static data in Korean (the Kakao Games edition) and English:
+# the official names of currencies, essences, omens and runes by trade id,
+# base types, and stat texts. No login is needed for these.
+TRADE_DATA = {
+    'trade-static.kr.json': 'https://poe.kakaogames.com/api/trade2/data/static',
+    'trade-static.en.json': 'https://www.pathofexile.com/api/trade2/data/static',
+    'trade-items.kr.json': 'https://poe.kakaogames.com/api/trade2/data/items',
+    'trade-stats.kr.json': 'https://poe.kakaogames.com/api/trade2/data/stats',
+    'trade-stats.en.json': 'https://www.pathofexile.com/api/trade2/data/stats',
+}
 
 
 def write_json(path, data):
@@ -161,13 +183,20 @@ def pool_totals(mods, minimum=1, maximum=100):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--pages', nargs='+', default=['Gloves_str'])
+    parser.add_argument('--pages', nargs='*', default=['Gloves_str'])
     parser.add_argument('--output', type=Path, default=Path(__file__).parent / 'data')
+    parser.add_argument('--lang', choices=LANGS, default='us',
+                        help="PoE2DB edition: us (English, the craft data) or kr (Korean texts for build_ko.py)")
+    parser.add_argument('--delay', type=float, default=3, help='seconds between requests')
+    parser.add_argument('--pages-only', action='store_true',
+                        help='skip the currency rules in the ModsView script (build_ko.py needs only the pages)')
+    parser.add_argument('--trade-data', action='store_true',
+                        help='also download the trade sites\' static, item and stat data (TRADE_DATA) for build_ko.py')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     raw_dir = args.output / 'raw'
     raw_dir.mkdir(exist_ok=True)
-    manifest = {'fetched_at_utc': datetime.now(timezone.utc).isoformat(),
+    manifest = {'fetched_at_utc': datetime.now(timezone.utc).isoformat(), 'lang': args.lang,
                 'scope': args.pages, 'sources': [], 'warnings': [
                     'Source data is not proof that every craft rule is complete or correct.',
                     'Shared source config can contain PoE1-only headings; empty pools must not be treated as supported.',
@@ -180,8 +209,8 @@ def main():
         if not re.fullmatch(r'[A-Za-z0-9_-]+', page):
             raise ValueError('Invalid page name')
         if index:
-            time.sleep(3)
-        html, provenance = download(f'https://poe2db.tw/us/{page}', raw_dir / f'{page}.html')
+            time.sleep(args.delay)
+        html, provenance = download(f'https://poe2db.tw/{args.lang}/{page}', raw_dir / f'{page}.html')
         manifest['sources'].append(provenance)
         marker = 'new ModsView('
         start = html.index(marker) + len(marker)
@@ -200,7 +229,7 @@ def main():
                                             for level in [1, 50, 70]},
         }
         print(json.dumps({'page': page, **summary['pages'][page]}, ensure_ascii=False))
-        if javascript is None:
+        if javascript is None and args.lang == 'us' and not args.pages_only:
             match = re.search(r'<script\s+src="(https://cdn\.poe2db\.tw/js/ModsView\.[^"]+\.js)"', html)
             if not match:
                 raise ValueError('ModsView script not found')
@@ -220,7 +249,7 @@ def main():
             assert rules['regal']['afterRarity'] == 'Rare'
             assert rules['exalted']['beforeRarity'] == ['Rare']
             summary['validation'].append('Source contains Normal -> Magic -> Rare rarity conditions and Rare-only Exalted.')
-        if page == 'Gloves_str':
+        if page == 'Gloves_str' and args.lang == 'us':
             # PoE2DB's own totals when the parser was written (2026-09). A patch
             # may change them legitimately, so a difference is reported, not
             # fatal; the parse is wrong only if the page looks broken too.
@@ -231,6 +260,12 @@ def main():
             summary['validation'].append('Str gloves weight totals at minimum levels 1/50/70 '
                                          + ('match the September 2026 totals.' if same else
                                             'differ from the September 2026 totals (patch?).'))
+    if args.trade_data:
+        for index, (name, url) in enumerate(TRADE_DATA.items()):
+            if index or args.pages:
+                time.sleep(args.delay)
+            _, provenance = download(url, args.output / name)
+            manifest['sources'].append(provenance)
     manifest_path = args.output / 'manifest.json'
     write_json(manifest_path, manifest)
     write_json(args.output / 'summary.json', summary)

@@ -3,6 +3,13 @@
 // and suffixes. Each affix is read from the advanced copy's header
 // ({ Prefix Modifier "Hale" (Tier: 3) }), so merged lines and hybrid affixes
 // come apart again, and matched to the class data by side, name and tier.
+//
+// An item from the Korean client reaches this page already turned into
+// English by the app (internal/overlay/locale.go), except the affix names in
+// the headers ("짐승"), and any line the app could not translate stays
+// Korean. With the Korean texts (gametext.mjs, `local`) those still match:
+// names and lines are compared in both languages.
+import { rangeOrder } from './gametext.mjs';
 
 const header = /^\{\s*(?:(Desecrated|Crafted|Fractured)\s+)?(Prefix|Suffix|Implicit|Unique|Rune|Corruption\s+Enhancement|Enhancement)(?:\s+Modifier)?(?:\s+"([^"]+)")?(?:\s+\(Tier:\s*(\d+)\))?/;
 const range = /\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)/g;
@@ -39,12 +46,17 @@ function valuesOf(lines) {
   return lines.flatMap(line => (line.replace(range, '').match(number) || []).map(Number));
 }
 
-function match(block, data) {
+// Affix names compared loosely: PoE2DB writes a Korean suffix "- 짐승".
+const bareName = name => String(name || '').replace(/^[\s-]+|[\s-]+$/g, '').replace(/\s+/g, ' ');
+
+function match(block, data, local) {
   const rows = data.mods.filter(m => m.affix === block.side && pools.includes(m.pool));
   const text = block.lines.join('\n');
   const want = shape(text);
-  const sameShape = m => shape(m.text) === want;
-  const named = rows.filter(m => block.name && m.name === block.name);
+  const localShape = m => Boolean(local) && local.text(m) !== m.text && shape(local.text(m)) === want;
+  const sameShape = m => shape(m.text) === want || localShape(m);
+  const name = bareName(block.name);
+  const named = rows.filter(m => block.name && (m.name === block.name || (local && bareName(local.name(m)) === name)));
   const preferred = block.kind === 'desecrated' ? ['desecrated', 'normal'] : block.kind === 'crafted' ? ['essence', 'perfect_essence'] : ['normal'];
   const byPool = list => [...list].sort((a, b) => {
     const ia = preferred.indexOf(a.pool), ib = preferred.indexOf(b.pool);
@@ -55,6 +67,17 @@ function match(block, data) {
     || byPool(named.filter(m => m.tier === block.tier))[0]
     || byPool(rows.filter(sameShape))[0]
     || null;
+}
+
+// The numbers of a line written in the translation, put in the English
+// row's range order (a translation may order its ranges differently).
+function localValues(row, lines, template) {
+  const tokens = [...template.matchAll(/\((-?\d+(?:\.\d+)?)[—–](-?\d+(?:\.\d+)?)\)|-?\d+(?:\.\d+)?/g)];
+  const order = rangeOrder(row, template);
+  const values = valuesOf(lines), out = [];
+  let r = 0;
+  tokens.forEach((token, i) => { if (token[1] !== undefined) { const at = order[r++]; if (at >= 0) out[at] = values[i]; } });
+  return out;
 }
 
 function withValues(row, values) {
@@ -77,13 +100,14 @@ export function pageFor(item, classData) {
 }
 
 /** The craft draft for a copied item, given its class's data. */
-export function importItem(item, page, data) {
+export function importItem(item, page, data, local = null) {
   const rarity = { normal: 'Normal', magic: 'Magic', rare: 'Rare' }[String(item.rarity).toLowerCase()] || 'Rare';
   const mods = [], unmatched = [];
   for (const block of affixBlocks(item.raw)) {
-    const row = match(block, data);
+    const row = match(block, data, local);
     if (!row) { unmatched.push(block.name || block.lines.join(' / ')); continue; }
-    const mod = withValues(row, valuesOf(block.lines));
+    const korean = local && shape(row.text) !== shape(block.lines.join('\n')) && shape(local.text(row)) === shape(block.lines.join('\n'));
+    const mod = withValues(row, korean ? localValues(row, block.lines, local.text(row)) : valuesOf(block.lines));
     if (block.kind === 'desecrated') mod.desecrated = true;
     if (block.kind === 'fractured') mod.fractured = true;
     // The game marks crafted affixes; some share their wording with the base pool.

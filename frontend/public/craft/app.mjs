@@ -8,13 +8,15 @@ import { applyThemePalette } from '../ui-theme.mjs';
 import { catalystRules, catalystBoost, augmentedMod, catalystFromCopy, catalystTypes, catalystClasses } from './catalyst.mjs';
 import { infuserRules, maxQuality, infuserBeyond, currentQuality, corruptChance } from './infuser.mjs';
 import { omenDefinitions, relevantOmens, omenEffects, filterOmenRows, orbOmenReason, applyOrbOmens } from './omens.mjs';
-import { t, setLang, locale, num, variantName } from './i18n.mjs';
+import { t, setLang, currentLang, locale, num, variantName } from './i18n.mjs';
 import { pageFor, importItem, runesFor, runeStatLines } from './import.mjs';
 import { baseStats, requirementLine } from './stats.mjs';
 import { lineKey, targetOf, hasTarget, targetReason, fastRunner, stats, histogram } from './simulate.mjs';
 import { corrupt, corruptReason, corruptOutcomes } from './corrupt.mjs';
 import { parseLibrary, entryFor, sameCraft, addEntry, removeEntry } from './library.mjs';
 import { orbOdds, desecrateOdds, revealOdds } from './odds.mjs';
+import { setGameText, gameText, gameTextLangs, modText, modName, rolledLocal, currencyName, baseName, className, variantLocal,
+  poolName, runeText, runeLabel, word, localTexts, englishName } from './gametext.mjs';
 
 const $ = id => document.getElementById(id);
 const clone = object => structuredClone(object);
@@ -76,7 +78,20 @@ function withRunes(state, list) {
   delete next.rune; delete next.runePool;
   return next;
 }
-const runeShort = r => r.kind === 'pool' ? r.label : r.kind === 'suffix' ? '+1 Suffix' : '+1 Crafted';
+// Game text on screen goes through these: Korean (gametext.mjs) when the
+// window is in Korean, the data's English otherwise. The data itself stays
+// English for the engine, the price check and the trade text.
+const mt = row => modText(row, item.base);
+const mn = row => modName(row, item.base);
+const cur = (id, rule) => currencyName(id, rule?.name ?? id);
+const payName = p => currencyName(p.id, p.name);
+const shownRolled = mod => rolledLocal(mod, item.base) ?? rolledText(mod);
+const variantText = attr => variantLocal(attr) ?? variantName(attr);
+const sideText = side => word(side, side);
+// Essence and orb names without their tier word, under a tier's heading.
+const tierWords = () => [word('tierII', 'Greater'), word('tierIII', 'Perfect'), 'Greater', 'Perfect'];
+const withoutTier = name => { for (const w of tierWords()) if (name.startsWith(w + ' ')) return name.slice(w.length + 1); return name; };
+const runeShort = (id, r) => r.kind === 'pool' ? runeLabel(id, r) : gameText() ? runeText(id, r) : r.kind === 'suffix' ? '+1 Suffix' : '+1 Crafted';
 // The runes of the current page ("Gloves: Can roll Marksman modifiers").
 const pageRunes = (page = item.base) => Object.entries(runes).filter(([, r]) => r.pages.includes(page));
 function persist() {
@@ -117,7 +132,7 @@ const data = () => datasets[item.base];
 const classOf = page => pages[page]?.cls;
 const itemLabel = page => {
   const info = pages[page];
-  return info ? info.cls.itemClass + (info.attr ? ` · ${variantName(info.attr)}` : '') : page;
+  return info ? className(info.cls.itemClass) + (info.attr ? ` · ${variantText(info.attr)}` : '') : page;
 };
 // Every tier is on screen at once (Standard, Greater, Perfect rows), so a
 // craft like Annul → Perfect Exalt → Annul needs no tab switching.
@@ -131,12 +146,32 @@ async function readJSON(path) {
   if (!response.ok) throw new Error(t('load.fileFailed', path, response.status));
   return response.json();
 }
+// The game texts of a language (data/i18n-ko.json), loaded once; null for a
+// language without them or when the file cannot be read (English stays).
+const gameTexts = {};
+async function readGameText(lang) {
+  if (!gameTextLangs.includes(lang)) return null;
+  try { gameTexts[lang] ??= await readJSON(`data/i18n-${lang}.json`); } catch { return null; }
+  return gameTexts[lang];
+}
+async function useGameText(lang) {
+  const data = await readGameText(lang);
+  if (currentLang() === lang) setGameText(data); // not a language left meanwhile
+}
 // A class's modifiers load the first time it is picked.
 async function load(page) {
   if (!datasets[page]) datasets[page] = await readJSON(`data/${page}.mods.json`);
   return datasets[page];
 }
 
+// Game words in the page itself carry data-game keys (gametext.mjs words);
+// their English is the element's own text.
+function applyGameWords() {
+  document.querySelectorAll('[data-game]').forEach(n => {
+    n.dataset.en ??= n.textContent;
+    n.textContent = word(n.dataset.game, n.dataset.en);
+  });
+}
 // Texts in the page itself carry data-i18n keys.
 function applyStatic() {
   document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n); });
@@ -149,16 +184,14 @@ function applyStatic() {
 function renderClassPicker() {
   const info = pages[item.base];
   const classSelect = $('item-class'), variantSelect = $('variant');
-  if (classSelect.options.length !== classes.length) {
-    classSelect.replaceChildren(...classes.map(c => new Option(c.itemClass, c.id)));
-  }
+  classSelect.replaceChildren(...classes.map(c => new Option(className(c.itemClass), c.id)));
   classSelect.value = info?.cls.id || '';
   const variants = info?.cls.variants || [];
-  variantSelect.replaceChildren(...variants.map(v => new Option(variantName(v.attr), v.page)));
+  variantSelect.replaceChildren(...variants.map(v => new Option(variantText(v.attr), v.page)));
   variantSelect.value = item.base;
   $('variant-field').hidden = variants.length < 2;
   const base = currentBase();
-  $('base-label').textContent = base ? `${base.name} · ${base.level}` : '—';
+  $('base-label').textContent = base ? `${baseName(base.name)} · ${base.level}` : '—';
   $('base').disabled = !baseList(item.base).length || Boolean(item.reveal);
   if ($('base').disabled) closeBasePicker();
   // Sockets first; a modifier rune needs one, and only one such rune fits an
@@ -179,13 +212,13 @@ function renderClassPicker() {
     // modifier after crafting it. A socket-bound rune cannot be swapped.
     const empty = new Option(id ? t('rune.ordinary') : t('rune.none'), ''); empty.disabled = Boolean(id && runes[id]?.bound);
     select.append(empty, ...available.map(([rid, r]) => {
-      const option = new Option(`${r.name} · ${runeShort(r)}`, rid);
+      const option = new Option(`${cur(rid, r)} · ${runeShort(rid, r)}`, rid);
       option.disabled = list.includes(rid) && rid !== id;
       return option;
     }));
     select.value = id;
     select.disabled = Boolean(item.reveal) || Boolean(id && runes[id]?.bound);
-    select.title = id && runes[id] ? runes[id].text : '';
+    select.title = id && runes[id] ? runeText(id, runes[id]) : '';
     select.onchange = () => setRune(i, select.value);
     wrap.append(label, select);
     return wrap;
@@ -207,11 +240,11 @@ function renderItem() {
   const base = currentBase();
   $('item-card').classList.toggle('corrupted', Boolean(item.corrupted));
   $('item-card').classList.toggle('sanctified', Boolean(item.sanctified));
-  $('item-state').textContent = item.sanctified ? 'Sanctified' : item.corrupted ? 'Corrupted' : '';
+  $('item-state').textContent = item.sanctified ? word('SANCTIFIED', 'Sanctified') : item.corrupted ? word('CORRUPTED', 'Corrupted') : '';
   $('item-state').hidden = !item.corrupted && !item.sanctified;
-  $('item-name').textContent = base?.name || itemLabel(item.base);
+  $('item-name').textContent = base ? baseName(base.name) : itemLabel(item.base);
   $('item-class-label').textContent = itemLabel(item.base);
-  $('rarity-label').textContent = item.rarity;
+  $('rarity-label').textContent = word(`RARITY_${item.rarity.toUpperCase()}`, item.rarity);
   renderProps(base);
   $('prefix-count').textContent = `${count(item, 'Prefix')} / ${sideLimit(item, 'Prefix')}`;
   $('suffix-count').textContent = `${count(item, 'Suffix')} / ${sideLimit(item, 'Suffix')}`;
@@ -225,7 +258,7 @@ function renderItem() {
   if (item.enchant) {
     const row = element('div', undefined, 'item-enchant');
     row.append(element('p', rolledWithRange(item.enchant), 'mod-value'));
-    row.title = `${item.enchant.name} · Enchant`;
+    row.title = `${mn(item.enchant)} · ${word('ENCHANT_MODIFIER', 'Enchant')}`;
     mods.append(row);
   }
   if (!item.mods.length) mods.append(element('p', item.rarity === 'Rare' ? t('empty.rare') : t('empty.other'), 'empty-item'));
@@ -239,14 +272,14 @@ function renderItem() {
     const row = element('div', undefined, `item-mod ${kind}${isDesecrated(mod) && kind !== 'desecrated' ? ' desecrated-bg' : ''}${legacy ? ' retired' : ''}`);
     row.dataset.index = String(index);
     const key = `${mod.affix}:${mod.source_id}`;
-    row.append(element('span', mod.affix !== lastSide ? mod.affix : '', 'mod-side'));
+    row.append(element('span', mod.affix !== lastSide ? sideText(mod.affix) : '', 'mod-side'));
     lastSide = mod.affix;
     // Catalyst quality raises matching values, shown as the game does.
     const raised = mod.unrevealed ? null : augmentedMod(mod, item);
     // Like the game's tooltip, the raised value stands alone; the roll and
     // its range go to the hover text.
-    const text = element('p', mod.unrevealed ? t('mod.unrevealed') : raised ? rolledText(raised) : rolledWithRange(mod), `mod-value${raised ? ' augmented' : ''}`);
-    text.title = `${mod.name} · ${mod.desecrated ? 'Desecrated' : mod.pool}${mod.fractured ? ' · Fractured' : ''}${raised ? ` · ${rolledWithRange(mod)} + ${item.catalyst.quality}%` : ''}` +
+    const text = element('p', mod.unrevealed ? t('mod.unrevealed') : raised ? rolledLocal(raised, item.base, { original: mod }) ?? rolledText(raised) : rolledWithRange(mod), `mod-value${raised ? ' augmented' : ''}`);
+    text.title = `${mn(mod)} · ${mod.desecrated ? word('DESECRATED_MODIFIER', 'Desecrated') : poolName(mod.pool) ?? mod.pool}${mod.fractured ? ` · ${word('FRACTURED_MODIFIER', 'Fractured')}` : ''}${raised ? ` · ${rolledWithRange(mod)} + ${item.catalyst.quality}%` : ''}` +
       (legacy ? `
 ${t('mod.retired')}` : '');
     const tier = element('span', isCrafted(mod) ? 'C' : `T${mod.tier}`, 'mod-tier');
@@ -270,7 +303,7 @@ ${t('mod.retired')}` : '');
         input.disabled = Boolean(item.reveal);
         const id = `roll-${index}-${rangeIndex}`; input.id = id;
         const label = element('label', `${range.min}–${range.max}`); label.htmlFor = id;
-        input.setAttribute('aria-label', `${mod.name} roll ${rangeIndex + 1} (${range.min}–${range.max})`);
+        input.setAttribute('aria-label', `${mn(mod)} roll ${rangeIndex + 1} (${range.min}–${range.max})`);
         input.onchange = () => attempt(() => {
           const value = Number(input.value);
           if (input.value === '' || !Number.isFinite(value) || value < range.min || value > range.max ||
@@ -278,14 +311,14 @@ ${t('mod.retired')}` : '');
             input.setAttribute('aria-invalid', 'true'); throw new Error(t('roll.range', range.min, range.max));
           }
           const next = clone(item); next.mods[index].values[rangeIndex] = value;
-          commit(next, t('roll.set', mod.name, value));
+          commit(next, t('roll.set', mn(mod), value));
         });
         editor.append(input, label);
       });
       const remove = element('button', t('mod.remove'), 'remove');
-      remove.setAttribute('aria-label', t('mod.removeAria', mod.name));
+      remove.setAttribute('aria-label', t('mod.removeAria', mn(mod)));
       remove.disabled = Boolean(item.reveal);
-      remove.onclick = () => { openMod = ''; commit(removeMod(item, index), t('mod.removed', mod.name, item.rarity)); };
+      remove.onclick = () => { openMod = ''; commit(removeMod(item, index), t('mod.removed', mn(mod), item.rarity)); };
       editor.append(remove);
       row.append(editor);
     }
@@ -304,13 +337,13 @@ ${t('mod.retired')}` : '');
   $('price-info').textContent = prices.generated_at ? t('price.info', prices.league, new Date(prices.generated_at).toLocaleString(locale())) : t('price.waiting');
   $('price-check').disabled = Boolean(item.reveal);
   $('cost-breakdown').replaceChildren();
-  for (const row of cost.rows) $('cost-breakdown').append(element('li',`${row.quantity} × ${row.name} · ${exText(row.cost_ex)} Ex` +
+  for (const row of cost.rows) $('cost-breakdown').append(element('li',`${row.quantity} × ${currencyName(row.id, row.name)} · ${exText(row.cost_ex)} Ex` +
     `${divine && row.cost_ex >= divine ? ` (${num(row.cost_ex / divine, 2)} div)` : ''}${row.unknown ? t('cost.missing') : ''}`));
   $('history').replaceChildren();
   for (const entry of visibleHistory) {
     const li = element('li'); const time = element('time', new Date(entry.time).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }));
     time.dateTime = entry.time; li.append(time, document.createTextNode(entry.label));
-    for (const usage of entry.usages || (entry.usage ? [entry.usage] : [])) li.append(element('small',` · ${usage.quantity} × ${usage.name}: ${usage.unit_ex === null ? t('price.none') : exText(usage.unit_ex)+' Ex'}`));
+    for (const usage of entry.usages || (entry.usage ? [entry.usage] : [])) li.append(element('small',` · ${usage.quantity} × ${payName(usage)}: ${usage.unit_ex === null ? t('price.none') : exText(usage.unit_ex)+' Ex'}`));
     $('history').append(li);
   }
   if (!visibleHistory.length) $('history').append(element('li', t('history.empty')));
@@ -328,32 +361,33 @@ function renderProps(base) {
     props.append(row);
   };
   if (stats) {
-    if (stats.quality) line('Quality', `+${stats.quality}%`, true);
-    if (stats.block) line('Block chance', `${stats.block}%`, stats.block !== plain.block);
-    if (stats.ar) line('Armour', stats.ar, stats.ar !== plain.ar);
-    if (stats.ev) line('Evasion Rating', stats.ev, stats.ev !== plain.ev);
-    if (stats.es) line('Energy Shield', stats.es, stats.es !== plain.es);
+    if (stats.quality) line(word('QUALITY', 'Quality'), `+${stats.quality}%`, true);
+    if (stats.block) line(word('BLOCK_CHANCE', 'Block chance'), `${stats.block}%`, stats.block !== plain.block);
+    if (stats.ar) line(word('ARMOUR', 'Armour'), stats.ar, stats.ar !== plain.ar);
+    if (stats.ev) line(word('EVASION', 'Evasion Rating'), stats.ev, stats.ev !== plain.ev);
+    if (stats.es) line(word('ENERGY_SHIELD', 'Energy Shield'), stats.es, stats.es !== plain.es);
     if (stats.phys) {
-      line('Physical Damage', `${stats.phys[0]}-${stats.phys[1]}`, stats.phys.join() !== plain.phys.join());
-      for (const e of stats.elemental) line(`${e.kind} Damage`, `${e.min}-${e.max}`, true);
-      line('Critical Hit Chance', `${stats.crit.toFixed(2)}%`, stats.crit !== plain.crit);
-      line('Attacks per Second', stats.aps.toFixed(2), stats.aps !== plain.aps);
+      line(word('PHYSICAL_DAMAGE', 'Physical Damage'), `${stats.phys[0]}-${stats.phys[1]}`, stats.phys.join() !== plain.phys.join());
+      for (const e of stats.elemental) line(word(`${e.kind.toUpperCase()}_DAMAGE`, `${e.kind} Damage`), `${e.min}-${e.max}`, true);
+      line(word('CRIT_CHANCE', 'Critical Hit Chance'), `${stats.crit.toFixed(2)}%`, stats.crit !== plain.crit);
+      line(word('ATTACK_SPEED', 'Attacks per Second'), stats.aps.toFixed(2), stats.aps !== plain.aps);
       line('DPS', `${num(stats.dps, 1)} (P ${num(stats.pdps, 1)} · E ${num(stats.edps, 1)})`, false, 'dps');
     }
   }
   if (item.catalyst?.quality) line(`Quality (${catalystTypes[item.catalyst.id]?.label || '?'} Modifiers)`, `+${item.catalyst.quality}%`, true);
-  if (socketsOf(item)) line('Sockets', Array(socketsOf(item)).fill('S').join(' '), false);
-  line('Item Level', item.ilvl, false);
+  if (socketsOf(item)) line(word('SOCKETS', 'Sockets'), Array(socketsOf(item)).fill('S').join(' '), false);
+  line(word('ITEM_LEVEL', 'Item Level'), item.ilvl, false);
   const runeLines = $('item-runes'); runeLines.replaceChildren();
   // A base that moves the affix limits shows it as its implicit does in game.
   (base?.slots || []).forEach((change, i) => {
     if (!change) return;
     const side = i ? 'Suffix' : 'Prefix';
-    runeLines.append(element('div', `${change > 0 ? '+' : ''}${change} ${side} Modifier${Math.abs(change) > 1 ? 's' : ''} allowed`, 'rune'));
+    const amount = `${change > 0 ? '+' : ''}${change}`, local = word(`${side}Allowed`, '');
+    runeLines.append(element('div', local ? local.replace('#', amount) : `${amount} ${side} Modifier${Math.abs(change) > 1 ? 's' : ''} allowed`, 'rune'));
   });
   for (const text of item.runeStats || []) runeLines.append(element('div', text, 'rune'));
   for (const id of runesOf(item)) if (runes[id]) {
-    const line = element('div', runes[id].text, 'rune'); line.title = runes[id].name; runeLines.append(line);
+    const line = element('div', runeText(id, runes[id]), 'rune'); line.title = cur(id, runes[id]); runeLines.append(line);
   }
   const req = base ? requirementLine(base.req || {}) : '';
   if (req) props.append(element('div', req, 'req'));
@@ -369,6 +403,8 @@ const divineEx = () => {
 
 // "99(92-100)%": the roll with its range, as the game's advanced copy shows it.
 const rolledWithRange = mod => {
+  const local = rolledLocal(mod, item.base, { withRange: true });
+  if (local !== null) return local;
   let i = 0;
   return mod.text.replace(/\((-?\d+(?:\.\d+)?)[—–](-?\d+(?:\.\d+)?)\)/g, (all, min, max) => {
     const value = mod.values?.[i++];
@@ -411,10 +447,10 @@ function renderOmens(context,id,rule) {
   for (const [key,omen] of options) {
     const label = element('label'); const input = element('input'); input.type = 'checkbox';
     input.checked = activeOmens[context].includes(key); input.disabled = Boolean(item.reveal);
-    input.setAttribute('aria-label',omen.name);
+    input.setAttribute('aria-label',cur(key,omen));
     const img = iconElement(omen.icon);
     const usage = payment(key,omen);
-    label.append(input,img,element('span',omen.name),element('small',usage.unit_ex === null ? t('omen.noPrice') : `${num(usage.unit_ex,4)} Ex`));
+    label.append(input,img,element('span',cur(key,omen)),element('small',usage.unit_ex === null ? t('omen.noPrice') : `${num(usage.unit_ex,4)} Ex`));
     input.onchange = () => {
       if (input.checked) activeOmens[context] = [...activeOmens[context].filter(id => !omen.exclusives?.includes(id)),key];
       else activeOmens[context] = activeOmens[context].filter(id => id !== key);
@@ -447,7 +483,7 @@ function renderSpecials() {
   $('special').replaceChildren();
   for (const op of ['desecrate','essence','liquid']) {
     const group = element('optgroup'); group.label = t(`special.group.${op}`);
-    for (const [id,r] of visible.filter(([,r]) => r.operation === op)) group.append(new Option(r.name,id));
+    for (const [id,r] of visible.filter(([,r]) => r.operation === op)) group.append(new Option(cur(id,r),id));
     $('special').append(group);
   }
   $('special').value = specialSelected;
@@ -464,15 +500,15 @@ function renderSpecials() {
   // Rates arrive with full float precision; two decimals are what one types.
   $('special-price').value = usage.unit_ex == null ? '' : Math.round(usage.unit_ex * 100) / 100;
   $('special-price').placeholder = t('special.priceUnknown');
-  $('special-name').textContent = rule.name;
+  $('special-name').textContent = cur(specialSelected, rule);
   setIcon($('special-icon'), rule.icon);
   const effects = effectsFor(context,specialSelected,rule);
   const reason = specialReason(item,data(),rule,effects);
   $('special-detail').textContent = reason || (rule.operation === 'liquid'
-    ? (rule.name.endsWith('Contempt') ? t('special.contempt') : `${t('special.essenceRemoves')} ${liquidRows(data(),rule).map(m => m.text).join(' / ')}`)
+    ? (rule.name.endsWith('Contempt') ? t('special.contempt') : `${t('special.essenceRemoves')} ${liquidRows(data(),rule).map(mt).join(' / ')}`)
     : rule.operation === 'desecrate'
     ? t('special.desecrate') + (item.mods.length === 6 ? t('special.desecrateFull') : '')
-    : `${rule.removes ? t('special.essenceRemoves') : t('special.essenceAdds')} ${essenceRows(data(),rule).map(m => m.text).join(' / ')}`);
+    : `${rule.removes ? t('special.essenceRemoves') : t('special.essenceAdds')} ${essenceRows(data(),rule).map(mt).join(' / ')}`);
   $('special-apply').disabled = Boolean(reason);
   $('desecrate-note').hidden = context !== 'desecrate';
 }
@@ -494,10 +530,10 @@ function renderEssences(visible) {
       const card = element('button', undefined, `essence-card${reason ? ' unavailable' : ''}`);
       card.type = 'button';
       card.setAttribute('aria-pressed', String(id === specialSelected));
-      card.title = reason ? `${rule.name}: ${reason}` : rule.name;
+      card.title = reason ? `${cur(id, rule)}: ${reason}` : cur(id, rule);
       const top = element('div', undefined, 'essence-top');
       const usage = payment(id, rule);
-      top.append(iconElement(rule.icon), element('strong', rule.name.replace(/^(Greater|Perfect) /, '')),
+      top.append(iconElement(rule.icon), element('strong', withoutTier(cur(id, rule))),
         element('small', usage.unit_ex === null ? '' : `${num(usage.unit_ex, 2)} Ex`));
       card.append(top);
       const shown = new Set();
@@ -505,7 +541,7 @@ function renderEssences(visible) {
         // Variants that read the same (one per attribute) are shown once.
         if (shown.has(row.affix + row.text)) continue;
         shown.add(row.affix + row.text);
-        const line = element('p', `${row.affix === 'Prefix' ? 'P' : 'S'} · ${essenceText(row.text)}`, 'essence-mod');
+        const line = element('p', `${row.affix === 'Prefix' ? 'P' : 'S'} · ${essenceText(mt(row))}`, 'essence-mod');
         if (row.required_ilvl > item.ilvl) line.append(element('em', ` · ilvl ${row.required_ilvl}`));
         card.append(line);
       }
@@ -533,9 +569,9 @@ function renderBones(visible) {
     const card = element('button', undefined, `essence-card${reason ? ' unavailable' : ''}`);
     card.type = 'button';
     card.setAttribute('aria-pressed', String(id === specialSelected));
-    card.title = reason ? `${rule.name}: ${reason}` : rule.name;
+    card.title = reason ? `${cur(id, rule)}: ${reason}` : cur(id, rule);
     const top = element('div', undefined, 'essence-top'), usage = payment(id, rule);
-    top.append(iconElement(rule.icon), element('strong', rule.name),
+    top.append(iconElement(rule.icon), element('strong', cur(id, rule)),
       element('small', usage.unit_ex === null ? '' : `${num(usage.unit_ex, 2)} Ex`));
     card.append(top, element('p', rule.maxItemLevel ? t('bone.gnawed', rule.maxItemLevel)
       : rule.minimum ? t('bone.ancient', rule.minimum) : t('bone.preserved'), 'essence-mod'));
@@ -559,9 +595,9 @@ function renderReveal() {
   if (item.reveal) {
     box.append(element('h3', item.reveal.rerolled ? t('reveal.titleRerolled') : t('reveal.title')));
     item.reveal.choices.forEach((m,i) => {
-      const button = element('button',`${m.affix === 'Prefix' ? 'P' : 'S'}${m.tier} · ${rolledText(m)}`);
+      const button = element('button',`${m.affix === 'Prefix' ? 'P' : 'S'}${m.tier} · ${shownRolled(m)}`);
       button.setAttribute('aria-label',t('reveal.option', i+1));
-      button.onclick = () => commit(revealChoice(item,i),t('reveal.picked', m.name));
+      button.onclick = () => commit(revealChoice(item,i),t('reveal.picked', mn(m)));
       box.append(button);
     });
     if (item.reveal.echo && !item.reveal.rerolled) {
@@ -578,7 +614,7 @@ function renderReveal() {
     const label = element('label', undefined, 'echo-option'), input = element('input'); input.type = 'checkbox';
     input.checked = echoChosen; input.onchange = () => { echoChosen = input.checked; };
     const usage = payment(echoId, echo);
-    label.append(input, iconElement(echo.icon), element('span', echo.name),
+    label.append(input, iconElement(echo.icon), element('span', cur(echoId, echo)),
       element('small', usage.unit_ex === null ? t('omen.noPrice') : `${num(usage.unit_ex,4)} Ex`));
     box.append(label);
   }
@@ -602,7 +638,7 @@ function currencyRow(label) {
 
 function renderCurrencies() {
   $('currencies').replaceChildren();
-  const rows = { '': currencyRow(t('currency.standard')), II: currencyRow('Greater · II'), III: currencyRow('Perfect · III') };
+  const rows = { '': currencyRow(t('currency.standard')), II: currencyRow(`${word('tierII', 'Greater')} · II`), III: currencyRow(`${word('tierIII', 'Perfect')} · III`) };
   const jewellery = catalystClasses.includes(data().options?.ItemClassesCode);
   if (jewellery) rows.Catalyst = currencyRow(t('currency.catalyst'));
   const classCode = data().options?.ItemClassesCode;
@@ -613,10 +649,11 @@ function renderCurrencies() {
     const reason = currencyReason(item, data(), id, rule);
     const button = element('button', undefined, `currency${reason ? ' unavailable' : ''}`);
     button.dataset.currency = id; button.setAttribute('aria-pressed', String(mode === 'basic' && selected === id));
-    button.setAttribute('aria-label', rule.name + (rule.tier ? ` ${rule.tier}` : ''));
-    button.title = reason ? `${rule.name}: ${reason}` : rule.name;
+    button.setAttribute('aria-label', cur(id, rule) + (rule.tier ? ` ${rule.tier}` : ''));
+    button.title = reason ? `${cur(id, rule)}: ${reason}` : cur(id, rule);
     const img = iconElement(rule.icon, true);
-    button.append(img, element('span', shortNames[kind(id)] || rule.short || rule.name));
+    // Korean names are short; the tier is the row's heading.
+    button.append(img, element('span', gameText()?.currencies?.[id] ? withoutTier(cur(id, rule)) : shortNames[kind(id)] || rule.short || rule.name));
     button.onclick = () => {
       if (held?.id === id) { drop(); return; }
       selected = id; selectMode('basic'); hold(id, rule.icon); status(reason || t('currency.holdHint'));
@@ -629,11 +666,11 @@ function renderCurrencies() {
   for (const [id,rule] of bones) {
     const reason = specialReason(item,data(),rule,effectsFor('desecrate',id,rule));
     const button = element('button',undefined,`currency${reason ? ' unavailable' : ''}`);
-    button.setAttribute('aria-label',rule.name);
+    button.setAttribute('aria-label',cur(id,rule));
     button.setAttribute('aria-pressed',String(mode === 'desecrate' && specialSelected === id));
-    button.title = reason ? `${rule.name}: ${reason}` : rule.name;
+    button.title = reason ? `${cur(id,rule)}: ${reason}` : cur(id,rule);
     const img = iconElement(rule.icon, true);
-    button.append(img,element('span',rule.name));
+    button.append(img,element('span',cur(id,rule)));
     button.onclick = () => {
       if (held?.id === id) { drop(); return; }
       selectMode('desecrate',id); hold(id, rule.icon); status(reason || t('currency.holdHint'));
@@ -644,10 +681,10 @@ function renderCurrencies() {
   for (const [id,rule] of Object.entries(specials).filter(([,r]) => r.operation === 'liquid' && applicable(r,data()))) {
     const reason = specialReason(item,data(),rule);
     const button = element('button',undefined,`currency${reason ? ' unavailable' : ''}`);
-    button.setAttribute('aria-label',rule.name);
+    button.setAttribute('aria-label',cur(id,rule));
     button.setAttribute('aria-pressed',String(mode === 'liquid' && specialSelected === id));
-    button.title = reason ? `${rule.name}: ${reason}` : rule.name;
-    button.append(iconElement(rule.icon, true),element('span',rule.name.replace(/^(Ancient )?Potent Liquid /,'')));
+    button.title = reason ? `${cur(id,rule)}: ${reason}` : cur(id,rule);
+    button.append(iconElement(rule.icon, true),element('span',gameText()?.currencies?.[id] ? cur(id,rule) : rule.name.replace(/^(Ancient )?Potent Liquid /,'')));
     button.onclick = () => {
       if (held?.id === id) { drop(); return; }
       selectMode('liquid',id); hold(id, rule.icon); status(reason || t('currency.holdHint'));
@@ -661,10 +698,10 @@ function renderCurrencies() {
     const essenceRule = specials[specialRemember.essence] && essences.some(([id]) => id === specialRemember.essence)
       ? specials[specialRemember.essence] : essences[0][1];
     const essenceButton = element('button',undefined,'currency');
-    essenceButton.setAttribute('aria-label','Essence');
+    essenceButton.setAttribute('aria-label',poolName('essence') ?? 'Essence');
     essenceButton.setAttribute('aria-pressed',String(mode === 'essence'));
     essenceButton.title = t('essence.pick');
-    essenceButton.append(iconElement(essenceRule.icon, true),element('span','Essence'));
+    essenceButton.append(iconElement(essenceRule.icon, true),element('span',poolName('essence') ?? 'Essence'));
     essenceButton.onclick = () => { drop(); selectMode('essence'); status(t('essence.pickHint')); };
     other.append(essenceButton);
   }
@@ -672,7 +709,7 @@ function renderCurrencies() {
   renderOmens('basic',selected,rule);
   const omenEffect = effectsFor('basic',selected,rule);
   const reason = orbOmenReason(item,data(),selected,rule,omenEffect);
-  $('selected-name').textContent = rule.name + (rule.tier ? ` · ${rule.tier}` : '');
+  $('selected-name').textContent = cur(selected, rule) + (rule.tier ? ` · ${rule.tier}` : '');
   $('selected-detail').textContent = reason || `${t(`effect.${rule.afterTrigger}`)}${rule.afterRarity && rule.afterRarity !== item.rarity ? t('effect.becomes', rule.afterRarity) : ''}${rule.beforeMin_mod_lv ? t('effect.minLevel', rule.beforeMin_mod_lv) : ''}`;
   $('apply').disabled = Boolean(reason);
   if (selected === 'vaal-orb') {
@@ -698,14 +735,14 @@ function renderCurrencies() {
 
 function renderPools() {
   const present = new Set(data().mods.map(m => m.pool));
-  const options = [...basePools.filter(p => present.has(p)).map(p => [p, p === 'normal' ? t('pool.normal') : p === 'perfect_essence' ? 'Perfect Essence' : p[0].toUpperCase() + p.slice(1)]),
-    ...pageRunes().filter(([, r]) => present.has(r.pool)).map(([, r]) => [r.pool, `${r.name} · ${r.label}`])];
+  const options = [...basePools.filter(p => present.has(p)).map(p => [p, p === 'normal' ? t('pool.normal') : poolName(p) ?? (p === 'perfect_essence' ? 'Perfect Essence' : p[0].toUpperCase() + p.slice(1))]),
+    ...pageRunes().filter(([, r]) => present.has(r.pool)).map(([id, r]) => [r.pool, `${cur(id, r)} · ${runeLabel(id, r)}`])];
   if (!options.some(([p]) => p === pool)) pool = 'normal';
   $('pool').replaceChildren(...options.map(([value, label]) => new Option(label, value)));
   $('pool').value = pool;
-  const rune = pageRunes().find(([, r]) => r.pool === pool)?.[1];
+  const [runeId, rune] = pageRunes().find(([, r]) => r.pool === pool) || [];
   $('pool-hint').hidden = !rune;
-  if (rune) $('pool-hint').textContent = rollPools(item).includes(pool) ? t('pool.runeActive', rune.name) : t('pool.runeInactive', rune.name);
+  if (rune) $('pool-hint').textContent = rollPools(item).includes(pool) ? t('pool.runeActive', cur(runeId, rune)) : t('pool.runeInactive', cur(runeId, rune));
 }
 
 // What the list's percentages say: with an orb or bone that adds a modifier
@@ -717,9 +754,9 @@ function listOdds() {
       const rule = rules[selected];
       if (!rule || !['add', 'del_add'].includes(rule.afterTrigger)) return null;
       const effects = effectsFor('basic', selected, rule), reason = orbOmenReason(item, data(), selected, rule, effects);
-      if (reason) return { name: rule.name, reason };
+      if (reason) return { name: cur(selected, rule), reason };
       const two = selected.includes('exalted') && effects.quantity === 2;
-      return { name: rule.name, odds: orbOdds(item, data(), selected, rule, effects),
+      return { name: cur(selected, rule), odds: orbOdds(item, data(), selected, rule, effects),
         kind: two ? 'two' : rule.afterTrigger, minimum: rule.beforeMin_mod_lv };
     }
     if (mode === 'desecrate') {
@@ -727,8 +764,8 @@ function listOdds() {
       const rule = specials[specialSelected];
       if (!rule) return null;
       const effects = effectsFor('desecrate', specialSelected, rule), reason = specialReason(item, data(), rule, effects);
-      if (reason) return { name: rule.name, reason };
-      return { name: rule.name, odds: desecrateOdds(item, data(), rule, effects), kind: 'offer', minimum: rule.minimum };
+      if (reason) return { name: cur(specialSelected, rule), reason };
+      return { name: cur(specialSelected, rule), odds: desecrateOdds(item, data(), rule, effects), kind: 'offer', minimum: rule.minimum };
     }
   } catch { /* conflicting omens: the plain shares */ }
   return null;
@@ -782,18 +819,18 @@ function renderMods() {
     $(side.toLowerCase() + '-total').textContent = !chance?.odds ? t('weight', num(total))
       : ['add', 'del_add'].includes(chance.kind) ? t('odds.side', pct(sideChance)) : '';
     for (const [family, mods] of groups) {
-      if (search && !mods.some(m => `${m.text} ${m.name} ${m.tags.join(' ')} ${family}`.toLowerCase().includes(search))) continue;
+      if (search && !mods.some(m => `${m.text} ${m.name} ${mt(m)} ${mn(m)} ${m.tags.join(' ')} ${family}`.toLowerCase().includes(search))) continue;
       const details = element('details', undefined, 'family');
       const existingIndex = item.mods.findIndex(m => m.affix === side && m.families[0] === family);
       const existing = item.mods[existingIndex];
       details.dataset.family = `${pool}:${side}:${family}`;
       details.open = open.has(details.dataset.family) || Boolean(search);
       const summary = element('summary');
-      const title = mods.at(-1).text.replace(/\((-?\d+(?:\.\d+)?)[—–](-?\d+(?:\.\d+)?)\)/g, '#');
+      const title = mt(mods.at(-1)).replace(/\((-?\d+(?:\.\d+)?)[—–](-?\d+(?:\.\d+)?)\)/g, '#');
       const visibleTier = existing && mods.find(m => m.source_id === existing.source_id || m.text === existing.text)?.tier;
       const familyChance = chance?.odds && mods.reduce((sum, m) => sum + (chance.odds.get(m.source_id) || 0), 0);
       summary.append(element('span', title, 'family-name'), element('span', (existing ?
-        t('family.onItem', visibleTier ? `T${visibleTier}` : existing.name) : t('family.tiers', mods.length)) +
+        t('family.onItem', visibleTier ? `T${visibleTier}` : mn(existing)) : t('family.tiers', mods.length)) +
         (familyChance ? ` · ${pct(familyChance)}` : ''), 'family-count'));
       if (existing) details.classList.add('has-selected');
       const familyList = element('div', undefined, 'family-list');
@@ -801,12 +838,12 @@ function renderMods() {
         const active = existing && (existing.source_id === row.source_id || existing.text === row.text);
         const entry = element('div', undefined, `tier-row${active ? ' selected-tier' : ''}`);
         const description = element('div', undefined, 'tier-description');
-        description.append(element('p', row.text));
+        description.append(element('p', mt(row)));
         const eligible = potential.some(m => m.source_id === row.source_id);
         const weight = potential.find(m => m.source_id === row.source_id)?.weight ?? row.weight;
         const share = chance?.odds ? (chance.odds.get(row.source_id) ? pct(chance.odds.get(row.source_id)) : '—')
           : eligible && total ? `${num(weight / total * 100, 3)}%` : '—';
-        const facts = element('small', `${row.name} · ilvl ${row.required_ilvl} · w ${row.weight}`);
+        const facts = element('small', `${mn(row)} · ilvl ${row.required_ilvl} · w ${row.weight}`);
         const note = weightMark(row);
         if (note) facts.append(note);
         facts.append(` · ${share}`);
@@ -815,16 +852,16 @@ function renderMods() {
         const reason = manualReason(existing ? removeMod(item, existingIndex) : item, row);
         button.disabled = active || Boolean(reason);
         button.title = active ? t('tier.onItem') : reason || (existing ? t('tier.replace') : t('tier.add'));
-        button.setAttribute('aria-label', t('tier.aria', row.name, row.tier, t(active ? 'tier.aria.on' : existing ? 'tier.aria.replace' : 'tier.aria.add')));
+        button.setAttribute('aria-label', t('tier.aria', mn(row), row.tier, t(active ? 'tier.aria.on' : existing ? 'tier.aria.replace' : 'tier.aria.add')));
         button.onclick = () => attempt(() => commit(existing ? replaceTier(item, existingIndex, row) : manualAdd(item, row),
-          existing ? t('tier.replaced', existing.name, existing.tier, row.name, row.tier) : t('tier.added', row.name, row.tier)));
+          existing ? t('tier.replaced', mn(existing), existing.tier, mn(row), row.tier) : t('tier.added', mn(row), row.tier)));
         entry.append(element('span', `T${row.tier}`, 'tier-id'), description, button);
         // ◎ makes this line and tier the Chaos simulation's target; only rows a
         // Chaos Orb can roll (the base pool and socketed rune pools) have it.
         if (rollPools(item).includes(row.pool)) {
           const aim = simTarget && lineKey(row) === simTarget.key && row.tier === simTarget.tier;
           const goal = element('button', '◎', `sim-aim${aim ? ' active' : ''}`);
-          goal.title = t('sim.setTarget'); goal.setAttribute('aria-label', t('sim.setTargetAria', row.name, row.tier));
+          goal.title = t('sim.setTarget'); goal.setAttribute('aria-label', t('sim.setTargetAria', mn(row), row.tier));
           goal.setAttribute('aria-pressed', String(Boolean(aim)));
           goal.onclick = () => setSimTarget(row);
           entry.classList.add('with-target'); entry.append(goal);
@@ -838,6 +875,7 @@ function renderMods() {
 }
 
 function render() { if (ready) {
+  applyGameWords();
   if (held && mode === 'essence' && held.id !== specialSelected) drop();
   $('basic-controls').hidden = mode !== 'basic'; $('special-controls').hidden = mode === 'basic';
   renderItem(); renderSpecials(); renderReveal(); renderCurrencies(); renderMods(); renderSim(); renderLibrary(); markTarget();
@@ -865,7 +903,7 @@ function setRune(index, id) {
     if (current?.bound || (id && list.includes(id)) || (!rune && !current)) { renderItem(); return; }
     list[index] = rune ? id : '';
     // Crafted modifiers already on the item stay when Astrid's goes.
-    commit(withRunes({ ...item, sockets: socketsOf(item) }, list), rune ? t('rune.socketed', rune.name) : t('rune.swapped', current.name),
+    commit(withRunes({ ...item, sockets: socketsOf(item) }, list), rune ? t('rune.socketed', cur(id, rune)) : t('rune.swapped', cur(runesOf(item)[index], current)),
       rune ? payment(id, rune) : null);
   });
 }
@@ -899,13 +937,13 @@ function renderBasePicker() {
   const list = $('base-list'); list.replaceChildren(); pickerRows = [];
   const current = currentBase();
   for (const v of ordered) {
-    const matches = [...baseList(v.page)].reverse().filter(b => !query || b.name.toLowerCase().includes(query));
+    const matches = [...baseList(v.page)].reverse().filter(b => !query || b.name.toLowerCase().includes(query) || baseName(b.name).toLowerCase().includes(query));
     if (!matches.length) continue;
-    if (variants.length > 1) list.append(element('li', variantName(v.attr), 'group'));
+    if (variants.length > 1) list.append(element('li', variantText(v.attr), 'group'));
     for (const b of matches) {
       const li = element('li'); li.setAttribute('role', 'option'); li.id = `base-option-${pickerRows.length}`;
       li.setAttribute('aria-selected', String(v.page === item.base && b.name === current?.name));
-      li.append(highlight(b.name, query), element('em', b.level));
+      li.append(highlight(baseName(b.name), query), element('em', b.level));
       const summary = baseSummary(b); if (summary) li.append(element('small', summary));
       const index = pickerRows.length;
       li.onmousemove = () => { if (pickerActive !== index) { pickerActive = index; markActive(); } };
@@ -939,7 +977,7 @@ function pickBase(index) {
   if (!row) return;
   closeBasePicker(true);
   if (row.page === item.base) {
-    if (row.base.name !== currentBase()?.name) attempt(() => commit({ ...item, baseName: row.base.name }, t('base.set', row.base.name)));
+    if (row.base.name !== currentBase()?.name) attempt(() => commit({ ...item, baseName: row.base.name }, t('base.set', baseName(row.base.name))));
   } else void switchPage(row.page, row.base.name);
 }
 $('base').onclick = () => $('base-pop').hidden ? openBasePicker() : closeBasePicker();
@@ -998,7 +1036,7 @@ $('special-apply').onclick = () => attempt(() => {
   const rule = specials[specialSelected];
   const context = rule.operation;
   const effects = effectsFor(context,specialSelected,rule), payments = operationPayments(context,specialSelected,rule);
-  commit(applySpecial(item,data(),rule,Math.random,effects),t('used', payments.map(p=>p.name).join(' + ')),payments);
+  commit(applySpecial(item,data(),rule,Math.random,effects),t('used', payments.map(payName).join(' + ')),payments);
 });
 $('pool').onchange = () => { pool = $('pool').value; renderMods(); };
 $('search').oninput = renderMods;
@@ -1012,7 +1050,7 @@ $('apply').onclick = () => attempt(() => {
     return;
   }
   const effects = effectsFor('basic',selected,rule), payments = operationPayments('basic',selected,rule);
-  commit(applyOrbOmens(item,data(),selected,rule,effects), t('applied', payments.map(p=>p.name).join(' + ')),payments);
+  commit(applyOrbOmens(item,data(),selected,rule,effects), t('applied', payments.map(payName).join(' + ')),payments);
 });
 // Holding a currency, as in game: the cursor becomes the orb, a click on the
 // item uses it, and it stays in hand (like Shift-clicking) until a right
@@ -1091,10 +1129,18 @@ $('item-card').addEventListener('click', event => {
 });
 // The price check's ⚒ button sends the item the player copied in game.
 async function importCopied(copied) {
+  // A Korean client's copy: its affix names stay Korean, and so do a base,
+  // class or line the app could not translate; the Korean texts read them back.
+  const korean = /[\uac00-\ud7a3]/.test(copied.raw) ? await readGameText('ko') : null;
+  if (korean) {
+    copied = { ...copied,
+      class: englishName(korean, 'classes', copied.class) ?? copied.class,
+      baseType: englishName(korean, 'bases', copied.baseType) ?? copied.baseType };
+  }
   const where = pageFor(copied, { classes, bases });
   if (where.error) { status(where.error === 'unique' ? t('import.unique') : t('import.class', copied.class || '?'), 'error'); return; }
   try {
-    const { item: next, unmatched } = importItem(copied, where.page, await load(where.page));
+    const { item: next, unmatched } = importItem(copied, where.page, await load(where.page), localTexts(korean, where.page));
     if (baseList(where.page).some(b => b.name === copied.baseType)) next.baseName = copied.baseType;
     const found = runesFor(copied.raw, where.page, runes);
     next.runeStats = runeStatLines(copied.raw, runes);
@@ -1145,13 +1191,13 @@ function simReason() {
 }
 function setSimTarget(row) {
   simTarget = targetOf(row); simResult = null;
-  persist(); render(); status(t('sim.targetSet', lineText(row.text), row.tier), 'success');
+  persist(); render(); status(t('sim.targetSet', lineText(mt(row)), row.tier), 'success');
 }
 
 function renderSim() {
   const ids = chaosIds();
   if (!ids.includes(simOrb)) simOrb = ids[0] || 'chaos';
-  $('sim-orb').replaceChildren(...ids.map(id => new Option(rules[id].name, id)));
+  $('sim-orb').replaceChildren(...ids.map(id => new Option(cur(id, rules[id]), id)));
   $('sim-orb').value = simOrb;
   const lines = simTarget ? simLines(simTarget) : [];
   if (simTarget && !lines.length) simTarget = null;
@@ -1159,13 +1205,13 @@ function renderSim() {
   if (!simTarget) box.append(element('p', t('sim.pickTarget'), 'hint'));
   else {
     const select = element('select'); select.id = 'sim-tier'; select.setAttribute('aria-label', t('sim.tier'));
-    for (const row of lines) select.append(new Option(t('sim.tierOption', row.tier, row.text, row.required_ilvl), row.tier));
+    for (const row of lines) select.append(new Option(t('sim.tierOption', row.tier, mt(row), row.required_ilvl), row.tier));
     select.value = String(simTarget.tier); select.disabled = Boolean(simBusy || simPending);
     select.onchange = () => { simTarget = { ...simTarget, tier: Number(select.value) }; persist(); render(); };
     const clear = element('button', '×'); clear.type = 'button'; clear.setAttribute('aria-label', t('sim.clearTarget'));
     clear.disabled = Boolean(simBusy || simPending);
     clear.onclick = () => { simTarget = null; simResult = null; persist(); render(); };
-    box.append(element('span', `${simTarget.affix} · ${lineText(simTarget.text)}`, 'sim-line'), select, clear);
+    box.append(element('span', `${sideText(simTarget.affix)} · ${lineText(lines.length ? mt(lines.at(-1)) : simTarget.text)}`, 'sim-line'), select, clear);
   }
   const list = $('sim-omens'); list.replaceChildren();
   const options = relevantOmens(omens, simOrb, rules[simOrb], data());
@@ -1173,9 +1219,9 @@ function renderSim() {
   for (const [key, omen] of options) {
     const label = element('label'), input = element('input'); input.type = 'checkbox';
     input.checked = simOmens.includes(key); input.disabled = Boolean(simBusy || simPending);
-    input.setAttribute('aria-label', omen.name);
+    input.setAttribute('aria-label', cur(key, omen));
     const usage = payment(key, omen);
-    label.append(input, iconElement(omen.icon), element('span', omen.name),
+    label.append(input, iconElement(omen.icon), element('span', cur(key, omen)),
       element('small', usage.unit_ex === null ? t('omen.noPrice') : `${num(usage.unit_ex, 4)} Ex`));
     input.onchange = () => {
       simOmens = input.checked ? [...simOmens.filter(id => !omen.exclusives?.includes(id)), key] : simOmens.filter(id => id !== key);
@@ -1239,7 +1285,7 @@ async function runSim() {
   const counts = [];
   let done = 0, capped = 0, stuck = 0, early = false;
   simBusy = 'run'; simStop = false; render();
-  const signature = simSignature(), unit = simUnit(), orbName = rule.name + (simOmens.length ? ' + ' + simOmens.map(id => omens[id].name).join(' + ') : '');
+  const signature = simSignature(), unit = simUnit(), orbName = cur(simOrb, rule) + (simOmens.length ? ' + ' + simOmens.map(id => cur(id, omens[id])).join(' + ') : '');
   while (done < total && !simStop) {
     const start = performance.now();
     while (done < total && performance.now() - start < 40) {
@@ -1292,7 +1338,7 @@ $('sim-keep').onclick = () => {
   if (!simPending) return;
   const { before, state, orbs, ids } = simPending; simPending = null; item = before; $('sim-progress').textContent = '';
   const usages = ids.map(id => ({ ...payment(id, rules[id] || omens[id]), quantity: orbs }));
-  commit(state, t('sim.kept', num(orbs, 0), rules[simOrb].name), usages);
+  commit(state, t('sim.kept', num(orbs, 0), cur(simOrb, rules[simOrb])), usages);
 };
 $('sim-revert').onclick = () => {
   if (!simPending) return;
@@ -1378,7 +1424,7 @@ $('download').onclick = () => {
 
 // The window opens with the app's language in the address; later changes
 // arrive as messages.
-setLang(new URLSearchParams(location.search).get('lang') || 'en');
+const startLang = setLang(new URLSearchParams(location.search).get('lang') || 'en');
 document.documentElement.lang = 'en';
 applyStatic();
 // The status line is not a data-i18n text: a language switch must not wipe
@@ -1389,6 +1435,7 @@ try {
   const [loadedRules, loadedManifest, specialData, classData, loadedBases] = await Promise.all([
     readJSON('data/currency-rules.source.json'), readJSON('data/manifest.json'),
     readJSON('data/special-currencies.json'), readJSON('data/classes.json'), readJSON('data/bases.json'),
+    useGameText(startLang),
   ]);
   baseData = loadedBases;
   rules = { ...loadedRules, ...catalystRules(), ...infuserRules() }; manifest = loadedManifest; classes = classData.classes; bases = classData.bases || {};
@@ -1456,8 +1503,9 @@ window.addEventListener('message',event => {
     // The opening status line was written before the language arrived.
     const shown = $('status').textContent;
     const opening = ['ready', 'restored'].find(key => shown === t(key));
-    setLang(event.data.lang); applyStatic(); render();
+    const lang = setLang(event.data.lang); applyStatic(); render();
     if (opening) status(t(opening));
+    void useGameText(lang).then(render);
   } else if (event.data?.type === 'craft-library') {
     if (event.data.error) status(t('lib.loadFailed', event.data.error), 'error');
     else { library = parseLibrary(event.data.data); libraryLoaded = true; renderLibrary(); }
