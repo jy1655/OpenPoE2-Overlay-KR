@@ -18,15 +18,20 @@ import (
 	"sync"
 	"time"
 
+	"poe2filter/internal/updatesign"
 	"poe2filter/internal/useragent"
 )
 
 const (
 	defaultAPIURL    = "https://api.github.com/repos/jy1655/openpoe2/releases/latest"
 	releaseAssetName = "openpoe2-windows-amd64.exe"
-	maxMetadata      = 1 << 20
-	maxAssetSize     = 200 << 20
-	checkInterval    = 24 * time.Hour
+	// signatureSuffix names the release signature beside the executable
+	// (see internal/updatesign); a release without one is never installed.
+	signatureSuffix = ".sig"
+	maxSignature    = 4 << 10
+	maxMetadata     = 1 << 20
+	maxAssetSize    = 200 << 20
+	checkInterval   = 24 * time.Hour
 )
 
 // State is the application-update status exposed to the panel.
@@ -204,6 +209,26 @@ func (m *Manager) Check(ctx context.Context) (State, error) {
 	}
 
 	asset := findReleaseAsset(release, latest)
+	if compareVersions(latest, m.current) > 0 {
+		// Validate the candidate before it replaces anything: a newer release
+		// that is incomplete or unsigned must not leave a mix of old state and
+		// new metadata, nor keep an earlier "ready" download of that release.
+		var invalid error
+		switch {
+		case asset.Name == "":
+			invalid = fmt.Errorf("release asset %q was not found", releaseAssetName)
+		case signatureAsset(release, asset).Name == "":
+			invalid = errors.New("release is not signed")
+		default:
+			if _, err := assetSHA256(asset); err != nil {
+				invalid = err
+			}
+		}
+		if invalid != nil {
+			m.invalidate(latest)
+			return m.fail(invalid)
+		}
+	}
 	now := time.Now()
 	m.mu.Lock()
 	m.release, m.asset = release, asset
@@ -216,17 +241,9 @@ func (m *Manager) Check(ctx context.Context) (State, error) {
 		CheckedAtMs:    now.UnixMilli(),
 	}
 	if compareVersions(latest, m.current) > 0 {
-		if asset.Name == "" {
-			m.mu.Unlock()
-			return m.fail(fmt.Errorf("release asset %q was not found", releaseAssetName))
-		}
-		if _, err := assetSHA256(asset); err != nil {
-			m.mu.Unlock()
-			return m.fail(err)
-		}
 		m.state.Status = "available"
 		m.state.CanInstall = canReplace(m.executable)
-		if path := m.downloadPathLocked(); validDownloaded(path, asset) {
+		if path := m.downloadPathLocked(); validDownloaded(path, asset, latest) {
 			m.state.Status = "ready"
 		}
 	}
@@ -250,6 +267,8 @@ func (m *Manager) Download(ctx context.Context) (State, error) {
 		return st, errors.New("no application update is available")
 	}
 	asset := m.asset
+	sigAsset := signatureAsset(m.release, asset)
+	version := m.state.LatestVersion
 	finalPath := m.downloadPathLocked()
 	m.fallback = m.state
 	m.state.Status, m.state.Error, m.state.Progress = "downloading", "", 0
@@ -257,8 +276,21 @@ func (m *Manager) Download(ctx context.Context) (State, error) {
 	m.mu.Unlock()
 	m.emit(st)
 
-	if validDownloaded(finalPath, asset) {
+	if validDownloaded(finalPath, asset, version) {
 		return m.ready()
+	}
+	expectedSum, err := assetSHA256(asset)
+	if err != nil {
+		return m.fail(err)
+	}
+	// The signature is checked against GitHub's digest before the download
+	// and stored beside the file, so the staged file is re-verified at launch.
+	signature, err := m.fetchSignature(ctx, sigAsset)
+	if err != nil {
+		return m.fail(err)
+	}
+	if err := updatesign.Verify(signature, version, expectedSum); err != nil {
+		return m.fail(fmt.Errorf("application update signature check failed: %w", err))
 	}
 	if asset.Size <= 0 || asset.Size > maxAssetSize {
 		return m.fail(fmt.Errorf("invalid release asset size: %d", asset.Size))
@@ -320,6 +352,9 @@ func (m *Manager) Download(ctx context.Context) (State, error) {
 		return m.fail(fmt.Errorf("could not close application update: %w", err))
 	}
 	_ = os.Remove(finalPath)
+	if err := os.WriteFile(finalPath+signatureSuffix, []byte(signature), 0o644); err != nil {
+		return m.fail(fmt.Errorf("could not save application update signature: %w", err))
+	}
 	if err := os.Rename(partPath, finalPath); err != nil {
 		return m.fail(fmt.Errorf("could not finalise application update: %w", err))
 	}
@@ -335,13 +370,13 @@ func (m *Manager) LaunchInstaller() error {
 		m.mu.Unlock()
 		return errors.New("the application update is not ready")
 	}
-	staged, target, asset := m.downloadPathLocked(), m.executable, m.asset
+	staged, target, asset, version := m.downloadPathLocked(), m.executable, m.asset, m.state.LatestVersion
 	if !m.state.CanInstall {
 		m.mu.Unlock()
 		return errors.New("the application folder is not writable")
 	}
 	m.mu.Unlock()
-	if !validDownloaded(staged, asset) {
+	if !validDownloaded(staged, asset, version) {
 		return errors.New("the verified application update is missing or changed")
 	}
 	cmd := exec.Command(staged, "-apply-update", target, "-wait-pid", strconv.Itoa(os.Getpid()), "-data", m.dataDir)
@@ -425,10 +460,17 @@ func (m *Manager) loadCache() {
 	m.state.ReleaseURL = m.release.HTMLURL
 	m.state.CheckedAtMs = m.cache.CheckedAt.UnixMilli()
 	m.state.Status = "up_to_date"
+	if compareVersions(latest, m.current) > 0 && m.asset.Name != "" && signatureAsset(m.release, m.asset).Name == "" {
+		// Cached by a build without signature checks: ask GitHub again now.
+		m.cache.CheckedAt = time.Time{}
+		m.state.CheckedAtMs = 0
+		m.release, m.asset = githubRelease{}, githubAsset{}
+		return
+	}
 	if compareVersions(latest, m.current) > 0 && m.asset.Name != "" {
 		m.state.Status = "available"
 		m.state.CanInstall = canReplace(m.executable)
-		if validDownloaded(m.downloadPathLocked(), m.asset) {
+		if validDownloaded(m.downloadPathLocked(), m.asset, latest) {
 			m.state.Status = "ready"
 		}
 	}
@@ -494,8 +536,17 @@ func assetSHA256(asset githubAsset) (string, error) {
 	return digest, nil
 }
 
-func validDownloaded(path string, asset githubAsset) bool {
+// validDownloaded reports whether the staged file matches the release's size
+// and SHA-256 and carries a valid signature for version.
+func validDownloaded(path string, asset githubAsset, version string) bool {
 	if path == "" || asset.Name == "" || asset.Size <= 0 {
+		return false
+	}
+	sig, err := readSignatureFile(path + signatureSuffix)
+	if err != nil {
+		return false
+	}
+	if expected, err := assetSHA256(asset); err != nil || updatesign.Verify(string(sig), version, expected) != nil {
 		return false
 	}
 	info, err := os.Stat(path)
@@ -573,4 +624,84 @@ func compareVersions(a, b string) int {
 		}
 	}
 	return 0
+}
+
+// signatureAsset is the .sig published beside asset, or a zero asset.
+func signatureAsset(release githubRelease, asset githubAsset) githubAsset {
+	if asset.Name == "" {
+		return githubAsset{}
+	}
+	for _, a := range release.Assets {
+		if a.Name == asset.Name+signatureSuffix {
+			return a
+		}
+	}
+	return githubAsset{}
+}
+
+// fetchSignature downloads the small signature file of a release.
+func (m *Manager) fetchSignature(ctx context.Context, sig githubAsset) (string, error) {
+	if sig.Name == "" || sig.BrowserDownloadURL == "" {
+		return "", errors.New("release is not signed")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, sig.BrowserDownloadURL, nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Accept", "application/octet-stream")
+	req.Header.Set("User-Agent", useragent.Value())
+	resp, err := m.client.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("application update signature download failed: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("application update signature download returned HTTP %d", resp.StatusCode)
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxSignature+1))
+	if err != nil {
+		return "", err
+	}
+	if len(data) > maxSignature {
+		return "", errors.New("application update signature is too large")
+	}
+	return strings.TrimSpace(string(data)), nil
+}
+
+// readSignatureFile reads a stored signature, refusing anything larger than a
+// signature can be.
+func readSignatureFile(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, maxSignature+1))
+	if err != nil {
+		return "", err
+	}
+	if len(data) > maxSignature {
+		return "", errors.New("stored update signature is too large")
+	}
+	return string(data), nil
+}
+
+// invalidate forgets a release that failed validation: its cached metadata,
+// any "ready" state and the files staged for it.
+func (m *Manager) invalidate(version string) {
+	m.mu.Lock()
+	if m.state.LatestVersion == version || normaliseVersion(m.release.TagName) == version {
+		m.release, m.asset = githubRelease{}, githubAsset{}
+		m.cache.Release = githubRelease{}
+		// Look again on the next start instead of waiting out the interval.
+		m.cache.CheckedAt = time.Time{}
+		m.fallback = State{}
+	}
+	cache := m.cache
+	dir := filepath.Join(m.dataDir, "updates", "v"+version)
+	m.mu.Unlock()
+	m.saveCache(cache)
+	if version != "" {
+		_ = os.RemoveAll(dir)
+	}
 }

@@ -117,6 +117,7 @@ func CleanupAfterStart(staged, target string) {
 	time.Sleep(12 * time.Second)
 	_ = os.Remove(target + ".old")
 	_ = os.Remove(staged)
+	_ = os.Remove(staged + signatureSuffix)
 	_ = os.Remove(filepath.Dir(staged))
 }
 

@@ -1,15 +1,11 @@
 name: release
 
 # Builds the Windows exe when a vX.Y.Z tag is pushed and attaches it to the release.
-# The exe is unsigned; the release notes carry its SHA-256.
+# The exe has no Windows Authenticode signature; it carries an Ed25519 update
+# signature (.sig) that the app verifies, and the release notes carry its SHA-256.
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release etiketi (örn. v0.4.0)"
-        required: true
 
 permissions:
   contents: write
@@ -18,8 +14,7 @@ jobs:
   windows-exe:
     runs-on: ubuntu-latest
     steps:
-      # Etiketten tetiklendiyse etiketli commit, elle tetiklendiyse workflow'un
-      # çalıştığı dal (etiket henüz yoksa release onu bu commit'te oluşturur).
+      # The pushed tag's commit.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -35,13 +30,31 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Sürümü etiketten al
+      # The tag reaches the shell only through an environment variable and is
+      # checked against a strict pattern before anything else uses it.
+      - name: Read and check the release tag
         id: ver
+        env:
+          RAW_TAG: ${{ github.ref_name }}
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
-          case "$TAG" in v*) ;; *) echo "Etiket v ile başlamalı: $TAG" >&2; exit 1;; esac
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          # Bash matches the whole string, so a value with a newline cannot
+          # pass by having one valid line.
+          if [[ ! "$RAW_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tag must look like v1.2.3" >&2; exit 1
+          fi
+          echo "tag=$RAW_TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${RAW_TAG#v}" >> "$GITHUB_OUTPUT"
+
+      # Releases are made only by pushing a tag, so the checked-out commit is
+      # the tag's commit. Check it anyway; nothing in this workflow creates or
+      # moves tags.
+      - name: Check that the tag is this commit
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          if [ "$(git rev-parse "refs/tags/$TAG^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "Tag $TAG does not point at the checked-out commit" >&2; exit 1
+          fi
 
       - name: Arayüzü derle
         run: npm ci && npm run build
@@ -66,17 +79,41 @@ jobs:
           CGO_ENABLED: "0"
           GOOS: windows
           GOARCH: amd64
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
           go build -tags production -trimpath \
-            -ldflags "-w -s -H windowsgui -X main.version=${{ steps.ver.outputs.version }}" \
+            -ldflags "-w -s -H windowsgui -X main.version=$VERSION" \
             -o "openpoe2-windows-amd64.exe" .
+
+      # The app installs only releases whose .sig verifies against the public
+      # key in internal/updatesign; the private key exists only in this secret.
+      - name: Sign the exe
+        env:
+          OPENPOE2_UPDATE_SIGNING_KEY: ${{ secrets.OPENPOE2_UPDATE_SIGNING_KEY }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          test -n "$OPENPOE2_UPDATE_SIGNING_KEY" || { echo "OPENPOE2_UPDATE_SIGNING_KEY is not set" >&2; exit 1; }
+          go run ./build/sign -version "$TAG" \
+            -in openpoe2-windows-amd64.exe -out openpoe2-windows-amd64.exe.sig
+
+      # The tag could have been moved on the remote while this job built.
+      # Publish only if it still names the commit that was built and signed.
+      - name: Re-check the remote tag before publishing
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          remote="$(git ls-remote --tags origin "refs/tags/$TAG^{}" | cut -f1)"
+          [ -n "$remote" ] || remote="$(git ls-remote --tags origin "refs/tags/$TAG" | cut -f1)"
+          if [ "$remote" != "$(git rev-parse HEAD)" ]; then
+            echo "Tag $TAG moved on the remote while building; not publishing" >&2; exit 1
+          fi
 
       - name: Release'i yayınla
         id: publish
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          TAG="${{ steps.ver.outputs.tag }}"
           EXE="openpoe2-windows-amd64.exe"
           SHA=$(sha256sum "$EXE" | cut -d' ' -f1)
           NOTES=.github/release-notes/$TAG.md
@@ -86,10 +123,10 @@ jobs:
           if [ -f "$NOTES" ]; then cat "$NOTES" > "$BODY"; fi
           printf '\n## SHA-256\n\n```\n%s  %s\n```\n' "$SHA" "$EXE" >> "$BODY"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$EXE" --clobber
+            gh release upload "$TAG" "$EXE" "$EXE.sig" --clobber
             gh release edit "$TAG" --notes-file "$BODY"
           else
-            gh release create "$TAG" "$EXE" --title "OpenPoE2 $TAG" \
-              --target "${{ github.sha }}" --notes-file "$BODY"
+            gh release create "$TAG" "$EXE" "$EXE.sig" --verify-tag --title "OpenPoE2 $TAG" \
+              --notes-file "$BODY"
             echo "created=true" >> "$GITHUB_OUTPUT"
           fi
