@@ -3,6 +3,9 @@
   import { onMount } from 'svelte'
   import { currency } from '../../../docs/ko/glossary.json'
   import { currentLang, locale, t } from './i18n.svelte'
+  import Segmented from './Segmented.svelte'
+  import EconomyMarket from './EconomyMarket.svelte'
+  import EconomyTimeline from './EconomyTimeline.svelte'
 
   let { league, unit }: { league: string; unit: string } = $props()
   type Item = { id: number; key: string; name: string; korean?: string; category: string; price: number }
@@ -12,6 +15,7 @@
   const names = new Map(Object.values(currency).map(i => [i.id, i.ko]))
   const major = ['divine', 'exalted', 'chaos', 'annul', 'alch', 'regal', 'vaal', 'gcp', 'artificers', 'mirror']
   const categories = ['major', 'currency', 'ritual', 'essences', 'runes', 'fragments', 'all']
+  let view = $state<'rates' | 'map' | 'strength' | 'timeline'>('rates')
   let category = $state('major')
   let query = $state('')
   let page = $state(0)
@@ -26,6 +30,7 @@
 
   $effect(() => {
     const selected = league
+    if (view !== 'rates') return
     tick
     let active = true
     catalog = null
@@ -50,6 +55,7 @@
   const visible = $derived(filtered.slice(page * 10, page * 10 + 10))
   const denom = $derived(catalog?.data.find(i => i.key === unit)?.price ?? 0)
   $effect(() => {
+    if (view !== 'rates') return
     const rows = visible
     const selected = league, reference = unit
     let active = true
@@ -84,7 +90,18 @@
 </script>
 
 <section class="economy">
-  <div class="heading"><h2>{t('economy.rates')}</h2><span>{league}</span></div>
+  <div class="heading"><h2>{t('economy.view.' + view)}</h2><span>{league}</span></div>
+  <Segmented options={[
+    { value: 'rates', label: t('economy.view.rates') },
+    { value: 'map', label: t('economy.view.map') },
+    { value: 'strength', label: t('economy.view.strength') },
+    { value: 'timeline', label: t('economy.view.timeline') },
+  ]} bind:value={view} />
+  {#if view === 'map' || view === 'strength'}
+    {#key league}<EconomyMarket {league} mode={view} />{/key}
+  {:else if view === 'timeline'}
+    {#key league}<EconomyTimeline {league} />{/key}
+  {:else}
   <div class="controls">
     <select aria-label={t('economy.category')} bind:value={category} onchange={() => page = 0}>
       {#each categories as c}<option value={c}>{t('economy.' + c)}</option>{/each}
@@ -120,6 +137,7 @@
       {#if filtered.length > 10}<div class="paging"><button disabled={page===0} onclick={() => page--}>{t('economy.prev')}</button><span>{page+1} / {Math.ceil(filtered.length/10)}</span><button disabled={(page+1)*10 >= filtered.length} onclick={() => page++}>{t('economy.next')}</button></div>{/if}
       <small>{t('economy.method')}</small>
     {:else}<p>{t('economy.empty')}</p>{/if}
+  {/if}
   {/if}
 </section>
 

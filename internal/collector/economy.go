@@ -65,7 +65,7 @@ type EconomySeries struct {
 
 func EconomyHistory(ctx context.Context, c *http.Client, league string, id int, unit string, now time.Time) (EconomySeries, error) {
 	end := now.UTC().Truncate(time.Hour)
-	path := fmt.Sprintf(scoutAPIURL, url.PathEscape(LeagueSlug(league)))
+	path := scoutLeague(league) + "/Items"
 	query := url.Values{"logCount": {"176"}, "endTime": {end.Format(time.RFC3339)}, "referenceCurrency": {unit}}
 	var history economyHistory
 	err := getJSON(ctx, c, fmt.Sprintf("%s/%d/History?%s", path, id, query.Encode()), &history)

@@ -9,6 +9,9 @@ import * as atlas$0 from "../atlas/models.js";
 import * as campaign$0 from "../campaign/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as collector$0 from "../collector/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as expeditionhistory$0 from "../expeditionhistory/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -186,10 +189,43 @@ export interface CraftPrices {
     "currency": prices$0.CurrencyPrice[] | null;
 }
 
+/**
+ * EconomyPreset is a saved set of market filters.
+ */
+export interface EconomyPreset {
+    "name": string;
+    "category": string;
+    "minTraded": number;
+    "sort": string;
+    "base": string;
+    "window": number;
+    "metric": string;
+}
+
 export interface EconomyResult<T> {
     "data": T;
     "updated": string;
     "attempt": string;
+}
+
+/**
+ * EconomyTimelineView is the league timeline and the replay map for the
+ * queried day. The replay's snapshot fields are left empty: they are the
+ * timeline's Market.
+ */
+export interface EconomyTimelineView {
+    "start": string;
+    "market": collector$0.MarketSnapshot;
+    "indices": (number[] | null)[] | null;
+    "basket": number[] | null;
+    "volume": number[] | null;
+    "volumeFull": boolean;
+    "replay": collector$0.MarketView;
+
+    /**
+     * Missing lists the keys whose daily record could not be read.
+     */
+    "missing"?: string[] | null;
 }
 
 /**

@@ -4,13 +4,10 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"net/url"
 	"strings"
 
 	"poe2filter/internal/prices"
 )
-
-const scoutAPIURL = "https://api.poe2scout.com/poe2/Leagues/%s/Items"
 
 type scoutItem struct {
 	ItemID        int     `json:"ItemId"`
@@ -39,7 +36,8 @@ func scoutUncutGem(text string) bool {
 	return strings.HasPrefix(text, "Uncut Skill Gem (Level ") || strings.HasPrefix(text, "Uncut Spirit Gem (Level ")
 }
 
-// LeagueSlug converts "Forbidden Rites" into "forbiddenrites".
+// LeagueSlug converts "Forbidden Rites" into "forbiddenrites". poe2scout no
+// longer accepts this form for every league (see scoutLeague).
 func LeagueSlug(league string) string {
 	return strings.ToLower(strings.ReplaceAll(league, " ", ""))
 }
@@ -88,7 +86,7 @@ func scoutCurrency(items []scoutItem) ([]prices.CurrencyPrice, float64) {
 
 func fetchScoutItems(ctx context.Context, c *http.Client, league string) ([]scoutItem, error) {
 	var items []scoutItem
-	if err := getJSON(ctx, c, fmt.Sprintf(scoutAPIURL, url.PathEscape(LeagueSlug(league))), &items); err != nil {
+	if err := getJSON(ctx, c, scoutLeague(league)+"/Items", &items); err != nil {
 		return nil, err
 	}
 	if len(items) == 0 {

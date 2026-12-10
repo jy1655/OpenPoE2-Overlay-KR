@@ -27,23 +27,30 @@ func (s *AppService) EconomyCatalog(league string) (EconomyResult[[]collector.Ec
 		if err != nil {
 			return nil, err
 		}
-		if ko := overlay.LocaleByLang("ko"); ko != nil {
-			names := make([]string, len(items))
-			for i, item := range items {
-				names[i] = item.Name
-			}
-			local := map[string]string{}
-			for _, name := range ko.NamesFor(names) {
-				if en, ok := ko.EnglishName(name); ok {
-					local[en] = name
-				}
-			}
-			for i := range items {
-				items[i].Korean = local[items[i].Name]
-			}
+		names := make([]string, len(items))
+		for i, item := range items {
+			names[i] = item.Name
+		}
+		local := koreanNames(names)
+		for i := range items {
+			items[i].Korean = local[items[i].Name]
 		}
 		return items, nil
 	})
+}
+
+// koreanNames maps English item names to the Korean client's names, where
+// the Korean locale knows them.
+func koreanNames(names []string) map[string]string {
+	local := map[string]string{}
+	if ko := overlay.LocaleByLang("ko"); ko != nil {
+		for _, name := range ko.NamesFor(names) {
+			if en, ok := ko.EnglishName(name); ok {
+				local[en] = name
+			}
+		}
+	}
+	return local
 }
 
 func (s *AppService) EconomyHistory(league string, id int, unit string) (EconomyResult[collector.EconomySeries], error) {
@@ -55,16 +62,25 @@ func (s *AppService) EconomyHistory(league string, id int, unit string) (Economy
 	})
 }
 
+func economyPath(s *AppService, league, key string) string {
+	return filepath.Join(s.meta.DataDir, "economy-v1", fmt.Sprintf("%x", sha256.Sum256([]byte(league))), key+".json")
+}
+
+// storedEconomy reads a cache entry without refreshing it.
+func storedEconomy[T any](path string) (EconomyResult[T], bool) {
+	var entry EconomyResult[T]
+	b, err := os.ReadFile(path)
+	if err != nil || json.Unmarshal(b, &entry) != nil {
+		return EconomyResult[T]{}, false
+	}
+	return entry, true
+}
+
 func cachedEconomy[T any](s *AppService, league, key string, fetch func(time.Time) (T, error)) (EconomyResult[T], error) {
 	s.economyMu.Lock()
 	defer s.economyMu.Unlock()
-	path := filepath.Join(s.meta.DataDir, "economy-v1", fmt.Sprintf("%x", sha256.Sum256([]byte(league))), key+".json")
-	var entry EconomyResult[T]
-	if b, err := os.ReadFile(path); err == nil {
-		if json.Unmarshal(b, &entry) != nil {
-			entry = EconomyResult[T]{}
-		}
-	}
+	path := economyPath(s, league, key)
+	entry, _ := storedEconomy[T](path)
 	now := time.Now().UTC()
 	if age := now.Sub(entry.Attempt); age >= 0 && age < time.Hour {
 		if entry.Updated.IsZero() {

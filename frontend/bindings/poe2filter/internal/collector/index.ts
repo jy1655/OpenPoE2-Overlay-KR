@@ -3,5 +3,12 @@
 
 export type {
     EconomyItem,
-    EconomySeries
+    EconomySeries,
+    MarketItem,
+    MarketQuery,
+    MarketRow,
+    MarketSnapshot,
+    MarketTile,
+    MarketView,
+    Rect
 } from "./models.js";
