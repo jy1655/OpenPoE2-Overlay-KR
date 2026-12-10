@@ -25,8 +25,11 @@ type StashPartitions struct{ Categories, Types []string }
 func (c *Client) CollectStash(ctx context.Context, account, currency string, amount float64, partitions func() (StashPartitions, error), progress func(int, int)) ([]EvaluatedListing, error) {
 	request := EvaluateRequest{Status: "any", Filters: []SelectedFilter{
 		{Group: "trade_filters", ID: "account", Input: account},
-		{Group: "trade_filters", ID: "price", Option: currency, Min: &amount, Max: &amount},
+		{Group: "trade_filters", ID: "sale_type", Option: "any"},
 	}}
+	if currency != "" {
+		request.Filters = append(request.Filters, SelectedFilter{Group: "trade_filters", ID: "price", Option: currency, Min: &amount, Max: &amount})
+	}
 	rows := map[string]EvaluatedListing{}
 	total := -1
 	var plan StashPartitions
@@ -52,12 +55,12 @@ func (c *Client) CollectStash(ctx context.Context, account, currency string, amo
 				found[id] = true
 			}
 			for page := range slices.Chunk(pending, FetchPageSize) {
-				batch, err := c.FetchEvaluated(ctx, pageResult.ID, page)
+				batch, err := c.fetchEvaluatedPage(ctx, "", pageResult.ID, page, currency == "")
 				if err != nil {
 					return err
 				}
 				for _, r := range batch {
-					if !slices.Contains(page, r.ID) || !strings.EqualFold(r.Account, account) || r.Currency != currency || r.Amount != amount || r.Stash.Name == "" {
+					if !slices.Contains(page, r.ID) || !strings.EqualFold(r.Account, account) || (currency != "" && (r.Currency != currency || r.Amount != amount)) || r.Stash.Name == "" {
 						return fmt.Errorf("listing changed or stash name unavailable; retry collection")
 					}
 					rows[r.ID] = r

@@ -94,6 +94,7 @@ type Settings struct {
 	InventoryScanHotkey string  `json:"inventory_scan_hotkey"`
 	StashAccount        string  `json:"stash_account"`
 	StashAmount         int     `json:"stash_amount"`
+	StashPriceFallback  bool    `json:"stash_price_fallback"`
 	StashCurrency       string  `json:"stash_currency"`
 	StashTabs           string  `json:"stash_tabs"`
 	StashMinutes        int     `json:"stash_minutes"`

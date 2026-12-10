@@ -34,7 +34,11 @@ func scopeFor(c *trade.Client, settings overlay.Settings) stashScope {
 		}
 	}
 	slices.Sort(tabs)
-	return stashScope{c.Host(), c.League(), settings.StashAccount, settings.StashCurrency, settings.StashAmount, slices.Compact(tabs)}
+	scope := stashScope{Host: c.Host(), League: c.League(), Account: settings.StashAccount, Tabs: slices.Compact(tabs)}
+	if settings.StashPriceFallback {
+		scope.Currency, scope.Amount = settings.StashCurrency, settings.StashAmount
+	}
+	return scope
 }
 func (s stashScope) file(dir string) string {
 	raw, _ := json.Marshal(s)
@@ -62,11 +66,13 @@ type StashSummary struct {
 	Delta   *float64
 }
 type stashBook struct {
+	FoundTabs         []string
 	History           []StashSummary
 	Items             []PublicStashItem
 	DivineEx, ChaosEx float64
 }
 type StashReport struct {
+	FoundTabs    []string
 	Busy         bool
 	Phase, Error string
 	Done, Total  int
@@ -74,17 +80,19 @@ type StashReport struct {
 	Items        []PublicStashItem
 }
 type publicStashState struct {
-	mu          sync.Mutex
-	cancel      context.CancelFunc
-	runPath     string
-	phase, err  string
-	done, total int
-	path        string
-	book        stashBook
-	next        time.Time
-	schedule    string
-	pending     string
-	bindings    map[stashKey]string
+	mu            sync.Mutex
+	cancel        context.CancelFunc
+	runPath       string
+	discoveryPath string
+	foundTabs     []string
+	phase, err    string
+	done, total   int
+	path          string
+	book          stashBook
+	next          time.Time
+	schedule      string
+	pending       string
+	bindings      map[stashKey]string
 }
 
 // All readers take immutable snapshots. A new scope loads its own file;
@@ -135,7 +143,8 @@ func (s *AppService) GetStashCurrencies() ([]StashCurrencyOption, error) {
 
 func (s *AppService) GetStashReport() (StashReport, error) {
 	cfg := s.GetOverlaySettings()
-	path := scopeFor(s.overlayClient, cfg).file(s.meta.DataDir)
+	scope := scopeFor(s.overlayClient, cfg)
+	path := scope.file(s.meta.DataDir)
 	st := &s.publicStash
 	st.mu.Lock()
 	defer st.mu.Unlock()
@@ -143,6 +152,14 @@ func (s *AppService) GetStashReport() (StashReport, error) {
 		return StashReport{}, err
 	}
 	r := StashReport{Busy: st.cancel != nil, History: st.book.History, Items: st.book.Items}
+	r.FoundTabs = st.book.FoundTabs
+	scope.Tabs = nil
+	key := scope.file(s.meta.DataDir)
+	if st.discoveryPath == key {
+		r.FoundTabs = st.foundTabs
+	} else if len(r.FoundTabs) > 0 {
+		st.discoveryPath, st.foundTabs = key, r.FoundTabs
+	}
 	if path == st.runPath {
 		r.Phase, r.Error, r.Done, r.Total = st.phase, st.err, st.done, st.total
 	}
@@ -156,14 +173,16 @@ func (s *AppService) CancelStashRecord() {
 		st.cancel()
 	}
 }
-func (s *AppService) RecordStash() error {
+func (s *AppService) RecordStash() error       { return s.startStash(false) }
+func (s *AppService) DiscoverStashTabs() error { return s.startStash(true) }
+func (s *AppService) startStash(discoverOnly bool) error {
 	cfg := s.GetOverlaySettings()
 	c := s.overlayClient.PublicReader()
 	scope := scopeFor(c, cfg)
 	if scope.Account == "" {
 		return fmt.Errorf("account name required")
 	}
-	if len(strings.Fields(scope.Currency)) != 1 || strings.TrimSpace(scope.Currency) != scope.Currency {
+	if cfg.StashPriceFallback && (len(strings.Fields(scope.Currency)) != 1 || strings.TrimSpace(scope.Currency) != scope.Currency) {
 		return fmt.Errorf("enter one trade currency ID")
 	}
 	path := scope.file(s.meta.DataDir)
@@ -186,13 +205,13 @@ func (s *AppService) RecordStash() error {
 	}
 	go func() {
 		defer cancel()
-		book, err := s.collectPublic(ctx, c, scope, prev, progress)
+		book, err := s.collectPublic(ctx, c, scope, prev, discoverOnly, progress)
 		st.mu.Lock()
 		defer st.mu.Unlock()
 		if ctx.Err() != nil {
 			err = ctx.Err()
 		}
-		if err == nil {
+		if err == nil && !discoverOnly {
 			var raw []byte
 			raw, err = json.Marshal(book)
 			if err == nil {
@@ -211,7 +230,13 @@ func (s *AppService) RecordStash() error {
 				st.err = ""
 			}
 		} else {
-			st.phase = "saved"
+			scope.Tabs = nil
+			st.discoveryPath, st.foundTabs = scope.file(s.meta.DataDir), book.FoundTabs
+			if discoverOnly {
+				st.phase = "found"
+			} else {
+				st.phase = "saved"
+			}
 		}
 	}()
 	return nil
@@ -237,7 +262,7 @@ func (s *AppService) stashSchedule(now time.Time) {
 	}
 }
 
-func (s *AppService) collectPublic(ctx context.Context, c *trade.Client, scope stashScope, prev stashBook, progress func(string, int, int)) (stashBook, error) {
+func (s *AppService) collectPublic(ctx context.Context, c *trade.Client, scope stashScope, prev stashBook, discoverOnly bool, progress func(string, int, int)) (stashBook, error) {
 	catalog := func() (trade.StashPartitions, error) {
 		cat, err := s.overlayCatalog.Load(ctx)
 		if err != nil {
@@ -267,6 +292,15 @@ func (s *AppService) collectPublic(ctx context.Context, c *trade.Client, scope s
 	listings, err := c.CollectStash(ctx, scope.Account, scope.Currency, float64(scope.Amount), catalog, func(n, total int) { progress("search", n, total) })
 	if err != nil {
 		return stashBook{}, err
+	}
+	var names []string
+	for _, row := range listings {
+		names = append(names, row.Stash.Name)
+	}
+	slices.Sort(names)
+	names = slices.Compact(names)
+	if discoverOnly {
+		return stashBook{FoundTabs: names}, nil
 	}
 	snap := s.eng.Prices()
 	if snap != nil && snap.League != "" && !strings.EqualFold(snap.League, scope.League) {
@@ -308,7 +342,9 @@ func (s *AppService) collectPublic(ctx context.Context, c *trade.Client, scope s
 		}
 		items = append(items, item)
 	}
-	return summarizeStash(prev, items, scope.Tabs, snap, time.Now()), nil
+	book := summarizeStash(prev, items, scope.Tabs, snap, time.Now())
+	book.FoundTabs = names
+	return book, nil
 }
 
 func valueListed(r trade.EvaluatedListing, snap *prices.Snapshot, loc *overlay.Locale) PublicStashItem {

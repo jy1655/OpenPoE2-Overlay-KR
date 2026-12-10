@@ -9,7 +9,7 @@
  type Tab = {Name:string;Ex:number;Unknown:number;Delta:number|null}
  type Summary = {At:number;Ex:number;Delta:number|null;Unknown:number;Tabs:Tab[]}
  type Item = {Name:string;Tab:string;ValueEx:number;Samples:number;Count:number;Source:string;X:number;Y:number}
- type Report = {Busy:boolean;Phase:string;Error:string;Done:number;Total:number;History:Summary[]|null;Items:Item[]|null}
+ type Report = {FoundTabs:string[]|null;Busy:boolean;Phase:string;Error:string;Done:number;Total:number;History:Summary[]|null;Items:Item[]|null}
  const call = <T,>(name:string,...args:unknown[]) => Call.ByName('poe2filter/internal/app.AppService.'+name,...args) as Promise<T>
  let currencies=$state<{ID:string;Name:string}[]>([])
  const defaults=$derived(['alch','chaos','exalted','divine'].map(ID=>({ID,Name:t('publicStash.'+ID)})))
@@ -20,6 +20,12 @@
  let running = $state(false)
  let copied = $state('')
  const note = $derived('~price '+settings.stash_amount+' '+settings.stash_currency)
+ const selected=$derived((settings.stash_tabs??'').split('\n').filter(Boolean))
+ const choices=$derived([...new Set([...(report?.FoundTabs??[]),...selected])].sort())
+ function selectTab(name:string,checked:boolean){
+   settings.stash_tabs=(checked?[...selected,name]:selected.filter(t=>t!==name)).join('\n')
+   save()
+ }
  const latest = $derived(report?.History?.at(-1))
  const fmt = (n:number) => n.toLocaleString(undefined,{maximumFractionDigits:2})+' ex'
  const diff = (n:number|null) => n==null?'':(' ('+(n>=0?'+':'')+fmt(n)+')')
@@ -34,9 +40,9 @@
    try{await call(method,...(name?[name]:[]));bound=name||'';await refresh()}catch(e){error=String(e)}finally{running=false}
  }
  async function copy(){try{await navigator.clipboard.writeText(note);copied=note}catch(e){error=String(e)}}
- $effect(()=>{if(!saving){void settings.stash_account;void settings.stash_tabs;void settings.stash_amount;void settings.stash_currency;void refresh()}})
+ $effect(()=>{if(!saving){void settings.stash_account;void settings.stash_tabs;void settings.stash_price_fallback;void settings.stash_amount;void settings.stash_currency;void refresh()}})
+ $effect(()=>{if(settings.stash_price_fallback && !currencies.length)call<{ID:string;Name:string}[]>('GetStashCurrencies').then(v=>{if(v?.length)currencies=v}).catch(()=>{})})
  onMount(()=>{
-   call<{ID:string;Name:string}[]>('GetStashCurrencies').then(v=>currencies=v??[]).catch(()=>{})
    const timer=setInterval(()=>{if(report?.Busy || settings.stash_minutes>0)void refresh()},1500)
    return ()=>{generation++;clearInterval(timer)}
  })
@@ -45,6 +51,9 @@
 <p>{t('publicStash.guide')}</p>
 <p class="warning">{t('publicStash.warning')}</p>
 <label>{t('publicStash.account')}<input bind:value={settings.stash_account} onchange={save} placeholder="Account#1234" /></label>
+<Toggle bind:checked={settings.stash_price_fallback} label={t('publicStash.fallback')} onchange={save}/>
+{#if settings.stash_price_fallback}
+<p>{t('publicStash.fallbackHint')}</p>
 <div class="pair">
 <label>{t('publicStash.amount')}<input type="number" min="1" step="1" bind:value={settings.stash_amount} onchange={save}/></label>
 <label>{t('publicStash.currency')}<input list="stash-currencies" bind:value={settings.stash_currency} onchange={save}/>
@@ -52,12 +61,20 @@
 <small>{options.find(c=>c.ID===settings.stash_currency)?.Name??''}</small></label>
 </div>
 <div class="pair"><label>{t('publicStash.note')}<input readonly value={note}/></label><button onclick={copy}>{copied===note?'✓ ':''}{t('publicStash.copy')}</button></div>
-<label>{t('publicStash.tabs')}<textarea rows="2" bind:value={settings.stash_tabs} onchange={save}></textarea></label>
+{/if}
+<fieldset>
+ <legend>{t('publicStash.tabs')}</legend>
+ <button onclick={()=>action('DiscoverStashTabs')} disabled={saving||running||report?.Busy||!settings.stash_account?.trim()}>{t('publicStash.discover')}</button>
+ <label class="choice"><input type="checkbox" checked={selected.length===0} disabled={selected.length===0} onchange={()=>{settings.stash_tabs='';save()}}/>{t('publicStash.all')}</label>
+ {#each choices as name (name)}
+ <label class="choice"><input type="checkbox" checked={selected.includes(name)} onchange={e=>selectTab(name,e.currentTarget.checked)}/>{name}</label>
+ {/each}
+</fieldset>
 <label>{t('publicStash.minutes')}<input type="number" min="0" step="1" bind:value={settings.stash_minutes} onchange={save}/></label>
 <Toggle bind:checked={settings.stash_screen_only} label={t('publicStash.screen')} onchange={save}/>
 <button onclick={()=>action('RecordStash')} disabled={saving||running||report?.Busy||!settings.stash_account?.trim()}>{t('publicStash.record')}</button>
 {#if report?.Busy}<button onclick={()=>action('CancelStashRecord')}>{t('publicStash.cancel')}</button>{/if}
-{#if report?.Phase}<p role="status">{t('publicStash.'+report.Phase)} {report.Busy ? report.Done+' / '+report.Total : ''}</p>{/if}
+{#if report?.Phase}<p role="status">{t('publicStash.'+report.Phase)} {report.Busy ? report.Done+' / '+report.Total : report.Phase==='found' ? (report.FoundTabs?.length??0) : ''}</p>{/if}
 {#if error||report?.Error}<p class="warning">{error||report?.Error}</p>{/if}
 {#if latest}
  <h3>{fmt(latest.Ex)}{diff(latest.Delta)}</h3>
@@ -74,6 +91,7 @@
  </details>
 {/if}
 <style>
+ .choice{display:flex;gap:.4rem;align-items:center}
  label{display:grid;gap:.25rem;margin:.5rem 0} .pair,.row{display:flex;gap:.6rem;align-items:center;justify-content:space-between}.pair label{flex:1;min-width:0}
  .warning{color:var(--ui-warn,#ddaa70)}details{margin-top:.7rem;max-height:18rem;overflow:auto}.row{padding:.25rem 0}small{color:var(--ui-muted)}
 </style>

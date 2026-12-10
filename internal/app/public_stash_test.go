@@ -9,9 +9,27 @@ import (
 	"time"
 
 	"poe2filter/internal/invscan"
+	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
 	"poe2filter/internal/trade"
 )
+
+func TestPublicAndLegacyPriceHistoryScopes(t *testing.T) {
+	c := trade.NewClient("Standard", 1)
+	c.SetKakao(true)
+	cfg := overlay.DefaultSettings()
+	cfg.StashAccount = "Example#1234"
+	cfg.StashTabs = "Maps\nGear"
+	current := scopeFor(c, cfg)
+	legacy := stashScope{trade.KakaoHost, "Standard", cfg.StashAccount, "alch", 99, []string{"Gear", "Maps"}}
+	if current.Currency != "" || current.Amount != 0 || current.file("") == legacy.file("") {
+		t.Fatal(current)
+	}
+	cfg.StashPriceFallback = true
+	if scopeFor(c, cfg).file("") != legacy.file("") {
+		t.Fatal("existing price-filtered history lost")
+	}
+}
 
 func TestEquipmentComparablePrices(t *testing.T) {
 	r := trade.EvaluatedListing{Account: "Seller", Item: trade.EvaluatedItem{Rarity: "Rare", BaseType: "Gold Ring", ExplicitStats: []string{"explicit.stat_1"}}}

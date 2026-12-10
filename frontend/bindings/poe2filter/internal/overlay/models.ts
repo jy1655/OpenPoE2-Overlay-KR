@@ -379,6 +379,7 @@ export interface Settings {
     "stash_account": string;
     "stash_amount": number;
     "stash_currency": string;
+    "stash_price_fallback": boolean;
     "stash_tabs": string;
     "stash_minutes": number;
     "stash_screen_only": boolean;

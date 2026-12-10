@@ -358,6 +358,10 @@ func (c *Client) FetchEvaluated(ctx context.Context, searchID string, ids []stri
 
 // FetchEvaluatedIn is FetchEvaluated with the listings in a game language.
 func (c *Client) FetchEvaluatedIn(ctx context.Context, lang, searchID string, ids []string) ([]EvaluatedListing, error) {
+	return c.fetchEvaluatedPage(ctx, lang, searchID, ids, false)
+}
+
+func (c *Client) fetchEvaluatedPage(ctx context.Context, lang, searchID string, ids []string, includeUnpriced bool) ([]EvaluatedListing, error) {
 	if searchID == "" || len(ids) == 0 {
 		return []EvaluatedListing{}, nil
 	}
@@ -381,7 +385,7 @@ func (c *Client) FetchEvaluatedIn(ctx context.Context, lang, searchID string, id
 	if fetchReq.URL.Host == KakaoHost {
 		lang = "ko"
 	}
-	return evaluatedListings(fetched, lang), nil
+	return decodeListings(fetched, lang, includeUnpriced), nil
 }
 
 // FetchLiveToken loads the listings a live search pushed. GGG sends a token
@@ -407,10 +411,14 @@ func (c *Client) FetchLiveToken(ctx context.Context, token string) ([]EvaluatedL
 }
 
 func evaluatedListings(fetched evaluatedFetchResponse, lang string) []EvaluatedListing {
+	return decodeListings(fetched, lang, false)
+}
+
+func decodeListings(fetched evaluatedFetchResponse, lang string, includeUnpriced bool) []EvaluatedListing {
 	english := PropertyNames[lang]
 	listings := []EvaluatedListing{}
 	for _, row := range fetched.Result {
-		if row.Listing.Price == nil {
+		if row.Listing.Price == nil && !includeUnpriced {
 			continue
 		}
 		account := row.Listing.Account.Name
@@ -418,10 +426,13 @@ func evaluatedListings(fetched evaluatedFetchResponse, lang string) []EvaluatedL
 			account = row.Listing.Account.LastCharacterName
 		}
 		entry := EvaluatedListing{
-			ID: row.ID, Amount: row.Listing.Price.Amount, Currency: row.Listing.Price.Currency,
+			ID:    row.ID,
 			Stash: row.Listing.Stash, W: row.Item.W, H: row.Item.H, Stack: max(1, row.Item.Stack),
 			Account: account, HideoutToken: row.Listing.HideoutToken, Listed: row.Listing.Indexed,
 			Item: EvaluatedItem{Name: row.Item.Name, BaseType: row.Item.BaseType, Rarity: row.Item.Rarity, ItemLevel: row.Item.Ilvl, Icon: row.Item.Icon, Unidentified: !row.Item.Identified, Fractured: row.Item.Fractured, Corrupted: row.Item.Corrupted, TwiceCorrupted: row.Item.DoubleCorrupted, Mirrored: row.Item.Duplicated, Sanctified: row.Item.Sanctified, Properties: []EvaluatedProperty{}, Mods: []EvaluatedMod{}},
+		}
+		if price := row.Listing.Price; price != nil {
+			entry.Amount, entry.Currency = price.Amount, price.Currency
 		}
 		if entry.Item.BaseType == "" {
 			entry.Item.BaseType = row.Item.TypeLine
