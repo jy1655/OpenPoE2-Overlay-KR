@@ -3,13 +3,14 @@
  import { Call } from '@wailsio/runtime'
  import { t } from './lib/i18n.svelte'
  import type { Settings } from '../bindings/poe2filter/internal/overlay/models'
+ import { stashChart } from './lib/stashChart'
  import Toggle from './lib/Toggle.svelte'
 
  let { settings, save, saving }: { settings: Settings; save: () => void; saving: boolean } = $props()
  type Tab = {Name:string;Ex:number;Unknown:number;Delta:number|null}
  type Summary = {At:number;Ex:number;Delta:number|null;Unknown:number;Tabs:Tab[]}
  type Item = {Name:string;Tab:string;ValueEx:number;Samples:number;Count:number;Source:string;X:number;Y:number}
- type Report = {FoundTabs:string[]|null;Busy:boolean;Phase:string;Error:string;Done:number;Total:number;History:Summary[]|null;Items:Item[]|null}
+ type Report = {Scope:string;DetailsMissing:boolean;FoundTabs:string[]|null;Busy:boolean;Phase:string;Error:string;Done:number;Total:number;History:Summary[]|null;Items:Item[]|null}
  const call = <T,>(name:string,...args:unknown[]) => Call.ByName('poe2filter/internal/app.AppService.'+name,...args) as Promise<T>
  let currencies=$state<{ID:string;Name:string}[]>([])
  const defaults=$derived(['alch','chaos','exalted','divine'].map(ID=>({ID,Name:t('publicStash.'+ID)})))
@@ -29,6 +30,18 @@
  const latest = $derived(report?.History?.at(-1))
  const fmt = (n:number) => n.toLocaleString(undefined,{maximumFractionDigits:2})+' ex'
  const diff = (n:number|null) => n==null?'':(' ('+(n>=0?'+':'')+fmt(n)+')')
+ let tabFilter = $state('')
+ let confirmDelete = $state<{scope:string;at:number}|null>(null)
+ const history = $derived(report?.History ?? [])
+ const seriesTabs = $derived([...new Set(history.flatMap(s=>(s.Tabs??[]).map(t=>t.Name)))])
+ const chart = $derived(stashChart(history,tabFilter))
+ async function remove(){
+   if(!confirmDelete)return
+   const {scope,at}=confirmDelete
+   confirmDelete=null;running=true;error=''
+   try {await call('DeleteLatestStash',scope,at)} catch{error=t('stash.changed')}
+   finally {await refresh();running=false}
+ }
  let generation=0
  async function refresh(){
    const current=++generation
@@ -82,9 +95,22 @@
  <p>{t('publicStash.bind')}</p>
  {#each latest.Tabs??[] as tab}<button onclick={()=>action('BindStashTab',tab.Name)}>{tab.Name} · {fmt(tab.Ex)}{diff(tab.Delta)}</button>{/each}
  {#if bound}<p>{t('publicStash.bound')} · {bound}</p>{/if}
+ {#if report?.DetailsMissing}<p>{t('stash.legacy')}</p>{/if}
  <details><summary>{t('publicStash.items')}</summary>
  {#each report?.Items??[] as item}<div class="row"><span>{item.Tab} · {item.Name} ×{item.Count}</span><span>{t('publicStash.'+item.Source)} {item.Samples||''} {item.Source==='unknown'?'':fmt(item.ValueEx)}</span></div>{/each}
  </details>
+ <label>{t('publicStash.history')}<select bind:value={tabFilter}><option value="">{t('stash.total')}</option>{#each seriesTabs as tab}<option value={tab}>{tab}</option>{/each}</select></label>
+ {#if chart.points.length}
+ <small>{fmt(chart.peak)}</small>
+ <svg viewBox="0 0 320 80" role="img" aria-label={t('publicStash.history')} style="display:block;width:100%;max-height:9rem;color:var(--gold)">
+ <path d={chart.path} fill="none" stroke="currentColor"/>
+ {#each chart.points as p}<circle cx={p.x} cy={p.y} r="2" fill="currentColor"><title>{new Date(p.at).toLocaleString()} · {fmt(p.value)}</title></circle>{/each}
+ </svg><small>{new Date(history[0].At).toLocaleString()} — {new Date(latest.At).toLocaleString()}</small>
+ {/if}
+ <div>{#if confirmDelete}
+ <span>{t('stash.confirm',new Date(confirmDelete.at).toLocaleString())}</span>
+ <button onclick={remove}>{t('stash.delete')}</button><button onclick={()=>confirmDelete=null}>{t('publicStash.cancel')}</button>
+ {:else}<button disabled={running||report?.Busy} onclick={()=>{if(report&&latest)confirmDelete={scope:report.Scope,at:latest.At}}}>{t('stash.delete')}</button>{/if}</div>
  <details><summary>{t('publicStash.history')}</summary>
  {#each [...(report?.History??[])].reverse() as scan}<div class="row"><time>{new Date(scan.At).toLocaleString()}</time><b>{fmt(scan.Ex)}{diff(scan.Delta)}{#if scan.Unknown} · {t('publicStash.unknown')} {scan.Unknown}{/if}</b></div>
  {#each scan.Tabs??[] as tab}<small>{tab.Name} · {fmt(tab.Ex)}{diff(tab.Delta)}{#if tab.Unknown} · {t('publicStash.unknown')} {tab.Unknown}{/if} </small>{/each}{/each}

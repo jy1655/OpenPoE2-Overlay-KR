@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte'
   import { Service as Guides } from '../../bindings/poe2filter/internal/guides'
-  import type { BuildView, Gem, Item, ShopRegex, Variant } from '../../bindings/poe2filter/internal/guides/models'
+  import type { BuildView, Gem, Item, AtlasEffect, Variant } from '../../bindings/poe2filter/internal/guides/models'
   import { AppService } from '../../bindings/poe2filter/internal/app'
-  import { t } from './i18n.svelte'
+  import { buildShop } from './regex/generator'
+  import { t, currentLang } from './i18n.svelte'
 
   // The build file chosen for the PoB comparison (overlay settings).
   let { savedBuild = '' }: { savedBuild?: string } = $props()
@@ -26,7 +27,26 @@
   const build = $derived(view?.build ?? null)
   const variants = $derived(build?.variants ?? [])
   const variant = $derived<Variant | null>(variants[variantIndex] ?? null)
-  const shop = $derived(view?.shop?.[variantIndex] ?? null)
+  let stars = $state<string[]>([])
+  const bases = $derived(view?.shop?.[variantIndex])
+  const patterns = $derived((variant?.items??[]).flatMap(it=>(it.modPatterns??[]).filter(m=>stars.includes(m.en))))
+  const untranslated = $derived([...new Set(patterns.filter(p=>!p.ko).map(p=>p.en))])
+  function search(lang:'ko'|'en'){
+    const base=bases?.[lang]
+    return buildShop(patterns.filter(p=>p[lang]),[...(base?.terms??[]),...(base?.omitted??[])],lang)
+  }
+  const shop = $derived({ko:search('ko'),en:search('en')})
+  let atlasInput=$state('')
+  let effects=$state<AtlasEffect[]|null>(null)
+  let atlasError=$state(false)
+  let atlasSeq=0
+  async function atlas(value:string){
+    const seq=++atlasSeq
+    effects=null;atlasError=false
+    if(!value.trim())return
+    try {const result=await Guides.AtlasEffects(value);if(seq===atlasSeq)effects=result}
+    catch {if(seq===atlasSeq)atlasError=true}
+  }
 
   // Class and ascendancy names as the Korean 1.0.0 patch notes write them;
   // a name missing here stays in English.
@@ -63,6 +83,9 @@
     error = ''
     try {
       const v = await Guides.LoadBuild(value)
+      stars=[]
+      atlasInput=v?.build?.atlasInput??''
+      void atlas(atlasInput)
       view = v
       const list = v?.build?.variants ?? []
       variantIndex = Math.max(0, list.findIndex((x) => x.active))
@@ -102,7 +125,7 @@
     if (apply && suggestion >= 0) variantIndex = suggestion
   }
 
-  async function copy(result: ShopRegex | undefined) {
+  async function copy(result: {text:string} | undefined) {
     if (!result?.text) return
     try {
       await navigator.clipboard.writeText(result.text)
@@ -150,6 +173,16 @@
     {#if error}<p class="error">{t('bg.failed', error)}</p>{/if}
   </section>
 
+  <section class="card">
+    <h4>{t('bg.atlas')}</h4>
+    <p class="hint">{t('bg.atlasHint')} <button class="link" onclick={()=>open('https://poe2db.tw/kr/atlas-skill-tree/')}>PoE2DB ↗</button></p>
+    <form class="load" onsubmit={e=>{e.preventDefault();void atlas(atlasInput)}}>
+      <input bind:value={atlasInput} aria-label={t('bg.atlasInput')} placeholder={t('bg.atlasInput')} oninput={()=>{atlasSeq++;effects=null;atlasError=false}}/>
+      <button disabled={!atlasInput.trim()}>{t('bg.atlasSum')}</button>
+    </form>
+    {#if atlasError}<p class="error">{t('bg.atlasInvalid')}</p>
+    {:else if effects}<ul>{#each effects as stat}<li>{currentLang()==='ko'?stat.ko:stat.en}</li>{:else}<li>{t('bg.atlasEmpty')}</li>{/each}</ul>{/if}
+  </section>
   {#if build}
     <section class="card head">
       <div class="title">
@@ -224,7 +257,12 @@
                 <strong class="r-{it.rarity.toLowerCase()}">{it.rarity === 'UNIQUE' ? it.nameKo || it.name : it.name || it.baseKo || it.base}</strong>
                 <span class="en">{it.base}{it.baseKo ? ` · ${it.baseKo}` : ''}</span>
                 <span>{t('bg.rarity.' + it.rarity)}</span>
-                {#each it.mods ?? [] as m}<span class="mod">{m}</span>{/each}
+                {#each it.mods ?? [] as m,i}
+                  {@const pattern=it.modPatterns?.[i]}
+                  {#if pattern}<button class="link mod" aria-pressed={stars.includes(pattern.en)} title={t('bg.star')} onclick={()=>stars=stars.includes(pattern.en)?stars.filter(s=>s!==pattern.en):[...stars,pattern.en]}>
+                    {stars.includes(pattern.en)?'★':'☆'} {pattern.ko || m} {#if pattern.ko}<small>({m})</small>{/if}
+                  </button>{/if}
+                {/each}
               </span>
             </div>
           {:else}
@@ -233,15 +271,17 @@
 
           <div class="shop">
             <h4>{t('bg.shop')}</h4>
-            <p class="hint">{t('bg.shopHint', LIMIT)}</p>
-            {#if shop?.ko?.text}
-              <code>{shop.ko.text}</code>
+            <p class="hint">{t('bg.starHint', LIMIT)}</p>
+            {#if untranslated.length}<p class="hint">{t('bg.untranslated',untranslated.join(', '))}</p>{/if}
+            {#if shop.ko.text || shop.en.text}
+              <code>{shop.ko.text || shop.en.text}</code>
               <div class="row">
-                <button class="main" onclick={() => copy(shop?.ko)}>{t('bg.shopKo')}</button>
+                <button class="main" disabled={!shop.ko.text} onclick={() => copy(shop.ko)}>{t('bg.shopKo')}</button>
                 <button class="ghost" disabled={!shop?.en?.text} onclick={() => copy(shop?.en)}>{t('bg.shopEn')}</button>
-                <span class="hint num">{t('bg.shopLength', [...shop.ko.text].length, LIMIT)}</span>
+                <span class="hint num">{t('bg.shopLength', [...(shop.ko.text || shop.en.text)].length, LIMIT)}</span>
                 {#if feedback}<span class="feedback" class:failed={copyFailed} role="status">{feedback}</span>{/if}
               </div>
+              {#if shop.en.omitted.length}<p class="hint">EN · {t('bg.shopOmitted', shop.en.omitted.join(', '))}</p>{/if}
               {#if shop.ko.omitted?.length}<p class="hint">{t('bg.shopOmitted', shop.ko.omitted.join(', '))}</p>{/if}
             {:else}
               <p class="hint">{t('bg.shopEmpty')}</p>

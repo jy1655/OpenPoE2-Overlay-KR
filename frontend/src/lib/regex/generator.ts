@@ -60,6 +60,20 @@ function whole(text: string, min?: number) {
   return '^' + body + '$'
 }
 
+// A build has arbitrary equipment stats. Prefer starred patterns, then fit
+// as many base names as possible using the same quoted OR and length limit.
+export function buildShop(stars: {en:string;ko:string}[], names:string[], lang:Language) {
+  const parts:string[] = [], omitted:string[] = []
+  function add(pattern:string, label:string) {
+    if(parts.includes(pattern))return
+    if(!pattern || pattern.includes('"') || compose([...parts,pattern],[],'or').length>limit) omitted.push(label)
+    else parts.push(pattern)
+  }
+  for(const row of stars) add(row[lang] ? row[lang].toLowerCase().split('#').map(escape).join('[+-]?[0-9.]+') : '',row[lang]||row.en)
+  for(const name of names) add(escape(name),name)
+  return {text:compose(parts,[],'or').text,omitted}
+}
+
 export function fragment(row: Modifier, lang: Language, min?: number) {
   if (row.en === 'Waystone (Tier #)') {
     const roll = min === undefined ? '\\d+' : atLeast(min)

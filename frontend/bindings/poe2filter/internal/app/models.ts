@@ -49,6 +49,8 @@ import * as tradehistory$0 from "../tradehistory/models.js";
  * listing, comparison response, settings object or log into the prompt.
  */
 export interface AIContext {
+    "PatchLine": string;
+    "PinnedCards": string[] | null;
     "ItemName": string;
     "BaseName": string;
     "Question": string;
@@ -759,6 +761,8 @@ export interface StashCurrencyOption {
 }
 
 export interface StashReport {
+    "Scope": string;
+    "DetailsMissing": boolean;
     "FoundTabs": string[] | null;
     "Busy": boolean;
     "Phase": string;

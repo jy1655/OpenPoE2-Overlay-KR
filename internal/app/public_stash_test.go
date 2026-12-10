@@ -115,3 +115,30 @@ func TestListedValuesAndTabHistory(t *testing.T) {
 		t.Fatal("broken history replaced")
 	}
 }
+
+func TestDeleteLatestStashRestoresDetailsAndRejectsStaleDelete(t *testing.T) {
+	st := publicStashState{path: filepath.Join(t.TempDir(), "stash.json")}
+	st.book = stashBook{History: []StashSummary{{At: 1}, {At: 2}, {At: 3}}, Items: []PublicStashItem{{Name: "latest"}}, Prior: map[int64]stashDetail{2: {Items: []PublicStashItem{{Name: "previous"}}, DivineEx: 91}}}
+	if err := st.deleteLatest(2); err == nil {
+		t.Fatal("stale delete")
+	}
+	if err := st.deleteLatest(3); err != nil {
+		t.Fatal(err)
+	}
+	var disk publicStashState
+	if err := disk.load(st.path); err != nil {
+		t.Fatal(err)
+	}
+	if len(disk.book.History) != 2 || disk.book.Items[0].Name != "previous" || disk.book.DivineEx != 91 {
+		t.Fatal(disk.book)
+	}
+	if err := disk.deleteLatest(2); err != nil || !disk.book.DetailsMissing || len(disk.book.Items) != 0 {
+		t.Fatal(err, disk.book)
+	}
+	if err := disk.deleteLatest(1); err != nil || len(disk.book.History) != 0 {
+		t.Fatal(err, disk.book)
+	}
+	if err := disk.deleteLatest(1); err == nil {
+		t.Fatal("empty delete")
+	}
+}

@@ -31,7 +31,7 @@ func NewService(dataDir string) *Service {
 func (s *Service) matcher() *GemMatcher {
 	s.gemsOnce.Do(func() {
 		english, support := overlay.LocaleByLang("ko").GemEnglishNames()
-		s.gems = NewGemMatcher(english, support)
+		s.gems = guideMatcher(english, support)
 	})
 	return s.gems
 }
