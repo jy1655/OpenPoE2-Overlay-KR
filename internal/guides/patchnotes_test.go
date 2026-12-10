@@ -302,3 +302,35 @@ func TestFetcherCache(t *testing.T) {
 		t.Errorf("stale thread should fall back to the cache: %v", err)
 	}
 }
+
+func TestFreshLegacyDocRefreshesOnceAndKeepsOfflineText(t *testing.T) {
+	var hits atomic.Int32
+	var fail atomic.Bool
+	srv := fixtureSites(t, &hits, &fail)
+	defer srv.Close()
+	f := NewFetcher(t.TempDir())
+	f.Gap = 0
+	f.Client = &http.Client{Transport: hostRewrite{srv.URL}}
+	thread := PatchSource{Kind: "forum", Host: ForumKO, ID: "4000849", Title: "0.5.5 패치 노트"}
+	path := f.path("doc", thread.Kind, hostOf(thread.Host), thread.ID)
+	// The previous parser persisted these fields and discarded image nodes.
+	legacy := map[string]any{"fetchedAt": f.Now().UnixMilli(), "title": thread.Title, "lines": []PatchLine{{Kind: "text", Text: "Offline copy"}}}
+	if err := f.writeJSON(path, legacy); err != nil {
+		t.Fatal(err)
+	}
+	fail.Store(true)
+	doc, err := f.Doc(t.Context(), thread, false)
+	if err != nil || len(doc.Lines) != 1 || doc.Lines[0].Text != "Offline copy" || hits.Load() != 1 {
+		t.Fatalf("offline open: lines=%v requests=%d err=%v", doc.Lines, hits.Load(), err)
+	}
+	fail.Store(false)
+	for range 2 {
+		doc, err = f.Doc(t.Context(), thread, false)
+		if err != nil || !slices.ContainsFunc(doc.Lines, func(l PatchLine) bool { return l.Kind == "image" && l.ImageURL != "" }) {
+			t.Fatalf("online open: missing image, err=%v", err)
+		}
+		if hits.Load() != 2 {
+			t.Fatalf("expected one successful refresh, total requests=%d", hits.Load())
+		}
+	}
+}
