@@ -287,6 +287,31 @@ export function EconomyHistory(league: string, id: number, unit: string): $Cance
 }
 
 /**
+ * EconomyMarket returns a category's last eight days on the Currency
+ * Exchange with the map, rows and relative strength for the queried day.
+ */
+export function EconomyMarket(league: string, category: string, q: collector$0.MarketQuery): $CancellablePromise<$models.EconomyResult<collector$0.MarketView>> {
+    return $Call.ByID(2649907427, league, category, q);
+}
+
+/**
+ * EconomyPresets returns the saved presets; a missing or unreadable file
+ * reads as none.
+ */
+export function EconomyPresets(): $CancellablePromise<$models.EconomyPreset[] | null> {
+    return $Call.ByID(1717634185);
+}
+
+/**
+ * EconomyTimeline returns the key currencies since the league start. The
+ * first call of an hour makes about a dozen requests (more for the hourly
+ * exchange totals of a long league), spaced for poe2scout's rate limit.
+ */
+export function EconomyTimeline(league: string, q: collector$0.MarketQuery): $CancellablePromise<$models.EconomyResult<$models.EconomyTimelineView>> {
+    return $Call.ByID(3036948844, league, q);
+}
+
+/**
  * EvaluateOverlay reuses identical successful searches for ten minutes unless
  * refresh is true. In-flight requests are shared as well, so opening Market
  * while the compact overlay is evaluating cannot consume a second GGG search.
@@ -1043,6 +1068,13 @@ export function SaveCraftLibrary(data: string): $CancellablePromise<void> {
 
 export function SaveCustomLinks(links: overlay$0.QuickLink[] | null): $CancellablePromise<void> {
     return $Call.ByID(3439804060, links);
+}
+
+/**
+ * SaveEconomyPresets replaces the saved presets and returns them as stored.
+ */
+export function SaveEconomyPresets(list: $models.EconomyPreset[] | null): $CancellablePromise<$models.EconomyPreset[] | null> {
+    return $Call.ByID(207941060, list);
 }
 
 export function SaveKakaoSession(value: string): $CancellablePromise<void> {

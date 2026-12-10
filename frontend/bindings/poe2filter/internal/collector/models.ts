@@ -25,3 +25,136 @@ export interface EconomySeries {
     "trend": number | null;
     "span": number;
 }
+
+/**
+ * MarketItem is one item's daily Currency Exchange record. Prices are in
+ * Exalted Orbs per item; a zero marks a day without trades, never a price of
+ * zero. Volumes count the items traded that day.
+ */
+export interface MarketItem {
+    "id": number;
+    "key": string;
+    "name": string;
+    "korean"?: string;
+    "category": string;
+    "prices": number[] | null;
+    "volumes": number[] | null;
+}
+
+/**
+ * MarketQuery selects what a MarketView shows.
+ */
+export interface MarketQuery {
+    /**
+     * Day is an index into Days; out of range means the latest day.
+     */
+    "day": number;
+
+    /**
+     * Window is the change window in days: 1 (24 hours) or 3 (72 hours).
+     */
+    "window": number;
+
+    /**
+     * Base is what change is measured against: "divine", "exalted", or
+     * "median" (the category's median change in Exalted Orbs).
+     */
+    "base": string;
+
+    /**
+     * Metric sizes the map: "value" (Exalted Orbs traded) or "quantity".
+     */
+    "metric": string;
+
+    /**
+     * MinTraded drops items with less than this many Divine Orbs traded on
+     * the day (Exalted Orbs when the Divine Orb's price is unknown).
+     */
+    "minTraded": number;
+
+    /**
+     * Top is how many items the map shows; 0 means 20.
+     */
+    "top": number;
+    "width": number;
+    "height": number;
+}
+
+/**
+ * MarketRow is one item on the chosen day. Changes are percentages; nil means
+ * a missing price at either end of the window.
+ */
+export interface MarketRow {
+    "index": number;
+    "price": number;
+
+    /**
+     * Exalted Orbs
+     */
+    "traded": number;
+    "quantity": number;
+
+    /**
+     * in Exalted Orbs over the window
+     */
+    "change": number | null;
+
+    /**
+     * against Base over the window
+     */
+    "strength": number | null;
+
+    /**
+     * against Base over 24 hours
+     */
+    "day": number | null;
+
+    /**
+     * against Base over 72 hours
+     */
+    "three": number | null;
+}
+
+/**
+ * MarketSnapshot holds daily records aligned on Days (UTC midnights, oldest
+ * first). Divine is the Divine Orb's price in Exalted Orbs on each day.
+ */
+export interface MarketSnapshot {
+    "days": string[] | null;
+    "divine": number[] | null;
+    "items": MarketItem[] | null;
+    "truncated"?: boolean;
+}
+
+/**
+ * MarketTile places a row's item on the map.
+ */
+export interface MarketTile {
+    "index": number;
+    "rect": Rect;
+    "size": number;
+}
+
+export interface MarketView {
+    "days": string[] | null;
+    "divine": number[] | null;
+    "items": MarketItem[] | null;
+    "truncated"?: boolean;
+    "dayIndex": number;
+    "median": number | null;
+    "rows": MarketRow[] | null;
+    "tiles": MarketTile[] | null;
+    "up": number;
+    "down": number;
+    "traded": number;
+}
+
+/**
+ * Rect is a treemap cell.
+ */
+export interface Rect {
+    "x": number;
+    "y": number;
+    "w": number;
+    "h": number;
+}
