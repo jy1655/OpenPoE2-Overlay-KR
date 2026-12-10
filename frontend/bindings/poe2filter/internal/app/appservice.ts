@@ -131,10 +131,6 @@ export function ChangeQuickRule(rule: filter$0.QuickRule, undo: boolean, groupNa
     return $Call.ByID(1829709786, rule, undo, groupName);
 }
 
-export function CheckDataUpdate(): $CancellablePromise<string> {
-    return $Call.ByID(1375049182);
-}
-
 /**
  * CheatSheetImage returns a sheet's image as a data URL.
  */
@@ -147,6 +143,10 @@ export function CheatSheetImage(id: string): $CancellablePromise<string> {
  */
 export function CheatSheets(): $CancellablePromise<overlay$0.CheatSheet[] | null> {
     return $Call.ByID(401615876);
+}
+
+export function CheckDataUpdate(): $CancellablePromise<string> {
+    return $Call.ByID(1375049182);
 }
 
 /**
