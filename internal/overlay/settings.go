@@ -16,12 +16,15 @@ import (
 
 // Settings are stored in overlay.json next to config.json.
 type Settings struct {
-	ObserveListings bool   `json:"observe_listings,omitempty"`
-	GameEdition     string `json:"game_edition"`
-	PoBFolder       string `json:"pob_folder,omitempty"`
-	PoBBuild        string `json:"pob_build,omitempty"`
-	Enabled         bool   `json:"enabled"`
-	Hotkey          string `json:"hotkey"`
+	ObserveListings bool `json:"observe_listings"`
+	// ObserveNoticeSeen records that the one-time notice about local
+	// collection (on by default) was acknowledged.
+	ObserveNoticeSeen bool   `json:"observe_notice_seen"`
+	GameEdition       string `json:"game_edition"`
+	PoBFolder         string `json:"pob_folder,omitempty"`
+	PoBBuild          string `json:"pob_build,omitempty"`
+	Enabled           bool   `json:"enabled"`
+	Hotkey            string `json:"hotkey"`
 	// MarketHotkey opens the full market window with a fresh search.
 	MarketHotkey string `json:"market_hotkey"`
 	CraftHotkey  string `json:"craft_hotkey"`
@@ -203,7 +206,7 @@ const DefaultExpeditionCorner = "top-left"
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
+	return Settings{ObserveListings: true, GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", StashAmount: 999, StashCurrency: "divine", StashHotkey: "Alt+T", SpeedrunHotkey: "Alt+Shift+T"}
 }
 
 // DefaultLiveSound is a short chime distinct from the loot filter's drops.

@@ -1279,6 +1279,13 @@
           {#if pending}
             <p class="notice">{t('status.dirty')}</p>
           {/if}
+          {#if overlaySettings && overlaySettings.observe_listings && !overlaySettings.observe_notice_seen}
+            <div class="notice">
+              <p>{t('obs.notice')}</p>
+              <button type="button" onclick={() => { if (overlaySettings) { overlaySettings.observe_notice_seen = true; queueOverlaySave() } }}>{t('obs.noticeOk')}</button>
+              <button type="button" onclick={() => { if (overlaySettings) { overlaySettings.observe_listings = false; overlaySettings.observe_notice_seen = true; queueOverlaySave() } }}>{t('obs.noticeOff')}</button>
+            </div>
+          {/if}
           {#if st?.lastError && !st.running}
             <p class="notice bad">
               {t(
@@ -1967,7 +1974,7 @@
                     </section>
                     {#if section === 'priceCheck'}
                       <section class="card">
-                        <Toggle bind:checked={() => overlaySettings?.observe_listings ?? false, (v) => { if (overlaySettings) overlaySettings.observe_listings = v }}
+                        <Toggle bind:checked={() => overlaySettings?.observe_listings ?? true, (v) => { if (overlaySettings) overlaySettings.observe_listings = v }}
                           label={t('obs.enable')} hint={t('obs.hint')} onchange={queueOverlaySave} />
                         <ObservationData />
                       </section>

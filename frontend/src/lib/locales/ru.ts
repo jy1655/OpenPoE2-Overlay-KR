@@ -1,4 +1,7 @@
 export const ru: Record<string, string> = {
+  'obs.notice': "Local price data collection is on. Item details and prices of fetched listings are saved only on this PC to estimate modifier impact; seller names are not saved and nothing is sent anywhere. Turn it off or delete the data under Settings → Price check.",
+  'obs.noticeOk': "OK",
+  'obs.noticeOff': "Turn off",
   'obs.enable': "Collect local price data",
   'obs.hint': "Save fetched item details and prices only on this PC. Seller names are excluded. You can delete the data at any time.",
   'obs.count': "Stored listings: {0}",

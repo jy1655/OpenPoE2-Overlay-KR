@@ -372,7 +372,8 @@ export interface Settings {
      * demand.
      */
     "inventory_scan"?: string;
-    "observe_listings"?: boolean;
+    "observe_listings": boolean;
+    "observe_notice_seen": boolean;
     "game_edition": string;
     "inventory_scan_hotkey": string;
     "stash_hotkey": string;
