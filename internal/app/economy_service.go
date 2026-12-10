@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"poe2filter/internal/collector"
@@ -15,13 +16,25 @@ import (
 	"poe2filter/internal/prices"
 )
 
+type EconomyService struct {
+	dataDir     string
+	prices      func() *prices.Snapshot
+	economyMu   sync.Mutex
+	economyNext time.Time
+	presetMu    sync.Mutex
+}
+
+func newEconomyService(dir string, snapshot func() *prices.Snapshot) *EconomyService {
+	return &EconomyService{dataDir: dir, prices: snapshot}
+}
+
 type EconomyResult[T any] struct {
 	Data    T         `json:"data"`
 	Updated time.Time `json:"updated"`
 	Attempt time.Time `json:"attempt"`
 }
 
-func (s *AppService) EconomyCatalog(league string) (EconomyResult[[]collector.EconomyItem], error) {
+func (s *EconomyService) EconomyCatalog(league string) (EconomyResult[[]collector.EconomyItem], error) {
 	return cachedEconomy(s, league, "catalog", func(now time.Time) ([]collector.EconomyItem, error) {
 		items, err := collector.EconomyItems(context.Background(), collector.NewHTTPClient(), league)
 		if err != nil {
@@ -53,7 +66,7 @@ func koreanNames(names []string) map[string]string {
 	return local
 }
 
-func (s *AppService) EconomyHistory(league string, id int, unit string) (EconomyResult[collector.EconomySeries], error) {
+func (s *EconomyService) EconomyHistory(league string, id int, unit string) (EconomyResult[collector.EconomySeries], error) {
 	if id <= 0 || (unit != "chaos" && unit != "exalted" && unit != "divine") {
 		return EconomyResult[collector.EconomySeries]{}, errors.New("invalid economy item or currency")
 	}
@@ -62,8 +75,8 @@ func (s *AppService) EconomyHistory(league string, id int, unit string) (Economy
 	})
 }
 
-func economyPath(s *AppService, league, key string) string {
-	return filepath.Join(s.meta.DataDir, "economy-v1", fmt.Sprintf("%x", sha256.Sum256([]byte(league))), key+".json")
+func economyPath(s *EconomyService, league, key string) string {
+	return filepath.Join(s.dataDir, "economy-v1", fmt.Sprintf("%x", sha256.Sum256([]byte(league))), key+".json")
 }
 
 // storedEconomy reads a cache entry without refreshing it.
@@ -76,7 +89,7 @@ func storedEconomy[T any](path string) (EconomyResult[T], bool) {
 	return entry, true
 }
 
-func cachedEconomy[T any](s *AppService, league, key string, fetch func(time.Time) (T, error)) (EconomyResult[T], error) {
+func cachedEconomy[T any](s *EconomyService, league, key string, fetch func(time.Time) (T, error)) (EconomyResult[T], error) {
 	s.economyMu.Lock()
 	defer s.economyMu.Unlock()
 	path := economyPath(s, league, key)

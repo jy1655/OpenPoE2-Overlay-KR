@@ -91,7 +91,7 @@ func specialValue(read invscan.SpecialRead, snap *prices.Snapshot, unit string, 
 // left part (client pixels from its top-left), with the icons of the
 // inventory scan. ok is false when no special tab is there; loading when
 // the icons are not ready yet.
-func (s *AppService) readSpecialTab(img *image.RGBA, client image.Rectangle, unit string) (view StashView, ok, loading bool) {
+func (s *StashService) readSpecialTab(img *image.RGBA, client image.Rectangle, unit string) (view StashView, ok, loading bool) {
 	if !s.scanIconsReady() {
 		s.ensureScanIcons()
 		return StashView{}, false, true
@@ -108,7 +108,7 @@ func (s *AppService) readSpecialTab(img *image.RGBA, client image.Rectangle, uni
 	if !found {
 		return StashView{}, false, false
 	}
-	snap := s.eng.Prices()
+	snap := s.prices()
 	namer := func(slot invscan.SpecialSlotRead) string {
 		if slot.Item != "" {
 			return slot.Item

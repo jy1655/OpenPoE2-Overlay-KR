@@ -169,9 +169,9 @@ func featureScreen(t *testing.T) (*AppService, *storedScreen) {
 	s.screen.source = src
 	s.invScan.icons = []invscan.Icon{{Key: "orb", Entries: []invscan.Entry{{Name: "Exalted Orb"}}, Image: testfixture.Icon(54, color.NRGBA{200, 90, 70, 255}, 3)}}
 	s.invScan.matchers = map[int]*invscan.Matcher{}
-	s.overlaySettings.Enabled = true
-	s.overlaySettings.LootGold = false
-	s.overlaySettings.LootExp = false
+	s.settings.value.Enabled = true
+	s.settings.value.LootGold = false
+	s.settings.value.LootExp = false
 	s.lootLog.Place(lootlog.Area{ID: "hideout", Rest: true})
 	return s, src
 }
@@ -179,8 +179,8 @@ func TestScreenStash(t *testing.T) {
 	s, src := featureScreen(t)
 	g := invscan.StashGuess(1080, 24)
 	testfixture.Grid(src.pixels, g.Cols, g.Rows, g.Rect)
-	s.scanStash(true)
-	if v := s.GetStashView(); v.Grid.Cols != 24 || src.calls != 1 {
+	s.stashFeature.scanStash(true)
+	if v := s.stashFeature.GetStashView(); v.Grid.Cols != 24 || src.calls != 1 {
 		t.Fatalf("view %+v captures %d", v, src.calls)
 	}
 }
@@ -207,8 +207,8 @@ func TestScreenSpecialStash(t *testing.T) {
 		}
 		break
 	}
-	s.scanStash(true)
-	v := s.GetStashView()
+	s.stashFeature.scanStash(true)
+	v := s.stashFeature.GetStashView()
 	if v.Kind != "orbs" || src.calls != 2 {
 		t.Fatalf("view %+v captures %d", v, src.calls)
 	}
@@ -230,7 +230,7 @@ func TestScreenRitual(t *testing.T) {
 		return nil
 	}
 
-	v, c := s.readRitual(s.overlaySettings, time.Now())
+	v, c := s.readRitual(s.settings.value, time.Now())
 	want, _ := src.client()
 	if !box.window.visible() || v.Message != "loading" || c != want {
 		t.Fatal(v, c)
@@ -252,7 +252,7 @@ func TestScreenManualInventory(t *testing.T) {
 }
 func TestScreenAutoInventoryAndLootBox(t *testing.T) {
 	s, src := featureScreen(t)
-	s.overlaySettings.InventoryScan = overlay.ScanAuto
+	s.settings.value.InventoryScan = overlay.ScanAuto
 	g := invscan.InventoryGuess(1920, 1080)
 	testfixture.Grid(src.pixels, g.Cols, g.Rows, g.Rect)
 	for range 3 {

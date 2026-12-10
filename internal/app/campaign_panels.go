@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"poe2filter/internal/invscan"
+	"poe2filter/internal/overlay"
 )
 
 // The campaign box gives way to the game's panels: while the inventory is
@@ -164,24 +165,24 @@ func (d screenPanels) panelsOpen(want panelKinds) (r panelRead, ok bool) {
 	return r, ok
 }
 
-func (s *AppService) campaignPanelLoop(ctx context.Context) {
-	det := screenPanels{s}
+func (s *CampaignService) campaignPanelLoop(ctx context.Context) {
+	det := s.detector
 	pollScreen(ctx, func() time.Duration { return s.campaignPanelTick(s.campaignPanelWatched(), det) })
 }
 
 // campaignPanelWatched tells whether the box could be over the game now and
 // so needs to give way to an open panel.
-func (s *AppService) campaignPanelWatched() bool {
-	if !s.campaignBoxOn() || s.campaignOverPanels() || s.boxes["campaign"].isPlacing() || !s.boxesShown.Load() {
+func (s *CampaignService) campaignPanelWatched() bool {
+	if !s.campaignBoxOn() || s.campaignOverPanels() || s.box("campaign").isPlacing() || !s.boxesVisible() {
 		return false
 	}
 	id, _ := s.campaignArea.Load().(string)
-	return campaignKnown(id) && s.screen.captureSource().foregroundGame() != 0
+	return campaignKnown(id) && s.inForeground()
 }
 
 // campaignPanelTick reads the panel once while watched, hides or shows the
 // box when that changes, and says when to look again.
-func (s *AppService) campaignPanelTick(watched bool, det panelDetector) time.Duration {
+func (s *CampaignService) campaignPanelTick(watched bool, det panelDetector) time.Duration {
 	if !watched {
 		if s.campaignPanels.reset() {
 			s.syncCampaignBox()
@@ -201,43 +202,38 @@ func (s *AppService) campaignPanelTick(watched bool, det panelDetector) time.Dur
 
 // campaignPanelKinds are the panels besides the inventory the box gives way
 // to, as the settings say.
-func (s *AppService) campaignPanelKinds() panelKinds {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	st := s.overlaySettings
+func (s *CampaignService) campaignPanelKinds() panelKinds {
+	st := s.settings.Get()
 	return panelKinds{character: !st.CampaignOverCharacter, skills: !st.CampaignOverSkills, passives: !st.CampaignOverPassives}
 }
 
 // SetCampaignOverPanel keeps the campaign box shown over one of the other
 // panels ("character", "skills", "passives") (on), or lets it give way to it
 // (off, the default).
-func (s *AppService) SetCampaignOverPanel(panel string, on bool) error {
-	next := s.GetOverlaySettings()
-	switch panel {
-	case "character":
-		next.CampaignOverCharacter = on
-	case "skills":
-		next.CampaignOverSkills = on
-	case "passives":
-		next.CampaignOverPassives = on
-	default:
+func (s *CampaignService) SetCampaignOverPanel(panel string, on bool) error {
+	if panel != "character" && panel != "skills" && panel != "passives" {
 		return errors.New("unknown panel")
 	}
-	_, err := s.SaveOverlaySettings(next)
+	_, err := s.settings.Update(func(next *overlay.Settings) {
+		switch panel {
+		case "character":
+			next.CampaignOverCharacter = on
+		case "skills":
+			next.CampaignOverSkills = on
+		case "passives":
+			next.CampaignOverPassives = on
+		}
+	})
 	return err
 }
 
-func (s *AppService) campaignOverPanels() bool {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	return s.overlaySettings.CampaignOverPanels
+func (s *CampaignService) campaignOverPanels() bool {
+	return s.settings.Get().CampaignOverPanels
 }
 
 // SetCampaignOverPanels keeps the campaign box shown over the inventory and
 // stash panels (on), or lets it give way to them (off, the default).
-func (s *AppService) SetCampaignOverPanels(on bool) error {
-	next := s.GetOverlaySettings()
-	next.CampaignOverPanels = on
-	_, err := s.SaveOverlaySettings(next)
+func (s *CampaignService) SetCampaignOverPanels(on bool) error {
+	_, err := s.settings.Update(func(next *overlay.Settings) { next.CampaignOverPanels = on })
 	return err
 }

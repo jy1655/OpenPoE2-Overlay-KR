@@ -41,12 +41,12 @@ func TestDBAllowlist(t *testing.T) {
 }
 
 func TestQuickLinkSettingsAndResolution(t *testing.T) {
-	s := &AppService{overlaySettingsPath: filepath.Join(t.TempDir(), "overlay.json"), overlaySettings: overlay.DefaultSettings(), overlayClient: trade.NewInteractiveClient(edition.International(), "Standard", 1)}
+	s := &AppService{settings: settingsStore{path: filepath.Join(t.TempDir(), "overlay.json"), value: overlay.DefaultSettings()}, overlayClient: trade.NewInteractiveClient(edition.International(), "Standard", 1)}
 	links := []overlay.QuickLink{{ID: "custom-two", Label: "둘", URL: "https://example.com/b"}, {ID: "custom-one", Label: "하나", URL: "https://example.com/a"}}
 	if err := s.SaveCustomLinks(links); err != nil {
 		t.Fatal(err)
 	}
-	s.overlaySettings = overlay.LoadSettings(s.overlaySettingsPath)
+	s.settings.value = overlay.LoadSettings(s.settings.path)
 	for _, ed := range []edition.Edition{edition.International(), edition.Kakao()} {
 		s.overlayClient = trade.NewInteractiveClient(ed, "Standard", 1)
 		got := s.QuickLinks()

@@ -1,17 +1,13 @@
 <script lang="ts">
  import { onMount } from 'svelte'
- import { Call } from '@wailsio/runtime'
+ import { StashService } from '../bindings/poe2filter/internal/app'
+ import type { StashReport as Report } from '../bindings/poe2filter/internal/app/models'
  import { t } from './lib/i18n.svelte'
  import type { Settings } from '../bindings/poe2filter/internal/overlay/models'
  import { stashChart } from './lib/stashChart'
  import Toggle from './lib/Toggle.svelte'
 
  let { settings, save, saving }: { settings: Settings; save: () => void; saving: boolean } = $props()
- type Tab = {Name:string;Ex:number;Unknown:number;Delta:number|null}
- type Summary = {At:number;Ex:number;Delta:number|null;Unknown:number;Tabs:Tab[]}
- type Item = {Name:string;Tab:string;ValueEx:number;Samples:number;Count:number;Source:string;X:number;Y:number}
- type Report = {Scope:string;DetailsMissing:boolean;FoundTabs:string[]|null;Busy:boolean;Phase:string;Error:string;Done:number;Total:number;History:Summary[]|null;Items:Item[]|null}
- const call = <T,>(name:string,...args:unknown[]) => Call.ByName('poe2filter/internal/app.AppService.'+name,...args) as Promise<T>
  let currencies=$state<{ID:string;Name:string}[]>([])
  const defaults=$derived(['alch','chaos','exalted','divine'].map(ID=>({ID,Name:t('publicStash.'+ID)})))
  const options=$derived(currencies.length?currencies:defaults)
@@ -39,22 +35,22 @@
    if(!confirmDelete)return
    const {scope,at}=confirmDelete
    confirmDelete=null;running=true;error=''
-   try {await call('DeleteLatestStash',scope,at)} catch{error=t('stash.changed')}
+   try {await StashService.DeleteLatestStash(scope,at)} catch{error=t('stash.changed')}
    finally {await refresh();running=false}
  }
  let generation=0
  async function refresh(){
    const current=++generation
-   try {const next=await call<Report>('GetStashReport');if(current===generation)report=next}
+   try {const next=await StashService.GetStashReport();if(current===generation)report=next}
    catch(e){if(current===generation)error=String(e)}
  }
- async function action(method:string,name?:string){
+ async function action(run:()=>Promise<void>,name?:string){
    running=true;error=''
-   try{await call(method,...(name?[name]:[]));bound=name||'';await refresh()}catch(e){error=String(e)}finally{running=false}
+   try{await run();bound=name||'';await refresh()}catch(e){error=String(e)}finally{running=false}
  }
  async function copy(){try{await navigator.clipboard.writeText(note);copied=note}catch(e){error=String(e)}}
  $effect(()=>{if(!saving){void settings.stash_account;void settings.stash_tabs;void settings.stash_price_fallback;void settings.stash_amount;void settings.stash_currency;void refresh()}})
- $effect(()=>{if(settings.stash_price_fallback && !currencies.length)call<{ID:string;Name:string}[]>('GetStashCurrencies').then(v=>{if(v?.length)currencies=v}).catch(()=>{})})
+ $effect(()=>{if(settings.stash_price_fallback && !currencies.length)StashService.GetStashCurrencies().then(v=>{if(v?.length)currencies=v}).catch(()=>{})})
  onMount(()=>{
    const timer=setInterval(()=>{if(report?.Busy || settings.stash_minutes>0)void refresh()},1500)
    return ()=>{generation++;clearInterval(timer)}
@@ -77,7 +73,7 @@
 {/if}
 <fieldset>
  <legend>{t('publicStash.tabs')}</legend>
- <button onclick={()=>action('DiscoverStashTabs')} disabled={saving||running||report?.Busy||!settings.stash_account?.trim()}>{t('publicStash.discover')}</button>
+ <button onclick={()=>action(StashService.DiscoverStashTabs)} disabled={saving||running||report?.Busy||!settings.stash_account?.trim()}>{t('publicStash.discover')}</button>
  <label class="choice"><input type="checkbox" checked={selected.length===0} disabled={selected.length===0} onchange={()=>{settings.stash_tabs='';save()}}/>{t('publicStash.all')}</label>
  {#each choices as name (name)}
  <label class="choice"><input type="checkbox" checked={selected.includes(name)} onchange={e=>selectTab(name,e.currentTarget.checked)}/>{name}</label>
@@ -85,15 +81,15 @@
 </fieldset>
 <label>{t('publicStash.minutes')}<input type="number" min="0" step="1" bind:value={settings.stash_minutes} onchange={save}/></label>
 <Toggle bind:checked={settings.stash_screen_only} label={t('publicStash.screen')} onchange={save}/>
-<button onclick={()=>action('RecordStash')} disabled={saving||running||report?.Busy||!settings.stash_account?.trim()}>{t('publicStash.record')}</button>
-{#if report?.Busy}<button onclick={()=>action('CancelStashRecord')}>{t('publicStash.cancel')}</button>{/if}
+<button onclick={()=>action(StashService.RecordStash)} disabled={saving||running||report?.Busy||!settings.stash_account?.trim()}>{t('publicStash.record')}</button>
+{#if report?.Busy}<button onclick={()=>action(StashService.CancelStashRecord)}>{t('publicStash.cancel')}</button>{/if}
 {#if report?.Phase}<p role="status">{t('publicStash.'+report.Phase)} {report.Busy ? report.Done+' / '+report.Total : report.Phase==='found' ? (report.FoundTabs?.length??0) : ''}</p>{/if}
 {#if error||report?.Error}<p class="warning">{error||report?.Error}</p>{/if}
 {#if latest}
  <h3>{fmt(latest.Ex)}{diff(latest.Delta)}</h3>
  {#if latest.Unknown}<p>{t('publicStash.unknown')} · {latest.Unknown}</p>{/if}
  <p>{t('publicStash.bind')}</p>
- {#each latest.Tabs??[] as tab}<button onclick={()=>action('BindStashTab',tab.Name)}>{tab.Name} · {fmt(tab.Ex)}{diff(tab.Delta)}</button>{/each}
+ {#each latest.Tabs??[] as tab}<button onclick={()=>action(()=>StashService.BindStashTab(tab.Name),tab.Name)}>{tab.Name} · {fmt(tab.Ex)}{diff(tab.Delta)}</button>{/each}
  {#if bound}<p>{t('publicStash.bound')} · {bound}</p>{/if}
  {#if report?.DetailsMissing}<p>{t('stash.legacy')}</p>{/if}
  <details><summary>{t('publicStash.items')}</summary>

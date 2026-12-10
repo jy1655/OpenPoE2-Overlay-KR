@@ -101,9 +101,8 @@ type SpeedrunView struct {
 }
 
 func (s *AppService) speedrunBoxOn() bool {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	return s.overlaySettings.Enabled && s.overlaySettings.SpeedrunBox
+	st := s.settings.Get()
+	return st.Enabled && st.SpeedrunBox
 }
 
 // speedrunLogPath is the game's log: the one the game showed this time, or
@@ -140,8 +139,7 @@ func (s *AppService) speedrunWanted() bool {
 	if s.speedrunBoxOn() {
 		return true
 	}
-	w := s.trackerWindow
-	return w != nil && w.IsVisible()
+	return s.sales.trackerVisible()
 }
 
 // speedrunLoop follows the game's log while it is wanted and tells the box
@@ -312,18 +310,14 @@ func (s *AppService) DeleteSpeedrun(id string) error {
 
 // SetSpeedrunBox shows or hides the speedrun box over the game.
 func (s *AppService) SetSpeedrunBox(on bool) error {
-	next := s.GetOverlaySettings()
-	next.SpeedrunBox = on
-	_, err := s.SaveOverlaySettings(next)
+	_, err := s.settings.Update(func(next *overlay.Settings) { next.SpeedrunBox = on })
 	return err
 }
 
 // ToggleSpeedrunExpanded switches the box between the clock alone and every
 // act's split.
 func (s *AppService) ToggleSpeedrunExpanded() {
-	next := s.GetOverlaySettings()
-	next.SpeedrunExpanded = !next.SpeedrunExpanded
-	if _, err := s.SaveOverlaySettings(next); err != nil {
+	if _, err := s.settings.Update(func(next *overlay.Settings) { next.SpeedrunExpanded = !next.SpeedrunExpanded }); err != nil {
 		log.Printf("speedrun box: %v", err)
 	}
 }
@@ -378,4 +372,12 @@ func (s *AppService) FinishSpeedrunBoxPlace(save bool) {
 		return
 	}
 	s.speedrunChanged()
+}
+
+func (s *AppService) subscribeSpeedrun(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.Enabled != next.Enabled || old.SpeedrunBox != next.SpeedrunBox || old.SpeedrunExpanded != next.SpeedrunExpanded {
+			s.speedrunChanged()
+		}
+	})
 }

@@ -42,7 +42,7 @@ func TestFetchedObservationPrivacyAndDeletion(t *testing.T) {
 	if _, err := os.Stat(s.observationPath()); !os.IsNotExist(err) {
 		t.Fatalf("disabled observation created file: %v", err)
 	}
-	s.overlaySettings.ObserveListings = true
+	s.settings.value.ObserveListings = true
 	fetch(client.PublicReader())
 	if _, err := client.FetchLiveToken(t.Context(), "live-token"); err != nil {
 		t.Fatal(err)
@@ -86,7 +86,7 @@ func TestFetchedObservationPrivacyAndDeletion(t *testing.T) {
 	}
 	rows.Close()
 	db.Close()
-	s.overlaySettings.ObserveListings = false
+	s.settings.value.ObserveListings = false
 	if err := s.ClearObservations(); err != nil {
 		t.Fatal(err)
 	}

@@ -30,9 +30,9 @@ const arbitrageMinUnits = 10
 // ExchangeArbitrage lists the Currency Exchange rounds that returned more
 // than minGainPct percent at the last price snapshot's averages. Indicative
 // only: averages of completed trades, not offers on the book.
-func (s *AppService) ExchangeArbitrage(minGainPct float64) ArbitrageView {
+func (s *EconomyService) ExchangeArbitrage(minGainPct float64) ArbitrageView {
 	v := ArbitrageView{Cycles: []ArbitrageCycle{}}
-	snap := s.eng.Prices()
+	snap := s.prices()
 	if snap == nil {
 		return v
 	}

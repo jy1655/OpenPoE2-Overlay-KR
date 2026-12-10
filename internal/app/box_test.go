@@ -36,7 +36,8 @@ func (w *recordingBox) moveDrag(at image.Rectangle) { w.at = at; w.moves++ }
 var testClient = image.Rect(-1000, 100, 0, 900)
 
 func testBoxes(names ...string) *AppService {
-	s := &AppService{boxes: map[string]*gameBox{}}
+	s := &AppService{boxes: map[string]*gameBox{}, overlayClient: trade.NewInteractiveClient(edition.International(), "Standard", 1)}
+	s.initFeatures()
 	for _, name := range names {
 		for _, d := range boxDefinitions() {
 			if d.name == name {
@@ -69,16 +70,15 @@ func TestBoxDragSavedPositionRoundTrip(t *testing.T) {
 		}
 		t.Run(d.name, func(t *testing.T) {
 			s := testBoxes(d.name)
-			s.overlaySettings = overlay.DefaultSettings()
-			s.overlaySettings.Enabled = false
-			s.overlaySettings.Normalize()
+			s.settings.value = overlay.DefaultSettings()
+			s.settings.value.Enabled = false
+			s.settings.value.Normalize()
 			s.eng = &engine.Engine{}
-			s.history.stores = newHistoryStores(t.TempDir())
-			s.overlayClient = trade.NewInteractiveClient(edition.International(), "Standard", 1)
-			s.overlaySettingsPath = filepath.Join(t.TempDir(), "overlay.json")
+			s.sales.history.stores = newHistoryStores(t.TempDir())
+			s.settings.path = filepath.Join(t.TempDir(), "overlay.json")
 			b := s.boxes[d.name]
 			w := b.window.(*recordingBox)
-			start := func(client image.Rectangle) image.Rectangle { return b.rect(client, &s.overlaySettings, 1, 100, 80) }
+			start := func(client image.Rectangle) image.Rectangle { return b.rect(client, &s.settings.value, 1, 100, 80) }
 			if !b.beginPlacement(start) || !w.shown || w.through {
 				t.Fatal("placement did not take the mouse")
 			}
@@ -96,11 +96,11 @@ func TestBoxDragSavedPositionRoundTrip(t *testing.T) {
 			at = at.Add(image.Pt(250, 200))
 			s.placeBox(d.name, b, false, at)
 			s.finishDrag(b, false)
-			st := overlay.LoadSettings(s.overlaySettingsPath)
+			st := overlay.LoadSettings(s.settings.path)
 			if got := b.rect(testClient, &st, 1, 100, 80); got != at {
 				t.Fatalf("reloaded %v, want %v", got, at)
 			}
-			raw, err := os.ReadFile(s.overlaySettingsPath)
+			raw, err := os.ReadFile(s.settings.path)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -119,9 +119,9 @@ func TestBoxDragSavedPositionRoundTrip(t *testing.T) {
 
 func TestBoxFocusAndGrip(t *testing.T) {
 	s := testBoxes("loot", "links")
-	s.overlaySettings = overlay.DefaultSettings()
-	s.overlaySettings.Enabled = true
-	s.overlaySettings.InventoryScan = overlay.ScanOff
+	s.settings.value = overlay.DefaultSettings()
+	s.settings.value.Enabled = true
+	s.settings.value.InventoryScan = overlay.ScanOff
 	b := s.boxes["loot"]
 	w := b.window.(*recordingBox)
 	g := &recordingBox{handle: 87}
@@ -130,7 +130,7 @@ func TestBoxFocusAndGrip(t *testing.T) {
 	if w.shown {
 		t.Fatal("disabled Box shown")
 	}
-	s.overlaySettings.InventoryScan = overlay.ScanManual
+	s.settings.value.InventoryScan = overlay.ScanManual
 	s.followBoxFocus(true, 0)
 	if !w.shown || !g.shown || g.at != gripRect("loot", testClient, w.at, 1) {
 		t.Fatal("Box or grip misplaced")

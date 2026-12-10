@@ -77,10 +77,8 @@ func (s *AppService) GetLootStatus() LootStatusView {
 	league := s.overlayClient.League()
 	mode, _ := s.invScanMode()
 	st := s.lootLog.State(league)
-	s.overlayMu.RLock()
-	hotkey := s.overlaySettings.InventoryScanHotkey
-	fields := slices.Clone(s.overlaySettings.LootBoxFields)
-	s.overlayMu.RUnlock()
+	settings := s.settings.Get()
+	hotkey, fields := settings.InventoryScanHotkey, settings.LootBoxFields
 	v := LootStatusView{Mode: mode, Hotkey: hotkey, Fields: fields, Placing: s.boxes["loot"].isPlacing(), Phase: LootUnknown, ExpLeft: s.lootLog.ExpLeft(league)}
 	snap := s.eng.Prices()
 	worth := func(sc *lootlog.Scan) float64 {
@@ -133,16 +131,12 @@ func (s *AppService) GetLootStatus() LootStatusView {
 
 // SetLootBox shows or hides the loot box over the game.
 func (s *AppService) SetLootBox(on bool) error {
-	next := s.GetOverlaySettings()
-	next.LootBoxHidden = !on
-	_, err := s.SaveOverlaySettings(next)
+	_, err := s.settings.Update(func(next *overlay.Settings) { next.LootBoxHidden = !on })
 	return err
 }
 
 func (s *AppService) lootBoxOn() bool {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	st := s.overlaySettings
+	st := s.settings.Get()
 	return st.Enabled && st.InventoryScan != overlay.ScanOff && !st.LootBoxHidden
 }
 
@@ -161,9 +155,7 @@ func (s *AppService) syncLootBox() {
 
 // lootBoxRect is the box's place in client for the current settings.
 func (s *AppService) lootBoxRect(client image.Rectangle) image.Rectangle {
-	s.overlayMu.RLock()
-	st := s.overlaySettings
-	s.overlayMu.RUnlock()
+	st := s.settings.Get()
 	dpi := s.boxDPI()
 	return s.boxes["loot"].rect(client, &st, dpi, lootBoxWidth, lootBoxFrame+lootBoxLines(st.LootBoxFields)*lootBoxLine)
 }
@@ -184,4 +176,12 @@ func (s *AppService) FinishLootBoxPlace(save bool) {
 		return
 	}
 	s.lootChanged()
+}
+
+func (s *AppService) subscribeLoot(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.Enabled != next.Enabled || old.InventoryScan != next.InventoryScan || old.LootBoxHidden != next.LootBoxHidden || !slices.Equal(old.LootBoxFields, next.LootBoxFields) {
+			s.lootChanged()
+		}
+	})
 }

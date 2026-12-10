@@ -270,6 +270,10 @@ func (s *AppService) endLink(code string) {
 	l := &s.link
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	l.endLocked(code)
+}
+
+func (l *browserLink) endLocked(code string) {
 	if code == "" || l.code != code {
 		return
 	}
@@ -328,39 +332,36 @@ func (s *AppService) handleLink(rw http.ResponseWriter, req *http.Request) {
 	l := &s.link
 	l.mu.Lock()
 	current := l.code
-	l.mu.Unlock()
 	if current == "" || subtle.ConstantTimeCompare([]byte(msg.Code), []byte(current)) != 1 {
+		l.mu.Unlock()
 		http.Error(rw, "no such request", http.StatusConflict)
 		return
 	}
-	l.mu.Lock()
 	if len(msg.Version) <= 16 {
 		l.seenVersion = msg.Version
 	}
-	l.mu.Unlock()
 	switch req.URL.Path {
 	case "/status":
-		l.mu.Lock()
-		if l.code == current && msg.State == "no-session" {
+		if msg.State == "no-session" {
 			l.state = LinkNeedLogin
 		}
 		l.mu.Unlock()
 		rw.WriteHeader(http.StatusNoContent)
 	case "/link":
 		if err := s.session.SaveAccount(msg.Session, msg.AccountName); err != nil {
+			l.mu.Unlock()
 			http.Error(rw, "invalid session", http.StatusBadRequest)
 			return
 		}
 		s.overlayClient.SetSession(msg.Session)
 		s.clearEvaluationCache()
-		l.mu.Lock()
 		l.state = LinkLinked
+		l.endLocked(current)
 		l.mu.Unlock()
 		s.emitBrowserAccount()
 		rw.WriteHeader(http.StatusNoContent)
-		// The code is spent; stop listening.
-		go s.endLink(current)
 	default:
+		l.mu.Unlock()
 		http.NotFound(rw, req)
 	}
 }

@@ -10,7 +10,7 @@ import (
 
 func TestEconomyPresetsPersist(t *testing.T) {
 	meta := Meta{DataDir: t.TempDir()}
-	svc := &AppService{meta: meta}
+	svc := newEconomyService(meta.DataDir, nil)
 	if got := svc.EconomyPresets(); len(got) != 0 {
 		t.Fatal(got)
 	}
@@ -30,14 +30,14 @@ func TestEconomyPresetsPersist(t *testing.T) {
 		t.Fatalf("%+v", saved)
 	}
 	// A restarted app reads the same list from disk.
-	restarted := &AppService{meta: meta}
+	restarted := newEconomyService(meta.DataDir, nil)
 	if got := restarted.EconomyPresets(); !reflect.DeepEqual(got, want) {
 		t.Fatalf("%+v", got)
 	}
 }
 
 func TestEconomyPresetLimits(t *testing.T) {
-	svc := &AppService{meta: Meta{DataDir: t.TempDir()}}
+	svc := newEconomyService(t.TempDir(), nil)
 	var list []EconomyPreset
 	for i := range EconomyPresetLimit {
 		list = append(list, EconomyPreset{Name: fmt.Sprint("p", i)})

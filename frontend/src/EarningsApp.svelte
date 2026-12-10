@@ -5,7 +5,7 @@
   // while being placed it takes the mouse so it can be dragged.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../bindings/poe2filter/internal/app'
+  import { TradeService } from '../bindings/poe2filter/internal/app'
   import type { TradeHistoryView } from '../bindings/poe2filter/internal/app/models'
   import { boxDrag } from './lib/boxDrag'
   import { t } from './lib/i18n.svelte'
@@ -20,7 +20,7 @@
       el.style.overflow = 'hidden'
       el.style.userSelect = 'none'
     }
-    AppService.GetTradeHistory().then((v) => (view = v)).catch(() => {})
+    TradeService.GetTradeHistory().then((v) => (view = v)).catch(() => {})
     const off = Events.On('trade-history', (event) => (view = event.data as TradeHistoryView))
     const offLang = followAppLanguage()
     return () => {
@@ -47,8 +47,8 @@
     {#if placing}
       <div class="line"><span class="k">⠿ {t('earnings.drag')}</span></div>
       <div class="line buttons">
-        <button title={t('tracker.placeSave')} onclick={() => AppService.FinishEarningsPlace(true)}>✓ {t('earnings.save')}</button>
-        <button title={t('tracker.placeCancel')} onclick={() => AppService.FinishEarningsPlace(false)}>✕</button>
+        <button title={t('tracker.placeSave')} onclick={() => TradeService.FinishEarningsPlace(true)}>✓ {t('earnings.save')}</button>
+        <button title={t('tracker.placeCancel')} onclick={() => TradeService.FinishEarningsPlace(false)}>✕</button>
       </div>
     {:else}
       <div class="line"><span class="k">{t('earnings.session')}</span><span class="v num">{div(view.session.valueEx)}</span></div>

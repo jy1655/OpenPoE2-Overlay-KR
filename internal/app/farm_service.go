@@ -186,7 +186,7 @@ func (s *AppService) farmLoop(ctx context.Context) {
 		if w := s.boxes["loot"]; w != nil && w.IsVisible() {
 			s.app.Event.Emit("loot-status", s.GetLootStatus())
 		}
-		if w := s.trackerWindow; w != nil && w.IsVisible() {
+		if s.sales.trackerVisible() {
 			s.app.Event.Emit("loot-log", s.GetLootLog())
 		}
 	}

@@ -150,9 +150,11 @@ func (s *AppService) DeleteCheatSheet(id string) error {
 	}
 	st := s.GetOverlaySettings()
 	if slices.Contains(st.SheetIDs, id) {
-		st.SheetIDs = slices.DeleteFunc(slices.Clone(st.SheetIDs), func(x string) bool { return x == id })
+
 		s.sheets.shown.Store(0)
-		if _, err := s.SaveOverlaySettings(st); err != nil {
+		if _, err := s.settings.Update(func(st *overlay.Settings) {
+			st.SheetIDs = slices.DeleteFunc(slices.Clone(st.SheetIDs), func(x string) bool { return x == id })
+		}); err != nil {
 			return err
 		}
 	}
@@ -178,4 +180,12 @@ func sheetError(err error) error {
 		return errors.New(i18n.T("sheet.errMany"))
 	}
 	return err
+}
+
+func (s *AppService) subscribeSheets(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.Enabled != next.Enabled || old.SheetScale != next.SheetScale || old.SheetCorner != next.SheetCorner || old.SheetX != next.SheetX || old.SheetY != next.SheetY || !slices.Equal(old.SheetIDs, next.SheetIDs) {
+			s.cheatSheetChanged()
+		}
+	})
 }

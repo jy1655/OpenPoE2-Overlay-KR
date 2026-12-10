@@ -2,7 +2,7 @@
   // Settings of the trade whisper panel (TradeWhisperApp.svelte). They are
   // part of the overlay settings: the parent saves them with the rest.
   import { onMount } from 'svelte'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { AppService, TradeService } from '../../bindings/poe2filter/internal/app'
   import type { TradeWhisperSettings } from '../../bindings/poe2filter/internal/overlay/models'
   import Toggle from './Toggle.svelte'
   import { t } from './i18n.svelte'
@@ -16,7 +16,7 @@
 
   onMount(() => {
     AppService.StyleOptions().then((options) => (soundIds = options.sounds ?? [])).catch(() => {})
-    AppService.TradeWhisperUnknownPrefix().then((p) => (unknown = p)).catch(() => {})
+    TradeService.TradeWhisperUnknownPrefix().then((p) => (unknown = p)).catch(() => {})
   })
 
   function prefixes(list: string[] | null | undefined): string {
@@ -31,7 +31,7 @@
   async function sample() {
     error = ''
     try {
-      await AppService.ShowTradeWhisperSample()
+      await TradeService.ShowTradeWhisperSample()
     } catch (e) {
       error = String(e).replace(/^RuntimeError:\s*/i, '')
     }

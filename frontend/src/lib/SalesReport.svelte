@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { TradeService } from '../../bindings/poe2filter/internal/app'
   import type { Report } from '../../bindings/poe2filter/internal/tradehistory/models'
   import { t, locale } from './i18n.svelte'
   import { currencyInfo } from './currencies.svelte'
@@ -11,7 +11,7 @@
     void revision
     let active = true
     error = ''
-    const result = AppService.GetSalesReport(league || current, from, to)
+    const result = TradeService.GetSalesReport(league || current, from, to)
     result.then(r => { if (active) { report = r; error = ''; if (league && !(r.leagues ?? []).includes(league)) league = '' } })
       .catch(e => { if (active) { report = undefined; error = String(e) } })
     return () => { active = false }

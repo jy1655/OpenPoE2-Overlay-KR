@@ -2,11 +2,45 @@ package app
 
 import (
 	"image"
+	"sync/atomic"
 
 	"poe2filter/internal/atlas"
 	"poe2filter/internal/campaign"
 	"poe2filter/internal/overlay"
+	"poe2filter/internal/speedrun"
 )
+
+type campaignWorld interface {
+	logPath() string
+	inForeground() bool
+	boxesVisible() bool
+}
+type runBook interface {
+	With(func(*speedrun.Book) bool)
+}
+type campaignDependencies struct {
+	boxPlacement
+	eventOutput
+	campaignWorld
+	openPage func(string) error
+}
+
+type CampaignService struct {
+	campaignDependencies
+	settings         settingsAccess
+	detector         panelDetector
+	speedrun         runBook
+	progress         *campaign.ProgressStore
+	campaignArea     atomic.Value
+	campaignLayoutAt atomic.Int32
+	campaignPanels   panelHider
+}
+
+func newCampaignService(dir string, deps campaignDependencies, settings settingsAccess, detector panelDetector, runs runBook) *CampaignService {
+	s := &CampaignService{campaignDependencies: deps, settings: settings, detector: detector, speedrun: runs, progress: campaign.NewProgressStore(dir)}
+	s.subscribeCampaign(settings)
+	return s
+}
 
 // The campaign box lies over the game while the player is in a campaign
 // area and says what to watch for there, following the game's log; in an
@@ -44,14 +78,14 @@ type CampaignStatusView struct {
 }
 
 // GetCampaignGuide returns the whole campaign, for the tracker.
-func (s *AppService) GetCampaignGuide() campaign.Guide {
+func (s *CampaignService) GetCampaignGuide() campaign.Guide {
 	return *campaign.Load()
 }
 
 // GetCampaignStatus returns what the campaign box shows.
-func (s *AppService) GetCampaignStatus() CampaignStatusView {
+func (s *CampaignService) GetCampaignStatus() CampaignStatusView {
 	id, _ := s.campaignArea.Load().(string)
-	v := CampaignStatusView{On: s.campaignBoxOn(), Placing: s.boxes["campaign"].isPlacing()}
+	v := CampaignStatusView{On: s.campaignBoxOn(), Placing: s.box("campaign").isPlacing()}
 	if a, act, ok := campaign.Find(id); ok {
 		v.Area, v.ActID, v.ActEN, v.ActTR, v.ActKO = &a, act.ID, act.EN, act.TR, act.KO
 	} else if m, ok := atlas.Find(id); ok {
@@ -75,40 +109,28 @@ func campaignKnown(id string) bool {
 }
 
 // SetCampaignBox shows or hides the campaign box over the game.
-func (s *AppService) SetCampaignBox(on bool) error {
+func (s *CampaignService) SetCampaignBox(on bool) error {
 	return s.updateCampaignBox(&on)
 }
 
 // A nil value toggles the current setting under the same lock as its write.
-func (s *AppService) updateCampaignBox(on *bool) error {
-	s.overlayMu.Lock()
-	next := s.overlaySettings
-	next.CampaignBox = !next.CampaignBox
-	if on != nil {
-		next.CampaignBox = *on
-	}
-	if err := overlay.SaveSettings(s.overlaySettingsPath, next); err != nil {
-		s.overlayMu.Unlock()
-		return err
-	}
-	s.overlaySettings = next
-	s.overlayMu.Unlock()
-	s.placeCampaign()
-	s.campaignChanged()
-	if s.app != nil {
-		s.app.Event.Emit("campaign-box-enabled", next.CampaignBox)
-	}
-	return nil
+func (s *CampaignService) updateCampaignBox(on *bool) error {
+	_, err := s.settings.Update(func(next *overlay.Settings) {
+		next.CampaignBox = !next.CampaignBox
+		if on != nil {
+			next.CampaignBox = *on
+		}
+	})
+	return err
 }
 
-func (s *AppService) campaignBoxOn() bool {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	return s.overlaySettings.Enabled && s.overlaySettings.CampaignBox
+func (s *CampaignService) campaignBoxOn() bool {
+	st := s.settings.Get()
+	return st.Enabled && st.CampaignBox
 }
 
 // campaignAreaEntered follows the game into an area.
-func (s *AppService) campaignAreaEntered(a overlay.Area) {
+func (s *CampaignService) campaignAreaEntered(a overlay.Area) {
 	if prev, _ := s.campaignArea.Load().(string); prev == a.ID {
 		return
 	}
@@ -119,20 +141,20 @@ func (s *AppService) campaignAreaEntered(a overlay.Area) {
 
 // placeCampaign takes the player's area from the game's log: nothing told
 // the app of it while the app was closed or the log was not followed.
-func (s *AppService) placeCampaign() {
+func (s *CampaignService) placeCampaign() {
 	if !s.campaignBoxOn() {
 		return
 	}
-	if path, _ := s.gameLog.Load().(string); path != "" {
+	if path := s.logPath(); path != "" {
 		if a, ok := overlay.CurrentArea(path); ok {
 			s.campaignAreaEntered(a)
 		}
 	}
 }
 
-func (s *AppService) campaignChanged() {
-	if s.app != nil {
-		s.app.Event.Emit("campaign-status", s.GetCampaignStatus())
+func (s *CampaignService) campaignChanged() {
+	if s.eventsAvailable() {
+		s.emit("campaign-status", s.GetCampaignStatus())
 	}
 	s.syncCampaignBox()
 }
@@ -140,7 +162,7 @@ func (s *AppService) campaignChanged() {
 // syncCampaignBox shows the box over the game while it is the active window,
 // the box is on, the player is in a campaign area or a map and no panel it
 // gives way to is open, and hides it otherwise.
-func (s *AppService) syncCampaignBox() {
+func (s *CampaignService) syncCampaignBox() {
 	s.syncBox("campaign", func() bool {
 		id, _ := s.campaignArea.Load().(string)
 		return campaignKnown(id) && s.campaignBoxOn() && !s.campaignPanels.Hidden()
@@ -148,17 +170,15 @@ func (s *AppService) syncCampaignBox() {
 }
 
 // campaignBoxRect is the box's place in client for the current settings.
-func (s *AppService) campaignBoxRect(client image.Rectangle) image.Rectangle {
-	s.overlayMu.RLock()
-	st := s.overlaySettings
-	s.overlayMu.RUnlock()
+func (s *CampaignService) campaignBoxRect(client image.Rectangle) image.Rectangle {
+	st := s.settings.Get()
 	dpi := s.boxDPI()
-	return s.boxes["campaign"].rect(client, &st, dpi, campaignBoxWidth, s.campaignBoxTall())
+	return s.box("campaign").rect(client, &st, dpi, campaignBoxWidth, s.campaignBoxTall())
 }
 
 // campaignBoxTall is the box window's height in window pixels: taller while
 // it shows a layout picture.
-func (s *AppService) campaignBoxTall() int {
+func (s *CampaignService) campaignBoxTall() int {
 	if s.campaignLayoutShown() {
 		return campaignBoxHeight + campaignLayoutHeight
 	}
@@ -166,8 +186,8 @@ func (s *AppService) campaignBoxTall() int {
 }
 
 // PlaceCampaignBox starts placing the campaign box over the game.
-func (s *AppService) PlaceCampaignBox() string {
-	if !s.boxes["campaign"].beginPlacement(s.campaignBoxRect) {
+func (s *CampaignService) PlaceCampaignBox() string {
+	if !s.box("campaign").beginPlacement(s.campaignBoxRect) {
 		return PlaceNoGame
 	}
 	s.campaignChanged()
@@ -176,9 +196,23 @@ func (s *AppService) PlaceCampaignBox() string {
 
 // FinishCampaignBoxPlace ends placing; with save, the box keeps the place it
 // was dragged to, as a share of the game's client area.
-func (s *AppService) FinishCampaignBoxPlace(save bool) {
+func (s *CampaignService) FinishCampaignBoxPlace(save bool) {
 	if !s.finishPlacement("campaign", save, true) {
 		return
 	}
 	s.campaignChanged()
+}
+
+func (s *CampaignService) subscribeCampaign(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.Enabled != next.Enabled || old.CampaignBox != next.CampaignBox {
+			s.placeCampaign()
+		}
+		if old.Enabled != next.Enabled || old.CampaignBox != next.CampaignBox || old.CampaignLayout != next.CampaignLayout {
+			s.campaignChanged()
+		}
+		if old.CampaignBox != next.CampaignBox && s.eventsAvailable() {
+			s.emit("campaign-box-enabled", next.CampaignBox)
+		}
+	})
 }

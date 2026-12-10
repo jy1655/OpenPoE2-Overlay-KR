@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Call } from '@wailsio/runtime'
+  import { EconomyService } from '../../bindings/poe2filter/internal/app'
   import { onMount } from 'svelte'
   import { names } from './economyMarket'
   import { currentLang, locale, t } from './i18n.svelte'
@@ -12,7 +12,6 @@
   type Item = { id: number; key: string; name: string; korean?: string; category: string; price: number }
   type Series = { daily: number[]; day: number | null; week: number | null; trend: number | null; span: number }
   type Result<T> = { data: T; updated: string; attempt: string }
-  const api = 'poe2filter/internal/app.AppService.'
   const major = ['divine', 'exalted', 'chaos', 'annul', 'alch', 'regal', 'vaal', 'gcp', 'artificers', 'mirror']
   const categories = ['major', 'currency', 'ritual', 'essences', 'runes', 'fragments', 'all']
   let view = $state<'rates' | 'map' | 'strength' | 'timeline' | 'convert'>('rates')
@@ -36,7 +35,7 @@
     catalog = null
     failed = false
     page = 0
-    Call.ByName(api + 'EconomyCatalog', selected).then(result => {
+    EconomyService.EconomyCatalog(selected).then(result => {
       if (active) catalog = result as Result<Item[]>
     }).catch(() => { if (active) failed = true })
     return () => { active = false }
@@ -65,7 +64,7 @@
         if (!active) return
         let history: Result<Series> | null = null
         try {
-          history = await Call.ByName(api + 'EconomyHistory', selected, item.id, reference) as Result<Series>
+          history = await EconomyService.EconomyHistory(selected, item.id, reference) as Result<Series>
         } catch { /* A row can fail independently of the catalog. */ }
         if (active) histories[item.id] = history
       }

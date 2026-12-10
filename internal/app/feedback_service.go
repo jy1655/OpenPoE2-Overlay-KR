@@ -122,10 +122,8 @@ func (s *AppService) feedbackRedactor() feedback.Redactor {
 			return false
 		})
 	}
-	if s.progress != nil {
-		for _, c := range s.progress.Snapshot().Characters {
-			red.Names = append(red.Names, c.Name)
-		}
+	if s.campaignGuide != nil {
+		red.Names = append(red.Names, s.campaignGuide.characterNames()...)
 	}
 	return red
 }

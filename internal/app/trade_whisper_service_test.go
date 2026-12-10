@@ -35,24 +35,25 @@ func TestWhisperValueInTheFilterUnit(t *testing.T) {
 
 func TestTradeWhisperCardsNewestFirstOnePerItem(t *testing.T) {
 	var s AppService
+	s.initFeatures()
 	at := time.Now()
-	a := s.addTradeWhisper(TradeWhisperCard{Buyer: "A", At: at, Whisper: overlay.TradeWhisper{Item: "Ring"}})
-	s.addTradeWhisper(TradeWhisperCard{Buyer: "B", At: at, Whisper: overlay.TradeWhisper{Item: "Ring"}})
-	again := s.addTradeWhisper(TradeWhisperCard{Buyer: "A", At: at, Whisper: overlay.TradeWhisper{Item: "Ring"}})
-	cards := s.GetTradeWhispers()
+	a := s.sales.addTradeWhisper(TradeWhisperCard{Buyer: "A", At: at, Whisper: overlay.TradeWhisper{Item: "Ring"}})
+	s.sales.addTradeWhisper(TradeWhisperCard{Buyer: "B", At: at, Whisper: overlay.TradeWhisper{Item: "Ring"}})
+	again := s.sales.addTradeWhisper(TradeWhisperCard{Buyer: "A", At: at, Whisper: overlay.TradeWhisper{Item: "Ring"}})
+	cards := s.sales.GetTradeWhispers()
 	if len(cards) != 2 || cards[0].ID != again || cards[0].Buyer != "A" || cards[1].Buyer != "B" {
 		t.Fatalf("cards = %+v", cards)
 	}
-	if s.removeTradeWhisper(a) {
+	if s.sales.removeTradeWhisper(a) {
 		t.Error("the replaced card was still there")
 	}
 	for i := 0; i < tradeWhisperKeep+5; i++ {
-		s.addTradeWhisper(TradeWhisperCard{Buyer: "C", Whisper: overlay.TradeWhisper{Item: string(rune('a' + i))}})
+		s.sales.addTradeWhisper(TradeWhisperCard{Buyer: "C", Whisper: overlay.TradeWhisper{Item: string(rune('a' + i))}})
 	}
-	if n := len(s.GetTradeWhispers()); n != tradeWhisperKeep {
+	if n := len(s.sales.GetTradeWhispers()); n != tradeWhisperKeep {
 		t.Errorf("kept %d cards, want %d", n, tradeWhisperKeep)
 	}
-	if err := s.TradeWhisperAction(9999, overlay.WhisperInvite); err == nil {
+	if err := s.sales.TradeWhisperAction(9999, overlay.WhisperInvite); err == nil {
 		t.Error("an action on a missing card did not fail")
 	}
 }
@@ -60,12 +61,13 @@ func TestTradeWhisperCardsNewestFirstOnePerItem(t *testing.T) {
 // Sent whispers and a panel switched off add no card.
 func TestTradeWhisperArrivedSkipsSentAndOff(t *testing.T) {
 	var s AppService
+	s.initFeatures()
 	text := `안녕하세요, 1 exalted(으)로 올려놓은 Standard 리그의 별의 반지(을)를 구매하고 싶습니다 (보관함 탭 "1", 위치: 왼쪽 2, 상단 3)`
-	s.overlaySettings.TradeWhispers.Enabled = true
-	s.tradeWhisperArrived(overlay.WhisperLine{Incoming: false, Name: "Me", Text: text}, time.Now())
-	s.overlaySettings.TradeWhispers.Enabled = false
-	s.tradeWhisperArrived(overlay.WhisperLine{Incoming: true, Name: "Buyer", Text: text}, time.Now())
-	if n := len(s.GetTradeWhispers()); n != 0 {
+	s.settings.value.TradeWhispers.Enabled = true
+	s.sales.tradeWhisperArrived(overlay.WhisperLine{Incoming: false, Name: "Me", Text: text}, time.Now())
+	s.settings.value.TradeWhispers.Enabled = false
+	s.sales.tradeWhisperArrived(overlay.WhisperLine{Incoming: true, Name: "Buyer", Text: text}, time.Now())
+	if n := len(s.sales.GetTradeWhispers()); n != 0 {
 		t.Errorf("%d cards", n)
 	}
 }

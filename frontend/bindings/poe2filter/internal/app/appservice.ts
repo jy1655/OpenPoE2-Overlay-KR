@@ -16,12 +16,6 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as appupdate$0 from "../appupdate/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as campaign$0 from "../campaign/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
-import * as collector$0 from "../collector/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as engine$0 from "../engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -49,9 +43,6 @@ import * as speedrun$0 from "../speedrun/models.js";
 import * as trade$0 from "../trade/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as tradehistory$0 from "../tradehistory/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as uitheme$0 from "../uitheme/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -60,13 +51,6 @@ import * as $models from "./models.js";
 
 export function ActiveDataPack(): $CancellablePromise<boolean> {
     return $Call.ByID(686532322);
-}
-
-/**
- * AddCampaignCharacter adds a character profile by hand and shows it.
- */
-export function AddCampaignCharacter(name: string): $CancellablePromise<$models.CampaignProgressView> {
-    return $Call.ByID(3735468913, name);
 }
 
 /**
@@ -105,10 +89,6 @@ export function AutoDownloadUpdates(): $CancellablePromise<boolean> {
     return $Call.ByID(2696178588);
 }
 
-export function BindStashTab(name: string): $CancellablePromise<void> {
-    return $Call.ByID(3893176930, name);
-}
-
 /**
  * BrowserLinkState is polled by Settings while a connection is in progress.
  */
@@ -121,10 +101,6 @@ export function BrowserLinkState(): $CancellablePromise<$models.BrowserLinkStatu
  */
 export function CancelBrowserConnect(): $CancellablePromise<$models.BrowserLinkStatus> {
     return $Call.ByID(1557833781);
-}
-
-export function CancelStashRecord(): $CancellablePromise<void> {
-    return $Call.ByID(2618408465);
 }
 
 export function ChangeQuickRule(rule: filter$0.QuickRule, undo: boolean, groupName: string): $CancellablePromise<void> {
@@ -192,13 +168,6 @@ export function ClearLootLog(): $CancellablePromise<$models.LootLogView> {
 
 export function ClearObservations(): $CancellablePromise<void> {
     return $Call.ByID(807906021);
-}
-
-/**
- * ClearTradeHistory forgets the kept sales of every league.
- */
-export function ClearTradeHistory(): $CancellablePromise<$models.TradeHistoryView> {
-    return $Call.ByID(2173090904);
 }
 
 /**
@@ -273,10 +242,6 @@ export function DeleteExpeditionChoice(at: string): $CancellablePromise<$models.
     return $Call.ByID(2679628490, at);
 }
 
-export function DeleteLatestStash(scope: string, at: number): $CancellablePromise<void> {
-    return $Call.ByID(2397266750, scope, at);
-}
-
 /**
  * DeleteLootMap forgets the map first entered at at (RFC 3339, as the view
  * gives it).
@@ -331,10 +296,6 @@ export function DisconnectBrowser(): $CancellablePromise<$models.BrowserLinkStat
     return $Call.ByID(1127413969);
 }
 
-export function DiscoverStashTabs(): $CancellablePromise<void> {
-    return $Call.ByID(548215907);
-}
-
 /**
  * DownloadAppUpdate downloads and verifies the release executable.
  */
@@ -352,39 +313,6 @@ export function DragBox(box: string): $CancellablePromise<void> {
     return $Call.ByID(2896778180, box);
 }
 
-export function EconomyCatalog(league: string): $CancellablePromise<$models.EconomyResult<collector$0.EconomyItem[] | null>> {
-    return $Call.ByID(4209133162, league);
-}
-
-export function EconomyHistory(league: string, id: number, unit: string): $CancellablePromise<$models.EconomyResult<collector$0.EconomySeries>> {
-    return $Call.ByID(1334208265, league, id, unit);
-}
-
-/**
- * EconomyMarket returns a category's last eight days on the Currency
- * Exchange with the map, rows and relative strength for the queried day.
- */
-export function EconomyMarket(league: string, category: string, q: collector$0.MarketQuery): $CancellablePromise<$models.EconomyResult<collector$0.MarketView>> {
-    return $Call.ByID(2649907427, league, category, q);
-}
-
-/**
- * EconomyPresets returns the saved presets; a missing or unreadable file
- * reads as none.
- */
-export function EconomyPresets(): $CancellablePromise<$models.EconomyPreset[] | null> {
-    return $Call.ByID(1717634185);
-}
-
-/**
- * EconomyTimeline returns the key currencies since the league start. The
- * first call of an hour makes about a dozen requests (more for the hourly
- * exchange totals of a long league), spaced for poe2scout's rate limit.
- */
-export function EconomyTimeline(league: string, q: collector$0.MarketQuery): $CancellablePromise<$models.EconomyResult<$models.EconomyTimelineView>> {
-    return $Call.ByID(3036948844, league, q);
-}
-
 /**
  * EvaluateOverlay reuses identical successful searches for ten minutes unless
  * refresh is true. In-flight requests are shared as well, so opening Market
@@ -392,15 +320,6 @@ export function EconomyTimeline(league: string, q: collector$0.MarketQuery): $Ca
  */
 export function EvaluateOverlay($in: trade$0.EvaluateRequest, refresh: boolean): $CancellablePromise<trade$0.Evaluation> {
     return $Call.ByID(3391542250, $in, refresh);
-}
-
-/**
- * ExchangeArbitrage lists the Currency Exchange rounds that returned more
- * than minGainPct percent at the last price snapshot's averages. Indicative
- * only: averages of completed trades, not offers on the book.
- */
-export function ExchangeArbitrage(minGainPct: number): $CancellablePromise<$models.ArbitrageView> {
-    return $Call.ByID(225790295, minGainPct);
 }
 
 /**
@@ -483,22 +402,6 @@ export function FetchOverlayListings(searchID: string, ids: string[] | null): $C
 }
 
 /**
- * FinishCampaignBoxPlace ends placing; with save, the box keeps the place it
- * was dragged to, as a share of the game's client area.
- */
-export function FinishCampaignBoxPlace(save: boolean): $CancellablePromise<void> {
-    return $Call.ByID(4090221416, save);
-}
-
-/**
- * FinishEarningsPlace ends placing; with save, the overlay keeps the place
- * it was dragged to.
- */
-export function FinishEarningsPlace(save: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2931835140, save);
-}
-
-/**
  * FinishExpeditionPlace ends placing; with save, the box keeps the place it
  * was dragged to, as a share of the game's client area.
  */
@@ -546,27 +449,6 @@ export function FollowProfile(id: string): $CancellablePromise<filter$0.Config> 
  */
 export function GetAppUpdateState(): $CancellablePromise<appupdate$0.State> {
     return $Call.ByID(1207992012);
-}
-
-/**
- * GetCampaignGuide returns the whole campaign, for the tracker.
- */
-export function GetCampaignGuide(): $CancellablePromise<campaign$0.Guide> {
-    return $Call.ByID(2929095527);
-}
-
-/**
- * GetCampaignProgress returns the progress of the character shown.
- */
-export function GetCampaignProgress(): $CancellablePromise<$models.CampaignProgressView> {
-    return $Call.ByID(1964273602);
-}
-
-/**
- * GetCampaignStatus returns what the campaign box shows.
- */
-export function GetCampaignStatus(): $CancellablePromise<$models.CampaignStatusView> {
-    return $Call.ByID(1669746955);
 }
 
 /**
@@ -670,13 +552,6 @@ export function GetPatchStatus(): $CancellablePromise<$models.PatchStatus> {
     return $Call.ByID(3227958701);
 }
 
-/**
- * GetSalesReport uses the same current exchange rates as the tracker.
- */
-export function GetSalesReport(league: string, $from: string, to: string): $CancellablePromise<tradehistory$0.Report> {
-    return $Call.ByID(2481300035, league, $from, to);
-}
-
 export function GetSavedOverlaySearches(): $CancellablePromise<overlay$0.SearchLibrary> {
     return $Call.ByID(2874335354);
 }
@@ -709,21 +584,6 @@ export function GetStartupStatus(): $CancellablePromise<$models.StartupStatus> {
 }
 
 /**
- * Keep the protocol token in the note while showing the game's currency name.
- */
-export function GetStashCurrencies(): $CancellablePromise<$models.StashCurrencyOption[] | null> {
-    return $Call.ByID(3374389195);
-}
-
-export function GetStashReport(): $CancellablePromise<$models.StashReport> {
-    return $Call.ByID(1148667354);
-}
-
-export function GetStashView(): $CancellablePromise<$models.StashView> {
-    return $Call.ByID(3268417201);
-}
-
-/**
  * GetState returns the current engine state.
  */
 export function GetState(): $CancellablePromise<engine$0.State> {
@@ -732,21 +592,6 @@ export function GetState(): $CancellablePromise<engine$0.State> {
 
 export function GetTradeCatalog(): $CancellablePromise<overlay$0.Catalog> {
     return $Call.ByID(2776211382);
-}
-
-/**
- * GetTradeHistory returns the kept sales of the current league and their
- * totals.
- */
-export function GetTradeHistory(): $CancellablePromise<$models.TradeHistoryView> {
-    return $Call.ByID(3592112709);
-}
-
-/**
- * GetTradeWhispers returns the panel's cards, newest first.
- */
-export function GetTradeWhispers(): $CancellablePromise<$models.TradeWhisperCard[] | null> {
-    return $Call.ByID(4067350000);
 }
 
 export function GetUIThemes(): $CancellablePromise<uitheme$0.State> {
@@ -946,14 +791,6 @@ export function OpenBrowserExtensionFolder(): $CancellablePromise<string> {
 }
 
 /**
- * OpenCampaignLayoutPage opens the page of the area or map the player is in
- * on PoE2DB (poe2wiki when PoE2DB has none).
- */
-export function OpenCampaignLayoutPage(): $CancellablePromise<string> {
-    return $Call.ByID(2301713830);
-}
-
-/**
  * OpenCardItemDB uses the displayed item, including a unique selected on the card.
  */
 export function OpenCardItemDB(rarity: string, name: string, base: string): $CancellablePromise<void> {
@@ -1050,20 +887,6 @@ export function ParseOverlayText(raw: string): $CancellablePromise<overlay$0.Sna
 
 export function PickPoBPath(build: boolean): $CancellablePromise<string> {
     return $Call.ByID(1593172486, build);
-}
-
-/**
- * PlaceCampaignBox starts placing the campaign box over the game.
- */
-export function PlaceCampaignBox(): $CancellablePromise<string> {
-    return $Call.ByID(1927521819);
-}
-
-/**
- * PlaceEarnings starts placing the earnings overlay over the game.
- */
-export function PlaceEarnings(): $CancellablePromise<string> {
-    return $Call.ByID(340397827);
 }
 
 /**
@@ -1200,10 +1023,6 @@ export function QuoteCurrency(name: string): $CancellablePromise<overlay$0.Curre
     return $Call.ByID(978223596, name);
 }
 
-export function RecordStash(): $CancellablePromise<void> {
-    return $Call.ByID(3424291133);
-}
-
 /**
  * RefreshNotices fetches the notices now and returns them.
  */
@@ -1213,13 +1032,6 @@ export function RefreshNotices(): $CancellablePromise<$models.HomeView> {
 
 export function RefreshTradeCatalog(): $CancellablePromise<overlay$0.Catalog> {
     return $Call.ByID(2146022305);
-}
-
-/**
- * RefreshTradeHistory asks the trade site now, when the quota allows.
- */
-export function RefreshTradeHistory(): $CancellablePromise<$models.TradeHistoryView> {
-    return $Call.ByID(2934187762);
 }
 
 /**
@@ -1235,13 +1047,6 @@ export function RememberMCPCard(card: $models.MCPCard): $CancellablePromise<void
  */
 export function RememberSeller(token: string): $CancellablePromise<void> {
     return $Call.ByID(2420644149, token);
-}
-
-/**
- * RemoveCampaignCharacter forgets a character's progress and memos.
- */
-export function RemoveCampaignCharacter(name: string): $CancellablePromise<$models.CampaignProgressView> {
-    return $Call.ByID(2847818810, name);
 }
 
 /**
@@ -1315,13 +1120,6 @@ export function SaveCustomLinks(links: overlay$0.QuickLink[] | null): $Cancellab
 }
 
 /**
- * SaveEconomyPresets replaces the saved presets and returns them as stored.
- */
-export function SaveEconomyPresets(list: $models.EconomyPreset[] | null): $CancellablePromise<$models.EconomyPreset[] | null> {
-    return $Call.ByID(207941060, list);
-}
-
-/**
  * SaveGameScreenshot saves the game window's picture as a PNG for the
  * player to attach to the issue by hand. The app's own windows over the
  * game are left out of the picture.
@@ -1345,8 +1143,12 @@ export function SaveOverlaySearch(name: string, folder: string, query: trade$0.E
     return $Call.ByID(433513828, name, folder, query);
 }
 
-export function SaveOverlaySettings(next: overlay$0.Settings): $CancellablePromise<overlay$0.Settings> {
-    return $Call.ByID(3139009605, next);
+/**
+ * SaveOverlaySettings applies only the fields edited in the calling window.
+ * Nested objects merge into the latest snapshot, including trade whisper preferences.
+ */
+export function SaveOverlaySettings(changes: { [_ in string]?: any } | null): $CancellablePromise<overlay$0.Settings> {
+    return $Call.ByID(3139009605, changes);
 }
 
 /**
@@ -1365,15 +1167,6 @@ export function SaveUITheme(theme: uitheme$0.Theme): $CancellablePromise<uitheme
  */
 export function SearchItems(query: string): $CancellablePromise<insights$0.SearchItem[] | null> {
     return $Call.ByID(343239747, query);
-}
-
-/**
- * SelectCampaignCharacter shows a character's progress; "" follows the
- * character the game's log names. A character only the log knows gets a
- * profile so it can be picked.
- */
-export function SelectCampaignCharacter(name: string): $CancellablePromise<$models.CampaignProgressView> {
-    return $Call.ByID(2870958346, name);
 }
 
 export function SelectUITheme(id: string): $CancellablePromise<uitheme$0.State> {
@@ -1397,52 +1190,6 @@ export function SetAutoDownloadUpdates(enabled: boolean): $CancellablePromise<vo
 
 export function SetBuildFilter(m: filter$0.BuildMatch | null): $CancellablePromise<void> {
     return $Call.ByID(42827547, m);
-}
-
-/**
- * SetCampaignBox shows or hides the campaign box over the game.
- */
-export function SetCampaignBox(on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(4279630282, on);
-}
-
-/**
- * SetCampaignLayout shows the area's layout pictures in the campaign box (on)
- * or hides them.
- */
-export function SetCampaignLayout(on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2817874167, on);
-}
-
-/**
- * SetCampaignMemo keeps a character's memo for an area ("" removes it).
- */
-export function SetCampaignMemo(character: string, area: string, memo: string): $CancellablePromise<void> {
-    return $Call.ByID(979366779, character, area, memo);
-}
-
-/**
- * SetCampaignOverPanel keeps the campaign box shown over one of the other
- * panels ("character", "skills", "passives") (on), or lets it give way to it
- * (off, the default).
- */
-export function SetCampaignOverPanel(panel: string, on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(4099322687, panel, on);
-}
-
-/**
- * SetCampaignOverPanels keeps the campaign box shown over the inventory and
- * stash panels (on), or lets it give way to them (off, the default).
- */
-export function SetCampaignOverPanels(on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(4034674852, on);
-}
-
-/**
- * SetCampaignRewardDone marks a reward done (or not) for a character.
- */
-export function SetCampaignRewardDone(character: string, key: string, done: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2221320874, character, key, done);
 }
 
 /**
@@ -1538,21 +1285,6 @@ export function ShowSettings(section: string): $CancellablePromise<void> {
 }
 
 /**
- * ShowTracker opens the tracker window.
- */
-export function ShowTracker(): $CancellablePromise<void> {
-    return $Call.ByID(1032707248);
-}
-
-/**
- * ShowTradeWhisperSample puts a sample card on the panel, to see it over
- * the game and where it sits; its buttons send nothing.
- */
-export function ShowTradeWhisperSample(): $CancellablePromise<void> {
-    return $Call.ByID(204734902);
-}
-
-/**
  * StartLiveSearch opens a live search for a saved search.
  */
 export function StartLiveSearch(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
@@ -1574,14 +1306,6 @@ export function StartLootSession(): $CancellablePromise<$models.LootLogView> {
  */
 export function StatTiers(baseType: string, itemClass: string): $CancellablePromise<overlay$0.TierTable[] | null> {
     return $Call.ByID(1744106300, baseType, itemClass);
-}
-
-/**
- * StepCampaignLayout shows the next (delta 1) or previous (-1) picture of
- * the area, going round.
- */
-export function StepCampaignLayout(delta: number): $CancellablePromise<void> {
-    return $Call.ByID(3108419403, delta);
 }
 
 export function StopLiveSearch(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
@@ -1618,15 +1342,6 @@ export function Themes(): $CancellablePromise<filter$0.Theme[] | null> {
 }
 
 /**
- * ToggleCampaignLayout is the grip's layout button: with pictures for the
- * area it shows or hides them, and tells "pictures"; without, it opens the
- * area's page and tells "page" (or "none" when there is no page either).
- */
-export function ToggleCampaignLayout(): $CancellablePromise<string> {
-    return $Call.ByID(3340903449);
-}
-
-/**
  * ToggleSpeedrunExpanded switches the box between the clock alone and every
  * act's split.
  */
@@ -1640,24 +1355,6 @@ export function ToggleSpeedrunExpanded(): $CancellablePromise<void> {
  */
 export function TradeCurrencies(): $CancellablePromise<overlay$0.CurrencyEntry[] | null> {
     return $Call.ByID(3072648418);
-}
-
-/**
- * TradeWhisperAction does what a card's button says: "close" takes the card
- * away; the others type a command or a reply to the card's buyer into the
- * game's chat (overlay.TradeWhisperCommand).
- */
-export function TradeWhisperAction(id: number, action: string): $CancellablePromise<void> {
-    return $Call.ByID(4067736123, id, action);
-}
-
-/**
- * TradeWhisperUnknownPrefix is the last marker the game's log put on a
- * trade whisper that is in neither marker list ("" when none): what to add
- * to the received markers should the Korean client write another one.
- */
-export function TradeWhisperUnknownPrefix(): $CancellablePromise<string> {
-    return $Call.ByID(348018393);
 }
 
 /**

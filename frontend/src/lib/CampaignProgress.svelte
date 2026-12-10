@@ -5,7 +5,7 @@
   // Everything stays on this PC (data\campaign_progress.json).
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { AppService, CampaignService } from '../../bindings/poe2filter/internal/app'
   import type { CampaignProgressView, SpeedrunRunView } from '../../bindings/poe2filter/internal/app/models'
   import type { Guide } from '../../bindings/poe2filter/internal/campaign/models'
   import { t } from './i18n.svelte'
@@ -47,7 +47,7 @@
 
   async function load() {
     try {
-      view = await AppService.GetCampaignProgress()
+      view = await CampaignService.GetCampaignProgress()
     } catch (e) {
       error = String(e)
     }
@@ -95,7 +95,7 @@
     const name = view.character
     const on = !done.has(key)
     view = { ...view, doneKeys: on ? [...(view.doneKeys ?? []), key] : (view.doneKeys ?? []).filter((k) => k !== key) }
-    act(() => AppService.SetCampaignRewardDone(name, key, on))
+    act(() => CampaignService.SetCampaignRewardDone(name, key, on))
   }
 
   function memoOf(area: string): string {
@@ -111,7 +111,7 @@
     const text = drafts[area]
     const name = view?.character
     if (text === undefined || !name) return
-    AppService.SetCampaignMemo(name, area, text)
+    CampaignService.SetCampaignMemo(name, area, text)
       .then(() => {
         if (drafts[area] === text) delete drafts[area]
       })
@@ -121,13 +121,13 @@
   function pick(name: string) {
     confirmRemove = false
     drafts = {}
-    act(() => AppService.SelectCampaignCharacter(name))
+    act(() => CampaignService.SelectCampaignCharacter(name))
   }
   function add() {
     const name = newName.trim()
     if (!name) return
     act(async () => {
-      const v = await AppService.AddCampaignCharacter(name)
+      const v = await CampaignService.AddCampaignCharacter(name)
       newName = ''
       return v
     })
@@ -140,7 +140,7 @@
       return
     }
     confirmRemove = false
-    act(() => AppService.RemoveCampaignCharacter(name))
+    act(() => CampaignService.RemoveCampaignCharacter(name))
   }
 
   function actTime(actKey: string): string {

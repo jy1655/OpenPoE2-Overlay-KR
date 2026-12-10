@@ -58,9 +58,7 @@ func (r *ritualState) costsFor(g invscan.Grid, now time.Time) map[[2]int]ritualC
 // worth and rank over the game in the stash window. Pressed again while
 // they show, it hides them.
 func (s *AppService) captureRitual() {
-	s.overlayMu.RLock()
-	settings := s.overlaySettings
-	s.overlayMu.RUnlock()
+	settings := s.settings.Get()
 	w := s.boxes["stash"]
 	if !settings.Enabled || w == nil {
 		return
@@ -188,7 +186,7 @@ func (s *AppService) readRitual(settings overlay.Settings, now time.Time) (Stash
 	snap := s.eng.Prices()
 	view := ritualValue(cells, g, known, tribute, snap, s.eng.Config().MinValueUnit)
 	view.Note = note
-	s.localizeStashItems(&view)
+	s.stashFeature.localizeStashItems(&view)
 	return view, client
 }
 

@@ -109,9 +109,7 @@ func (s *AppService) ShowCraft() {
 	// A window the player made full screen stays so; only a normal one is
 	// placed on the game's screen at its usual size.
 	if screen := s.anchorScreen(); screen != nil {
-		s.overlayMu.RLock()
-		settings := s.overlaySettings
-		s.overlayMu.RUnlock()
+		settings := s.settings.Get()
 		scale := craftScaleFor(settings, s.windowArea())
 		s.setWindowZoom(s.craftWindow, scale)
 		if !s.craftWindow.IsMaximised() {
@@ -188,9 +186,7 @@ func (s *AppService) craftItemUnderCursor() (overlay.Item, bool) {
 	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
 		return overlay.Item{}, false
 	}
-	s.overlayMu.RLock()
-	hotkey := s.overlaySettings.CraftHotkey
-	s.overlayMu.RUnlock()
+	hotkey := s.settings.Get().CraftHotkey
 	before, _ := s.app.Clipboard.Text()
 	const sentinel = "__MRW_POE2_CRAFT_CAPTURE__"
 	s.app.Clipboard.SetText(sentinel)

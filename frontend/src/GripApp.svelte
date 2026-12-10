@@ -10,7 +10,7 @@
   import { boxDrag } from './lib/boxDrag'
 
   import { Call, Events } from '@wailsio/runtime'
-  import { AppService } from '../bindings/poe2filter/internal/app'
+  import { AppService, CampaignService } from '../bindings/poe2filter/internal/app'
   import type { CampaignStatusView } from '../bindings/poe2filter/internal/app/models'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
@@ -33,7 +33,7 @@
       el.style.margin = '0'
     }
     if (box !== 'campaign') return
-    AppService.GetCampaignStatus().then((v) => (view = v)).catch(() => {})
+    CampaignService.GetCampaignStatus().then((v) => (view = v)).catch(() => {})
     const off = Events.On('campaign-status', (event) => (view = event.data as CampaignStatusView))
     const offLang = followAppLanguage()
     return () => {
@@ -44,9 +44,9 @@
 </script>
 
 <div class="grip" use:boxDrag={{ box }}>::{#if box === 'campaign'}
-    {#if view?.layoutOn && pictures > 1}<button class="step" title={t('campaign.layoutPrev')} onclick={() => AppService.StepCampaignLayout(-1)}>◀</button>{/if}
-    <button class:on={view?.layoutOn} disabled={!pictures && !page} title={layoutTitle()} onclick={() => AppService.ToggleCampaignLayout()}>{pictures ? t('campaign.layout') : t('campaign.layoutLink')}</button>
-    {#if view?.layoutOn && pictures > 1}<button class="step" title={t('campaign.layoutNext')} onclick={() => AppService.StepCampaignLayout(1)}>▶</button>{/if}
+    {#if view?.layoutOn && pictures > 1}<button class="step" title={t('campaign.layoutPrev')} onclick={() => CampaignService.StepCampaignLayout(-1)}>◀</button>{/if}
+    <button class:on={view?.layoutOn} disabled={!pictures && !page} title={layoutTitle()} onclick={() => CampaignService.ToggleCampaignLayout()}>{pictures ? t('campaign.layout') : t('campaign.layoutLink')}</button>
+    {#if view?.layoutOn && pictures > 1}<button class="step" title={t('campaign.layoutNext')} onclick={() => CampaignService.StepCampaignLayout(1)}>▶</button>{/if}
     <button onclick={() => Call.ByName('poe2filter/internal/app.AppService.OpenAIQuestion')}>{t('ai.ask')}</button>{/if}</div>
 
 <style>

@@ -63,17 +63,7 @@ func (s *AppService) SaveCustomLinks(links []overlay.QuickLink) error {
 	if !overlay.ValidCustomLinks(links) {
 		return errors.New(i18n.T("links.invalid"))
 	}
-	s.overlayMu.Lock()
-	next := s.overlaySettings
-	next.CustomLinks = slices.Clone(links)
-	err := overlay.SaveSettings(s.overlaySettingsPath, next)
-	if err == nil {
-		s.overlaySettings = next
-	}
-	s.overlayMu.Unlock()
-	if err == nil {
-		s.refreshQuickLinks()
-	}
+	_, err := s.settings.Update(func(next *overlay.Settings) { next.CustomLinks = slices.Clone(links) })
 	return err
 }
 
@@ -121,4 +111,12 @@ func (s *AppService) openItemDB(item overlay.Item) error {
 // OpenCardItemDB uses the displayed item, including a unique selected on the card.
 func (s *AppService) OpenCardItemDB(rarity, name, base string) error {
 	return s.openItemDB(overlay.Item{Rarity: rarity, Name: name, BaseType: base})
+}
+
+func (s *AppService) subscribeQuickLinks(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if !slices.Equal(old.CustomLinks, next.CustomLinks) {
+			s.refreshQuickLinks()
+		}
+	})
 }

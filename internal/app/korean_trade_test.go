@@ -11,7 +11,7 @@ import (
 func TestObservedEditionChangesClientsOnce(t *testing.T) {
 	settings := overlay.DefaultSettings()
 	source := edition.NewSource(settings.GameEdition, "")
-	s := &AppService{editions: source, overlaySettings: settings, overlayClient: trade.NewInteractiveClient(source, "Standard", 1)}
+	s := &AppService{editions: source, settings: settingsStore{value: settings}, overlayClient: trade.NewInteractiveClient(source, "Standard", 1)}
 	scanner := trade.NewClient(source, "Standard", 1)
 	stash := s.overlayClient.PublicReader()
 	if s.overlayClient.Edition().ID() != "kakao" {

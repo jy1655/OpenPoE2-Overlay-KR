@@ -50,15 +50,12 @@ type ExpeditionHistoryView struct {
 }
 
 func (s *AppService) expeditionStripNames() bool {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	return s.overlaySettings.ExpeditionStripNames
+	return s.settings.Get().ExpeditionStripNames
 }
 
 func (s *AppService) expeditionStripOn() bool {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	return s.overlaySettings.Enabled && !s.overlaySettings.ExpeditionStripHidden
+	st := s.settings.Get()
+	return st.Enabled && !st.ExpeditionStripHidden
 }
 
 // GetExpeditionHistory returns the current league's chosen rewards.
@@ -76,7 +73,7 @@ func (s *AppService) GetExpeditionHistory() ExpeditionHistoryView {
 	if snap := s.eng.Prices(); snap != nil {
 		v.DivineEx = snap.Rates.DivineEx
 	}
-	start := s.sessionStart()
+	start := s.sales.sessionStart()
 	now := time.Now()
 	v.SessionStart = start.UnixMilli()
 	v.Map = expeditionhistory.Open(entries)
@@ -131,9 +128,7 @@ func (s *AppService) ClearExpeditionHistory() (ExpeditionHistoryView, error) {
 
 // SetExpeditionStrip shows or hides the chosen reward over the game.
 func (s *AppService) SetExpeditionStrip(on bool) (ExpeditionHistoryView, error) {
-	next := s.GetOverlaySettings()
-	next.ExpeditionStripHidden = !on
-	_, err := s.SaveOverlaySettings(next)
+	_, err := s.settings.Update(func(next *overlay.Settings) { next.ExpeditionStripHidden = !on })
 	return s.GetExpeditionHistory(), err
 }
 
@@ -182,9 +177,7 @@ func (s *AppService) syncExpeditionStrip() {
 
 // expeditionStripRect is the box's place in client for the current settings.
 func (s *AppService) expeditionStripRect(client image.Rectangle) image.Rectangle {
-	s.overlayMu.RLock()
-	st := s.overlaySettings
-	s.overlayMu.RUnlock()
+	st := s.settings.Get()
 	dpi := s.boxDPI()
 	names := 0
 	if st.ExpeditionStripNames && !s.boxes["expedition"].isPlacing() {

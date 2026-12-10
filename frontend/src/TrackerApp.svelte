@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { settingsChanges } from "./lib/settingsChanges"
   import PatchCheck from './lib/PatchCheck.svelte'
   // The tracker: an ordinary window meant to stay open beside the game. Its
   // tabs grow one by one: the account's merchant sales, and the Expedition
   // rewards chosen map by map.
   import { onDestroy, onMount } from 'svelte'
   import { Events, Window } from '@wailsio/runtime'
-  import { AppService } from '../bindings/poe2filter/internal/app'
+  import { AppService, CampaignService, TradeService } from '../bindings/poe2filter/internal/app'
   import type { CampaignStatusView, ExpeditionEntry, ExpeditionHistoryView, LootLogView, LootMap, LootSessionView, TradeHistoryView, TradeSale } from '../bindings/poe2filter/internal/app/models'
   import type { Guide } from '../bindings/poe2filter/internal/campaign/models'
   import type { Run } from '../bindings/poe2filter/internal/lootlog/models'
@@ -50,12 +51,12 @@
 
   let timer: ReturnType<typeof setInterval> | undefined
   onMount(() => {
-    AppService.GetTradeHistory().then(accept).catch(() => {})
+    TradeService.GetTradeHistory().then(accept).catch(() => {})
     AppService.GetExpeditionHistory().then((v) => (exp = v)).catch(() => {})
     AppService.GetLootLog().then((v) => (loot = v)).catch(() => {})
     AppService.GetOverlaySettings().then((s) => (settings = s)).catch(() => {})
-    AppService.GetCampaignGuide().then((g) => (guide = g)).catch(() => {})
-    AppService.GetCampaignStatus().then((v) => (campaign = v)).catch(() => {})
+    CampaignService.GetCampaignGuide().then((g) => (guide = g)).catch(() => {})
+    CampaignService.GetCampaignStatus().then((v) => (campaign = v)).catch(() => {})
     const offGuideToggle = Events.On('campaign-box-enabled', (event) => { if (settings) settings.campaign_box = Boolean(event.data) })
     const offCampaign = Events.On('campaign-status', (event) => (campaign = event.data as CampaignStatusView))
     const off = Events.On('trade-history', (event) => accept(event.data as TradeHistoryView))
@@ -80,7 +81,7 @@
   async function refresh() {
     busy = true
     try {
-      accept(await AppService.RefreshTradeHistory())
+      accept(await TradeService.RefreshTradeHistory())
     } finally {
       busy = false
     }
@@ -88,8 +89,9 @@
 
   async function saveSettings(change: (s: Settings) => void) {
     const current = await AppService.GetOverlaySettings()
+    const before = structuredClone(current)
     change(current)
-    settings = await AppService.SaveOverlaySettings(current)
+    settings = await AppService.SaveOverlaySettings(settingsChanges(before, current))
   }
 
   // A question asked in the app's own dialog before something is deleted or
@@ -107,7 +109,7 @@
   async function clearAll() {
     if (!(await confirmAsk(t('tracker.clearConfirm'), t('tracker.clear')))) return
     clearError = ''
-    try { accept(await AppService.ClearTradeHistory()) }
+    try { accept(await TradeService.ClearTradeHistory()) }
     catch (e) { clearError = String(e) }
   }
 
@@ -336,30 +338,30 @@
   const actShown = $derived(guide?.acts?.find((a) => a.id === (actPicked ?? campaign?.actId)) ?? guide?.acts?.[0] ?? null)
   let campaignPlaceError = $state('')
   async function placeCampaign() {
-    campaignPlaceError = (await AppService.PlaceCampaignBox()) ?? ''
+    campaignPlaceError = (await CampaignService.PlaceCampaignBox()) ?? ''
   }
   async function setCampaignOverPanels(on: boolean) {
-    await AppService.SetCampaignOverPanels(on)
+    await CampaignService.SetCampaignOverPanels(on)
     settings = await AppService.GetOverlaySettings()
   }
   async function setCampaignOverPanel(panel: string, on: boolean) {
-    await AppService.SetCampaignOverPanel(panel, on)
+    await CampaignService.SetCampaignOverPanel(panel, on)
     settings = await AppService.GetOverlaySettings()
   }
   async function setCampaignLayout(on: boolean) {
-    await AppService.SetCampaignLayout(on)
+    await CampaignService.SetCampaignLayout(on)
     settings = await AppService.GetOverlaySettings()
   }
   async function setCampaignBox(on: boolean) {
-    await AppService.SetCampaignBox(on)
+    await CampaignService.SetCampaignBox(on)
     settings = await AppService.GetOverlaySettings()
-    campaign = await AppService.GetCampaignStatus()
+    campaign = await CampaignService.GetCampaignStatus()
   }
 
   // Placing the overlay over the game: "" or "noGame" from the last try.
   let placeError = $state('')
   async function place() {
-    placeError = (await AppService.PlaceEarnings()) ?? ''
+    placeError = (await TradeService.PlaceEarnings()) ?? ''
   }
 
   function amount(total: Total | undefined) {
@@ -485,8 +487,8 @@
             <div class="place">
               {#if campaign?.placing}
                 <span class="muted small">{t('tracker.placeHint')}</span>
-                <button class="primary" onclick={() => AppService.FinishCampaignBoxPlace(true)}>{t('tracker.placeSave')}</button>
-                <button onclick={() => AppService.FinishCampaignBoxPlace(false)}>{t('tracker.placeCancel')}</button>
+                <button class="primary" onclick={() => CampaignService.FinishCampaignBoxPlace(true)}>{t('tracker.placeSave')}</button>
+                <button onclick={() => CampaignService.FinishCampaignBoxPlace(false)}>{t('tracker.placeCancel')}</button>
               {:else}
                 <button onclick={placeCampaign}>{t('tracker.place')}</button>
                 {#if campaignPlaceError === 'noGame'}<span class="muted small">{t('tracker.placeNoGame')}</span>{/if}
@@ -852,8 +854,8 @@
             <div class="place">
               {#if view.placing}
                 <span class="muted small">{t('tracker.placeHint')}</span>
-                <button class="primary" onclick={() => AppService.FinishEarningsPlace(true)}>{t('tracker.placeSave')}</button>
-                <button onclick={() => AppService.FinishEarningsPlace(false)}>{t('tracker.placeCancel')}</button>
+                <button class="primary" onclick={() => TradeService.FinishEarningsPlace(true)}>{t('tracker.placeSave')}</button>
+                <button onclick={() => TradeService.FinishEarningsPlace(false)}>{t('tracker.placeCancel')}</button>
               {:else}
                 <button onclick={place}>{t('tracker.place')}</button>
                 {#if placeError === 'noGame'}<span class="muted small">{t('tracker.placeNoGame')}</span>{/if}

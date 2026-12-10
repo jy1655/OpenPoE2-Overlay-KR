@@ -18,7 +18,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"poe2filter/internal/appupdate"
-	"poe2filter/internal/campaign"
+
 	"poe2filter/internal/edition"
 	"poe2filter/internal/engine"
 	"poe2filter/internal/expeditionhistory"
@@ -69,18 +69,22 @@ type Meta struct {
 // AppService is the API the panel calls. Its methods are exposed to the
 // frontend through generated bindings.
 type AppService struct {
-	screen       screenReads
-	patch        patchChecker
-	filterEditMu sync.Mutex
-	mcpState     mcpState
-	economyMu    sync.Mutex
-	economyNext  time.Time
-	uiThemes     *uitheme.Store
-	uiThemeMu    sync.Mutex // serializes persisted changes and window broadcasts
-	eng          *engine.Engine
-	updater      *appupdate.Manager
-	app          *application.App
-	tray         *application.SystemTray
+	whispers      overlay.Whispers
+	stashDisplay  sharedStashDisplay
+	campaignGuide *CampaignService
+	sales         *TradeService
+	stashFeature  *StashService
+	economy       *EconomyService
+	screen        screenReads
+	patch         patchChecker
+	filterEditMu  sync.Mutex
+	mcpState      mcpState
+	uiThemes      *uitheme.Store
+	uiThemeMu     sync.Mutex // serializes persisted changes and window broadcasts
+	eng           *engine.Engine
+	updater       *appupdate.Manager
+	app           *application.App
+	tray          *application.SystemTray
 	// panel is the tray window; file dialogs attach to it so the panel does not
 	// disappear behind them when it loses focus.
 	panel   application.Window
@@ -97,15 +101,14 @@ type AppService struct {
 
 	// Overlay preferences are application-wide and intentionally separate from
 	// filter profiles. The two windows share the latest captured item.
-	overlayMu           sync.RWMutex
-	pobClient           pob.Client
-	overlaySettings     overlay.Settings
-	overlaySettingsPath string
-	overlayCatalog      *overlay.CatalogStore
-	overlayTiers        *overlay.TierStore
-	live                *trade.LiveManager
-	liveAlert           liveAlerts
-	liveMu              sync.Mutex // guards live_searches.json
+	overlayMu      sync.RWMutex
+	pobClient      pob.Client
+	settings       settingsStore
+	overlayCatalog *overlay.CatalogStore
+	overlayTiers   *overlay.TierStore
+	live           *trade.LiveManager
+	liveAlert      liveAlerts
+	liveMu         sync.Mutex // guards live_searches.json
 	// notify shows a Windows notification (set by main); a later one with
 	// the same id replaces it.
 	notify             func(id, title, body string)
@@ -148,7 +151,6 @@ type AppService struct {
 	// boxesShown is set while the boxes lie over the game: the game or one
 	// of the app's small windows over it is the active window (overGame).
 	boxesShown atomic.Bool
-	whispers   overlay.Whispers
 	// reloadDue is when a filter the game has not reloaded yet was written
 	// (Unix nanoseconds; 0: none), see filter_reload.go.
 	reloadDue atomic.Int64
@@ -178,34 +180,18 @@ type AppService struct {
 	itemInfo itemInfoState
 	sheets   sheetState
 
-	// The tracker window (kept open beside the game) and the earnings
-	// overlay; history is the trade history they show.
-	trackerWindow application.Window
-	history       tradeHistoryState
 	expeditionLog *expeditionhistory.Store
 
-	invScan      invScanState
-	stashDisplay sharedStashDisplay
-	stash        stashState
-	ritual       ritualState
-	publicStash  publicStashState
-	lootLog      *lootlog.Store
+	invScan invScanState
+	ritual  ritualState
+	lootLog *lootlog.Store
 	// farmFollow keeps one read of the game's log into the loot log's
 	// session at a time.
-	farmFollow   sync.Mutex
-	campaignArea atomic.Value
-	// campaignPanels hides the campaign box while the inventory is open.
-	campaignPanels panelHider
-	// campaignLayoutAt is the layout picture the campaign box shows, of the
-	// area's pictures (campaign_layout.go).
-	campaignLayoutAt atomic.Int32
+	farmFollow sync.Mutex
 	// speedrun times each character's campaign from the game's log;
 	speedrun *speedrun.Store
-	// notices are the home panel's notices and "new" marks (home_service.go);
-	// progress is each character's campaign checklist and memos.
-	notices      *notices.Store
-	progress     *campaign.ProgressStore
-	tradeWhisper tradeWhisperState
+	// notices are the home panel's notices and new marks.
+	notices *notices.Store
 	// boxDrag follows a box being dragged (DragBox); grips are the boxes'
 	// handles, by box name.
 	boxDrag boxDragState
@@ -221,30 +207,23 @@ func newAppService(meta Meta) *AppService {
 	settings := loadOverlaySettings(meta.DataDir, settingsPath)
 	editions := edition.NewSource(settings.GameEdition, overlay.ObservedGameEdition())
 	svc := &AppService{
-		editions:            editions,
-		uiThemes:            uitheme.New(filepath.Join(meta.DataDir, "ui_themes.json")),
-		meta:                meta,
-		signal:              make(chan struct{}, 1),
-		overlaySettingsPath: settingsPath,
-		overlaySettings:     settings,
-		overlayCatalog:      overlay.NewCatalogStore(meta.DataDir),
-		overlaySearches:     overlay.NewSearchStore(filepath.Join(meta.DataDir, "overlay_searches.json")),
-		overlayClient:       trade.NewInteractiveClient(editions, filter.LoadConfig(filepath.Join(meta.DataDir, "config.json")).LeagueName, 0.8),
-		overlayEvalCache:    make(map[string]overlayEvaluationCacheEntry),
-		overlayEvalFlights:  make(map[string]*overlayEvaluationFlight),
-		session:             sessions,
-		kakaoSession:        session.NewKakao(meta.DataDir),
-		profiles:            profileclient.New(meta.DataDir),
-		history: tradeHistoryState{
-			stores:   newHistoryStores(meta.DataDir),
-			appStart: time.Now(),
-			kick:     make(chan struct{}, 1),
-		},
-		expeditionLog: expeditionhistory.New(meta.DataDir),
-		lootLog:       lootlog.New(meta.DataDir),
-		speedrun:      speedrun.NewStore(meta.DataDir),
-		notices:       notices.NewStore(meta.DataDir),
-		progress:      campaign.NewProgressStore(meta.DataDir),
+		editions:           editions,
+		uiThemes:           uitheme.New(filepath.Join(meta.DataDir, "ui_themes.json")),
+		meta:               meta,
+		signal:             make(chan struct{}, 1),
+		settings:           settingsStore{path: settingsPath, value: settings},
+		overlayCatalog:     overlay.NewCatalogStore(meta.DataDir),
+		overlaySearches:    overlay.NewSearchStore(filepath.Join(meta.DataDir, "overlay_searches.json")),
+		overlayClient:      trade.NewInteractiveClient(editions, filter.LoadConfig(filepath.Join(meta.DataDir, "config.json")).LeagueName, 0.8),
+		overlayEvalCache:   make(map[string]overlayEvaluationCacheEntry),
+		overlayEvalFlights: make(map[string]*overlayEvaluationFlight),
+		session:            sessions,
+		kakaoSession:       session.NewKakao(meta.DataDir),
+		profiles:           profileclient.New(meta.DataDir),
+		expeditionLog:      expeditionhistory.New(meta.DataDir),
+		lootLog:            lootlog.New(meta.DataDir),
+		speedrun:           speedrun.NewStore(meta.DataDir),
+		notices:            notices.NewStore(meta.DataDir),
 	}
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.
@@ -258,6 +237,15 @@ func newAppService(meta Meta) *AppService {
 	if base := os.Getenv("MRW_PROFILE_SERVER"); base != "" {
 		svc.profiles.Base = base
 	}
+	svc.settings.lock = &svc.overlayMu
+	svc.settings.rebind = func(old, next overlay.Settings) error {
+		if svc.rebindOverlay != nil && !svc.hotkeyCapture {
+			return svc.rebindOverlay(old, next)
+		}
+		return nil
+	}
+	svc.subscribeSettings()
+	svc.initFeatures()
 	return svc
 }
 
@@ -282,9 +270,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		go func() {
 			_, _ = s.overlayCatalog.Load(ctx)
 			// Modifier tiers are only for the market; build them ahead of it.
-			s.overlayMu.RLock()
-			enabled := s.overlaySettings.Enabled
-			s.overlayMu.RUnlock()
+			enabled := s.settings.Get().Enabled
 			if enabled {
 				_, _ = s.overlayTiers.Load(ctx)
 			}
@@ -292,20 +278,20 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		go s.refreshBrowserExtension()
 		s.loadInvScanIcons()
 		go s.autoScanLoop(ctx)
-		go s.stashLoop(ctx)
+		go s.stashFeature.stashLoop(ctx)
 		go s.farmLoop(ctx)
 		go s.speedrunLoop(ctx)
-		go s.campaignPanelLoop(ctx)
-		s.whispers.SetOnMerchant(s.merchantSpoke)
+		go s.campaignGuide.campaignPanelLoop(ctx)
+		s.whispers.SetOnMerchant(s.sales.merchantSpoke)
 		s.whispers.SetOnLoaded(s.loadingScreenOver)
-		s.whispers.SetOnWhisper(s.tradeWhisperArrived)
-		s.applyTradeWhisperSettings()
+		s.whispers.SetOnWhisper(s.sales.tradeWhisperArrived)
+		s.sales.applyTradeWhisperSettings()
 		s.whispers.SetOnArea(func(a overlay.Area) {
 			s.expeditionAreaEntered(a)
 			s.lootAreaEntered(a)
-			s.campaignAreaEntered(a)
+			s.campaignGuide.campaignAreaEntered(a)
 		})
-		go s.tradeHistoryLoop()
+		go s.sales.tradeHistoryLoop()
 		go s.restoreLiveSearches(ctx)
 		go s.followLoop(ctx)
 		if s.updater != nil {
@@ -320,7 +306,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 // ServiceShutdown stops background work.
 func (s *AppService) ServiceShutdown() error {
 	s.stopMCP()
-	s.CancelStashRecord()
+	s.stashFeature.CancelStashRecord()
 	s.pobClient.Close()
 	if s.updateCancel != nil {
 		s.updateCancel()
@@ -942,3 +928,17 @@ func (s *AppService) togglePanel() {
 
 // Quit exits the application.
 func (s *AppService) Quit() { s.app.Quit() }
+
+// Resolve edition before sales history reads its store, and set window scale before positioning Boxes.
+func (s *AppService) subscribeSettings() {
+	s.subscribeEdition(&s.settings)
+	s.subscribeQuickLinks(&s.settings)
+	s.subscribePob(&s.settings)
+	s.subscribeWindows(&s.settings)
+	s.subscribeChat(&s.settings)
+	s.subscribeInventory(&s.settings)
+	s.subscribeExpedition(&s.settings)
+	s.subscribeLoot(&s.settings)
+	s.subscribeSpeedrun(&s.settings)
+	s.subscribeSheets(&s.settings)
+}

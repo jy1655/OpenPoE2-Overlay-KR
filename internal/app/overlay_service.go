@@ -6,7 +6,6 @@ import (
 	"errors"
 	"log"
 	"os"
-	"slices"
 	"strings"
 	"time"
 
@@ -40,71 +39,13 @@ func (s *AppService) DefaultChatCommands() []overlay.ChatCommand {
 func (s *AppService) GetHotkeyTable() []overlay.HotkeySpec { return overlay.HotkeySettingsRows() }
 
 func (s *AppService) GetOverlaySettings() overlay.Settings {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	return s.overlaySettings
+	return s.settings.Get()
 }
 
-func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Settings, error) {
-	next.Normalize()
-	s.overlayMu.Lock()
-	old := s.overlaySettings
-	// Custom links have their own editor. Other windows may hold older settings.
-	next.TradeWhispers.TabSides = old.TradeWhispers.TabSides
-	next.CustomLinks = old.CustomLinks
-	next.CampaignBox = old.CampaignBox // edited by SetCampaignBox and the guide shortcut
-	if err := next.DistinctHotkeys(); (next.Enabled || next.ChatEnabled) && err != nil {
-		s.overlayMu.Unlock()
-		return old, err
-	}
-	if s.rebindOverlay != nil && !s.hotkeyCapture {
-		if err := s.rebindOverlay(old, next); err != nil {
-			s.overlayMu.Unlock()
-			return old, err
-		}
-	}
-	if err := overlay.SaveSettings(s.overlaySettingsPath, next); err != nil {
-		if s.rebindOverlay != nil && !s.hotkeyCapture {
-			_ = s.rebindOverlay(next, old)
-		}
-		s.overlayMu.Unlock()
-		return old, err
-	}
-	s.overlaySettings = next
-	changedEdition := s.applyEditionLocked("")
-	s.overlayMu.Unlock()
-	if changedEdition {
-		s.editionChanged()
-	}
-	if old.PoBBuild != next.PoBBuild || old.PoBFolder != next.PoBFolder {
-		s.pobClient.Close()
-	}
-	if old.MainScale != next.MainScale {
-		s.applyMainScale(next.MainScale)
-	}
-	s.applyOverlayScale()
-	if old.CloseMode != next.CloseMode {
-		s.syncPriceInput()
-	}
-	s.syncChatShortcuts()
-	s.applyTradeHistory(old, next)
-	s.loadInvScanIcons()
-	if old.Enabled != next.Enabled || old.ExpeditionStripHidden != next.ExpeditionStripHidden || old.ExpeditionStripNames != next.ExpeditionStripNames {
-		s.expeditionChanged()
-	}
-	if old.Enabled != next.Enabled || old.InventoryScan != next.InventoryScan || old.LootBoxHidden != next.LootBoxHidden || !slices.Equal(old.LootBoxFields, next.LootBoxFields) {
-		s.lootChanged()
-	}
-	if old.Enabled != next.Enabled {
-		s.placeCampaign()
-		s.campaignChanged()
-	}
-	if old.Enabled != next.Enabled || old.SpeedrunBox != next.SpeedrunBox || old.SpeedrunExpanded != next.SpeedrunExpanded {
-		s.speedrunChanged()
-	}
-	s.applyTradeWhisperSettings()
-	s.cheatSheetChanged()
-	return next, nil
+// SaveOverlaySettings applies only the fields edited in the calling window.
+// Nested objects merge into the latest snapshot, including trade whisper preferences.
+func (s *AppService) SaveOverlaySettings(changes map[string]any) (overlay.Settings, error) {
+	return s.settings.patch(changes)
 }
 
 func (s *AppService) GetTradeCatalog() (overlay.Catalog, error) {
@@ -576,7 +517,7 @@ func (s *AppService) priceCloseMode() string {
 	if s.overlaySnapshot.Mode != "" {
 		return overlay.CloseOnClick
 	}
-	return s.overlaySettings.CloseMode
+	return s.settings.Get().CloseMode
 }
 
 func (s *AppService) syncPriceInput() {
@@ -609,9 +550,7 @@ func (s *AppService) captureHide() { s.captureItem("hide") }
 // captureItem copies the item under the cursor from the game and shows it
 // in the compact window, priced (mode "") or to hide (mode "hide").
 func (s *AppService) captureItem(mode string) {
-	s.overlayMu.RLock()
-	enabled := s.overlaySettings.Enabled
-	s.overlayMu.RUnlock()
+	enabled := s.settings.Get().Enabled
 	if !enabled {
 		return
 	}
@@ -861,9 +800,7 @@ func (s *AppService) showMarketWindow() {
 	s.confineWindows()
 	screen := s.anchorScreen()
 	if screen != nil {
-		s.overlayMu.RLock()
-		settings := s.overlaySettings
-		s.overlayMu.RUnlock()
+		settings := s.settings.Get()
 		s.marketWindow.UnMaximise()
 		s.marketWindow.SetScreen(screen)
 		area := s.windowArea()
@@ -1098,9 +1035,7 @@ func (s *AppService) applyMainScale(percent int) {
 }
 
 func (s *AppService) applyOverlayScale() {
-	s.overlayMu.RLock()
-	settings := s.overlaySettings
-	s.overlayMu.RUnlock()
+	settings := s.settings.Get()
 	area := s.windowArea()
 	scale := overlayScaleFor(settings, area)
 	if s.overlayWindow != nil {
@@ -1161,4 +1096,18 @@ func hasWeightGroup(in trade.EvaluateRequest) bool {
 		}
 	}
 	return false
+}
+
+func (s *AppService) subscribeWindows(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.MainScale != next.MainScale {
+			s.applyMainScale(next.MainScale)
+		}
+		if old.UIScale != next.UIScale || old.AutoScale != next.AutoScale {
+			s.applyOverlayScale()
+		}
+		if old.CloseMode != next.CloseMode {
+			s.syncPriceInput()
+		}
+	})
 }

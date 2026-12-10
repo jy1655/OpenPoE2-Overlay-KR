@@ -49,7 +49,7 @@ func campaignRewardKnown(key string) bool {
 
 // logCharacters returns the character the log names now and every
 // character with a kept run, the latest first.
-func (s *AppService) logCharacters() (current string, all []string) {
+func (s *CampaignService) logCharacters() (current string, all []string) {
 	if s.speedrun == nil {
 		return "", nil
 	}
@@ -76,7 +76,7 @@ func (s *AppService) logCharacters() (current string, all []string) {
 }
 
 // GetCampaignProgress returns the progress of the character shown.
-func (s *AppService) GetCampaignProgress() CampaignProgressView {
+func (s *CampaignService) GetCampaignProgress() CampaignProgressView {
 	rewards := campaignRewards()
 	p := s.progress.Snapshot()
 	logChar, logChars := s.logCharacters()
@@ -119,14 +119,14 @@ func (s *AppService) GetCampaignProgress() CampaignProgressView {
 	return v
 }
 
-func (s *AppService) campaignProgressChanged() {
-	if s.app != nil {
-		s.app.Event.Emit("campaign-progress", s.GetCampaignProgress())
+func (s *CampaignService) campaignProgressChanged() {
+	if s.eventsAvailable() {
+		s.emit("campaign-progress", s.GetCampaignProgress())
 	}
 }
 
 // SetCampaignRewardDone marks a reward done (or not) for a character.
-func (s *AppService) SetCampaignRewardDone(character, key string, done bool) error {
+func (s *CampaignService) SetCampaignRewardDone(character, key string, done bool) error {
 	if err := s.progress.SetDone(character, key, done, campaignRewardKnown); err != nil {
 		return err
 	}
@@ -135,7 +135,7 @@ func (s *AppService) SetCampaignRewardDone(character, key string, done bool) err
 }
 
 // SetCampaignMemo keeps a character's memo for an area ("" removes it).
-func (s *AppService) SetCampaignMemo(character, area, memo string) error {
+func (s *CampaignService) SetCampaignMemo(character, area, memo string) error {
 	if err := s.progress.SetMemo(character, area, memo); err != nil {
 		return err
 	}
@@ -144,7 +144,7 @@ func (s *AppService) SetCampaignMemo(character, area, memo string) error {
 }
 
 // AddCampaignCharacter adds a character profile by hand and shows it.
-func (s *AppService) AddCampaignCharacter(name string) (CampaignProgressView, error) {
+func (s *CampaignService) AddCampaignCharacter(name string) (CampaignProgressView, error) {
 	if _, err := s.progress.AddCharacter(name); err != nil {
 		return CampaignProgressView{}, err
 	}
@@ -155,7 +155,7 @@ func (s *AppService) AddCampaignCharacter(name string) (CampaignProgressView, er
 // SelectCampaignCharacter shows a character's progress; "" follows the
 // character the game's log names. A character only the log knows gets a
 // profile so it can be picked.
-func (s *AppService) SelectCampaignCharacter(name string) (CampaignProgressView, error) {
+func (s *CampaignService) SelectCampaignCharacter(name string) (CampaignProgressView, error) {
 	if name != "" {
 		if p := s.progress.Snapshot(); p.Get(name) == nil {
 			_, all := s.logCharacters()
@@ -175,10 +175,18 @@ func (s *AppService) SelectCampaignCharacter(name string) (CampaignProgressView,
 }
 
 // RemoveCampaignCharacter forgets a character's progress and memos.
-func (s *AppService) RemoveCampaignCharacter(name string) (CampaignProgressView, error) {
+func (s *CampaignService) RemoveCampaignCharacter(name string) (CampaignProgressView, error) {
 	if err := s.progress.RemoveCharacter(name); err != nil {
 		return CampaignProgressView{}, err
 	}
 	s.campaignProgressChanged()
 	return s.GetCampaignProgress(), nil
+}
+
+func (s *CampaignService) characterNames() []string {
+	var names []string
+	for _, c := range s.progress.Snapshot().Characters {
+		names = append(names, c.Name)
+	}
+	return names
 }

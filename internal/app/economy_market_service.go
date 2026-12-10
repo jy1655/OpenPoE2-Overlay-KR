@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync"
+
 	"time"
 	"unicode/utf8"
 
@@ -20,14 +20,14 @@ import (
 
 // economyPause spaces poe2scout requests made inside one refresh. Call it
 // only while holding economyMu (from a cachedEconomy fetch).
-func (s *AppService) economyPause() {
+func (s *EconomyService) economyPause() {
 	if delay := time.Until(s.economyNext); delay > 0 {
 		time.Sleep(delay)
 	}
 	s.economyNext = time.Now().Add(1200 * time.Millisecond)
 }
 
-func (s *AppService) economyMarket(league, category string) (EconomyResult[collector.MarketSnapshot], error) {
+func (s *EconomyService) economyMarket(league, category string) (EconomyResult[collector.MarketSnapshot], error) {
 	return cachedEconomy(s, league, "market-"+category, func(time.Time) (collector.MarketSnapshot, error) {
 		snap, err := collector.FetchMarket(context.Background(), collector.NewHTTPClient(), league, category, s.economyPause)
 		if err != nil {
@@ -47,7 +47,7 @@ func (s *AppService) economyMarket(league, category string) (EconomyResult[colle
 
 // EconomyMarket returns a category's last eight days on the Currency
 // Exchange with the map, rows and relative strength for the queried day.
-func (s *AppService) EconomyMarket(league, category string, q collector.MarketQuery) (EconomyResult[collector.MarketView], error) {
+func (s *EconomyService) EconomyMarket(league, category string, q collector.MarketQuery) (EconomyResult[collector.MarketView], error) {
 	if !slices.Contains(collector.MarketCategories, category) {
 		return EconomyResult[collector.MarketView]{}, errors.New("unknown economy category")
 	}
@@ -77,7 +77,7 @@ type EconomyTimelineView struct {
 // EconomyTimeline returns the key currencies since the league start. The
 // first call of an hour makes about a dozen requests (more for the hourly
 // exchange totals of a long league), spaced for poe2scout's rate limit.
-func (s *AppService) EconomyTimeline(league string, q collector.MarketQuery) (EconomyResult[EconomyTimelineView], error) {
+func (s *EconomyService) EconomyTimeline(league string, q collector.MarketQuery) (EconomyResult[EconomyTimelineView], error) {
 	cur, err := s.economyMarket(league, "currency")
 	if err != nil {
 		return EconomyResult[EconomyTimelineView]{Updated: cur.Updated, Attempt: cur.Attempt}, err
@@ -149,22 +149,20 @@ const EconomyPresetLimit = 20
 
 const economyPresetNameLimit = 40
 
-var economyPresetMu sync.Mutex
-
 type economyPresetFile struct {
 	Version int             `json:"version"`
 	Presets []EconomyPreset `json:"presets"`
 }
 
-func economyPresetPath(s *AppService) string {
-	return filepath.Join(s.meta.DataDir, "economy_presets.json")
+func economyPresetPath(s *EconomyService) string {
+	return filepath.Join(s.dataDir, "economy_presets.json")
 }
 
 // EconomyPresets returns the saved presets; a missing or unreadable file
 // reads as none.
-func (s *AppService) EconomyPresets() []EconomyPreset {
-	economyPresetMu.Lock()
-	defer economyPresetMu.Unlock()
+func (s *EconomyService) EconomyPresets() []EconomyPreset {
+	s.presetMu.Lock()
+	defer s.presetMu.Unlock()
 	var f economyPresetFile
 	b, err := os.ReadFile(economyPresetPath(s))
 	if err != nil || json.Unmarshal(b, &f) != nil {
@@ -178,13 +176,13 @@ func (s *AppService) EconomyPresets() []EconomyPreset {
 }
 
 // SaveEconomyPresets replaces the saved presets and returns them as stored.
-func (s *AppService) SaveEconomyPresets(list []EconomyPreset) ([]EconomyPreset, error) {
+func (s *EconomyService) SaveEconomyPresets(list []EconomyPreset) ([]EconomyPreset, error) {
 	list, err := normalizePresets(list)
 	if err != nil {
 		return nil, err
 	}
-	economyPresetMu.Lock()
-	defer economyPresetMu.Unlock()
+	s.presetMu.Lock()
+	defer s.presetMu.Unlock()
 	b, err := json.MarshalIndent(economyPresetFile{Version: 1, Presets: list}, "", "  ")
 	if err != nil {
 		return nil, err

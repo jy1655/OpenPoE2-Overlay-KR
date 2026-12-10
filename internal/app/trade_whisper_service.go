@@ -5,12 +5,12 @@ import (
 	"image"
 	"log"
 	"maps"
+	"reflect"
 	"strings"
 	"sync"
 	"time"
 
 	"poe2filter/internal/gamesounds"
-	"poe2filter/internal/invscan"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
 )
@@ -54,27 +54,24 @@ type TradeWhisperCard struct {
 type tradeWhisperState struct {
 	mu        sync.Mutex
 	cards     []TradeWhisperCard
-	selected  int
 	next      int
 	lastSound time.Time
 }
 
 // tradeWhisperSettings are the panel's settings.
-func (s *AppService) tradeWhisperSettings() overlay.TradeWhisperSettings {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	return s.overlaySettings.TradeWhispers
+func (s *TradeService) tradeWhisperSettings() overlay.TradeWhisperSettings {
+	return s.settings.Get().TradeWhispers
 }
 
 // applyTradeWhisperSettings follows the settings: the log's whisper markers,
 // and the panel, gone with its cards when switched off.
-func (s *AppService) applyTradeWhisperSettings() {
+func (s *TradeService) applyTradeWhisperSettings() {
 	st := s.tradeWhisperSettings()
 	s.whispers.SetWhisperPrefixes(st.IncomingPrefixes, st.OutgoingPrefixes)
 	if !st.Enabled {
 		s.tradeWhisper.mu.Lock()
 		s.tradeWhisper.cards = nil
-		s.tradeWhisper.selected = 0
+		s.selection.clear()
 		s.tradeWhisper.mu.Unlock()
 	}
 	s.tradeWhispersChanged()
@@ -82,7 +79,7 @@ func (s *AppService) applyTradeWhisperSettings() {
 
 // tradeWhisperArrived takes a whisper from the game's log: a received trade
 // whisper becomes a card.
-func (s *AppService) tradeWhisperArrived(l overlay.WhisperLine, at time.Time) {
+func (s *TradeService) tradeWhisperArrived(l overlay.WhisperLine, at time.Time) {
 	if !l.Incoming {
 		return
 	}
@@ -107,11 +104,11 @@ func (s *AppService) tradeWhisperArrived(l overlay.WhisperLine, at time.Time) {
 }
 
 // tradeWhisperCard prices w for the panel.
-func (s *AppService) tradeWhisperCard(buyer string, w overlay.TradeWhisper, at time.Time, sample bool) TradeWhisperCard {
+func (s *TradeService) tradeWhisperCard(buyer string, w overlay.TradeWhisper, at time.Time, sample bool) TradeWhisperCard {
 	c := TradeWhisperCard{Buyer: buyer, At: at, Whisper: w, Sample: sample}
 	if w.HasPrice {
 		c.CurrencyName = overlay.TradeCurrencyKorean(w.Currency)
-		c.Value, c.Unit = whisperValue(s.eng.Prices(), w.Amount, w.Currency, s.eng.Config().MinValueUnit)
+		c.Value, c.Unit = whisperValue(s.prices(), w.Amount, w.Currency, s.valueUnit())
 	}
 	return c
 }
@@ -140,7 +137,7 @@ func whisperValue(snap *prices.Snapshot, amount float64, currency, unit string) 
 
 // addTradeWhisper puts c on top and returns its id. A buyer whispering
 // again for the same item moves the card up instead of adding one.
-func (s *AppService) addTradeWhisper(c TradeWhisperCard) int {
+func (s *TradeService) addTradeWhisper(c TradeWhisperCard) int {
 	t := &s.tradeWhisper
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -157,10 +154,11 @@ func (s *AppService) addTradeWhisper(c TradeWhisperCard) int {
 	if len(t.cards) > tradeWhisperKeep {
 		t.cards = t.cards[:tradeWhisperKeep]
 	}
+	s.selection.retain(t.cards)
 	return c.ID
 }
 
-func (s *AppService) scheduleTradeWhisperHide(id, seconds int) {
+func (s *TradeService) scheduleTradeWhisperHide(id, seconds int) {
 	if seconds <= 0 {
 		return
 	}
@@ -171,20 +169,21 @@ func (s *AppService) scheduleTradeWhisperHide(id, seconds int) {
 	})
 }
 
-func (s *AppService) removeTradeWhisper(id int) bool {
+func (s *TradeService) removeTradeWhisper(id int) bool {
 	t := &s.tradeWhisper
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	for i, c := range t.cards {
 		if c.ID == id {
 			t.cards = append(t.cards[:i:i], t.cards[i+1:]...)
+			s.selection.retain(t.cards)
 			return true
 		}
 	}
 	return false
 }
 
-func (s *AppService) tradeWhisperSound(st overlay.TradeWhisperSettings) {
+func (s *TradeService) tradeWhisperSound(st overlay.TradeWhisperSettings) {
 	if st.Sound == "none" || !gamesounds.Known(st.Sound) {
 		return
 	}
@@ -196,14 +195,14 @@ func (s *AppService) tradeWhisperSound(st overlay.TradeWhisperSettings) {
 	}
 	t.mu.Unlock()
 	if due {
-		if path, err := gamesounds.Ensure(s.meta.DataDir, st.Sound); err == nil {
+		if path, err := gamesounds.Ensure(s.dataDir, st.Sound); err == nil {
 			_ = playSound(path, 0)
 		}
 	}
 }
 
 // GetTradeWhispers returns the panel's cards, newest first.
-func (s *AppService) GetTradeWhispers() []TradeWhisperCard {
+func (s *TradeService) GetTradeWhispers() []TradeWhisperCard {
 	s.tradeWhisper.mu.Lock()
 	defer s.tradeWhisper.mu.Unlock()
 	return append([]TradeWhisperCard{}, s.tradeWhisper.cards...)
@@ -212,7 +211,7 @@ func (s *AppService) GetTradeWhispers() []TradeWhisperCard {
 // TradeWhisperUnknownPrefix is the last marker the game's log put on a
 // trade whisper that is in neither marker list ("" when none): what to add
 // to the received markers should the Korean client write another one.
-func (s *AppService) TradeWhisperUnknownPrefix() string {
+func (s *TradeService) TradeWhisperUnknownPrefix() string {
 	return s.whispers.UnknownWhisperPrefix()
 }
 
@@ -222,7 +221,7 @@ const tradeWhisperSampleText = `안녕하세요, 1 exalted(으)로 올려놓은 
 
 // ShowTradeWhisperSample puts a sample card on the panel, to see it over
 // the game and where it sits; its buttons send nothing.
-func (s *AppService) ShowTradeWhisperSample() error {
+func (s *TradeService) ShowTradeWhisperSample() error {
 	st := s.tradeWhisperSettings()
 	if !st.Enabled {
 		return errors.New("trade whisper panel is off")
@@ -237,7 +236,7 @@ func (s *AppService) ShowTradeWhisperSample() error {
 // TradeWhisperAction does what a card's button says: "close" takes the card
 // away; the others type a command or a reply to the card's buyer into the
 // game's chat (overlay.TradeWhisperCommand).
-func (s *AppService) TradeWhisperAction(id int, action string) error {
+func (s *TradeService) TradeWhisperAction(id int, action string) error {
 	if action == "close" {
 		if s.removeTradeWhisper(id) {
 			s.tradeWhispersChanged()
@@ -261,27 +260,22 @@ func (s *AppService) TradeWhisperAction(id int, action string) error {
 		return nil
 	}
 	if action == "grid-auto" || action == "grid-normal" || action == "grid-quad" {
-		s.overlayMu.Lock()
-		defer s.overlayMu.Unlock()
-		next := s.overlaySettings
-		sides := maps.Clone(next.TradeWhispers.TabSides)
-		if sides == nil {
-			sides = map[string]int{}
-		}
-		switch action {
-		case "grid-normal":
-			sides[card.Whisper.Tab] = 12
-		case "grid-quad":
-			sides[card.Whisper.Tab] = 24
-		default:
-			delete(sides, card.Whisper.Tab)
-		}
-		next.TradeWhispers.TabSides = sides
-		if err := overlay.SaveSettings(s.overlaySettingsPath, next); err != nil {
-			return err
-		}
-		s.overlaySettings = next
-		return nil
+		_, err := s.settings.Update(func(next *overlay.Settings) {
+			sides := maps.Clone(next.TradeWhispers.TabSides)
+			if sides == nil {
+				sides = map[string]int{}
+			}
+			switch action {
+			case "grid-normal":
+				sides[card.Whisper.Tab] = 12
+			case "grid-quad":
+				sides[card.Whisper.Tab] = 24
+			default:
+				delete(sides, card.Whisper.Tab)
+			}
+			next.TradeWhispers.TabSides = sides
+		})
+		return err
 	}
 	line, err := overlay.TradeWhisperCommand(action, card.Buyer, card.Whisper.Item, s.tradeWhisperSettings())
 	if err != nil {
@@ -316,52 +310,32 @@ func (s *AppService) typeTradeWhisperLine(line string) error {
 	return nil
 }
 
-func (s *AppService) tradeWhispersChanged() {
-	if s.app != nil {
-		s.app.Event.Emit("trade-whispers", s.GetTradeWhispers())
+func (s *TradeService) tradeWhispersChanged() {
+	if s.eventsAvailable() {
+		s.emit("trade-whispers", s.GetTradeWhispers())
 	}
-	if s.selectedWhisper().ID == 0 && s.boxes["sale-cell"] != nil {
-		s.boxes["sale-cell"].Hide()
+	if s.selection.current().ID == 0 && s.box("sale-cell") != nil {
+		s.box("sale-cell").Hide()
 	}
 	s.syncTradeWhisperPanel()
 }
 
 // syncTradeWhisperPanel shows the panel over the game while it has cards,
 // is on and the game (or a window of the app over it) is in front.
-func (s *AppService) syncTradeWhisperPanel() {
+func (s *TradeService) syncTradeWhisperPanel() {
 	n := len(s.GetTradeWhispers())
-	st := s.GetOverlaySettings()
+	st := s.settings.Get()
 	s.syncBox("whispers", func() bool { return n > 0 && st.TradeWhispers.Enabled }, func(client image.Rectangle) image.Rectangle {
-		p := s.boxes["whispers"].def.position(&st)
+		p := s.box("whispers").def.position(&st)
 		return tradeWhisperRect(client, *p.Corner, s.boxDPI(), n)
 	})
 }
 
-func (s *AppService) selectSaleCell(id int) {
-	s.tradeWhisper.mu.Lock()
-	s.tradeWhisper.selected = id
-	s.tradeWhisper.mu.Unlock()
-}
-
-func (s *AppService) selectedWhisper() TradeWhisperCard {
+func (s *TradeService) selectSaleCell(id int) {
 	t := &s.tradeWhisper
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	for _, card := range t.cards {
-		if card.ID == t.selected && card.Whisper.HasPosition {
-			return card
-		}
-	}
-	return TradeWhisperCard{}
-}
-
-// saleCell maps the whisper's one-based coordinates into physical client pixels.
-// A remembered side also prevents painting a target on the wrong grid size.
-func saleCell(g invscan.Grid, side, x, y int) (image.Rectangle, bool) {
-	if (side != 0 && side != g.Cols) || x < 1 || y < 1 || x > g.Cols || y > g.Rows {
-		return image.Rectangle{}, false
-	}
-	return g.Rect(x-1, y-1), true
+	s.selection.selectFrom(t.cards, id)
 }
 
 // tradeWhisperRect is the panel's place for n cards in the game's client
@@ -373,4 +347,12 @@ func tradeWhisperRect(client image.Rectangle, corner string, dpi float64, n int)
 		corner = overlay.DefaultTradeWhisperCorner
 	}
 	return boxRect(client, corner, 0, 0, dpi, tradeWhisperWidth, h)
+}
+
+func (s *TradeService) subscribeWhispers(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if !reflect.DeepEqual(old.TradeWhispers, next.TradeWhispers) {
+			s.applyTradeWhisperSettings()
+		}
+	})
 }

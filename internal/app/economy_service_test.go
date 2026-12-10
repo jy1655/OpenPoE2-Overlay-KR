@@ -11,7 +11,7 @@ import (
 
 func TestEconomyDiskFreshness(t *testing.T) {
 	meta := Meta{DataDir: t.TempDir()}
-	svc := &AppService{meta: meta}
+	svc := newEconomyService(meta.DataDir, nil)
 	calls := 0
 	fetch := func(time.Time) (string, error) { calls++; return "rate", nil }
 	entry, err := cachedEconomy(svc, "Standard", "catalog", fetch)
@@ -19,7 +19,7 @@ func TestEconomyDiskFreshness(t *testing.T) {
 		t.Fatal(entry, err)
 	}
 	// A second app reads the on-disk record without making a network request.
-	restarted := &AppService{meta: meta}
+	restarted := newEconomyService(meta.DataDir, nil)
 	again, err := cachedEconomy(restarted, "Standard", "catalog", fetch)
 	if err != nil || calls != 1 || !entry.Updated.Equal(again.Updated) {
 		t.Fatal(again, err, calls)
@@ -27,7 +27,7 @@ func TestEconomyDiskFreshness(t *testing.T) {
 }
 
 func TestEconomyFailureCooldown(t *testing.T) {
-	svc := &AppService{meta: Meta{DataDir: t.TempDir()}}
+	svc := newEconomyService(t.TempDir(), nil)
 	fetch := func(time.Time) (string, error) { return "", errors.New("offline") }
 	entry, err := cachedEconomy(svc, "Hardcore", "catalog", fetch)
 	if err == nil || !entry.Updated.IsZero() {
@@ -40,12 +40,12 @@ func TestEconomyFailureCooldown(t *testing.T) {
 }
 
 func TestEconomyExpiredCacheFallsBack(t *testing.T) {
-	svc := &AppService{meta: Meta{DataDir: t.TempDir()}}
+	svc := newEconomyService(t.TempDir(), nil)
 	entry, err := cachedEconomy(svc, "Standard", "catalog", func(time.Time) (string, error) { return "saved", nil })
 	if err != nil {
 		t.Fatal(err)
 	}
-	paths, err := filepath.Glob(filepath.Join(svc.meta.DataDir, "economy-v1", "*", "catalog.json"))
+	paths, err := filepath.Glob(filepath.Join(svc.dataDir, "economy-v1", "*", "catalog.json"))
 	if err != nil || len(paths) != 1 {
 		t.Fatal(paths, err)
 	}
@@ -58,7 +58,7 @@ func TestEconomyExpiredCacheFallsBack(t *testing.T) {
 	if err = os.WriteFile(paths[0], raw, 0600); err != nil {
 		t.Fatal(err)
 	}
-	restarted := &AppService{meta: svc.meta}
+	restarted := newEconomyService(svc.dataDir, nil)
 	got, err := cachedEconomy(restarted, "Standard", "catalog", func(time.Time) (string, error) { return "", errors.New("offline") })
 	if err != nil || got.Data != "saved" || !got.Updated.Equal(entry.Updated) || !got.Attempt.After(entry.Attempt) {
 		t.Fatal(got, err)

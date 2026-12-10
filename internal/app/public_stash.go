@@ -27,7 +27,7 @@ type stashScope struct {
 	Tabs                            []string
 }
 
-func scopeFor(c *trade.Client, settings overlay.Settings) stashScope {
+func scopeFor(c stashTrade, settings overlay.Settings) stashScope {
 	var tabs []string
 	for _, tab := range strings.Split(settings.StashTabs, "\n") {
 		if tab = strings.TrimSpace(tab); tab != "" {
@@ -127,15 +127,15 @@ func (st *publicStashState) load(path string) error {
 type StashCurrencyOption struct{ ID, Name string }
 
 // Keep the protocol token in the note while showing the game's currency name.
-func (s *AppService) GetStashCurrencies() ([]StashCurrencyOption, error) {
-	currencies, err := s.TradeCurrencies()
+func (s *StashService) GetStashCurrencies() ([]StashCurrencyOption, error) {
+	catalog, err := s.overlayCatalog.Load(context.Background())
 	if err != nil {
 		return nil, err
 	}
 	lang := s.overlayClient.Edition().TradeLanguage(s.gameLanguage())
 	loc := overlay.LocaleByLang(lang)
 	var options []StashCurrencyOption
-	for _, e := range currencies {
+	for _, e := range catalog.Currencies {
 		name := e.Text
 		if loc != nil {
 			if names := loc.NamesFor([]string{name}); len(names) > 0 {
@@ -148,10 +148,10 @@ func (s *AppService) GetStashCurrencies() ([]StashCurrencyOption, error) {
 	return options, nil
 }
 
-func (s *AppService) GetStashReport() (StashReport, error) {
-	cfg := s.GetOverlaySettings()
+func (s *StashService) GetStashReport() (StashReport, error) {
+	cfg := s.settings.Get()
 	scope := scopeFor(s.overlayClient, cfg)
-	path := scope.file(s.meta.DataDir)
+	path := scope.file(s.dataDir)
 	st := &s.publicStash
 	st.mu.Lock()
 	defer st.mu.Unlock()
@@ -161,7 +161,7 @@ func (s *AppService) GetStashReport() (StashReport, error) {
 	r := StashReport{Scope: filepath.Base(path), DetailsMissing: st.book.DetailsMissing, Busy: st.cancel != nil, History: st.book.History, Items: st.book.Items}
 	r.FoundTabs = st.book.FoundTabs
 	scope.Tabs = nil
-	key := scope.file(s.meta.DataDir)
+	key := scope.file(s.dataDir)
 	if st.discoveryPath == key {
 		r.FoundTabs = st.foundTabs
 	} else if len(r.FoundTabs) > 0 {
@@ -172,8 +172,8 @@ func (s *AppService) GetStashReport() (StashReport, error) {
 	}
 	return r, nil
 }
-func (s *AppService) DeleteLatestStash(scope string, at int64) error {
-	path := scopeFor(s.overlayClient, s.GetOverlaySettings()).file(s.meta.DataDir)
+func (s *StashService) DeleteLatestStash(scope string, at int64) error {
+	path := scopeFor(s.overlayClient, s.settings.Get()).file(s.dataDir)
 	st := &s.publicStash
 	st.mu.Lock()
 	defer st.mu.Unlock()
@@ -216,7 +216,7 @@ func (st *publicStashState) deleteLatest(at int64) error {
 	return nil
 }
 
-func (s *AppService) CancelStashRecord() {
+func (s *StashService) CancelStashRecord() {
 	st := &s.publicStash
 	st.mu.Lock()
 	defer st.mu.Unlock()
@@ -224,10 +224,10 @@ func (s *AppService) CancelStashRecord() {
 		st.cancel()
 	}
 }
-func (s *AppService) RecordStash() error       { return s.startStash(false) }
-func (s *AppService) DiscoverStashTabs() error { return s.startStash(true) }
-func (s *AppService) startStash(discoverOnly bool) error {
-	cfg := s.GetOverlaySettings()
+func (s *StashService) RecordStash() error       { return s.startStash(false) }
+func (s *StashService) DiscoverStashTabs() error { return s.startStash(true) }
+func (s *StashService) startStash(discoverOnly bool) error {
+	cfg := s.settings.Get()
 	c := s.overlayClient.PublicReader()
 	scope := scopeFor(c, cfg)
 	if scope.Account == "" {
@@ -236,7 +236,7 @@ func (s *AppService) startStash(discoverOnly bool) error {
 	if cfg.StashPriceFallback && (len(strings.Fields(scope.Currency)) != 1 || strings.TrimSpace(scope.Currency) != scope.Currency) {
 		return fmt.Errorf("enter one trade currency ID")
 	}
-	path := scope.file(s.meta.DataDir)
+	path := scope.file(s.dataDir)
 	st := &s.publicStash
 	st.mu.Lock()
 	defer st.mu.Unlock()
@@ -282,7 +282,7 @@ func (s *AppService) startStash(discoverOnly bool) error {
 			}
 		} else {
 			scope.Tabs = nil
-			st.discoveryPath, st.foundTabs = scope.file(s.meta.DataDir), book.FoundTabs
+			st.discoveryPath, st.foundTabs = scope.file(s.dataDir), book.FoundTabs
 			if discoverOnly {
 				st.phase = "found"
 			} else {
@@ -293,10 +293,10 @@ func (s *AppService) startStash(discoverOnly bool) error {
 	return nil
 }
 
-func (s *AppService) stashSchedule(now time.Time) {
-	cfg := s.GetOverlaySettings()
+func (s *StashService) stashSchedule(now time.Time) {
+	cfg := s.settings.Get()
 	st := &s.publicStash
-	key := fmt.Sprintf("%s/%d", scopeFor(s.overlayClient, cfg).file(s.meta.DataDir), cfg.StashMinutes)
+	key := fmt.Sprintf("%s/%d", scopeFor(s.overlayClient, cfg).file(s.dataDir), cfg.StashMinutes)
 	st.mu.Lock()
 	interval := time.Duration(cfg.StashMinutes) * time.Minute
 	if key != st.schedule {
@@ -313,7 +313,7 @@ func (s *AppService) stashSchedule(now time.Time) {
 	}
 }
 
-func (s *AppService) collectPublic(ctx context.Context, c *trade.Client, scope stashScope, prev stashBook, discoverOnly bool, progress func(string, int, int)) (stashBook, error) {
+func (s *StashService) collectPublic(ctx context.Context, c *trade.Client, scope stashScope, prev stashBook, discoverOnly bool, progress func(string, int, int)) (stashBook, error) {
 	catalog := func() (trade.StashPartitions, error) {
 		cat, err := s.overlayCatalog.Load(ctx)
 		if err != nil {
@@ -353,7 +353,7 @@ func (s *AppService) collectPublic(ctx context.Context, c *trade.Client, scope s
 	if discoverOnly {
 		return stashBook{FoundTabs: names}, nil
 	}
-	snap := s.eng.Prices()
+	snap := s.prices()
 	if snap != nil && snap.League != "" && !strings.EqualFold(snap.League, scope.League) {
 		snap = nil
 	}
@@ -544,8 +544,8 @@ func summarizeStash(prev stashBook, items []PublicStashItem, names []string, sna
 	return stashBook{Prior: prior, History: append(slices.Clone(prev.History), summary), Items: items, DivineEx: q.DivineEx, ChaosEx: q.ChaosEx}
 }
 
-func (s *AppService) BindStashTab(name string) error {
-	path := scopeFor(s.overlayClient, s.GetOverlaySettings()).file(s.meta.DataDir)
+func (s *StashService) BindStashTab(name string) error {
+	path := scopeFor(s.overlayClient, s.settings.Get()).file(s.dataDir)
 	st := &s.publicStash
 	st.mu.Lock()
 	defer st.mu.Unlock()
@@ -565,7 +565,7 @@ func (s *AppService) BindStashTab(name string) error {
 	return fmt.Errorf("unknown tab")
 }
 
-func (s *AppService) publicStashView(cfg overlay.Settings, g invscan.Grid, hash uint64, manual bool) (StashView, bool) {
+func (s *StashService) publicStashView(cfg overlay.Settings, g invscan.Grid, hash uint64, manual bool) (StashView, bool) {
 	if cfg.StashAccount == "" || cfg.StashScreenOnly {
 		return StashView{}, false
 	}
@@ -573,7 +573,7 @@ func (s *AppService) publicStashView(cfg overlay.Settings, g invscan.Grid, hash 
 	st := &s.publicStash
 	st.mu.Lock()
 	defer st.mu.Unlock()
-	if err := st.load(scope.file(s.meta.DataDir)); err != nil || len(st.book.History) == 0 {
+	if err := st.load(scope.file(s.dataDir)); err != nil || len(st.book.History) == 0 {
 		return StashView{}, false
 	}
 	key := stashKey{scope.League, g.Cols, hash}
@@ -584,10 +584,10 @@ func (s *AppService) publicStashView(cfg overlay.Settings, g invscan.Grid, hash 
 		st.bindings[key] = st.pending
 		st.pending = ""
 	}
-	return tradeStashView(st.book, s.eng.Config().MinValueUnit, st.bindings[key], g, cfg.StashThreshold), true
+	return tradeStashView(st.book, s.valueUnit(), st.bindings[key], g, cfg.StashThreshold), true
 }
 
-func (s *AppService) matchesBoundTab(cfg overlay.Settings, g invscan.Grid, hash uint64, name string) bool {
+func (s *StashService) matchesBoundTab(cfg overlay.Settings, g invscan.Grid, hash uint64, name string) bool {
 	if cfg.StashAccount == "" || cfg.StashScreenOnly {
 		return true
 	}
@@ -595,7 +595,7 @@ func (s *AppService) matchesBoundTab(cfg overlay.Settings, g invscan.Grid, hash 
 	st := &s.publicStash
 	st.mu.Lock()
 	defer st.mu.Unlock()
-	if st.path != scope.file(s.meta.DataDir) {
+	if st.path != scope.file(s.dataDir) {
 		return true
 	}
 	active := st.bindings[stashKey{scope.League, g.Cols, hash}]

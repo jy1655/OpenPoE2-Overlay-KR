@@ -81,9 +81,8 @@ type invScanState struct {
 }
 
 func (s *AppService) invScanMode() (string, bool) {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	return s.overlaySettings.InventoryScan, s.overlaySettings.Enabled
+	st := s.settings.Get()
+	return st.InventoryScan, st.Enabled
 }
 
 // GetInvScanView returns the card last read, for a window that opens after
@@ -235,9 +234,8 @@ type readout struct {
 
 // readoutsOn tells whether experience and gold are read.
 func (s *AppService) readoutsOn() (exp, gold bool) {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	return s.overlaySettings.LootExp, s.overlaySettings.LootGold
+	st := s.settings.Get()
+	return st.LootExp, st.LootGold
 }
 
 // expOf reads the experience off a picture of the game's client area, w횞h
@@ -424,4 +422,12 @@ func (s *AppService) hideInvScanOnClick(seq int) {
 		}
 		held = down
 	}
+}
+
+func (s *AppService) subscribeInventory(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.Enabled != next.Enabled || old.InventoryScan != next.InventoryScan {
+			s.loadInvScanIcons()
+		}
+	})
 }

@@ -1,13 +1,13 @@
 <script lang="ts">
   // League timeline: key currencies' price index since the league start,
   // the exchange-wide traded value per day, and a season replay of the map.
-  import { Call } from '@wailsio/runtime'
+  import { EconomyService } from '../../bindings/poe2filter/internal/app'
   import { onMount } from 'svelte'
   import { locale, t } from './i18n.svelte'
   import Segmented from './Segmented.svelte'
   import EconomyTreemap from './EconomyTreemap.svelte'
   import {
-    api, changeColour, dateLabel, inDivine, itemName, loadScheme, mapHeight, mapWidth, num, pct,
+    changeColour, dateLabel, inDivine, itemName, loadScheme, mapHeight, mapWidth, num, pct,
     type Result, type Timeline,
   } from './economyMarket'
 
@@ -36,7 +36,7 @@
     tick
     let active = true
     failed = false
-    Call.ByName(api + 'EconomyTimeline', ...args)
+    EconomyService.EconomyTimeline(...args)
       .then(r => { if (active) result = r as Result<Timeline> })
       .catch(() => { if (active) { failed = true; result = null } })
     return () => { active = false }

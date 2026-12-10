@@ -23,9 +23,9 @@ func TestMCPToolSurface(t *testing.T) {
 		Impact:     []string{"Armour 1.5×"},
 		Comparison: []string{"DPS +20", `D:\fixture-secret\build.xml`},
 	})
-	s.stash.view = StashView{At: 1, Total: 10, Unit: "ex", Items: []stashItem{{"Orb", 2, 10}}, Tabs: []stashItem{{Name: "fixture-secret"}}}
-	s.campaignArea.Store("G3_3")
-	history := economyPath(s, s.eng.Config().LeagueName, "17-divine")
+	s.stashFeature.stash.view = StashView{At: 1, Total: 10, Unit: "ex", Items: []stashItem{{"Orb", 2, 10}}, Tabs: []stashItem{{Name: "fixture-secret"}}}
+	s.campaignGuide.campaignArea.Store("G3_3")
+	history := economyPath(s.economy, s.eng.Config().LeagueName, "17-divine")
 	if err := os.MkdirAll(filepath.Dir(history), 0700); err != nil {
 		t.Fatal(err)
 	}

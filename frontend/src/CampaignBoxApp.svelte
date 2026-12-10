@@ -8,7 +8,7 @@
   // that has them shows one under its title, stepped through from the grip.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../bindings/poe2filter/internal/app'
+  import { CampaignService } from '../bindings/poe2filter/internal/app'
   import type { CampaignProgressView, CampaignStatusView } from '../bindings/poe2filter/internal/app/models'
   import PatchCheck from './lib/PatchCheck.svelte'
   import { boxDrag } from './lib/boxDrag'
@@ -33,7 +33,7 @@
     return out
   })
   function loadProgress() {
-    AppService.GetCampaignProgress().then((p) => (progress = p)).catch(() => {})
+    CampaignService.GetCampaignProgress().then((p) => (progress = p)).catch(() => {})
   }
 
   onMount(() => {
@@ -42,7 +42,7 @@
       el.style.overflow = 'hidden'
       el.style.userSelect = 'none'
     }
-    AppService.GetCampaignStatus().then((v) => (view = v)).catch(() => {})
+    CampaignService.GetCampaignStatus().then((v) => (view = v)).catch(() => {})
     loadProgress()
     const off = Events.On('campaign-status', (event) => {
       view = event.data as CampaignStatusView
@@ -75,8 +75,8 @@
   <div class="box placing" use:boxDrag={{ box: 'campaign' }}>
     <div class="line"><span class="drag">⠿ {t('earnings.drag')}</span></div>
     <div class="buttons">
-      <button title={t('tracker.placeSave')} onclick={() => AppService.FinishCampaignBoxPlace(true)}>✓ {t('earnings.save')}</button>
-      <button title={t('tracker.placeCancel')} onclick={() => AppService.FinishCampaignBoxPlace(false)}>✕</button>
+      <button title={t('tracker.placeSave')} onclick={() => CampaignService.FinishCampaignBoxPlace(true)}>✓ {t('earnings.save')}</button>
+      <button title={t('tracker.placeCancel')} onclick={() => CampaignService.FinishCampaignBoxPlace(false)}>✕</button>
     </div>
   </div>
 {:else if area}

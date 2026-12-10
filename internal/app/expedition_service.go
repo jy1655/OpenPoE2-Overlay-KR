@@ -124,9 +124,7 @@ func (s *AppService) expeditionShowing() bool {
 // once and lays the prices or tiers over the game; pressed again while they
 // show, it hides them.
 func (s *AppService) captureExpedition() {
-	s.overlayMu.RLock()
-	enabled := s.overlaySettings.Enabled
-	s.overlayMu.RUnlock()
+	enabled := s.settings.Get().Enabled
 	if !enabled || s.boxes["labels"] == nil {
 		return
 	}
@@ -425,4 +423,12 @@ func cssColor(rgba string) string {
 		}
 	}
 	return fmt.Sprintf("rgba(%s,%s,%s,%.2f)", f[0], f[1], f[2], alpha)
+}
+
+func (s *AppService) subscribeExpedition(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.Enabled != next.Enabled || old.ExpeditionStripHidden != next.ExpeditionStripHidden || old.ExpeditionStripNames != next.ExpeditionStripNames {
+			s.expeditionChanged()
+		}
+	})
 }

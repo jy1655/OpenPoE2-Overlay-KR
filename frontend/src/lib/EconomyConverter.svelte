@@ -5,7 +5,7 @@
   // are averages of completed trades: indicative only, never an offer.
   import { Call } from '@wailsio/runtime'
   import { currency } from '../../../docs/ko/glossary.json'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { EconomyService } from '../../bindings/poe2filter/internal/app'
   import type { ArbitrageView } from '../../bindings/poe2filter/internal/app/models'
   import { currentLang, locale, t } from './i18n.svelte'
   import { convert, pairRates, rounded } from './exchangeCalc'
@@ -28,7 +28,7 @@
     const selected = league
     let active = true
     failed = false
-    Call.ByName('poe2filter/internal/app.AppService.EconomyCatalog', selected)
+    Call.ByName('poe2filter/internal/app.EconomyService.EconomyCatalog', selected)
       .then((r) => { if (active) items = ((r as { data: Item[] }).data ?? []).filter((i) => i.price > 0) })
       .catch(() => { if (active) failed = true })
     return () => { active = false }
@@ -36,7 +36,7 @@
 
   function loadArbitrage() {
     arbitrageFailed = false
-    AppService.ExchangeArbitrage(Number(threshold) || 0).then((v) => (arbitrage = v)).catch(() => (arbitrageFailed = true))
+    EconomyService.ExchangeArbitrage(Number(threshold) || 0).then((v) => (arbitrage = v)).catch(() => (arbitrageFailed = true))
   }
   $effect(() => { loadArbitrage() })
 

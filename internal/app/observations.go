@@ -38,7 +38,7 @@ func observationHost(host string) string {
 func (s *AppService) observeListings(host, lang string, project func() []trade.Observation) {
 	s.overlayMu.RLock()
 	defer s.overlayMu.RUnlock()
-	if !s.overlaySettings.ObserveListings {
+	if !s.settings.Get().ObserveListings {
 		return
 	}
 	s.observationsMu.Lock()

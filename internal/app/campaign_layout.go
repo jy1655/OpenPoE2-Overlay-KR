@@ -1,11 +1,11 @@
 package app
 
 import (
-	"errors"
 	"strings"
 
 	"poe2filter/internal/atlas"
 	"poe2filter/internal/campaign"
+	"poe2filter/internal/overlay"
 )
 
 // The campaign box's layout pictures ("지형도", as POE2WAY shows them): for
@@ -44,15 +44,13 @@ func campaignLayout(id string) (campaign.Layout, bool) {
 	return campaign.Layout{}, false
 }
 
-func (s *AppService) campaignLayoutOn() bool {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	return s.overlaySettings.CampaignLayout
+func (s *CampaignService) campaignLayoutOn() bool {
+	return s.settings.Get().CampaignLayout
 }
 
 // campaignLayoutShown tells whether the box shows a picture now: the setting
 // is on and the area has pictures.
-func (s *AppService) campaignLayoutShown() bool {
+func (s *CampaignService) campaignLayoutShown() bool {
 	if !s.campaignLayoutOn() {
 		return false
 	}
@@ -63,37 +61,35 @@ func (s *AppService) campaignLayoutShown() bool {
 
 // SetCampaignLayout shows the area's layout pictures in the campaign box (on)
 // or hides them.
-func (s *AppService) SetCampaignLayout(on bool) error {
-	next := s.GetOverlaySettings()
-	next.CampaignLayout = on
-	if _, err := s.SaveOverlaySettings(next); err != nil {
+func (s *CampaignService) SetCampaignLayout(on bool) error {
+	if _, err := s.settings.Update(func(next *overlay.Settings) { next.CampaignLayout = on }); err != nil {
 		return err
 	}
-	s.campaignChanged()
 	return nil
 }
 
 // ToggleCampaignLayout is the grip's layout button: with pictures for the
 // area it shows or hides them, and tells "pictures"; without, it opens the
 // area's page and tells "page" (or "none" when there is no page either).
-func (s *AppService) ToggleCampaignLayout() (string, error) {
+func (s *CampaignService) ToggleCampaignLayout() (string, error) {
 	id, _ := s.campaignArea.Load().(string)
 	l, _ := campaignLayout(id)
 	if len(l.Pictures) > 0 {
-		return "pictures", s.SetCampaignLayout(!s.campaignLayoutOn())
+		_, err := s.settings.Update(func(next *overlay.Settings) { next.CampaignLayout = !next.CampaignLayout })
+		return "pictures", err
 	}
 	return s.openLayoutPage(l)
 }
 
 // OpenCampaignLayoutPage opens the page of the area or map the player is in
 // on PoE2DB (poe2wiki when PoE2DB has none).
-func (s *AppService) OpenCampaignLayoutPage() (string, error) {
+func (s *CampaignService) OpenCampaignLayoutPage() (string, error) {
 	id, _ := s.campaignArea.Load().(string)
 	l, _ := campaignLayout(id)
 	return s.openLayoutPage(l)
 }
 
-func (s *AppService) openLayoutPage(l campaign.Layout) (string, error) {
+func (s *CampaignService) openLayoutPage(l campaign.Layout) (string, error) {
 	url := l.Page
 	if url == "" {
 		url = l.Wiki
@@ -101,15 +97,15 @@ func (s *AppService) openLayoutPage(l campaign.Layout) (string, error) {
 	if url == "" {
 		return "none", nil
 	}
-	if s.app == nil {
-		return "", errors.New("no app")
+	if err := s.openPage(url); err != nil {
+		return "", err
 	}
-	return "page", s.app.Browser.OpenURL(url)
+	return "page", nil
 }
 
 // StepCampaignLayout shows the next (delta 1) or previous (-1) picture of
 // the area, going round.
-func (s *AppService) StepCampaignLayout(delta int) {
+func (s *CampaignService) StepCampaignLayout(delta int) {
 	id, _ := s.campaignArea.Load().(string)
 	l, _ := campaignLayout(id)
 	n := len(l.Pictures)

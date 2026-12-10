@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -152,6 +153,11 @@ func Run(opt Options) {
 		OnShutdown:   func() { log.Printf("shutdown: services stopping") },
 		Services: []application.Service{
 			application.NewService(svc),
+			application.NewService(svc.campaignGuide),
+			application.NewService(svc.sales),
+			application.NewService(svc.stashFeature),
+			application.NewService(svc.economy),
+
 			application.NewService(notifier),
 			application.NewService(svc.patch.guides),
 		},
@@ -290,7 +296,7 @@ func Run(opt Options) {
 		m := app.NewMenu()
 		m.Add(i18n.T("tray.open")).OnClick(func(*application.Context) { svc.showPanel() })
 		m.Add(i18n.T("tray.settings")).OnClick(func(*application.Context) { svc.ShowSettings("") })
-		m.Add(i18n.T("tray.tracker")).OnClick(func(*application.Context) { svc.ShowTracker() })
+		m.Add(i18n.T("tray.tracker")).OnClick(func(*application.Context) { svc.sales.ShowTracker() })
 		links := m.AddSubmenu(i18n.T("links.title"))
 		for _, link := range svc.QuickLinks() {
 			links.Add(link.Label).OnClick(func(*application.Context) { _ = svc.OpenQuickLink(link.ID) })
@@ -337,7 +343,7 @@ func Run(opt Options) {
 	svc.app, svc.tray, svc.panel = app, tray, panel
 	svc.overlayWindow, svc.marketWindow, svc.settingsWindow = overlayWindow, marketWindow, settingsWindow
 	svc.craftWindow = craftWindow
-	svc.trackerWindow = trackerWindow
+	svc.sales.trackerWindow = trackerWindow
 	// Chat commands and the panel hotkey have their own registration path.
 	actions := svc.hotkeyActions()
 	shortcuts := func(s overlay.Settings) []shortcut { return overlayShortcuts(s, actions) }
@@ -359,12 +365,16 @@ func Run(opt Options) {
 		if err := next.DistinctHotkeys(); next.Enabled && err != nil {
 			return err
 		}
-		for _, sc := range shortcuts(old) {
+		previous, wanted := shortcuts(old), shortcuts(next)
+		if slices.EqualFunc(previous, wanted, func(a, b shortcut) bool { return a.id == b.id && a.key == b.key }) {
+			return nil
+		}
+		for _, sc := range previous {
 			svc.unregisterShortcut(sc.key)
 		}
 		svc.overlayHotkey = ""
-		if err := register(shortcuts(next)); err != nil {
-			if register(shortcuts(old)) == nil && old.Enabled {
+		if err := register(wanted); err != nil {
+			if register(previous) == nil && old.Enabled {
 				svc.overlayHotkey = old.Hotkey
 			}
 			return err
@@ -377,7 +387,7 @@ func Run(opt Options) {
 	panel.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
 		svc.overlayMu.Lock()
 		defer svc.overlayMu.Unlock()
-		if initial := svc.overlaySettings; initial.Enabled && !svc.hotkeyCapture && svc.overlayHotkey == "" {
+		if initial := svc.settings.Get(); initial.Enabled && !svc.hotkeyCapture && svc.overlayHotkey == "" {
 			if err := svc.rebindOverlay(overlay.Settings{}, initial); err != nil {
 				// A taken market shortcut must not cost the price check.
 				log.Printf("overlay shortcuts: %v", err)
@@ -410,6 +420,7 @@ func Run(opt Options) {
 }
 
 type shortcut struct {
+	id     string
 	key    string
 	action func()
 }
@@ -424,7 +435,7 @@ func overlayShortcuts(s overlay.Settings, actions map[string]func()) []shortcut 
 			continue
 		}
 		if key := h.Binding(&s); key != "" {
-			list = append(list, shortcut{key, actions[h.ID]})
+			list = append(list, shortcut{h.ID, key, actions[h.ID]})
 		}
 	}
 	return list
@@ -436,7 +447,7 @@ func (svc *AppService) hotkeyActions() map[string]func() {
 		"market": svc.toggleMarketFromHotkey,
 		"craft":  svc.toggleCraftFromHotkey,
 		"guide": func() {
-			if err := svc.updateCampaignBox(nil); err != nil {
+			if err := svc.campaignGuide.updateCampaignBox(nil); err != nil {
 				log.Printf("toggle guide: %v", err)
 			}
 		},
@@ -449,10 +460,10 @@ func (svc *AppService) hotkeyActions() map[string]func() {
 		"sheet":            func() { go svc.stepCheatSheet() },
 		"ai":               svc.OpenAIQuestion,
 		"expedition":       svc.captureExpedition,
-		"tracker":          svc.toggleTracker,
+		"tracker":          svc.sales.toggleTracker,
 		"expedition_undo":  func() { svc.UndoExpeditionChoice() },
 		"expedition_reset": func() { svc.ResetExpeditionMap() },
-		"stash":            func() { go svc.scanStash(true) },
+		"stash":            func() { go svc.stashFeature.scanStash(true) },
 		"ritual":           func() { go svc.captureRitual() },
 		"speedrun":         func() { go svc.ToggleSpeedrunExpanded() },
 		"inventory_scan":   func() { go svc.captureInventory() },

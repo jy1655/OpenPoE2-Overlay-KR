@@ -9,11 +9,62 @@ import (
 	"sync"
 	"time"
 
+	"github.com/wailsapp/wails/v3/pkg/application"
+
 	"poe2filter/internal/edition"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/trade"
 	"poe2filter/internal/tradehistory"
 )
+
+type whisperLog interface {
+	SessionStart() time.Time
+	UnknownWhisperPrefix() string
+	SetWhisperPrefixes([]string, []string)
+}
+type salesDependencies struct {
+	boxPlacement
+	eventOutput
+	priceData
+	hidePanel            func()
+	syncGrip             func(string)
+	typeTradeWhisperLine func(string) error
+}
+type TradeService struct {
+	salesDependencies
+	settings      settingsAccess
+	overlayClient salesTrade
+	dataDir       string
+	history       tradeHistoryState
+	trackerWindow application.Window
+	whispers      whisperLog
+	tradeWhisper  tradeWhisperState
+	selection     *saleHighlight
+}
+
+func newTradeService(dir string, deps salesDependencies, settings settingsAccess, client salesTrade, log whisperLog, selection *saleHighlight) *TradeService {
+	s := &TradeService{
+		salesDependencies: deps,
+		dataDir:           dir, settings: settings, overlayClient: client,
+		whispers: log, selection: selection,
+		history: tradeHistoryState{
+			stores:   newHistoryStores(dir),
+			appStart: time.Now(),
+			kick:     make(chan struct{}, 1),
+		},
+	}
+	s.subscribeHistory(settings)
+	s.subscribeWhispers(settings)
+	return s
+}
+
+type salesTrade interface {
+	Edition() edition.Edition
+	League() string
+	SignedIn() bool
+	HistoryNextIn() time.Duration
+	TradeHistoryForEdition(context.Context, string, edition.Edition) ([]trade.HistorySale, error)
+}
 
 // The trade history follows the account's merchant sales. The trade site
 // answers only signed in and allows 15 requests in three hours per account
@@ -101,7 +152,7 @@ func newHistoryStores(dir string) map[string]*tradehistory.Store {
 	return stores
 }
 
-func (s *AppService) recordProbedSales(ed edition.Edition, league string, sales []trade.HistorySale) {
+func (s *TradeService) recordProbedSales(ed edition.Edition, league string, sales []trade.HistorySale) {
 	if on, _, _ := s.tradeHistoryOn(); !on {
 		return
 	}
@@ -116,16 +167,14 @@ func (s *AppService) recordProbedSales(ed edition.Edition, league string, sales 
 	}
 }
 
-func (s *AppService) tradeHistoryOn() (history, overlayOn bool, corner string) {
-	s.overlayMu.RLock()
-	defer s.overlayMu.RUnlock()
-	st := s.overlaySettings
+func (s *TradeService) tradeHistoryOn() (history, overlayOn bool, corner string) {
+	st := s.settings.Get()
 	return st.TradeHistory, st.TradeHistory && st.EarningsOverlay, st.EarningsCorner
 }
 
 // sessionStart is when this game session began: the game's own start from
 // its log, or the app's start when the log has not been read yet.
-func (s *AppService) sessionStart() time.Time {
+func (s *TradeService) sessionStart() time.Time {
 	if at := s.whispers.SessionStart(); !at.IsZero() {
 		return at
 	}
@@ -134,7 +183,7 @@ func (s *AppService) sessionStart() time.Time {
 
 // GetTradeHistory returns the kept sales of the current league and their
 // totals.
-func (s *AppService) GetTradeHistory() TradeHistoryView {
+func (s *TradeService) GetTradeHistory() TradeHistoryView {
 	on, overlayOn, corner := s.tradeHistoryOn()
 	league := s.overlayClient.League()
 	h := &s.history
@@ -144,7 +193,7 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 	v := TradeHistoryView{
 		Enabled: on, SignedIn: s.overlayClient.SignedIn(), League: league,
 		Status: status, Error: errText, Fetching: fetching,
-		Overlay: overlayOn, OverlayCorner: corner, Placing: s.boxes["earnings"].isPlacing(),
+		Overlay: overlayOn, OverlayCorner: corner, Placing: s.box("earnings").isPlacing(),
 	}
 	if !on {
 		v.Status = HistoryOff
@@ -161,7 +210,7 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 	}
 	v.NextInSec = int((s.overlayClient.HistoryNextIn() + time.Second - 1) / time.Second)
 
-	snap := s.eng.Prices()
+	snap := s.prices()
 	toEx := func(amount float64, currency string) (float64, bool) {
 		if snap == nil {
 			return 0, false
@@ -187,16 +236,16 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 }
 
 // GetSalesReport uses the same current exchange rates as the tracker.
-func (s *AppService) GetSalesReport(league, from, to string) (tradehistory.Report, error) {
+func (s *TradeService) GetSalesReport(league, from, to string) (tradehistory.Report, error) {
 	store := s.history.stores[s.overlayClient.Edition().ID()]
 	if league == "" {
 		league = s.overlayClient.League()
 	}
-	unit := s.eng.Config().MinValueUnit
+	unit := s.valueUnit()
 	if unit != "divine" && unit != "chaos" {
 		unit = "exalted"
 	}
-	snap := s.eng.Prices()
+	snap := s.prices()
 	report, err := store.Report(league, from, to, time.Local, func(amount float64, currency string) (float64, bool) {
 		if currency == unit {
 			return amount, true
@@ -216,13 +265,13 @@ func (s *AppService) GetSalesReport(league, from, to string) (tradehistory.Repor
 }
 
 // RefreshTradeHistory asks the trade site now, when the quota allows.
-func (s *AppService) RefreshTradeHistory() TradeHistoryView {
+func (s *TradeService) RefreshTradeHistory() TradeHistoryView {
 	s.fetchTradeHistory()
 	return s.GetTradeHistory()
 }
 
 // ClearTradeHistory forgets the kept sales of every league.
-func (s *AppService) ClearTradeHistory() (TradeHistoryView, error) {
+func (s *TradeService) ClearTradeHistory() (TradeHistoryView, error) {
 	h := &s.history
 	h.mu.Lock()
 	store := h.stores[s.overlayClient.Edition().ID()]
@@ -237,7 +286,7 @@ func (s *AppService) ClearTradeHistory() (TradeHistoryView, error) {
 }
 
 // fetchTradeHistory runs one request and merges the answer.
-func (s *AppService) fetchTradeHistory() {
+func (s *TradeService) fetchTradeHistory() {
 	if on, _, _ := s.tradeHistoryOn(); !on {
 		return
 	}
@@ -290,15 +339,15 @@ func (s *AppService) fetchTradeHistory() {
 	s.emitTradeHistory(s.GetTradeHistory())
 }
 
-func (s *AppService) emitTradeHistory(view TradeHistoryView) {
-	if s.app != nil {
-		s.app.Event.Emit("trade-history", view)
+func (s *TradeService) emitTradeHistory(view TradeHistoryView) {
+	if s.eventsAvailable() {
+		s.emit("trade-history", view)
 	}
 }
 
 // tradeHistoryLoop asks the site after start, when kicked, and when
 // nothing was asked for tradeHistoryFallback.
-func (s *AppService) tradeHistoryLoop() {
+func (s *TradeService) tradeHistoryLoop() {
 	first := time.NewTimer(tradeHistoryFirst)
 	check := time.NewTicker(tradeHistoryCheck)
 	defer check.Stop()
@@ -318,7 +367,7 @@ func (s *AppService) tradeHistoryLoop() {
 	}
 }
 
-func (s *AppService) kickTradeHistory() {
+func (s *TradeService) kickTradeHistory() {
 	select {
 	case s.history.kick <- struct{}{}:
 	default:
@@ -328,7 +377,7 @@ func (s *AppService) kickTradeHistory() {
 // merchantSpoke follows a line of Ange in the game's log: a sale (or a
 // listing change) the history may now show. One request covers a run of
 // such lines; a line inside the gap waits for its end.
-func (s *AppService) merchantSpoke() {
+func (s *TradeService) merchantSpoke() {
 	if on, _, _ := s.tradeHistoryOn(); !on {
 		return
 	}
@@ -349,7 +398,7 @@ func angeDelay(sinceLast time.Duration) time.Duration {
 
 // angeRequest sends the request a merchant line waited for, or puts it off
 // until the quota has room.
-func (s *AppService) angeRequest() {
+func (s *TradeService) angeRequest() {
 	h := &s.history
 	if wait := s.overlayClient.HistoryNextIn(); wait > 0 {
 		h.mu.Lock()
@@ -364,7 +413,7 @@ func (s *AppService) angeRequest() {
 }
 
 // applyTradeHistory follows a change of the tracker settings.
-func (s *AppService) applyTradeHistory(old, next overlay.Settings) {
+func (s *TradeService) applyTradeHistory(old, next overlay.Settings) {
 	if next.TradeHistory && !old.TradeHistory {
 		s.kickTradeHistory()
 	}
@@ -373,11 +422,11 @@ func (s *AppService) applyTradeHistory(old, next overlay.Settings) {
 }
 
 // ShowTracker opens the tracker window.
-func (s *AppService) ShowTracker() {
+func (s *TradeService) ShowTracker() {
 	if s.trackerWindow == nil {
 		return
 	}
-	s.HidePanel()
+	s.hidePanel()
 	s.trackerWindow.Show()
 	s.trackerWindow.UnMinimise()
 	s.trackerWindow.Focus()
@@ -385,7 +434,7 @@ func (s *AppService) ShowTracker() {
 
 // toggleTracker is the tracker shortcut: it opens the window, or closes it
 // when open.
-func (s *AppService) toggleTracker() {
+func (s *TradeService) toggleTracker() {
 	if s.trackerWindow == nil {
 		return
 	}
@@ -411,8 +460,8 @@ const (
 )
 
 // PlaceEarnings starts placing the earnings overlay over the game.
-func (s *AppService) PlaceEarnings() string {
-	if !s.boxes["earnings"].beginPlacement(s.earningsRectNow) {
+func (s *TradeService) PlaceEarnings() string {
+	if !s.box("earnings").beginPlacement(s.earningsRectNow) {
 		return PlaceNoGame
 	}
 	s.syncGrip("earnings")
@@ -422,7 +471,7 @@ func (s *AppService) PlaceEarnings() string {
 
 // FinishEarningsPlace ends placing; with save, the overlay keeps the place
 // it was dragged to.
-func (s *AppService) FinishEarningsPlace(save bool) {
+func (s *TradeService) FinishEarningsPlace(save bool) {
 	if !s.finishPlacement("earnings", save, false) {
 		return
 	}
@@ -431,17 +480,15 @@ func (s *AppService) FinishEarningsPlace(save bool) {
 }
 
 // earningsRectNow is the overlay's place in client for the current settings.
-func (s *AppService) earningsRectNow(client image.Rectangle) image.Rectangle {
-	s.overlayMu.RLock()
-	st := s.overlaySettings
-	s.overlayMu.RUnlock()
+func (s *TradeService) earningsRectNow(client image.Rectangle) image.Rectangle {
+	st := s.settings.Get()
 	dpi := s.boxDPI()
-	return s.boxes["earnings"].rect(client, &st, dpi, earningsWidth, earningsHeight)
+	return s.box("earnings").rect(client, &st, dpi, earningsWidth, earningsHeight)
 }
 
 // syncEarningsOverlay shows the earnings over the game while it is the
 // active window and the overlay is switched on, and hides it otherwise.
-func (s *AppService) syncEarningsOverlay() {
+func (s *TradeService) syncEarningsOverlay() {
 	s.syncBox("earnings", func() bool {
 		_, on, _ := s.tradeHistoryOn()
 		return on
@@ -453,4 +500,16 @@ func (s *AppService) syncEarningsOverlay() {
 // its top-left corner as a share of the area), kept inside the area.
 func earningsRect(client image.Rectangle, corner string, fx, fy, dpi float64) image.Rectangle {
 	return boxRect(client, corner, fx, fy, dpi, earningsWidth, earningsHeight)
+}
+
+func (s *TradeService) subscribeHistory(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.TradeHistory != next.TradeHistory || old.GameEdition != next.GameEdition || old.EarningsOverlay != next.EarningsOverlay || old.EarningsCorner != next.EarningsCorner || old.EarningsX != next.EarningsX || old.EarningsY != next.EarningsY {
+			s.applyTradeHistory(old, next)
+		}
+	})
+}
+
+func (s *TradeService) trackerVisible() bool {
+	return s.trackerWindow != nil && s.trackerWindow.IsVisible()
 }

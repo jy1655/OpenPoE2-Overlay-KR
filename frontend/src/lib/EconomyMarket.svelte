@@ -1,13 +1,13 @@
 <script lang="ts">
   // Currency Exchange map and relative strength for one category, over the
   // last eight traded days, with saved filter presets.
-  import { Call } from '@wailsio/runtime'
+  import { EconomyService } from '../../bindings/poe2filter/internal/app'
   import { onMount } from 'svelte'
   import { locale, t } from './i18n.svelte'
   import Segmented from './Segmented.svelte'
   import EconomyTreemap from './EconomyTreemap.svelte'
   import {
-    api, categories, changeColour, dateLabel, inDivine, itemName, loadScheme, mapHeight, mapWidth, num, pct,
+    categories, changeColour, dateLabel, inDivine, itemName, loadScheme, mapHeight, mapWidth, num, pct,
     presetLimit, saveScheme, type MarketRow, type MarketView, type Preset, type Result, type Scheme,
   } from './economyMarket'
 
@@ -32,7 +32,7 @@
   let presetError = $state('')
 
   onMount(() => {
-    Call.ByName(api + 'EconomyPresets').then(list => (presets = (list as Preset[]) ?? [])).catch(() => {})
+    EconomyService.EconomyPresets().then(list => (presets = (list as Preset[]) ?? [])).catch(() => {})
     const timer = setInterval(() => tick++, 3600000)
     return () => clearInterval(timer)
   })
@@ -43,7 +43,7 @@
     tick
     let active = true
     failed = false
-    Call.ByName(api + 'EconomyMarket', ...args)
+    EconomyService.EconomyMarket(...args)
       .then(r => { if (active) result = r as Result<MarketView> })
       .catch(() => { if (active) { failed = true; result = null } })
     return () => { active = false }
@@ -109,7 +109,7 @@
   async function store(list: Preset[]) {
     presetError = ''
     try {
-      presets = (await Call.ByName(api + 'SaveEconomyPresets', list)) as Preset[]
+      presets = (await EconomyService.SaveEconomyPresets(list)) as Preset[]
     } catch {
       presetError = t('economy.presetFailed')
     }

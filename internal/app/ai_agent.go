@@ -92,7 +92,7 @@ func (s *AppService) OpenAIQuestion() {
 
 func (s *AppService) SendAIQuestion(c AIContext, copyOnly bool) (string, error) {
 	edition := s.overlayClient.Edition().ID()
-	prompt := buildAIPrompt(c, s.overlayClient.League(), edition, s.GetCampaignStatus())
+	prompt := buildAIPrompt(c, s.overlayClient.League(), edition, s.campaignGuide.GetCampaignStatus())
 	mode := s.GetOverlaySettings().AIDelivery
 	if copyOnly || mode == "clipboard" {
 		if !s.app.Clipboard.SetText(prompt) {

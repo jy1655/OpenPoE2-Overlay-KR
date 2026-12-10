@@ -4,8 +4,6 @@
 import { currency } from '../../../docs/ko/glossary.json'
 import { currentLang, locale } from './i18n.svelte'
 
-export const api = 'poe2filter/internal/app.AppService.'
-
 export type Result<T> = { data: T; updated: string; attempt: string }
 export type Rect = { x: number; y: number; w: number; h: number }
 export type MarketItem = {

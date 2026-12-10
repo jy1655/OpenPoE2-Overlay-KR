@@ -31,7 +31,7 @@
       el.style.pointerEvents = 'none'
     }
     const off = Events.On('stash-view', e => accept(e.data as View))
-    Call.ByName('poe2filter/internal/app.AppService.GetStashView').then(v => accept(v as View)).catch(() => {})
+    Call.ByName('poe2filter/internal/app.StashService.GetStashView').then(v => accept(v as View)).catch(() => {})
     const lang = followAppLanguage()
     return () => { off(); lang() }
   })

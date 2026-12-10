@@ -4,12 +4,56 @@ import (
 	"context"
 	"image"
 	"sort"
+	"sync/atomic"
 	"time"
 
+	"poe2filter/internal/edition"
 	"poe2filter/internal/invscan"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
+	"poe2filter/internal/trade"
 )
+
+type catalogReader interface {
+	Load(context.Context) (overlay.Catalog, error)
+}
+type stashDependencies struct {
+	eventOutput
+	priceData
+	stashScreen
+	box          func(string) *gameBox
+	gameLanguage func() string
+}
+type StashService struct {
+	stashDependencies
+	settings       settingsAccess
+	overlayClient  stashTrade
+	overlayCatalog catalogReader
+	dataDir        string
+	highlight      saleHighlight
+	reader         screenReader
+	stash          stashState
+	stashDisplay   *sharedStashDisplay
+	publicStash    publicStashState
+}
+
+func newStashService(dir string, deps stashDependencies, settings settingsAccess, client stashTrade, catalog catalogReader, display *sharedStashDisplay) *StashService {
+	return &StashService{dataDir: dir, stashDependencies: deps, settings: settings, overlayClient: client, overlayCatalog: catalog, stashDisplay: display}
+}
+
+type stashScreen interface {
+	captureSource() captureSource
+	beginRead(*screenReader, readOptions) (*screenRead, error)
+	invScanMatcher(int) *invscan.Matcher
+	ensureScanIcons()
+	scanIconsReady() bool
+}
+type stashTrade interface {
+	Edition() edition.Edition
+	Host() string
+	League() string
+	PublicReader() *trade.Client
+}
 
 type stashItem struct {
 	Name  string
@@ -62,8 +106,8 @@ type stashState struct {
 	view                         StashView
 }
 
-func (s *AppService) GetStashView() StashView {
-	d := &s.stashDisplay
+func (s *StashService) GetStashView() StashView {
+	d := s.stashDisplay
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if !d.until.IsZero() {
@@ -74,7 +118,7 @@ func (s *AppService) GetStashView() StashView {
 
 const stashInterval = 3 * time.Second
 
-func (s *AppService) stashLoop(ctx context.Context) {
+func (s *StashService) stashLoop(ctx context.Context) {
 	tick := time.NewTicker(time.Second)
 	defer tick.Stop()
 	for {
@@ -98,12 +142,12 @@ func stashAtHome(hwnd uintptr) bool {
 	return ok && area.Rest()
 }
 
-func (s *AppService) scanStash(manual bool) {
-	st, w := &s.stash, s.boxes["stash"]
+func (s *StashService) scanStash(manual bool) {
+	st, w := &s.stash, s.box("stash")
 	if w == nil {
 		return
 	}
-	display := &s.stashDisplay
+	display := s.stashDisplay
 	if manual {
 		display.mu.Lock()
 	} else if !display.mu.TryLock() {
@@ -113,18 +157,16 @@ func (s *AppService) scanStash(manual bool) {
 	if !manual && display.reserved(time.Now()) {
 		return
 	}
-	s.overlayMu.RLock()
-	settings := s.overlaySettings
-	s.overlayMu.RUnlock()
+	settings := s.settings.Get()
 	now := time.Now()
-	src := s.screen.captureSource()
+	src := s.captureSource()
 	hwnd := src.foregroundGame()
-	card := s.selectedWhisper()
-	cellWindow := s.boxes["sale-cell"]
+	card := s.highlight.current()
+	cellWindow := s.box("sale-cell")
 	highlight := settings.TradeWhispers.Enabled && card.ID != 0 && cellWindow != nil
 	if (!settings.Enabled && !highlight) || hwnd == 0 {
-		if s.boxes["sale-cell"] != nil && s.boxes["sale-cell"].IsVisible() {
-			s.boxes["sale-cell"].Hide()
+		if s.box("sale-cell") != nil && s.box("sale-cell").IsVisible() {
+			s.box("sale-cell").Hide()
 		}
 		if w.IsVisible() {
 			w.Hide()
@@ -139,7 +181,7 @@ func (s *AppService) scanStash(manual bool) {
 	if checkVisible && w.IsVisible() && !now.Before(st.expires) {
 		w.Hide()
 	}
-	valueDue := settings.Enabled && !checkVisible && s.screen.stash.due(now, stashInterval, manual)
+	valueDue := settings.Enabled && !checkVisible && s.reader.due(now, stashInterval, manual)
 	if !validateValue && !valueDue && !highlight {
 		return
 	}
@@ -151,7 +193,7 @@ func (s *AppService) scanStash(manual bool) {
 			}
 		}()
 	}
-	frame, err := s.beginRead(&s.screen.stash, readOptions{foreground: true})
+	frame, err := s.beginRead(&s.reader, readOptions{foreground: true})
 	if err != nil {
 		if w.IsVisible() {
 			w.Hide()
@@ -164,8 +206,8 @@ func (s *AppService) scanStash(manual bool) {
 		display.release()
 		v.At = now.UnixMilli()
 		st.view = v
-		if s.app != nil {
-			s.app.Event.Emit("stash-view", v)
+		if s.eventsAvailable() {
+			s.emit("stash-view", v)
 		}
 		w.show(client)
 		st.expires = now.Add(invScanShowFor)
@@ -211,7 +253,7 @@ func (s *AppService) scanStash(manual bool) {
 		}
 		if rect, valid := saleCell(grid, side, target.X, target.Y); valid && s.matchesBoundTab(settings, grid, invscan.StashTabHash(pic, height), target.Tab) && src.foregroundGame() == hwnd {
 			cellWindow.show(rect.Add(client.Min))
-			shownCell = s.selectedWhisper().ID == card.ID
+			shownCell = s.highlight.current().ID == card.ID
 		}
 	}
 	if !atHome {
@@ -268,8 +310,8 @@ func (s *AppService) scanStash(manual bool) {
 		st.cache = invscan.GridCache{}
 	}
 	cells := m.ReadGridCached(pic, g, &st.cache)
-	snap := s.eng.Prices()
-	view, ex, rate := stashValue(cells, snap, s.eng.Config().MinValueUnit, settings.StashThreshold)
+	snap := s.prices()
+	view, ex, rate := stashValue(cells, snap, s.valueUnit(), settings.StashThreshold)
 	view.Grid = g
 	if src.foregroundGame() != hwnd || !src.atHome(hwnd) {
 		w.Hide()
@@ -292,7 +334,7 @@ func (s *AppService) scanStash(manual bool) {
 
 // Only run OCR once on a stable heading. A closed stash usually shows a
 // moving game world. The scan holds stashDisplay.mu throughout the frame.
-func (s *AppService) stashHeaderVisible(pic invscan.Img, img *image.RGBA, height int) bool {
+func (s *StashService) stashHeaderVisible(pic invscan.Img, img *image.RGBA, height int) bool {
 	st := &s.stash
 	heading := invscan.StashHeadingHash(pic, height)
 	if st.heading != heading {
@@ -306,7 +348,7 @@ func (s *AppService) stashHeaderVisible(pic invscan.Img, img *image.RGBA, height
 
 // captureSpecialTab reads the stash panel's part of the client for a
 // special tab, the overlay's own windows kept out of the picture.
-func (s *AppService) captureSpecialTab(frame *screenRead) (StashView, bool, bool) {
+func (s *StashService) captureSpecialTab(frame *screenRead) (StashView, bool, bool) {
 	client := frame.client
 	area := invscan.SpecialArea(client.Dx(), client.Dy())
 	if area.Empty() {
@@ -317,7 +359,7 @@ func (s *AppService) captureSpecialTab(frame *screenRead) (StashView, bool, bool
 	if err != nil {
 		return StashView{}, false, false
 	}
-	view, ok, loading := s.readSpecialTab(img, client, s.eng.Config().MinValueUnit)
+	view, ok, loading := s.readSpecialTab(img, client, s.valueUnit())
 	if !ok {
 		return view, false, loading
 	}
@@ -326,7 +368,7 @@ func (s *AppService) captureSpecialTab(frame *screenRead) (StashView, bool, bool
 }
 
 // localizeStashItems writes the card's item names in the game's language.
-func (s *AppService) localizeStashItems(view *StashView) {
+func (s *StashService) localizeStashItems(view *StashView) {
 	loc := overlay.LocaleByLang(s.gameLanguage())
 	if loc == nil {
 		return
@@ -431,4 +473,47 @@ func stashValue(cells []invscan.Cell, snap *prices.Snapshot, unit string, thresh
 	}
 	v.Total = total / rate
 	return v, total, rate
+}
+
+// saleCell maps the whisper's one-based coordinates into physical client pixels.
+// A remembered side also prevents painting a target on the wrong grid size.
+func saleCell(g invscan.Grid, side, x, y int) (image.Rectangle, bool) {
+	if (side != 0 && side != g.Cols) || x < 1 || y < 1 || x > g.Cols || y > g.Rows {
+		return image.Rectangle{}, false
+	}
+	return g.Rect(x-1, y-1), true
+}
+
+// The stash reader can snapshot the selected sale without locking the whisper list.
+type saleHighlight struct {
+	card atomic.Pointer[TradeWhisperCard]
+}
+
+func (h *saleHighlight) current() TradeWhisperCard {
+	if c := h.card.Load(); c != nil {
+		return *c
+	}
+	return TradeWhisperCard{}
+}
+func (h *saleHighlight) clear() { h.card.Store(nil) }
+func (h *saleHighlight) selectFrom(cards []TradeWhisperCard, id int) {
+	for _, c := range cards {
+		if c.ID == id && c.Whisper.HasPosition {
+			h.card.Store(&c)
+			return
+		}
+	}
+	h.clear()
+}
+
+// Called under the whisper list mutex whenever cards are removed or replaced.
+func (h *saleHighlight) retain(cards []TradeWhisperCard) {
+	if selected := h.card.Load(); selected != nil {
+		for _, c := range cards {
+			if c.ID == selected.ID {
+				return
+			}
+		}
+		h.clear()
+	}
 }

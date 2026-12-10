@@ -4,7 +4,7 @@
   // the focus; every button sends one chat line, and only when clicked.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../bindings/poe2filter/internal/app'
+  import { AppService, TradeService } from '../bindings/poe2filter/internal/app'
   import type { TradeWhisperCard } from '../bindings/poe2filter/internal/app/models'
   import { currencyInfo } from './lib/currencies.svelte'
   import { clock } from './lib/format'
@@ -27,7 +27,7 @@
       el.style.userSelect = 'none'
     }
     AppService.GetOverlaySettings().then(s => sides = s.trade_whispers.tab_sides ?? {}).catch(() => {})
-    AppService.GetTradeWhispers().then((list) => (cards = list ?? [])).catch(() => {})
+    TradeService.GetTradeWhispers().then((list) => (cards = list ?? [])).catch(() => {})
     const off = Events.On('trade-whispers', (event) => (cards = (event.data as TradeWhisperCard[] | null) ?? []))
     const offLang = followAppLanguage()
     return () => {
@@ -40,7 +40,7 @@
 
   async function act(card: TradeWhisperCard, action: string) {
     try {
-      await AppService.TradeWhisperAction(card.id, action)
+      await TradeService.TradeWhisperAction(card.id, action)
       if (action.startsWith('grid-')) {
         sides = {...sides, [card.whisper.tab]: action === 'grid-quad' ? 24 : action === 'grid-normal' ? 12 : 0}
       } else if (action !== 'close' && action !== 'highlight') flash(card.id, card.sample ? t('tw.sampleSent') : t('tw.sent'))

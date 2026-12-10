@@ -175,7 +175,7 @@ func (s *AppService) mcpServer() *mcp.Server {
 		return map[string]any{"item": c.Item, "base": c.Base, "comparison": c.Comparison}, nil
 	})
 	readTool(server, "stash_value", "Latest stash snapshot, including total value and top items.", func(noArgs) (any, error) {
-		v := s.GetStashView()
+		v := s.stashFeature.GetStashView()
 		// A recorded public stash is available even if the game is closed.
 		// scopeFor only reads the selected edition and league.
 		cfg := s.GetOverlaySettings()
@@ -202,7 +202,7 @@ func (s *AppService) mcpServer() *mcp.Server {
 		return map[string]any{"unit": safeText(v.Unit), "total": v.Total, "at": v.At, "unknown": v.Unknown, "items": items}, nil
 	})
 	readTool(server, "current_area", "Campaign guide or atlas information for the current area.", func(noArgs) (any, error) {
-		v := s.GetCampaignStatus()
+		v := s.campaignGuide.GetCampaignStatus()
 		if v.Area != nil {
 			return map[string]any{"area": v.Area.KO, "name": v.Area.Name, "act": v.ActKO, "notes": v.Area.Notes}, nil
 		}
@@ -227,12 +227,12 @@ func (s *AppService) mcpServer() *mcp.Server {
 				return nil, errors.New("unknown currency unit")
 			}
 			out["unit"] = unit
-			cache, ok := storedEconomy[collector.EconomySeries](economyPath(s, league, fmt.Sprintf("%d-%s", in.ItemID, unit)))
+			cache, ok := storedEconomy[collector.EconomySeries](economyPath(s.economy, league, fmt.Sprintf("%d-%s", in.ItemID, unit)))
 			if ok && !cache.Updated.IsZero() {
 				out["trend"] = cache.Data
 				out["trend_at"] = cache.Updated
 			}
-		} else if cache, ok := storedEconomy[[]collector.EconomyItem](economyPath(s, league, "catalog")); ok {
+		} else if cache, ok := storedEconomy[[]collector.EconomyItem](economyPath(s.economy, league, "catalog")); ok {
 			ids := map[string]int{}
 			for _, i := range cache.Data {
 				if name := safeText(i.Name); name != "" {

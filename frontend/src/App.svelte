@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { settingsChanges } from "./lib/settingsChanges"
   import QuickRules from './lib/QuickRules.svelte'
   import BuildFilter from './lib/BuildFilter.svelte'
   import { onMount } from 'svelte'
   import MCPSettings from './lib/MCPSettings.svelte'
   import { Events, Window } from '@wailsio/runtime'
-  import { AppService, type Meta } from '../bindings/poe2filter/internal/app'
+  import { AppService, TradeService, type Meta } from '../bindings/poe2filter/internal/app'
   import type { Config } from '../bindings/poe2filter/internal/filter/models'
   import type { State } from '../bindings/poe2filter/internal/engine/models'
   import ObservationData from './lib/ObservationData.svelte'
@@ -206,6 +207,13 @@
   let overlaySaveTimer: ReturnType<typeof setTimeout> | undefined
   // Counts the edits of the overlay settings made here and their saves: a
   // reload asked for before one of them must not replace what it left.
+  let overlayBaseline: OverlaySettings
+  let savingOverlay = false
+  function acceptOverlay(value: OverlaySettings) {
+    overlayEdit++
+    overlayBaseline = structuredClone(value)
+    overlaySettings = value
+  }
   let overlayEdit = 0
 
   // "auto" resolves to whatever the first entry (the system language) reports.
@@ -237,7 +245,7 @@
     // when a confirm dialog closes, right as the edit is made).
     const edit = overlayEdit
     const stored = await AppService.GetOverlaySettings()
-    if (stored && edit === overlayEdit && overlaySaveState !== 'saving') overlaySettings = stored
+    if (stored && edit === overlayEdit && overlaySaveState !== 'saving') acceptOverlay(stored)
   }
 
   // Settings saved by the other window (or by this one, echoed back). While
@@ -273,7 +281,7 @@
       profiles = (await AppService.Profiles()) ?? []
       profileTemplates = (await AppService.ProfileTemplates()) ?? []
       hotkeys = (await AppService.GetHotkeyTable()) ?? []
-      overlaySettings = await AppService.GetOverlaySettings()
+      acceptOverlay(await AppService.GetOverlaySettings())
       community = (await AppService.CommunityLinks()) ?? []
       cfg = await AppService.GetConfig()
       applyLanguage(cfg.language)
@@ -336,8 +344,7 @@
     overlayOffBusy = true
     overlayOffError = {}
     try {
-      const next = { ...($state.snapshot(overlaySettings) as OverlaySettings), ...change }
-      overlaySettings = await AppService.SaveOverlaySettings(next as OverlaySettings)
+      acceptOverlay(await AppService.SaveOverlaySettings(change))
     } catch (e) {
       overlayOffError = { [kind]: String(e) }
     } finally {
@@ -366,17 +373,32 @@
     overlaySaveState = 'saving'
     overlayError = ''
     clearTimeout(overlaySaveTimer)
-    overlaySaveTimer = setTimeout(async () => {
-      try {
-        overlaySettings = await AppService.SaveOverlaySettings($state.snapshot(overlaySettings!) as OverlaySettings)
-        overlayEdit++
-        overlaySaveState = 'saved'
-        setTimeout(() => overlaySaveState === 'saved' && (overlaySaveState = 'idle'), 1500)
-      } catch (e) {
-        overlaySaveState = 'error'
-        overlayError = String(e)
-      }
-    }, 300)
+    overlaySaveTimer = setTimeout(flushOverlaySave, 300)
+  }
+
+  async function flushOverlaySave() {
+    if (savingOverlay || !overlaySettings) return
+    savingOverlay = true
+    const edit = overlayEdit
+    const draft = $state.snapshot(overlaySettings) as OverlaySettings
+    let stored: OverlaySettings | undefined
+    try {
+      stored = await AppService.SaveOverlaySettings(settingsChanges(overlayBaseline, draft))
+    } catch (e) {
+      overlaySaveState = 'error'
+      overlayError = String(e)
+    } finally {
+      savingOverlay = false
+    }
+    if (edit !== overlayEdit) {
+      if (stored) overlayBaseline = draft
+      clearTimeout(overlaySaveTimer)
+      void flushOverlaySave()
+    } else if (stored) {
+      acceptOverlay(stored)
+      overlaySaveState = 'saved'
+      setTimeout(() => overlaySaveState === 'saved' && (overlaySaveState = 'idle'), 1500)
+    }
   }
 
   async function refreshCatalog() {
@@ -523,8 +545,7 @@
   let startBusy = $state(false)
   async function hideStartCard() {
     if (!overlaySettings) return
-    const next = { ...($state.snapshot(overlaySettings) as OverlaySettings), start_notice_hidden: true }
-    overlaySettings = await AppService.SaveOverlaySettings(next as OverlaySettings)
+    acceptOverlay(await AppService.SaveOverlaySettings({start_notice_hidden:true}))
   }
   async function startFromTemplate(tpl: ProfileTemplate) {
     startBusy = true
@@ -583,17 +604,17 @@
     expedition: {
       points: ['ovp.expedition.1', 'ovp.expedition.2', 'ovp.expedition.3', 'ovp.expedition.4'],
       images: ['/hotkeys/expedition.jpg', '/hotkeys/well.jpg'],
-      open: [{ label: 'ov.openTracker', run: () => AppService.ShowTracker() }],
+      open: [{ label: 'ov.openTracker', run: () => TradeService.ShowTracker() }],
     },
     tracker: {
       points: ['ovp.tracker.1', 'ovp.tracker.2', 'ovp.tracker.3'],
       images: ['/hotkeys/tracker.jpg', '/hotkeys/loot.jpg'],
-      open: [{ label: 'ov.openTracker', run: () => AppService.ShowTracker() }],
+      open: [{ label: 'ov.openTracker', run: () => TradeService.ShowTracker() }],
     },
     campaign: {
       points: ['ovp.campaign.1', 'ovp.campaign.2', 'ovp.campaign.3'],
       images: ['/hotkeys/campaign-box.jpg', '/hotkeys/campaign.jpg'],
-      open: [{ label: 'ov.openTracker', run: () => AppService.ShowTracker() }],
+      open: [{ label: 'ov.openTracker', run: () => TradeService.ShowTracker() }],
     },
   }
   const isOverlayPage = (id: Section): id is OverlayPage => id in overlayPages
@@ -1490,7 +1511,7 @@
         <section class="actions">
           <button onclick={() => AppService.ShowSettings('')}>{t('header.settings')}</button>
           <button title={overlaySettings?.craft_hotkey || 'Alt+F'} onclick={() => AppService.ShowCraft()}>{t('craft.open')}</button>
-          <button onclick={() => AppService.ShowTracker()}>{t('tracker.title')}</button>
+          <button onclick={() => TradeService.ShowTracker()}>{t('tracker.title')}</button>
           {#if overlaySettings?.enabled}
             <button onclick={() => AppService.ShowMarket()}>{t('panel.market')} · {overlaySettings.market_hotkey}</button>
           {/if}

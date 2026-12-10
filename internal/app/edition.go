@@ -6,12 +6,13 @@ import (
 	"time"
 
 	"poe2filter/internal/edition"
+	"poe2filter/internal/overlay"
 	"poe2filter/internal/session"
 	"poe2filter/internal/trade"
 )
 
 func (s *AppService) applyEditionLocked(observed string) bool {
-	if s.editions == nil || !s.editions.Update(s.overlaySettings.GameEdition, observed) {
+	if s.editions == nil || !s.editions.Update(s.settings.Get().GameEdition, observed) {
 		return false
 	}
 	s.recentSeller = ""
@@ -21,7 +22,7 @@ func (s *AppService) applyEditionLocked(observed string) bool {
 func (s *AppService) editionChanged() {
 	s.refreshQuickLinks()
 	s.live.StopAll()
-	s.kickTradeHistory()
+	s.sales.kickTradeHistory()
 	s.emitBrowserAccount()
 }
 
@@ -43,7 +44,7 @@ func (s *AppService) SaveKakaoSession(value string) error {
 		return err
 	}
 	s.overlayClient.SetKakaoSession(value)
-	s.recordProbedSales(probe.Edition(), probe.League(), sales)
+	s.sales.recordProbedSales(probe.Edition(), probe.League(), sales)
 	s.live.StopAll()
 	s.emitBrowserAccount()
 	return nil
@@ -61,4 +62,18 @@ func (s *AppService) ClearKakaoSession() error {
 	}
 	s.emitBrowserAccount()
 	return nil
+}
+
+func (s *AppService) subscribeEdition(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.GameEdition == next.GameEdition {
+			return
+		}
+		s.overlayMu.Lock()
+		changed := s.applyEditionLocked("")
+		s.overlayMu.Unlock()
+		if changed {
+			s.editionChanged()
+		}
+	})
 }

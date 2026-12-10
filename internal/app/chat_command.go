@@ -2,6 +2,7 @@ package app
 
 import (
 	"log"
+	"slices"
 	"strings"
 	"time"
 
@@ -20,7 +21,7 @@ func (s *AppService) syncChatShortcuts() {
 	s.chatMu.Lock()
 	defer s.chatMu.Unlock()
 	s.overlayMu.RLock()
-	settings, capture := s.overlaySettings, s.hotkeyCapture
+	settings, capture := s.settings.Get(), s.hotkeyCapture
 	s.overlayMu.RUnlock()
 	var want []overlay.ChatCommand
 	panelKey := ""
@@ -74,13 +75,12 @@ func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 			// Kept for the filter explanation's area level (LastArea).
 			s.gameLog.Store(path)
 		}
-		s.overlayMu.RLock()
 		// The trade history also reads it (when the game started, whether
 		// the merchant spoke), and so does the Expedition history behind the
 		// price check (which map the player is in), and a filter waiting to
 		// be reloaded (when a loading screen ends).
-		on := s.overlaySettings.ChatEnabled || s.overlaySettings.TradeHistory || s.overlaySettings.Enabled || s.overlaySettings.TradeWhispers.Enabled || s.reloadDue.Load() != 0
-		s.overlayMu.RUnlock()
+		st := s.settings.Get()
+		on := st.ChatEnabled || st.TradeHistory || st.Enabled || st.TradeWhispers.Enabled || s.reloadDue.Load() != 0
 		if on && path != "" {
 			s.whispers.Follow(path)
 		}
@@ -88,7 +88,7 @@ func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 	if s.gameActive.Swap(active) != active {
 		s.syncChatShortcuts()
 		if active {
-			s.placeCampaign()
+			s.campaignGuide.placeCampaign()
 		}
 	}
 	// The boxes stay while one of the app's own windows over the game is in
@@ -122,4 +122,12 @@ func (s *AppService) sendChatCommand(text string) {
 	if now, ok := s.app.Clipboard.Text(); ok && now == text && hadText {
 		s.app.Clipboard.SetText(previous)
 	}
+}
+
+func (s *AppService) subscribeChat(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.ChatEnabled != next.ChatEnabled || old.PanelHotkey != next.PanelHotkey || !slices.Equal(old.Commands, next.Commands) {
+			s.syncChatShortcuts()
+		}
+	})
 }

@@ -10,7 +10,7 @@ func (s *AppService) SetHotkeyCapture(active bool) error {
 		s.overlayMu.Unlock()
 		return nil
 	}
-	settings := s.overlaySettings
+	settings := s.settings.Get()
 	var err error
 	if active {
 		err = s.rebindOverlay(settings, overlay.Settings{})

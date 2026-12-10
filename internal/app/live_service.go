@@ -104,9 +104,7 @@ func (s *AppService) liveFound(state trade.LiveState, listings []trade.Evaluated
 	if s.app != nil {
 		s.app.Event.Emit("live-found", state)
 	}
-	s.overlayMu.RLock()
-	settings := s.overlaySettings
-	s.overlayMu.RUnlock()
+	settings := s.settings.Get()
 
 	if settings.LiveNotify && s.notify != nil {
 		first := listings[0]
@@ -265,13 +263,6 @@ func (s *AppService) SetLiveAlerts(sound string, notify bool) (overlay.Settings,
 	if sound != "none" && !gamesounds.Known(sound) {
 		return s.GetOverlaySettings(), errors.New(i18n.T("err.soundInvalid"))
 	}
-	s.overlayMu.Lock()
-	next := s.overlaySettings
-	next.LiveSound, next.LiveNotify = sound, notify
-	err := overlay.SaveSettings(s.overlaySettingsPath, next)
-	if err == nil {
-		s.overlaySettings = next
-	}
-	s.overlayMu.Unlock()
+	next, err := s.settings.Update(func(next *overlay.Settings) { next.LiveSound, next.LiveNotify = sound, notify })
 	return next, err
 }

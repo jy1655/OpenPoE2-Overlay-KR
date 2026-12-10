@@ -49,16 +49,16 @@ func whisperPosition(s *overlay.Settings) overlay.BoxPosition {
 func boxDefinitions() []boxDefinition {
 	return []boxDefinition{
 		{"labels", "expedition", "Expedition", 800, 600, clickThrough, false, true, contextualPosition, 0, nil},
-		{"earnings", "earnings", "Earnings", earningsWidth, earningsHeight, clickThrough, true, true, (*overlay.Settings).EarningsPosition, onFocus | afterDrag, (*AppService).syncEarningsOverlay},
+		{"earnings", "earnings", "Earnings", earningsWidth, earningsHeight, clickThrough, true, true, (*overlay.Settings).EarningsPosition, onFocus | afterDrag, func(s *AppService) { s.sales.syncEarningsOverlay() }},
 		{"expedition", "expstrip", "Expedition", expeditionStripNameWidth, expeditionStripMaxHeight, clickThrough, true, true, (*overlay.Settings).ExpeditionPosition, onFocus | afterDrag, (*AppService).syncExpeditionStrip},
 		{"inventory", "invscan", "Inventory", 800, 600, clickThrough, false, true, contextualPosition, 0, nil},
 		{"stash", "stash", "Stash", 800, 600, clickThrough, false, false, contextualPosition, 0, nil},
 		{"sale-cell", "sale-cell", "", 40, 40, clickThrough, false, false, contextualPosition, 0, nil},
 		{"loot", "lootbox", "Map loot", lootBoxWidth, lootBoxMaxHeight, clickThrough, true, true, (*overlay.Settings).LootPosition, onFocus | afterDrag, (*AppService).syncLootBox},
-		{"campaign", "campaignbox", "Campaign", campaignBoxWidth, campaignBoxHeight, clickThrough, true, true, (*overlay.Settings).CampaignPosition, onFocus | afterDrag, (*AppService).syncCampaignBox},
+		{"campaign", "campaignbox", "Campaign", campaignBoxWidth, campaignBoxHeight, clickThrough, true, true, (*overlay.Settings).CampaignPosition, onFocus | afterDrag, func(s *AppService) { s.campaignGuide.syncCampaignBox() }},
 		{"speedrun", "speedrunbox", "Speedrun", speedrunBoxWidth, speedrunBoxHeight, clickThrough, true, true, (*overlay.Settings).SpeedrunPosition, afterDrag, (*AppService).syncSpeedrunBox},
 		{"sheet", "cheatsheet", "Cheat sheet", sheetWidth, sheetHeight, clickThrough, true, true, (*overlay.Settings).SheetPosition, onFocus | afterDrag, (*AppService).syncCheatSheet},
-		{"whispers", "tradewhispers", "Whispers", tradeWhisperWidth, tradeWhisperCardH, interactive, false, true, whisperPosition, onFocus, (*AppService).syncTradeWhisperPanel},
+		{"whispers", "tradewhispers", "Whispers", tradeWhisperWidth, tradeWhisperCardH, interactive, false, true, whisperPosition, onFocus, func(s *AppService) { s.sales.syncTradeWhisperPanel() }},
 		{"links", "quicklinks", "", 310, 440, focused, false, false, contextualPosition, 0, nil},
 	}
 }
@@ -173,27 +173,23 @@ func (s *AppService) finishPlacement(name string, save, hideAfter bool) bool {
 	}
 	return true
 }
-func (b *gameBox) savePosition(st *overlay.Settings) bool {
+func (s *AppService) keepBoxPlace(b *gameBox) {
 	r, ok := b.bounds()
 	client, game := b.client()
 	if !ok || !game || client.Empty() {
-		return false
-	}
-	pos := b.def.position(st)
-	*pos.Corner = overlay.EarningsCustom
-	*pos.X = float64(r.Min.X-client.Min.X) / float64(client.Dx())
-	*pos.Y = float64(r.Min.Y-client.Min.Y) / float64(client.Dy())
-	return true
-}
-func (s *AppService) keepBoxPlace(b *gameBox) {
-	next := s.GetOverlaySettings()
-	if !b.savePosition(&next) {
 		return
 	}
-	if _, err := s.SaveOverlaySettings(next); err != nil {
+	_, err := s.settings.Update(func(st *overlay.Settings) {
+		pos := b.def.position(st)
+		*pos.Corner = overlay.EarningsCustom
+		*pos.X = float64(r.Min.X-client.Min.X) / float64(client.Dx())
+		*pos.Y = float64(r.Min.Y-client.Min.Y) / float64(client.Dy())
+	})
+	if err != nil {
 		log.Printf("%s box: save place: %v", b.def.name, err)
 	}
 }
+
 func (s *AppService) toggleLinksBox() {
 	b := s.boxes["links"]
 	if b.IsVisible() {

@@ -50,3 +50,11 @@ func (s *AppService) PickPoBPath(build bool) (string, error) {
 	}
 	return dlg.PromptForSingleSelection()
 }
+
+func (s *AppService) subscribePob(store settingsAccess) {
+	store.Subscribe(func(old, next overlay.Settings) {
+		if old.PoBBuild != next.PoBBuild || old.PoBFolder != next.PoBFolder {
+			s.pobClient.Close()
+		}
+	})
+}

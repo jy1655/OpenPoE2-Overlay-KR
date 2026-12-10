@@ -5,7 +5,7 @@
   // the player's are their text or image.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../bindings/poe2filter/internal/app'
+  import { AppService, CampaignService } from '../bindings/poe2filter/internal/app'
   import type { CheatSheetView } from '../bindings/poe2filter/internal/app/models'
   import type { Guide } from '../bindings/poe2filter/internal/campaign/models'
   import type { Settings } from '../bindings/poe2filter/internal/overlay/models'
@@ -27,7 +27,7 @@
       AppService.CheatSheetImage(id).then((url) => { if (view?.sheet?.id === id) image = url }).catch(() => {})
     }
     if (v.id === 'builtin:keys') AppService.GetOverlaySettings().then((s) => (settings = s)).catch(() => {})
-    if (v.id === 'builtin:rewards' && !guide) AppService.GetCampaignGuide().then((g) => (guide = g)).catch(() => {})
+    if (v.id === 'builtin:rewards' && !guide) CampaignService.GetCampaignGuide().then((g) => (guide = g)).catch(() => {})
   }
 
   onMount(() => {
