@@ -5,6 +5,8 @@ export type {
     Act,
     Area,
     Guide,
+    Layout,
     Note,
+    Picture,
     Reward
 } from "./models.js";

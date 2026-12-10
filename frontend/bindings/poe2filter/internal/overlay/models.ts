@@ -450,6 +450,22 @@ export interface Settings {
     "campaign_over_panels"?: boolean;
 
     /**
+     * CampaignOverCharacter, CampaignOverSkills and CampaignOverPassives
+     * keep the box shown while the character panel, the skills panel or the
+     * passive tree is open (each read off the screen); by default, and only
+     * while CampaignOverPanels is off, the box gives way to each.
+     */
+    "campaign_over_character"?: boolean;
+    "campaign_over_skills"?: boolean;
+    "campaign_over_passives"?: boolean;
+
+    /**
+     * CampaignLayout shows the area's layout pictures in the campaign box,
+     * for areas that have them; it starts off.
+     */
+    "campaign_layout"?: boolean;
+
+    /**
      * SpeedrunBox shows the campaign's run clock and its splits over the
      * game; it starts off. SpeedrunExpanded lists every act's split, else
      * only the clock and the current act; SpeedrunHotkey switches between

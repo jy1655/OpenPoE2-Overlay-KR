@@ -148,3 +148,17 @@ Game content © Grinding Gear Games. PoE2DB data and these adaptations are
 licensed under CC BY-NC-SA 3.0 (https://creativecommons.org/licenses/by-nc-sa/3.0/).
 build/atlas/build_passives.py extracts node IDs, names and stat text, strips
 keyword markup and applies the project's Korean trade glossary where available.
+
+frontend/public/layouts/* and internal/campaign/layouts.json
+    The campaign areas' layout pictures are the Path of Exile 2 zone layouts
+    of the act-decoder in Exile-UI by Lailloken
+    (https://github.com/Lailloken/Exile-UI, "img/GUI/act-decoder/zones 2",
+    commit 31fd5da391e34dee8bbdbf144ab09895e4a166cb), which is under the MIT
+    licence: Copyright (c) 2022 Lailloken; see
+    frontend/public/layouts/LICENSE.txt. They were shrunk (at most 320 pixels
+    on a side) by build/layouts/build_layouts.py; layouts.json records which
+    area has which picture, the commit and when it was built. The game icons
+    drawn on the pictures (waypoints, bosses, items) belong to Grinding Gear
+    Games. The same file links each area to its pages on PoE2DB
+    (https://poe2db.tw/kr/) and poe2wiki (https://www.poe2wiki.net/); nothing
+    is copied from those sites but the page names.

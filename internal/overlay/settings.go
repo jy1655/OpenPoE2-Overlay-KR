@@ -149,6 +149,16 @@ type Settings struct {
 	// CampaignOverPanels keeps the campaign box shown while the inventory
 	// (and with it the stash or a vendor) is open; by default it gives way.
 	CampaignOverPanels bool `json:"campaign_over_panels,omitempty"`
+	// CampaignOverCharacter, CampaignOverSkills and CampaignOverPassives
+	// keep the box shown while the character panel, the skills panel or the
+	// passive tree is open (each read off the screen); by default, and only
+	// while CampaignOverPanels is off, the box gives way to each.
+	CampaignOverCharacter bool `json:"campaign_over_character,omitempty"`
+	CampaignOverSkills    bool `json:"campaign_over_skills,omitempty"`
+	CampaignOverPassives  bool `json:"campaign_over_passives,omitempty"`
+	// CampaignLayout shows the area's layout pictures in the campaign box,
+	// for areas that have them; it starts off.
+	CampaignLayout bool `json:"campaign_layout,omitempty"`
 	// SpeedrunBox shows the campaign's run clock and its splits over the
 	// game; it starts off. SpeedrunExpanded lists every act's split, else
 	// only the clock and the current act; SpeedrunHotkey switches between

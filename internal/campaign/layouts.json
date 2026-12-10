@@ -1,0 +1,884 @@
+{
+ "source": "https://github.com/Lailloken/Exile-UI/tree/31fd5da391e34dee8bbdbf144ab09895e4a166cb/img/GUI/act-decoder/zones 2/ (pictures); https://poe2db.tw/kr/<page>, https://www.poe2wiki.net/wiki/<wiki> (links)",
+ "license": "Pictures: MIT (c) 2022 Lailloken (Exile-UI), game icons (c) Grinding Gear Games; links only to PoE2DB and poe2wiki",
+ "commit": "31fd5da391e34dee8bbdbf144ab09895e4a166cb",
+ "built": "2026-12-10",
+ "maxSide": 320,
+ "legend": "legend.jpg",
+ "areas": {
+  "G1_1": {
+   "poe2db": "The_Riverbank",
+   "wiki": "Area:G1~1"
+  },
+  "G1_town": {
+   "poe2db": "Clearfell_Encampment",
+   "wiki": "Area:G1~town"
+  },
+  "G1_2": {
+   "pictures": [
+    "1",
+    "1_1",
+    "2",
+    "2_1",
+    "3",
+    "3_1",
+    "3_2",
+    "3_3"
+   ],
+   "poe2db": "Clearfell",
+   "wiki": "Area:G1~2"
+  },
+  "G1_3": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Mud_Burrow",
+   "wiki": "Area:G1~3"
+  },
+  "G1_4": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "The_Grelwood",
+   "wiki": "Area:G1~4"
+  },
+  "G1_5": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_1_1",
+    "1_2",
+    "1_2_1",
+    "1_3",
+    "1_3_1",
+    "1_4",
+    "1_4_1",
+    "1_5",
+    "1_5_1",
+    "1_6",
+    "1_6_1",
+    "1_7",
+    "1_7_1",
+    "1_8",
+    "1_8_1"
+   ],
+   "poe2db": "The_Red_Vale",
+   "wiki": "Area:G1~5"
+  },
+  "G1_6": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_1_1",
+    "1_1_2",
+    "1_2",
+    "1_2_1",
+    "1_2_2"
+   ],
+   "poe2db": "The_Grim_Tangle",
+   "wiki": "Area:G1~6"
+  },
+  "G1_7": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "Cemetery_of_the_Eternals",
+   "wiki": "Area:G1~7"
+  },
+  "G1_8": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_2",
+    "2",
+    "2_1",
+    "3",
+    "3_1",
+    "3_2",
+    "4",
+    "4_1",
+    "5",
+    "5_1",
+    "5_2",
+    "x",
+    "x_x"
+   ],
+   "poe2db": "Mausoleum_of_the_Praetor",
+   "wiki": "Area:G1~8"
+  },
+  "G1_9": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_2",
+    "1_3"
+   ],
+   "poe2db": "Tomb_of_the_Consort",
+   "wiki": "Area:G1~9"
+  },
+  "G1_11": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Hunting_Grounds",
+   "wiki": "Area:G1~11"
+  },
+  "G1_12": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Freythorn",
+   "wiki": "Area:G1~12"
+  },
+  "G1_13_1": {
+   "pictures": [
+    "1",
+    "1_1",
+    "2",
+    "2_1",
+    "2_1_1",
+    "2_1_2",
+    "2_1_3",
+    "2_2",
+    "2_2_1",
+    "2_2_2",
+    "2_3",
+    "2_3_1",
+    "2_3_2",
+    "x"
+   ],
+   "poe2db": "Ogham_Farmlands",
+   "wiki": "Area:G1~13~1"
+  },
+  "G1_13_2": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_1_1",
+    "1_2",
+    "1_2_1",
+    "1_2_2",
+    "1_2_3",
+    "2",
+    "2_1",
+    "2_2",
+    "2_3"
+   ],
+   "poe2db": "Ogham_Village",
+   "wiki": "Area:G1~13~2"
+  },
+  "G1_14": {
+   "pictures": [
+    "1",
+    "1_1",
+    "2",
+    "2_1",
+    "3",
+    "3_1",
+    "4",
+    "4_1"
+   ],
+   "poe2db": "The_Manor_Ramparts",
+   "wiki": "Area:G1~14"
+  },
+  "G1_15": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_1_1",
+    "1_1_1_1",
+    "2",
+    "2_1",
+    "2_1_1",
+    "2_1_1_1",
+    "3",
+    "3_1",
+    "3_1_1",
+    "3_1_1_1",
+    "x_x"
+   ],
+   "poe2db": "Ogham_Manor",
+   "wiki": "Area:G1~15"
+  },
+  "G2_1": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_2",
+    "1_3"
+   ],
+   "poe2db": "Vastiri_Outskirts",
+   "wiki": "Area:G2~1"
+  },
+  "G2_town": {
+   "poe2db": "The_Ardura_Caravan",
+   "wiki": "Area:G2~town"
+  },
+  "G2_10_1": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Mawdun_Quarry",
+   "wiki": "Area:G2~10~1"
+  },
+  "G2_10_2": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "Mawdun_Mine",
+   "wiki": "Area:G2~10~2"
+  },
+  "G2_2": {
+   "pictures": [
+    "1",
+    "1_1",
+    "2",
+    "2_1",
+    "3",
+    "3_1",
+    "4",
+    "4_1",
+    "4_2"
+   ],
+   "poe2db": "Traitors_Passage",
+   "wiki": "Area:G2~2"
+  },
+  "G2_13": {
+   "poe2db": "Trial_of_the_Sekhemas",
+   "wiki": "Area:G2~13"
+  },
+  "G2_3": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "The_Halani_Gates",
+   "wiki": "Area:G2~3"
+  },
+  "G2_4_1": {
+   "pictures": [
+    "1",
+    "1_1"
+   ],
+   "poe2db": "Keth",
+   "wiki": "Area:G2~4~1"
+  },
+  "G2_4_2": {
+   "pictures": [
+    "1",
+    "1_1"
+   ],
+   "poe2db": "The_Lost_City",
+   "wiki": "Area:G2~4~2"
+  },
+  "G2_4_3": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_2",
+    "2",
+    "2_1",
+    "3",
+    "3_1",
+    "3_2",
+    "4",
+    "4_1",
+    "4_2"
+   ],
+   "poe2db": "Buried_Shrines",
+   "wiki": "Area:G2~4~3"
+  },
+  "G2_5_1": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Mastodon_Badlands",
+   "wiki": "Area:G2~5~1"
+  },
+  "Abyss_Intro": {
+   "poe2db": "Lightless_Passage",
+   "wiki": "Area:Abyss~Intro"
+  },
+  "G2_5_2": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_2",
+    "x_x"
+   ],
+   "poe2db": "The_Bone_Pits",
+   "wiki": "Area:G2~5~2"
+  },
+  "G2_6": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_1_1",
+    "1_1_1_1",
+    "1_1_2",
+    "1_1_2_1",
+    "1_1_3",
+    "1_1_3_1",
+    "1_2",
+    "1_2_1",
+    "1_2_1_1",
+    "1_2_2",
+    "1_2_2_1",
+    "1_2_3",
+    "1_2_3_1",
+    "2",
+    "2_1",
+    "2_1_1",
+    "2_1_1_1",
+    "2_1_2",
+    "2_1_2_1",
+    "2_1_3",
+    "2_1_3_1",
+    "2_2",
+    "2_2_1",
+    "2_2_1_1",
+    "2_2_2",
+    "2_2_2_1",
+    "2_2_3",
+    "2_2_3_1"
+   ],
+   "poe2db": "Valley_of_the_Titans",
+   "wiki": "Area:G2~6"
+  },
+  "G2_7": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "The_Titan_Grotto",
+   "wiki": "Area:G2~7"
+  },
+  "G2_8": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_2",
+    "x_x"
+   ],
+   "poe2db": "Deshar",
+   "wiki": "Area:G2~8"
+  },
+  "G2_9_1": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Path_of_Mourning",
+   "wiki": "Area:G2~9~1"
+  },
+  "G2_9_2": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "The_Spires_of_Deshar",
+   "wiki": "Area:G2~9~2"
+  },
+  "G2_12": {
+   "poe2db": "Dreadnought",
+   "wiki": "Area:G2~12"
+  },
+  "G2_12_1": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Dreadnought",
+   "wiki": "Area:G2~12~1"
+  },
+  "G2_12_2": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Dreadnought",
+   "wiki": "Area:G2~12~2"
+  },
+  "G3_1": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_2",
+    "x_x"
+   ],
+   "poe2db": "Sandswept_Marsh",
+   "wiki": "Area:G3~1"
+  },
+  "G3_town": {
+   "poe2db": "Ziggurat_Encampment",
+   "wiki": "Area:G3~town"
+  },
+  "G3_3": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_1_1",
+    "1_1_1_1",
+    "1_1_2",
+    "1_1_2_1",
+    "1_1_2_2",
+    "1_1_3",
+    "1_1_3_1",
+    "1_1_4",
+    "1_1_4_1",
+    "2",
+    "2_1",
+    "2_1_1",
+    "2_1_1_1",
+    "2_1_2",
+    "2_1_2_1",
+    "2_1_3",
+    "2_1_3_1",
+    "2_2",
+    "2_2_1",
+    "2_2_1_1",
+    "2_2_1_2",
+    "2_2_2",
+    "2_2_2_1",
+    "x_x_x_x"
+   ],
+   "poe2db": "Jungle_Ruins",
+   "wiki": "Area:G3~3"
+  },
+  "G3_2_1": {
+   "pictures": [
+    "1",
+    "2",
+    "x"
+   ],
+   "poe2db": "Infested_Barrens",
+   "wiki": "Area:G3~2~1"
+  },
+  "G3_7": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "The_Azak_Bog",
+   "wiki": "Area:G3~7"
+  },
+  "G3_4": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "The_Venom_Crypts",
+   "wiki": "Area:G3~4"
+  },
+  "G3_5": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "Chimeral_Wetlands",
+   "wiki": "Area:G3~5"
+  },
+  "G3_10_Airlock": {
+   "poe2db": "The_Temple_of_Chaos",
+   "wiki": "Area:G3~10~Airlock"
+  },
+  "G3_10": {
+   "poe2db": "The_Trial_of_Chaos",
+   "wiki": "Area:G3~10"
+  },
+  "G3_6_1": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Jiquanis_Machinarium",
+   "wiki": "Area:G3~6~1"
+  },
+  "G3_6_2": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Jiquanis_Sanctum",
+   "wiki": "Area:G3~6~2"
+  },
+  "G3_2_2": {
+   "poe2db": "The_Matlan_Waterways",
+   "wiki": "Area:G3~2~2"
+  },
+  "G3_8": {
+   "pictures": [
+    "1",
+    "1_1",
+    "x",
+    "x_x"
+   ],
+   "poe2db": "The_Drowned_City",
+   "wiki": "Area:G3~8"
+  },
+  "G3_9": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "The_Molten_Vault",
+   "wiki": "Area:G3~9"
+  },
+  "G3_11": {
+   "pictures": [
+    "1",
+    "1_1",
+    "2",
+    "2_1",
+    "x_x"
+   ],
+   "poe2db": "Apex_of_Filth",
+   "wiki": "Area:G3~11"
+  },
+  "G3_12": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Temple_of_Kopec",
+   "wiki": "Area:G3~12"
+  },
+  "G3_14": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Utzaal",
+   "wiki": "Area:G3~14"
+  },
+  "G3_16": {
+   "pictures": [
+    "1",
+    "2",
+    "x"
+   ],
+   "poe2db": "Aggorat",
+   "wiki": "Area:G3~16"
+  },
+  "G3_17": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "The_Black_Chambers",
+   "wiki": "Area:G3~17"
+  },
+  "G4_town": {
+   "poe2db": "Kingsmarch",
+   "wiki": "Area:G4~town"
+  },
+  "G4_2_1": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Kedge_Bay",
+   "wiki": "Area:G4~2~1"
+  },
+  "G4_2_2": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Journeys_End",
+   "wiki": "Area:G4~2~2"
+  },
+  "G4_3_1": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "Whakapanu_Island",
+   "wiki": "Area:G4~3~1"
+  },
+  "G4_3_2": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "Singing_Caverns",
+   "wiki": "Area:G4~3~2"
+  },
+  "G4_5_1": {
+   "pictures": [
+    "1",
+    "1_1",
+    "2",
+    "2_1",
+    "3",
+    "3_1",
+    "4",
+    "4_1",
+    "x",
+    "x_x"
+   ],
+   "poe2db": "Abandoned_Prison",
+   "wiki": "Area:G4~5~1"
+  },
+  "G4_5_2": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Solitary_Confinement",
+   "wiki": "Area:G4~5~2"
+  },
+  "G4_1_1": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "Isle_of_Kin",
+   "wiki": "Area:G4~1~1"
+  },
+  "G4_1_2": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "Volcanic_Warrens",
+   "wiki": "Area:G4~1~2"
+  },
+  "G4_7": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Shrike_Island",
+   "wiki": "Area:G4~7"
+  },
+  "G4_4_1": {
+   "pictures": [
+    "1",
+    "x"
+   ],
+   "poe2db": "Eye_of_Hinekora",
+   "wiki": "Area:G4~4~1"
+  },
+  "G4_4_2": {
+   "pictures": [
+    "1",
+    "x"
+   ],
+   "poe2db": "Halls_of_the_Dead",
+   "wiki": "Area:G4~4~2"
+  },
+  "G4_4_3": {
+   "poe2db": "Trial_of_the_Ancestors",
+   "wiki": "Area:G4~4~3"
+  },
+  "G4_8b": {
+   "pictures": [
+    "1",
+    "1_1",
+    "1_2",
+    "x",
+    "x_x"
+   ],
+   "poe2db": "Arastas",
+   "wiki": "Area:G4~8b"
+  },
+  "G4_10": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "The_Excavation",
+   "wiki": "Area:G4~10"
+  },
+  "G4_11_1b": {
+   "pictures": [
+    "1",
+    "2"
+   ],
+   "poe2db": "Ngakanu",
+   "wiki": "Area:G4~11~1b"
+  },
+  "G4_11_2": {
+   "pictures": [
+    "1",
+    "1_1",
+    "2",
+    "2_1",
+    "3",
+    "3_1"
+   ],
+   "poe2db": "Heart_of_the_Tribe",
+   "wiki": "Area:G4~11~2"
+  },
+  "G4_13": {
+   "poe2db": "Plunders_Point",
+   "wiki": "Area:G4~13"
+  },
+  "P1_Town": {
+   "poe2db": "The_Refuge",
+   "wiki": "Area:P1~Town"
+  },
+  "P1_1": {
+   "pictures": [
+    "1",
+    "x"
+   ],
+   "poe2db": "Scorched_Farmlands",
+   "wiki": "Area:P1~1"
+  },
+  "P1_2": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Stones_of_Serle",
+   "wiki": "Area:P1~2"
+  },
+  "P1_3": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "The_Blackwood",
+   "wiki": "Area:P1~3"
+  },
+  "P1_4": {
+   "pictures": [
+    "1",
+    "x"
+   ],
+   "poe2db": "Holten",
+   "wiki": "Area:P1~4"
+  },
+  "P1_5": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Wolvenhold",
+   "wiki": "Area:P1~5"
+  },
+  "P1_6": {
+   "pictures": [
+    "1",
+    "2",
+    "x"
+   ],
+   "poe2db": "Holten_Estate",
+   "wiki": "Area:P1~6"
+  },
+  "P2_Town": {
+   "poe2db": "The_Khari_Bazaar",
+   "wiki": "Area:P2~Town"
+  },
+  "P2_1": {
+   "pictures": [
+    "1",
+    "x"
+   ],
+   "poe2db": "The_Khari_Crossing",
+   "wiki": "Area:P2~1"
+  },
+  "P2_2": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Pools_of_Khatal",
+   "wiki": "Area:P2~2"
+  },
+  "P2_3": {
+   "pictures": [
+    "1",
+    "x"
+   ],
+   "wiki": "Area:P2~3"
+  },
+  "P2_5": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "The_Galai_Gates",
+   "wiki": "Area:P2~5"
+  },
+  "P2_6": {
+   "pictures": [
+    "1",
+    "x"
+   ],
+   "poe2db": "Qimah",
+   "wiki": "Area:P2~6"
+  },
+  "P2_7": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Qimah_Reservoir",
+   "wiki": "Area:P2~7"
+  },
+  "P3_Town": {
+   "poe2db": "The_Glade",
+   "wiki": "Area:P3~Town"
+  },
+  "P3_1": {
+   "pictures": [
+    "1",
+    "2",
+    "3"
+   ],
+   "poe2db": "Ashen_Forest",
+   "wiki": "Area:P3~1"
+  },
+  "P3_2": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Kriar_Village",
+   "wiki": "Area:P3~2"
+  },
+  "P3_3": {
+   "pictures": [
+    "1",
+    "x"
+   ],
+   "poe2db": "Glacial_Tarn",
+   "wiki": "Area:P3~3"
+  },
+  "P3_4": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Howling_Caves",
+   "wiki": "Area:P3~4"
+  },
+  "P3_5": {
+   "pictures": [
+    "1",
+    "x"
+   ],
+   "poe2db": "Kriar_Peaks",
+   "wiki": "Area:P3~5"
+  },
+  "P3_6": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "Etched_Ravine",
+   "wiki": "Area:P3~6"
+  },
+  "P3_7": {
+   "pictures": [
+    "1"
+   ],
+   "poe2db": "The_Cuachic_Vault",
+   "wiki": "Area:P3~7"
+  }
+ }
+}

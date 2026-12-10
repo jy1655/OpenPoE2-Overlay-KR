@@ -36,6 +36,12 @@ type CampaignStatusView struct {
 	ActEN   string         `json:"actEn"`
 	ActTR   string         `json:"actTr"`
 	ActKO   string         `json:"actKo"`
+	// Layout is what is known of the area's or map's layout (pictures,
+	// pages), nil when nothing; LayoutOn says the box shows the pictures,
+	// LayoutAt which one (campaign_layout.go).
+	Layout   *campaign.Layout `json:"layout"`
+	LayoutOn bool             `json:"layoutOn"`
+	LayoutAt int              `json:"layoutAt"`
 }
 
 // GetCampaignGuide returns the whole campaign, for the tracker.
@@ -51,6 +57,11 @@ func (s *AppService) GetCampaignStatus() CampaignStatusView {
 		v.Area, v.ActID, v.ActEN, v.ActTR, v.ActKO = &a, act.ID, act.EN, act.TR, act.KO
 	} else if m, ok := atlas.Find(id); ok {
 		v.Map = &m
+	}
+	if l, ok := campaignLayout(id); ok {
+		v.Layout = &l
+		v.LayoutOn = s.campaignLayoutOn() && len(l.Pictures) > 0
+		v.LayoutAt = min(int(s.campaignLayoutAt.Load()), max(len(l.Pictures)-1, 0))
 	}
 	return v
 }
@@ -103,6 +114,7 @@ func (s *AppService) campaignAreaEntered(a overlay.Area) {
 		return
 	}
 	s.campaignArea.Store(a.ID)
+	s.campaignLayoutAt.Store(0)
 	s.campaignChanged()
 }
 
@@ -159,7 +171,16 @@ func (s *AppService) campaignBoxRect(client image.Rectangle) image.Rectangle {
 	if screen := s.anchorScreen(); screen != nil && screen.ScaleFactor > 0 {
 		dpi = float64(screen.ScaleFactor)
 	}
-	return boxRect(client, st.CampaignCorner, st.CampaignX, st.CampaignY, dpi, campaignBoxWidth, campaignBoxHeight)
+	return boxRect(client, st.CampaignCorner, st.CampaignX, st.CampaignY, dpi, campaignBoxWidth, s.campaignBoxTall())
+}
+
+// campaignBoxTall is the box window's height in window pixels: taller while
+// it shows a layout picture.
+func (s *AppService) campaignBoxTall() int {
+	if s.campaignLayoutShown() {
+		return campaignBoxHeight + campaignLayoutHeight
+	}
+	return campaignBoxHeight
 }
 
 // PlaceCampaignBox starts placing the campaign box over the game.
