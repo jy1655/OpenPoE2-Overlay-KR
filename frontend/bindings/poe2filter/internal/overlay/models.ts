@@ -374,6 +374,9 @@ export interface Settings {
     "inventory_scan"?: string;
     "game_edition": string;
     "inventory_scan_hotkey": string;
+    "stash_hotkey": string;
+    "stash_auto": boolean;
+    "stash_threshold": number;
 
     /**
      * LootExp and LootGold also keep what each map brought in experience

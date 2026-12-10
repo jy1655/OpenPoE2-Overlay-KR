@@ -287,6 +287,14 @@ func Run(opt Options) {
 		Windows:           application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle},
 		URL:               "/?view=invscan",
 	})
+	stashWindow := app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name: "stash", Title: "OpenPoE2 · Stash", Width: 800, Height: 600,
+		Frameless: true, AlwaysOnTop: true, Hidden: true, DisableResize: true,
+		BackgroundType: application.BackgroundTypeTransparent, BackgroundColour: application.NewRGBA(0, 0, 0, 0),
+		IgnoreMouseEvents: true, Windows: application.WindowsWindow{HiddenOnTaskbar: true, ExStyle: expeditionExStyle}, URL: "/?view=stash",
+	})
+	stashWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) { stashWindow.Hide(); e.Cancel() })
+	svc.stashWindow = stashWindow
 	invScanWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		invScanWindow.Hide()
 		e.Cancel()
@@ -458,6 +466,9 @@ func Run(opt Options) {
 		}
 		if s.ExpeditionResetHotkey != "" {
 			list = append(list, [2]any{s.ExpeditionResetHotkey, func() { svc.ResetExpeditionMap() }})
+		}
+		if s.StashHotkey != "" {
+			list = append(list, [2]any{s.StashHotkey, func() { go svc.scanStash(true) }})
 		}
 		if s.SpeedrunBox && s.SpeedrunHotkey != "" {
 			list = append(list, [2]any{s.SpeedrunHotkey, func() { go svc.ToggleSpeedrunExpanded() }})

@@ -243,6 +243,10 @@ func SetOCRLanguage(tag string) {
 
 // recognize runs Windows' recognizer on a BGRA image.
 func recognize(pixels []byte, w, h int) ([]OcrLine, error) {
+	return recognizeWithLanguage(pixels, w, h, ocrLanguage, true)
+}
+
+func recognizeWithLanguage(pixels []byte, w, h int, lang string, fallback bool) ([]OcrLine, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	r, _, _ := procRoInitialize.Call(roInitMultithreaded)
@@ -252,7 +256,7 @@ func recognize(pixels []byte, w, h int) ([]OcrLine, error) {
 		return nil, fmt.Errorf("RoInitialize: 0x%08x", uint32(r))
 	}
 
-	engine, err := ocrEngine()
+	engine, err := ocrEngine(lang, fallback)
 	if err != nil {
 		return nil, err
 	}
@@ -305,6 +309,27 @@ func recognize(pixels []byte, w, h int) ([]OcrLine, error) {
 
 // recognizeRGBA reads text off a picture.
 func recognizeRGBA(img *image.RGBA) ([]OcrLine, error) {
+	return recognizeRGBAWith(img, recognizeLines)
+}
+
+// StashTitle reads only the panel heading, with the game's own recognizer.
+// The stash watcher never changes the language of another screen read.
+func StashTitle(img *image.RGBA, lang string) bool {
+	tag := OCRTags[lang]
+	if tag == "" {
+		tag = "en-US"
+	}
+	lines, _ := recognizeRGBAWith(img, func(p []byte, w, h int) ([]OcrLine, error) { return recognizeWithLanguage(p, w, h, tag, true) })
+	for _, line := range lines {
+		switch strings.ToLower(strings.Join(strings.Fields(line.Text), "")) {
+		case "stash", "guildstash", "보관함", "길드보관함", "창고", "倉庫", "公會倉庫", "тайник", "сундук", "zula":
+			return true
+		}
+	}
+	return false
+}
+
+func recognizeRGBAWith(img *image.RGBA, read func([]byte, int, int) ([]OcrLine, error)) ([]OcrLine, error) {
 	b := img.Bounds()
 	if b.Empty() {
 		return nil, nil
@@ -317,7 +342,7 @@ func recognizeRGBA(img *image.RGBA) ([]OcrLine, error) {
 			out[i], out[i+1], out[i+2], out[i+3] = row[i+2], row[i+1], row[i], 255
 		}
 	}
-	return recognizeLines(pixels, b.Dx(), b.Dy())
+	return read(pixels, b.Dx(), b.Dy())
 }
 
 // textAngle is the slant the recognizer found in the text and straightened
@@ -334,10 +359,6 @@ func textAngle(result *comObject) float64 {
 	}
 	return v
 }
-
-// ocrFallback lets a missing language pack fall back to the Windows display
-// language's (off only to probe which packs exist).
-var ocrFallback = true
 
 func ocrTagForms(tag string) []string {
 	forms := []string{tag}
@@ -365,10 +386,7 @@ func OCRLanguageInstalled(tag string) bool {
 	} else if uint32(r) != rpcEChangedMode {
 		return false
 	}
-	saved, savedFallback := ocrLanguage, ocrFallback
-	ocrLanguage, ocrFallback = tag, false
-	defer func() { ocrLanguage, ocrFallback = saved, savedFallback }()
-	engine, err := ocrEngine()
+	engine, err := ocrEngine(tag, false)
 	if err != nil {
 		return false
 	}
@@ -376,7 +394,7 @@ func OCRLanguageInstalled(tag string) bool {
 	return true
 }
 
-func ocrEngine() (*comObject, error) {
+func ocrEngine(lang string, fallback bool) (*comObject, error) {
 	statics, err := activationFactory("Windows.Media.Ocr.OcrEngine", &iidOcrEngineStatics)
 	if err != nil {
 		return nil, err
@@ -386,7 +404,7 @@ func ocrEngine() (*comObject, error) {
 	if languages, err := activationFactory("Windows.Globalization.Language", &iidLanguageFactory); err == nil {
 		// Windows lists some packs by the bare language ("ja", "ru") or with
 		// the script ("zh-Hant-TW"): the full tag first, then those.
-		for _, name := range ocrTagForms(ocrLanguage) {
+		for _, name := range ocrTagForms(lang) {
 			tag, _ := newHString(name)
 			var language *comObject
 			if languages.call(vtableLanguageCreate, uintptr(tag), uintptr(unsafe.Pointer(&language))) == nil && language != nil {
@@ -400,7 +418,7 @@ func ocrEngine() (*comObject, error) {
 		}
 		languages.release()
 	}
-	if engine == nil && !ocrFallback {
+	if engine == nil && !fallback {
 		return nil, errOcrUnavailable
 	}
 	if engine == nil {

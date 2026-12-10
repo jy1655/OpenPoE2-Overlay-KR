@@ -1,0 +1,309 @@
+package app
+
+import (
+	"context"
+	"image"
+	"sort"
+	"sync"
+	"time"
+
+	"poe2filter/internal/invscan"
+	"poe2filter/internal/overlay"
+	"poe2filter/internal/prices"
+)
+
+type stashItem struct {
+	Name  string
+	Count int
+	Value float64
+}
+type stashMark struct {
+	Col, Row int
+	Value    float64
+}
+type StashView struct {
+	Items         []stashItem
+	Marks         []stashMark
+	Grid          invscan.Grid
+	Unit, Message string
+	Total         float64
+	Unknown       int
+	At            int64
+	Delta         *float64
+}
+
+type stashKey struct {
+	League string
+	Side   int
+	Header uint64
+}
+type stashRecord struct {
+	at time.Time
+	ex float64
+}
+type stashState struct {
+	mu                           sync.Mutex
+	next, expires                time.Time
+	heading                      uint64
+	headingKnown, headingChecked bool
+	cache                        invscan.GridCache
+	cell                         int
+	history                      map[stashKey]stashRecord
+	view                         StashView
+}
+
+func (s *AppService) GetStashView() StashView {
+	s.stash.mu.Lock()
+	defer s.stash.mu.Unlock()
+	return s.stash.view
+}
+
+const stashInterval = 3 * time.Second
+
+func (st *stashState) due(now time.Time, manual bool) bool {
+	if !manual && now.Before(st.next) {
+		return false
+	}
+	st.next = now.Add(stashInterval)
+	return true
+}
+
+func (s *AppService) stashLoop(ctx context.Context) {
+	tick := time.NewTicker(time.Second)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+			s.scanStash(false)
+		}
+	}
+}
+
+func stashAtHome(hwnd uintptr) bool {
+	// Resolve the foreground client's own log when both editions are installed.
+	path := overlay.GameLogPath(hwnd)
+	if path == "" {
+		return false
+	}
+	area, ok := overlay.CurrentArea(path)
+	return ok && area.Rest()
+}
+
+func (s *AppService) scanStash(manual bool) {
+	st, w := &s.stash, s.stashWindow
+	if w == nil {
+		return
+	}
+	if manual {
+		st.mu.Lock()
+	} else if !st.mu.TryLock() {
+		return
+	}
+	defer st.mu.Unlock()
+	s.overlayMu.RLock()
+	settings := s.overlaySettings
+	s.overlayMu.RUnlock()
+	now := time.Now()
+	hwnd := overlay.ForegroundWindow()
+	if !settings.Enabled || !overlay.IsGameWindow(hwnd) {
+		if w.IsVisible() {
+			w.Hide()
+		}
+		return
+	}
+	if !manual && !settings.StashAuto {
+		if w.IsVisible() && (st.expires.IsZero() || now.After(st.expires) || !stashAtHome(hwnd)) {
+			w.Hide()
+		}
+		return
+	}
+	if !st.due(now, manual) {
+		return
+	}
+	client, ok := overlay.GameClient()
+	if !ok {
+		return
+	}
+	publish := func(v StashView) {
+		v.At = now.UnixMilli()
+		st.view = v
+		s.app.Event.Emit("stash-view", v)
+		showOver(w, client)
+		giveFocusBack(w)
+		st.expires = now.Add(invScanShowFor)
+		if v.Message != "" {
+			st.expires = now.Add(invScanNoticeFor)
+		}
+	}
+	if !stashAtHome(hwnd) {
+		if manual {
+			publish(StashView{Message: "home"})
+		} else if w.IsVisible() {
+			w.Hide()
+		}
+		return
+	}
+	height := client.Dy()
+	area := invscan.StashArea(height).Add(client.Min)
+	if !area.In(client) {
+		return
+	}
+	// On older Windows versions the window cannot be excluded from screen
+	// capture. Hide it for the frame so labels cannot be read as stack counts.
+	if w.IsVisible() && !overlay.ExcludeFromCapture(uintptr(w.NativeWindow()), true) {
+		w.Hide()
+	}
+	back := s.boxesOutOfRead(area)
+	img, err := overlay.CaptureScreenRect(area)
+	back()
+	if err != nil {
+		if manual {
+			publish(StashView{Message: "error"})
+		} else {
+			w.Hide()
+		}
+		return
+	}
+	pic := invscan.FromImage(img, img.Bounds())
+	g, ok := invscan.DetectStash(pic, height)
+	heading := invscan.StashHeadingHash(pic, height)
+	if heading != st.heading {
+		st.headingChecked = false
+		st.headingKnown = false
+	}
+	if !ok {
+		// Only OCR a stable header, once. A moving game world with a closed
+		// stash should not continually invoke Windows text recognition.
+		if !manual && heading == st.heading && !st.headingChecked {
+			st.headingKnown = overlay.StashTitle(img.SubImage(invscan.StashHeading(height)).(*image.RGBA), s.gameLanguage())
+			st.headingChecked = true
+		}
+		st.heading = heading
+		if manual || st.headingKnown {
+			publish(StashView{Message: "unsupported"})
+		} else if w.IsVisible() {
+			w.Hide()
+		}
+		return
+	}
+	st.heading, st.headingKnown, st.headingChecked = heading, true, true
+	cell := int(g.Cell + .5)
+	m := s.invScanMatcher(cell)
+	if m == nil {
+		s.ensureScanIcons()
+		publish(StashView{Message: "loading"})
+		return
+	}
+	if st.cell != cell {
+		st.cell = cell
+		st.cache = invscan.GridCache{}
+	}
+	cells := m.ReadGridCached(pic, g, &st.cache)
+	snap := s.eng.Prices()
+	view, ex, rate := stashValue(cells, snap, s.eng.Config().MinValueUnit, settings.StashThreshold)
+	view.Grid = g
+	if overlay.ForegroundWindow() != hwnd || !stashAtHome(hwnd) {
+		w.Hide()
+		return
+	}
+	if loc := overlay.LocaleByLang(s.gameLanguage()); loc != nil {
+		for i, item := range view.Items {
+			if names := loc.NamesFor([]string{item.Name}); len(names) > 0 {
+				sort.Strings(names)
+				view.Items[i].Name = names[0]
+			}
+		}
+	}
+	key := stashKey{s.overlayClient.League(), g.Cols, invscan.StashTabHash(pic, height)}
+	if view.Message == "" {
+		view.Delta = st.record(key, now, ex, rate)
+	}
+	publish(view)
+}
+
+func (st *stashState) record(key stashKey, now time.Time, ex, rate float64) *float64 {
+	var delta *float64
+	if st.history == nil {
+		st.history = make(map[stashKey]stashRecord)
+	}
+	if prev, ok := st.history[key]; ok {
+		d := (ex - prev.ex) / rate
+		delta = &d
+	}
+	if _, exists := st.history[key]; !exists && len(st.history) >= 256 {
+		var oldest stashKey
+		var at time.Time
+		for k, r := range st.history {
+			if at.IsZero() || r.at.Before(at) {
+				oldest, at = k, r.at
+			}
+		}
+		delete(st.history, oldest)
+	}
+	st.history[key] = stashRecord{now, ex}
+	return delta
+}
+
+// Work in ex until presentation, just as Alt+I does. A missing rate or
+// price never turns an unread cell into a zero-valued stack.
+func stashValue(cells []invscan.Cell, snap *prices.Snapshot, unit string, threshold float64) (StashView, float64, float64) {
+	v := StashView{Unit: "ex"}
+	rate := 1.0
+	q := overlay.QuoteCurrency(snap, "Exalted Orb")
+	switch unit {
+	case "divine":
+		v.Unit, rate = "div", q.DivineEx
+	case "chaos":
+		v.Unit, rate = "chaos", q.ChaosEx
+	}
+	if snap == nil || rate <= 0 {
+		v.Message = "prices"
+		return v, 0, rate
+	}
+	items := map[string]stashItem{}
+	total := 0.0
+	for _, c := range cells {
+		if c.Icon < 0 || c.Unsure {
+			v.Unknown++
+			continue
+		}
+		e, ok := pricedEntry(c, snap)
+		if !ok {
+			v.Unknown++
+			continue
+		}
+		quote := overlay.QuoteCurrency(snap, e.Name)
+		if !quote.Found {
+			v.Unknown++
+			continue
+		}
+		ex := quote.ValueEx * float64(c.Stack)
+		value := ex / rate
+		total += ex
+		item := items[e.Name]
+		item.Name = e.Name
+		item.Count += c.Stack
+		item.Value += value
+		items[e.Name] = item
+		if threshold > 0 && value >= threshold {
+			v.Marks = append(v.Marks, stashMark{c.Col, c.Row, value})
+		}
+	}
+	for _, item := range items {
+		v.Items = append(v.Items, item)
+	}
+	sort.Slice(v.Items, func(i, j int) bool {
+		a, b := v.Items[i], v.Items[j]
+		if a.Value == b.Value {
+			return a.Name < b.Name
+		}
+		return a.Value > b.Value
+	})
+	if len(v.Items) > 5 {
+		v.Items = v.Items[:5]
+	}
+	v.Total = total / rate
+	return v, total, rate
+}

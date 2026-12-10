@@ -121,6 +121,26 @@ func TestTrackerHotkeyDefault(t *testing.T) {
 // The inventory scan comes off, with Alt+I ready for when it is turned on;
 // a player who already gave Alt+I to something else keeps it, and an
 // unknown mode reads as off.
+func TestStashShortcutMigration(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "overlay.json")
+	if fresh := LoadSettings(path); fresh.StashHotkey != "Alt+T" || fresh.DistinctHotkeys() != nil {
+		t.Fatal(fresh)
+	}
+	for _, tc := range []struct{ raw, want string }{
+		{`{"speedrun_hotkey":"Alt+T"}`, ""},
+		{`{"speedrun_hotkey":"Alt+Y"}`, "Alt+T"},
+		{`{"speedrun_hotkey":"","stash_hotkey":""}`, ""},
+	} {
+		if err := os.WriteFile(path, []byte(tc.raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		s := LoadSettings(path)
+		if s.StashHotkey != tc.want || s.DistinctHotkeys() != nil {
+			t.Fatal(tc, s)
+		}
+	}
+}
+
 func TestInventoryScanDefaults(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "overlay.json")
