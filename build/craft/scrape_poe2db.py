@@ -23,77 +23,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-class LiteralParser:
-    """Restricted JS object literal reader: objects, arrays, strings, numbers.
-
-    Deliberately rejects expressions, function calls, and executable statements.
-    """
-    def __init__(self, source, position=0):
-        self.source, self.position = source, position
-
-    def whitespace(self):
-        while self.position < len(self.source) and self.source[self.position].isspace():
-            self.position += 1
-
-    def consume(self, token):
-        self.whitespace()
-        if not self.source.startswith(token, self.position):
-            raise ValueError(f"Expected {token!r} at {self.position}")
-        self.position += len(token)
-
-    def value(self):
-        self.whitespace()
-        char = self.source[self.position]
-        if char == '{':
-            self.position += 1
-            result = {}
-            self.whitespace()
-            while self.source[self.position] != '}':
-                if self.source[self.position] == '"':
-                    key = self.value()
-                else:
-                    match = re.match(r'[A-Za-z_$][\w$]*', self.source[self.position:])
-                    if not match:
-                        raise ValueError(f"Invalid key at {self.position}")
-                    key = match[0]
-                    self.position += len(key)
-                self.consume(':')
-                if key in result:
-                    raise ValueError(f"Duplicate key: {key}")
-                result[key] = self.value()
-                self.whitespace()
-                if self.source[self.position] == '}':
-                    break
-                self.consume(',')
-            self.consume('}')
-            return result
-        if char == '[':
-            self.position += 1
-            result = []
-            self.whitespace()
-            while self.source[self.position] != ']':
-                result.append(self.value())
-                self.whitespace()
-                if self.source[self.position] == ']':
-                    break
-                self.consume(',')
-            self.consume(']')
-            return result
-        if char == '"':
-            value, length = json.JSONDecoder().raw_decode(self.source[self.position:])
-            self.position += length
-            return value
-        for token, value in [('true', True), ('false', False), ('null', None)]:
-            if self.source.startswith(token, self.position):
-                self.position += len(token)
-                return value
-        match = re.match(r'-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?', self.source[self.position:])
-        if not match:
-            raise ValueError(f"Unsupported literal at {self.position}: {self.source[self.position:self.position+60]}")
-        self.position += len(match[0])
-        return float(match[0]) if any(c in match[0] for c in '.eE') else int(match[0])
-
-
 USER_AGENT = 'OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)'
 # PoE2DB's language editions this scraper reads.
 LANGS = ('us', 'kr')
@@ -156,7 +85,7 @@ def normalize(data):
                 'name': plain_text(row['Name']), 'families': row['ModFamilyList'],
                 'tier': levels[group].index(int(row['Level'])) + 1,
                 'tier_origin': 'derived with PoE2DB family/level ordering',
-                'required_ilvl': int(row['Level']), 'weight': int(row.get('DropChance', 0)),
+                'required_ilvl': int(row['Level']), 'weight': int(row['DropChance']),
                 'text': text, 'ranges': ranges,
                 'tags': row.get('fossil_no', []), 'spawn_tags': row.get('spawn_no', []),
                 'adds_tags': row.get('adds_no', []),
@@ -181,6 +110,58 @@ def pool_totals(mods, minimum=1, maximum=100):
             for affix in ['Prefix', 'Suffix']}
 
 
+def parse_mod_page(html, url):
+    marker = re.search(r'\bnew\s+ModsView\s*\(\s*', html)
+    if not marker:
+        raise ValueError(f'{url}: expected new ModsView(...) containing modifier data')
+    try:
+        data, end = json.JSONDecoder().raw_decode(html, marker.end())
+        if not html[end:].lstrip().startswith(')'):
+            raise ValueError('unexpected ModsView arguments')
+        if 'normal' not in data['config'] or not data.get('normal'):
+            raise ValueError('missing or empty normal modifier pool')
+        normalized = normalize(data)
+        if any(not row['source_id'] or not row['families'] or row['required_ilvl'] < 0 or row['weight'] < 0
+               for row in normalized['mods']):
+            raise ValueError('invalid modifier row')
+        if not any(row['weight'] > 0 for row in normalized['mods'] if row['pool'] == 'normal'):
+            raise ValueError('normal modifier pool contains no positive weights')
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f'{url}: unexpected ModsView modifier data ({exc})') from exc
+    return data, normalized
+
+
+def currency_rules(html, page_url, raw_dir, sources):
+    script = re.search(r'<script\s+src="(https://cdn\.poe2db\.tw/js/ModsView\.[^"/]+\.js)"', html)
+    if not script:
+        raise ValueError(f'{page_url}: expected PoE2DB ModsView script')
+    view, provenance = download(script[1], raw_dir / 'ModsView.js')
+    sources.append(provenance)
+    loader = re.search(r"""\.getScript\(\s*["'](/js/ModsCurrency(?:\.[a-zA-Z0-9_-]+)?\.js)["']""", view)
+    if not loader:
+        raise ValueError(f'{script[1]}: expected a ModsCurrency script loaded by getScript')
+    url = 'https://poe2db.tw' + loader[1]
+    source, provenance = download(url, raw_dir / 'ModsCurrency.js')
+    sources.append(provenance)
+    field = re.search(r'\bcurrencies2\s*=\s*', source)
+    if not field:
+        raise ValueError(f'{url}: expected a currencies2 object for PoE2')
+    try:
+        rules, end = json.JSONDecoder().raw_decode(source, field.end())
+        if not source[end:].lstrip().startswith(';') or not isinstance(rules, dict) or not rules:
+            raise ValueError('expected a nonempty JSON object followed by a semicolon')
+        if any(not rule.get('name') or not rule.get('type') for rule in rules.values()):
+            raise ValueError('currency missing a name or type')
+        checks = [('transmute', 'beforeRarity', ['Normal']), ('aug', 'beforeRarity', ['Magic']),
+                  ('regal', 'afterRarity', 'Rare'), ('exalted', 'beforeRarity', ['Rare'])]
+        for key, prop, expected in checks:
+            if rules[key].get(prop) != expected:
+                raise ValueError(f'{key}.{prop} differs from expected {expected!r}')
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f'{url}: unexpected currencies2 data ({exc})') from exc
+    return rules
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--pages', nargs='*', default=['Gloves_str'])
@@ -189,10 +170,12 @@ def main():
                         help="PoE2DB edition: us (English, the craft data) or kr (Korean texts for build_ko.py)")
     parser.add_argument('--delay', type=float, default=3, help='seconds between requests')
     parser.add_argument('--pages-only', action='store_true',
-                        help='skip the currency rules in the ModsView script (build_ko.py needs only the pages)')
+                        help='skip the ModsCurrency script (build_ko.py needs only the pages)')
     parser.add_argument('--trade-data', action='store_true',
                         help='also download the trade sites\' static, item and stat data (TRADE_DATA) for build_ko.py')
     args = parser.parse_args()
+    if not args.pages and not args.trade_data:
+        parser.error('--pages must include at least one modifier page unless --trade-data is selected')
     args.output.mkdir(parents=True, exist_ok=True)
     raw_dir = args.output / 'raw'
     raw_dir.mkdir(exist_ok=True)
@@ -203,7 +186,6 @@ def main():
                     'Weights are community-derived, not authoritative game-file weights.',
                     'Game patch version has not been independently identified.',
                 ]}
-    javascript = None
     summary = {'pages': {}, 'validation': []}
     for index, page in enumerate(args.pages):
         if not re.fullmatch(r'[A-Za-z0-9_-]+', page):
@@ -212,16 +194,9 @@ def main():
             time.sleep(args.delay)
         html, provenance = download(f'https://poe2db.tw/{args.lang}/{page}', raw_dir / f'{page}.html')
         manifest['sources'].append(provenance)
-        marker = 'new ModsView('
-        start = html.index(marker) + len(marker)
-        data, consumed = json.JSONDecoder().raw_decode(html[start:])
-        if not html[start + consumed:].lstrip().startswith(')'):
-            raise ValueError('Unexpected ModsView invocation')
+        data, normalized = parse_mod_page(html, provenance['url'])
         write_json(args.output / f'{page}.source.json', data)
-        normalized = normalize(data)
         write_json(args.output / f'{page}.mods.json', normalized)
-        assert all(row['source_id'] and row['families'] and row['required_ilvl'] >= 0 and row['weight'] >= 0
-                   for row in normalized['mods']), 'Malformed modifier row'
         summary['pages'][page] = {
             'mod_rows': len(normalized['mods']),
             'nonempty_pools': {key: len(data[key]) for key in data['config'] if data.get(key)},
@@ -229,25 +204,13 @@ def main():
                                             for level in [1, 50, 70]},
         }
         print(json.dumps({'page': page, **summary['pages'][page]}, ensure_ascii=False))
-        if javascript is None and args.lang == 'us' and not args.pages_only:
-            match = re.search(r'<script\s+src="(https://cdn\.poe2db\.tw/js/ModsView\.[^"]+\.js)"', html)
-            if not match:
-                raise ValueError('ModsView script not found')
-            javascript, provenance = download(match[1], raw_dir / 'ModsView.js')
-            manifest['sources'].append(provenance)
-            field = re.search(r'\bcurrencies2\s*=\s*', javascript)
-            if not field:
-                raise ValueError('PoE2 currency definitions not found')
-            rules = LiteralParser(javascript, field.end()).value()
+        if index == 0 and args.lang == 'us' and not args.pages_only:
+            rules = currency_rules(html, provenance['url'], raw_dir, manifest['sources'])
             write_json(args.output / 'currency-rules.source.json', rules)
             summary['currency_definitions'] = len(rules)
             summary['currency_types'] = {kind: sum(r.get('type') == kind for r in rules.values())
                                          for kind in sorted({r.get('type') for r in rules.values()})}
             summary['source_disabled_rules'] = [key for key, value in rules.items() if value.get('class') == 'disabled']
-            assert rules['transmute']['beforeRarity'] == ['Normal']
-            assert rules['aug']['beforeRarity'] == ['Magic']
-            assert rules['regal']['afterRarity'] == 'Rare'
-            assert rules['exalted']['beforeRarity'] == ['Rare']
             summary['validation'].append('Source contains Normal -> Magic -> Rare rarity conditions and Rare-only Exalted.')
         if page == 'Gloves_str' and args.lang == 'us':
             # PoE2DB's own totals when the parser was written (2026-09). A patch

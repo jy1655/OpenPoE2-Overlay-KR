@@ -237,6 +237,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--scraped', type=pathlib.Path, required=True)
     parser.add_argument('--base-items', type=pathlib.Path, required=True)
+    parser.add_argument('--base-levels', type=pathlib.Path, help='base level table output (beside a custom --out)')
     parser.add_argument('--out', type=pathlib.Path, default=OUT)
     parser.add_argument('--jewels', type=pathlib.Path,
                         help='scraper output for the jewel pages (JEWEL_PAGES)')
@@ -384,7 +385,8 @@ def main():
     for entries in page_bases.values():
         for e in entries:
             levels[e['name']] = max(levels.get(e['name'], 0), e['req'].get('level', e['level']))
-    write(BASE_LEVELS, {'source': 'RePoE base_items (https://repoe-fork.github.io/poe2/)',
+    base_levels = args.base_levels or (BASE_LEVELS if args.out.resolve() == OUT else args.out.parent / BASE_LEVELS.name)
+    write(base_levels, {'source': 'RePoE base_items (https://repoe-fork.github.io/poe2/)',
                         'generated_at': now, 'levels': dict(sorted(levels.items()))})
     runes = {key: {'name': name, 'kind': 'pool', 'pool': pool, 'label': label, 'text': f'Can roll {label} modifiers',
                    'bound': True, 'icon': f'Art/2DItems/Currency/Expedition2/{art}.webp', 'pages': rune_pages[pool]}
@@ -407,7 +409,7 @@ def main():
         'built_at_utc': now,
         'scope': pages_used,
         'sources': list({s['url']: s for m in [scraped_manifest, jewel_manifest] if m for s in m['sources']
-                         if s['url'] in wanted or 'ModsView' in s['url']}.values()),
+                         if s['url'] in wanted or 'ModsView' in s['url'] or 'ModsCurrency' in s['url']}.values()),
         **({'jewels_fetched_at_utc': jewel_manifest['fetched_at_utc']} if jewel_manifest else {}),
         'license': 'CC BY-NC-SA 3.0, data from https://poe2db.tw (see LICENSE.txt)',
         'rune_weights': {'source': weights_file['source'], 'data_file': weights_file['data_file']},

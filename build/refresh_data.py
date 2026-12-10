@@ -33,6 +33,7 @@ bones and runes, bases, Runeshape rewards, and every weight decision. Read it
 before --apply; nothing goes into the app without it.
 """
 import argparse
+import collections
 import datetime
 import hashlib
 import importlib.util
@@ -234,6 +235,7 @@ def build(work):
         return weights, False
     run(sys.executable, CRAFT / 'build_data.py', '--scraped', work / 'poe2db', '--jewels', work / 'poe2db',
         '--base-items', work / 'base_items.min.json', '--out', staging / 'craft',
+        '--base-levels', staging / 'base_levels.json',
         '--overrides', staging / 'weight-overrides.json', '--special-weights', staging / 'special-weights.json',
         '--weight-notes', staging / 'weight-notes.json')
     run(sys.executable, ROOT / 'build' / 'expedition' / 'build_recipes.py', '--page', work / 'runeshape.html',
@@ -247,8 +249,19 @@ def build(work):
 
 # --- report ---------------------------------------------------------------------
 
-def row_key(row):
-    return (row['pool'], row['affix'], tuple(row['families']), row['required_ilvl'], row['name'])
+def comparison_rows(path):
+    if not path.exists():
+        return {}
+    rows, occurrences = {}, collections.Counter()
+    for row in read(path)['mods']:
+        # Hover IDs can change for every row at once. A single affix family
+        # and level can also contain several stats or spawn-tag variants.
+        key = (row['pool'], row['affix'], tuple(row['families']), row['required_ilvl'],
+               row['name'], tuple(sorted(row['text'].splitlines())),
+               tuple(sorted(row['spawn_tags'])), tuple(sorted(row['tags'])))
+        rows[key, occurrences[key]] = row
+        occurrences[key] += 1
+    return rows
 
 
 def short(row):
@@ -263,9 +276,9 @@ def compare_pages(old_dir, new_dir):
         lines.append(f'- new page {name}')
     for name in sorted(old_pages - new_pages):
         lines.append(f'- **page gone** {name}')
-    for name in sorted(old_pages & new_pages):
-        old = {row_key(r): r for r in read(old_dir / name)['mods']}
-        new = {row_key(r): r for r in read(new_dir / name)['mods']}
+    for name in sorted(old_pages | new_pages):
+        old = comparison_rows(old_dir / name)
+        new = comparison_rows(new_dir / name)
         added = [new[k] for k in new.keys() - old.keys()]
         removed = [old[k] for k in old.keys() - new.keys()]
         changed = [(old[k], new[k]) for k in old.keys() & new.keys() if old[k]['weight'] != new[k]['weight']]
@@ -434,12 +447,25 @@ def report(work, weights, built):
 
 def apply(work):
     staging = work / 'staging'
+    craft = staging / 'craft'
+    # build_ko.py is a separate refresh. Keep its texts and their original
+    # provenance together until the Korean pages have also been rebuilt.
+    keep_ko = (APP_CRAFT / 'i18n-ko.json').is_file() and not (craft / 'i18n-ko.json').is_file()
+    manifest_path = APP_CRAFT / 'manifest.json'
+    previous_ko = read(manifest_path).get('ko') if keep_ko and manifest_path.is_file() else None
     for old in APP_CRAFT.glob('*'):
-        if old.is_file():
+        if old.is_file() and not (keep_ko and old.name == 'i18n-ko.json'):
             old.unlink()
-    for new in (staging / 'craft').glob('*'):
+    for new in craft.glob('*'):
         shutil.copy2(new, APP_CRAFT / new.name)
+    if previous_ko is not None:
+        manifest = read(craft / 'manifest.json')
+        manifest['ko'] = previous_ko
+        build_data.write(manifest_path, manifest)
+    if (craft / 'i18n-ko.json').is_file() and (staging / 'ko-gaps.json').is_file():
+        shutil.copy2(staging / 'ko-gaps.json', CRAFT / 'ko-gaps.json')
     shutil.copy2(staging / 'runeshape.json', APP_RUNESHAPE)
+    shutil.copy2(staging / 'base_levels.json', build_data.BASE_LEVELS)
     for new in sorted((staging / 'locale').glob('*.json')):
         shutil.copy2(new, APP_LOCALE / new.name)
     for name in GENERATED:
