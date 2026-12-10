@@ -3,7 +3,7 @@
   // A notice's body comes from Go already split into paragraphs, list items
   // and bold spans; it is built here as text, never as HTML. Its link is
   // opened by Go from the cached file, the panel only names the notice.
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { HomeService } from '../../bindings/poe2filter/internal/app'
   import { t } from './i18n.svelte'
   import { home, markRead } from './home.svelte'
   import NewDot from './NewDot.svelte'
@@ -21,7 +21,7 @@
   async function openLink(id: string) {
     linkError = ''
     try {
-      await AppService.OpenNoticeLink(id)
+      await HomeService.OpenNoticeLink(id)
     } catch (e) {
       linkError = String(e)
     }

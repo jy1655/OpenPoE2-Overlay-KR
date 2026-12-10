@@ -425,14 +425,6 @@ export function GetExpeditionView(): $CancellablePromise<$models.ExpeditionView>
     return $Call.ByID(325550741);
 }
 
-/**
- * GetHome returns the notices and the new features, and fetches the
- * notices anew in the background when that is due.
- */
-export function GetHome(): $CancellablePromise<$models.HomeView> {
-    return $Call.ByID(1853846812);
-}
-
 export function GetHotkeyTable(): $CancellablePromise<overlay$0.HotkeySpec[] | null> {
     return $Call.ByID(3253438599);
 }
@@ -649,20 +641,6 @@ export function LocalModImpact($class: string, base: string, rarity: string, lan
 }
 
 /**
- * MarkFeatureOpened takes the "new" dot off a feature once it is opened.
- */
-export function MarkFeatureOpened(id: string): $CancellablePromise<void> {
-    return $Call.ByID(2614449231, id);
-}
-
-/**
- * MarkNoticesRead marks notices read: their red dot goes.
- */
-export function MarkNoticesRead(ids: string[] | null): $CancellablePromise<void> {
-    return $Call.ByID(1330037309, ids);
-}
-
-/**
  * MergeLootSession joins session id to the one before it.
  */
 export function MergeLootSession(id: number): $CancellablePromise<$models.LootLogView> {
@@ -762,13 +740,6 @@ export function OpenGameFolder(): $CancellablePromise<void> {
  */
 export function OpenLinkIn(id: string): $CancellablePromise<void> {
     return $Call.ByID(3314316502, id);
-}
-
-/**
- * OpenNoticeLink opens a notice's link in the default browser.
- */
-export function OpenNoticeLink(id: string): $CancellablePromise<void> {
-    return $Call.ByID(2242799369, id);
 }
 
 export function OpenQuickLink(id: string): $CancellablePromise<void> {
@@ -945,13 +916,6 @@ export function Quit(): $CancellablePromise<void> {
  */
 export function QuoteCurrency(name: string): $CancellablePromise<overlay$0.CurrencyQuote> {
     return $Call.ByID(978223596, name);
-}
-
-/**
- * RefreshNotices fetches the notices now and returns them.
- */
-export function RefreshNotices(): $CancellablePromise<$models.HomeView> {
-    return $Call.ByID(1410310313);
 }
 
 export function RefreshTradeCatalog(): $CancellablePromise<overlay$0.Catalog> {

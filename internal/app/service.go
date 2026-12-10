@@ -184,7 +184,7 @@ type AppService struct {
 	// speedrun times each character's campaign from the game's log;
 	speedrun *speedrun.Store
 	// notices are the home panel's notices and new marks.
-	notices *notices.Store
+	home *HomeService
 	// boxDrag follows a box being dragged (DragBox); grips are the boxes'
 	// handles, by box name.
 	boxDrag boxDragState
@@ -216,7 +216,6 @@ func newAppService(meta Meta) *AppService {
 		expeditionLog:      expeditionhistory.New(meta.DataDir),
 		lootLog:            lootlog.New(meta.DataDir),
 		speedrun:           speedrun.NewStore(meta.DataDir),
-		notices:            notices.NewStore(meta.DataDir),
 	}
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.
@@ -239,6 +238,7 @@ func newAppService(meta Meta) *AppService {
 	}
 	svc.pob = &PoBService{settings: &svc.settings, openFile: func() *application.OpenFileDialogStruct { return svc.app.Dialog.OpenFile() }, dialogOwner: svc.dialogOwner}
 	svc.updates = &UpdateService{meta: meta, speedrunLogPath: svc.speedrunLogPath}
+	svc.home = &HomeService{eventOutput: svc, notices: notices.NewStore(meta.DataDir), version: meta.Version, openPage: svc.openPage}
 	svc.subscribeSettings()
 	svc.initFeatures()
 	return svc
