@@ -53,7 +53,7 @@ type stashRecord struct {
 }
 type stashState struct {
 	tabHash                      uint64
-	next, expires                time.Time
+	expires                      time.Time
 	heading                      uint64
 	headingKnown, headingChecked bool
 	cache                        invscan.GridCache
@@ -73,14 +73,6 @@ func (s *AppService) GetStashView() StashView {
 }
 
 const stashInterval = 3 * time.Second
-
-func (st *stashState) due(now time.Time, manual bool) bool {
-	if !manual && now.Before(st.next) {
-		return false
-	}
-	st.next = now.Add(stashInterval)
-	return true
-}
 
 func (s *AppService) stashLoop(ctx context.Context) {
 	tick := time.NewTicker(time.Second)
@@ -125,11 +117,12 @@ func (s *AppService) scanStash(manual bool) {
 	settings := s.overlaySettings
 	s.overlayMu.RUnlock()
 	now := time.Now()
-	hwnd := overlay.ForegroundWindow()
+	src := s.screen.captureSource()
+	hwnd := src.foregroundGame()
 	card := s.selectedWhisper()
 	cellWindow := s.boxes["sale-cell"]
 	highlight := settings.TradeWhispers.Enabled && card.ID != 0 && cellWindow != nil
-	if (!settings.Enabled && !highlight) || !overlay.IsGameWindow(hwnd) {
+	if (!settings.Enabled && !highlight) || hwnd == 0 {
 		if s.boxes["sale-cell"] != nil && s.boxes["sale-cell"].IsVisible() {
 			s.boxes["sale-cell"].Hide()
 		}
@@ -146,7 +139,7 @@ func (s *AppService) scanStash(manual bool) {
 	if checkVisible && w.IsVisible() && !now.Before(st.expires) {
 		w.Hide()
 	}
-	valueDue := settings.Enabled && !checkVisible && st.due(now, manual)
+	valueDue := settings.Enabled && !checkVisible && s.screen.stash.due(now, stashInterval, manual)
 	if !validateValue && !valueDue && !highlight {
 		return
 	}
@@ -158,25 +151,29 @@ func (s *AppService) scanStash(manual bool) {
 			}
 		}()
 	}
-	client, ok := overlay.GameClient()
-	if !ok {
+	frame, err := s.beginRead(&s.screen.stash, readOptions{foreground: true})
+	if err != nil {
 		if w.IsVisible() {
 			w.Hide()
 		}
 		return
 	}
+	defer frame.close()
+	client := frame.client
 	publish := func(v StashView) {
 		display.release()
 		v.At = now.UnixMilli()
 		st.view = v
-		s.app.Event.Emit("stash-view", v)
+		if s.app != nil {
+			s.app.Event.Emit("stash-view", v)
+		}
 		w.show(client)
 		st.expires = now.Add(invScanShowFor)
 		if v.Message != "" {
 			st.expires = now.Add(invScanNoticeFor)
 		}
 	}
-	atHome := stashAtHome(hwnd)
+	atHome := src.atHome(hwnd)
 	if !atHome && !highlight {
 		if manual && settings.Enabled {
 			publish(StashView{Message: "home"})
@@ -190,9 +187,7 @@ func (s *AppService) scanStash(manual bool) {
 	if !area.In(client) {
 		return
 	}
-	back := s.boxesOutOfRead(area)
-	img, err := overlay.CaptureScreenRect(area)
-	back()
+	img, err := frame.picture(area, nil)
 	if err != nil {
 		if manual && settings.Enabled {
 			publish(StashView{Message: "error"})
@@ -214,7 +209,7 @@ func (s *AppService) scanStash(manual bool) {
 				grid = invscan.Align(pic, invscan.StashGuess(height, side))
 			}
 		}
-		if rect, valid := saleCell(grid, side, target.X, target.Y); valid && s.matchesBoundTab(settings, grid, invscan.StashTabHash(pic, height), target.Tab) && overlay.ForegroundWindow() == hwnd {
+		if rect, valid := saleCell(grid, side, target.X, target.Y); valid && s.matchesBoundTab(settings, grid, invscan.StashTabHash(pic, height), target.Tab) && src.foregroundGame() == hwnd {
 			cellWindow.show(rect.Add(client.Min))
 			shownCell = s.selectedWhisper().ID == card.ID
 		}
@@ -231,7 +226,7 @@ func (s *AppService) scanStash(manual bool) {
 		return
 	}
 	if checkVisible {
-		if !ok || g.Cols != st.view.Grid.Cols || st.tabHash != invscan.StashTabHash(pic, height) || overlay.ForegroundWindow() != hwnd {
+		if !ok || g.Cols != st.view.Grid.Cols || st.tabHash != invscan.StashTabHash(pic, height) || src.foregroundGame() != hwnd {
 			w.Hide()
 		} else if !w.IsVisible() {
 			w.show(client)
@@ -242,7 +237,7 @@ func (s *AppService) scanStash(manual bool) {
 		known := !manual && s.stashHeaderVisible(pic, img, height)
 		if manual || known {
 			// A special tab (currency, essences, ...) has fixed slots, no grid.
-			if v, found, loading := s.captureSpecialTab(client, settings); found {
+			if v, found, loading := s.captureSpecialTab(frame); found {
 				publish(v)
 				return
 			} else if loading {
@@ -276,7 +271,7 @@ func (s *AppService) scanStash(manual bool) {
 	snap := s.eng.Prices()
 	view, ex, rate := stashValue(cells, snap, s.eng.Config().MinValueUnit, settings.StashThreshold)
 	view.Grid = g
-	if overlay.ForegroundWindow() != hwnd || !stashAtHome(hwnd) {
+	if src.foregroundGame() != hwnd || !src.atHome(hwnd) {
 		w.Hide()
 		return
 	}
@@ -311,15 +306,14 @@ func (s *AppService) stashHeaderVisible(pic invscan.Img, img *image.RGBA, height
 
 // captureSpecialTab reads the stash panel's part of the client for a
 // special tab, the overlay's own windows kept out of the picture.
-func (s *AppService) captureSpecialTab(client image.Rectangle, settings overlay.Settings) (StashView, bool, bool) {
+func (s *AppService) captureSpecialTab(frame *screenRead) (StashView, bool, bool) {
+	client := frame.client
 	area := invscan.SpecialArea(client.Dx(), client.Dy())
 	if area.Empty() {
 		return StashView{}, false, false
 	}
 	area = area.Add(client.Min)
-	back := s.boxesOutOfRead(area)
-	img, err := overlay.CaptureScreenRect(area)
-	back()
+	img, err := frame.picture(area, nil)
 	if err != nil {
 		return StashView{}, false, false
 	}

@@ -69,6 +69,7 @@ type Meta struct {
 // AppService is the API the panel calls. Its methods are exposed to the
 // frontend through generated bindings.
 type AppService struct {
+	screen       screenReads
 	patch        patchChecker
 	filterEditMu sync.Mutex
 	mcpState     mcpState

@@ -75,9 +75,8 @@ type autoScanState struct {
 	afterUntil  time.Time
 	// afterRead is the experience and gold read back from a map.
 	afterRead readout
-	// gold is the gold last read at home, at goldAt.
-	gold   *int64
-	goldAt time.Time
+	// gold is the gold last read at home.
+	gold *int64
 	// expTries counts the pointer's trips to the experience bar since the
 	// last map was entered.
 	expTries atomic.Int32
@@ -101,14 +100,7 @@ func (st *autoScanState) settled(g invscan.Grid) bool {
 }
 
 func (s *AppService) autoScanLoop(ctx context.Context) {
-	for {
-		wait := s.autoScanTick()
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(wait):
-		}
-	}
+	pollScreen(ctx, s.autoScanTick)
 }
 
 // autoScanTick looks once and says when to look again.
@@ -119,10 +111,11 @@ func (s *AppService) autoScanTick() time.Duration {
 	mode, enabled := s.invScanMode()
 	if !enabled || mode != overlay.ScanAuto {
 		st.reset()
+		s.screen.gold.resetInterval()
 		return autoPollSlow
 	}
 	s.closeAfterLocked(false)
-	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
+	if s.screen.captureSource().foregroundGame() == 0 {
 		return autoPollSlow
 	}
 	s.placeLoot()
@@ -136,28 +129,27 @@ func (s *AppService) autoScanTick() time.Duration {
 		wait = autoPollFast
 	}
 	s.invScan.mu.Lock()
-	busy := s.invScan.busy || len(s.invScan.icons) == 0
+	busy := s.screen.inventory.busy.Load() || len(s.invScan.icons) == 0
 	s.invScan.mu.Unlock()
 	if busy {
 		s.loadInvScanIcons()
 		return wait
 	}
-	client, ok := overlay.GameClient()
-	if !ok {
+	frame, err := s.beginRead(&s.screen.auto, readOptions{foreground: true, atHome: s.lootLog.InRest})
+	if err != nil {
 		return wait
 	}
-	guess := invscan.InventoryGuess(client.Dx(), client.Dy())
+	defer frame.close()
+	client := frame.client
 	area, local := inventoryReadArea(client)
-	cx, cy, _ := overlay.CursorPosition()
-	panelLeft := client.Min.X + int(guess.X-0.05*float64(client.Dy()))
+	cx, cy, _ := frame.source.cursor()
+	panelLeft := client.Min.X + int(inventoryGeometryFor(client).right)
 	overPanel := image.Pt(cx, cy).In(image.Rect(panelLeft, client.Min.Y, client.Max.X, client.Max.Y))
 	if overPanel && st.afterUntil.IsZero() && !waiting {
 		// Base reads keep to a panel without tooltips.
 		return wait
 	}
-	back := s.boxesOutOfRead(area)
-	img, err := overlay.CaptureScreenRect(area)
-	back()
+	img, err := frame.picture(area, nil)
 	if err != nil {
 		return wait
 	}
@@ -206,10 +198,10 @@ func (s *AppService) autoScanTick() time.Duration {
 		}
 		// The gold of the first read, before any of it is spent.
 		if readGold && st.afterRead.gold == nil {
-			st.afterRead.gold = s.readGoldBox(onScreen, client.Dy())
+			st.afterRead.gold = s.readGoldBox(frame, onScreen)
 		}
 		if readExp && st.afterRead.exp == nil {
-			e := s.readExpBar(client)
+			e := s.readExpBar(frame)
 			st.afterRead.exp, st.afterRead.next = e.exp, e.next
 		}
 		s.closeAfterLocked(false)
@@ -217,9 +209,8 @@ func (s *AppService) autoScanTick() time.Duration {
 	}
 
 	league := s.overlayClient.League()
-	if readGold && time.Since(st.goldAt) >= goldEvery {
-		st.goldAt = time.Now()
-		if gold := s.readGoldBox(onScreen, client.Dy()); gold != nil {
+	if readGold && s.screen.gold.due(time.Now(), goldEvery, false) {
+		if gold := s.readGoldBox(frame, onScreen); gold != nil {
 			st.gold = gold
 		}
 	}
@@ -230,7 +221,7 @@ func (s *AppService) autoScanTick() time.Duration {
 	}
 	var e readout
 	if readExp && have && s.lootLog.NeedExp(league) {
-		e = s.readExpBar(client)
+		e = s.readExpBar(frame)
 	}
 	if e.exp != nil || st.gold != nil {
 		if err := s.lootLog.SetReadout(league, e.exp, e.next, st.gold); err != nil {
@@ -242,49 +233,49 @@ func (s *AppService) autoScanTick() time.Duration {
 
 // readGoldBox reads the gold under grid g (screen pixels), from a game client
 // height pixels high.
-func (s *AppService) readGoldBox(g invscan.Grid, height int) *int64 {
+func (s *AppService) readGoldBox(frame *screenRead, g invscan.Grid) *int64 {
 	r := invscan.GoldRect(g)
-	back := s.boxesOutOfRead(r)
-	img, err := overlay.CaptureScreenRect(r)
-	back()
+	img, err := frame.picture(r, nil)
 	if err != nil {
 		return nil
 	}
-	return goldOf(img, img.Bounds(), height)
+	return goldOf(img, img.Bounds(), frame.client.Dy())
 }
 
 // readExpBar moves the pointer onto the experience bar until its tooltip
 // reads or expReadFor is over, and puts it back; it does nothing while a
 // mouse button is down or once expMaxTries is spent. The game sees the
 // pointer move as when the player moves the mouse: no click, no key.
-func (s *AppService) readExpBar(client image.Rectangle) readout {
+func (s *AppService) readExpBar(frame *screenRead) readout {
+	client := frame.client
 	st := &s.autoScan
-	x, y, ok := overlay.CursorPosition()
-	if !ok || overlay.MouseButtonDown() || st.expTries.Load() >= expMaxTries {
+	x, y, ok := frame.source.cursor()
+	if !ok || frame.source.mouseDown() || st.expTries.Load() >= expMaxTries {
 		return readout{}
 	}
 	st.expTries.Add(1)
 	w, h := client.Dx(), client.Dy()
 	r := invscan.ExpRect(w, h).Add(client.Min)
-	back := s.boxesOutOfRead(r)
 	p := invscan.ExpPoint(w, h).Add(client.Min)
-	overlay.MoveCursor(p.X, p.Y)
-	defer func() {
-		overlay.MoveCursor(x, y)
-		back()
-	}()
-	for start := time.Now(); time.Since(start) < expReadFor; {
-		img, err := overlay.CaptureScreenRect(r)
-		if err != nil {
-			return readout{}
+	var ret readout
+	_ = frame.withRegion(r, func(grab func() (*image.RGBA, error)) error {
+		frame.source.moveCursor(p.X, p.Y)
+		defer frame.source.moveCursor(x, y)
+		for start := time.Now(); time.Since(start) < expReadFor; {
+			img, err := grab()
+			if err != nil {
+				return err
+			}
+			if e, ok := overlay.ReadExperience(img, img.Bounds(), h); ok {
+				st.expTries.Store(0)
+				ret = readout{exp: &e.Current, next: &e.Next}
+				return nil
+			}
 		}
-		if e, ok := overlay.ReadExperience(img, img.Bounds(), h); ok {
-			st.expTries.Store(0)
-			return readout{exp: &e.Current, next: &e.Next}
-		}
-	}
-	log.Print("inventory scan: experience not read")
-	return readout{}
+		log.Print("inventory scan: experience not read")
+		return nil
+	})
+	return ret
 }
 
 // newBase takes a read in a hideout or town and tells whether it is the
@@ -306,7 +297,7 @@ func (st *autoScanState) reset() {
 	st.cache, st.cell = invscan.GridCache{}, 0
 	st.last, st.kept, st.after = nil, nil, nil
 	st.lastUnsure, st.afterUnsure, st.afterUntil = 0, 0, time.Time{}
-	st.afterRead, st.gold, st.goldAt = readout{}, nil, time.Time{}
+	st.afterRead, st.gold = readout{}, nil
 	st.gridSeen = false
 	st.readingUntil.Store(0)
 }

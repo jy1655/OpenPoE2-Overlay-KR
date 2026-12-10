@@ -6,6 +6,8 @@ import (
 	"math"
 	"math/rand"
 	"testing"
+
+	"poe2filter/internal/testfixture"
 )
 
 func solid(w, h int, r, g, b float32) Img {
@@ -155,27 +157,6 @@ func TestEmptyTellsGreyFromBlueGround(t *testing.T) {
 	}
 }
 
-// blob draws a test icon: a coloured disc on transparency, with a stripe so
-// that shapes differ too.
-func blob(n int, c color.NRGBA, stripe int) *image.NRGBA {
-	img := image.NewNRGBA(image.Rect(0, 0, n, n))
-	r := float64(n) * 0.42
-	for y := 0; y < n; y++ {
-		for x := 0; x < n; x++ {
-			dx, dy := float64(x)-float64(n)/2, float64(y)-float64(n)/2
-			if dx*dx+dy*dy > r*r {
-				continue
-			}
-			p := c
-			if (x+y*stripe)%13 < 5 {
-				p = color.NRGBA{c.R / 3, c.G / 3, c.B / 3, 255}
-			}
-			img.SetNRGBA(x, y, p)
-		}
-	}
-	return img
-}
-
 // inCell draws icon into a cell of side cell on the game's blue ground,
 // scaled to frac of it and shifted by (dx, dy), with a "number" scribbled
 // in the top-left corner.
@@ -205,10 +186,10 @@ func inCell(icon image.Image, cell int, frac float64, dx, dy int) Img {
 
 func TestMatcherTellsIconsApartAndRejectsStrangers(t *testing.T) {
 	icons := []Icon{
-		{Key: "red", Entries: []Entry{{Name: "Red"}}, Image: blob(64, color.NRGBA{220, 40, 30, 255}, 1)},
-		{Key: "orange", Entries: []Entry{{Name: "Orange"}}, Image: blob(64, color.NRGBA{230, 140, 20, 255}, 1)},
-		{Key: "green", Entries: []Entry{{Name: "Green"}}, Image: blob(64, color.NRGBA{40, 200, 60, 255}, 3)},
-		{Key: "blue", Entries: []Entry{{Name: "Blue"}}, Image: blob(64, color.NRGBA{60, 90, 230, 255}, 7)},
+		{Key: "red", Entries: []Entry{{Name: "Red"}}, Image: testfixture.Icon(64, color.NRGBA{220, 40, 30, 255}, 1)},
+		{Key: "orange", Entries: []Entry{{Name: "Orange"}}, Image: testfixture.Icon(64, color.NRGBA{230, 140, 20, 255}, 1)},
+		{Key: "green", Entries: []Entry{{Name: "Green"}}, Image: testfixture.Icon(64, color.NRGBA{40, 200, 60, 255}, 3)},
+		{Key: "blue", Entries: []Entry{{Name: "Blue"}}, Image: testfixture.Icon(64, color.NRGBA{60, 90, 230, 255}, 7)},
 	}
 	const cell = 105
 	m := NewMatcher(icons, cell)
@@ -436,8 +417,8 @@ func TestShownTellsAGridFromTheWorld(t *testing.T) {
 
 func TestReadGridCachedRereadsOnlyChangedCells(t *testing.T) {
 	icons := []Icon{
-		{Key: "red", Entries: []Entry{{Name: "Red"}}, Image: blob(64, color.NRGBA{220, 40, 30, 255}, 1)},
-		{Key: "green", Entries: []Entry{{Name: "Green"}}, Image: blob(64, color.NRGBA{40, 200, 60, 255}, 3)},
+		{Key: "red", Entries: []Entry{{Name: "Red"}}, Image: testfixture.Icon(64, color.NRGBA{220, 40, 30, 255}, 1)},
+		{Key: "green", Entries: []Entry{{Name: "Green"}}, Image: testfixture.Icon(64, color.NRGBA{40, 200, 60, 255}, 3)},
 	}
 	const cell = 105
 	g := Grid{X: 20, Y: 20, Cell: cell, Cols: 4, Rows: 1}
@@ -483,7 +464,7 @@ func TestBareTellsAnItemsOtherCell(t *testing.T) {
 		t.Error("a cell with only a corner number is not bare")
 	}
 	// An item's own cell: its picture over the middle.
-	icon := blob(64, color.NRGBA{200, 140, 60, 255}, 1)
+	icon := testfixture.Icon(64, color.NRGBA{200, 140, 60, 255}, 1)
 	full := inCell(icon, figCell+20, 0.85, 0, 0)
 	if Bare(full, cell) {
 		t.Error("a cell with an icon taken for bare")

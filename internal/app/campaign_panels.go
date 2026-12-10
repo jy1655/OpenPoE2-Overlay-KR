@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"poe2filter/internal/invscan"
-	"poe2filter/internal/overlay"
 )
 
 // The campaign box gives way to the game's panels: while the inventory is
@@ -134,20 +133,18 @@ type screenPanels struct{ s *AppService }
 
 func (d screenPanels) panelsOpen(want panelKinds) (r panelRead, ok bool) {
 	s := d.s
-	client, ok := overlay.GameClient()
-	if !ok || client.Dx() <= 0 || client.Dy() <= 0 {
-		return r, false
-	}
-	// The automatic scan reads the same part of the screen; a read of ours
-	// while it reads would put boxes it keeps out of its picture back in.
 	if !s.autoScan.mu.TryLock() {
 		return r, false
 	}
 	defer s.autoScan.mu.Unlock()
+	frame, err := s.beginRead(&s.screen.panels, readOptions{foreground: true, interval: panelPollOpen})
+	if err != nil {
+		return r, false
+	}
+	defer frame.close()
+	client := frame.client
 	area, local := inventoryReadArea(client)
-	back := s.boxesOutOfRead(area)
-	img, err := overlay.CaptureScreenRect(area)
-	back()
+	img, err := frame.picture(area, nil)
 	if err != nil {
 		return r, false
 	}
@@ -157,9 +154,7 @@ func (d screenPanels) panelsOpen(want panelKinds) (r panelRead, ok bool) {
 	}
 	grab := func(part image.Rectangle) (invscan.Img, bool) {
 		at := part.Add(client.Min)
-		back := s.boxesOutOfRead(at)
-		img, err := overlay.CaptureScreenRect(at)
-		back()
+		img, err := frame.picture(at, nil)
 		if err != nil {
 			return invscan.Img{}, false
 		}
@@ -169,30 +164,9 @@ func (d screenPanels) panelsOpen(want panelKinds) (r panelRead, ok bool) {
 	return r, ok
 }
 
-// inventoryReadArea is the part of the screen a read of the inventory takes
-// (the grid where it should be in client, with a margin for invscan.Align),
-// and the grid's guess within it.
-func inventoryReadArea(client image.Rectangle) (image.Rectangle, invscan.Grid) {
-	guess := invscan.InventoryGuess(client.Dx(), client.Dy())
-	margin := guess.Cell * 0.3
-	area := image.Rect(
-		client.Min.X+int(guess.X-margin), client.Min.Y+int(guess.Y-margin),
-		client.Min.X+int(guess.X+float64(guess.Cols)*guess.Cell+margin), client.Min.Y+int(guess.Y+float64(guess.Rows)*guess.Cell+margin))
-	local := guess
-	local.X, local.Y = margin, margin
-	return area, local
-}
-
 func (s *AppService) campaignPanelLoop(ctx context.Context) {
 	det := screenPanels{s}
-	for {
-		wait := s.campaignPanelTick(s.campaignPanelWatched(), det)
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(wait):
-		}
-	}
+	pollScreen(ctx, func() time.Duration { return s.campaignPanelTick(s.campaignPanelWatched(), det) })
 }
 
 // campaignPanelWatched tells whether the box could be over the game now and
@@ -202,7 +176,7 @@ func (s *AppService) campaignPanelWatched() bool {
 		return false
 	}
 	id, _ := s.campaignArea.Load().(string)
-	return campaignKnown(id) && overlay.IsGameWindow(overlay.ForegroundWindow())
+	return campaignKnown(id) && s.screen.captureSource().foregroundGame() != 0
 }
 
 // campaignPanelTick reads the panel once while watched, hides or shows the

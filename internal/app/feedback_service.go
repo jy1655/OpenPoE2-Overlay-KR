@@ -205,22 +205,24 @@ func (s *AppService) screenshotDir() string {
 // player to attach to the issue by hand. The app's own windows over the
 // game are left out of the picture.
 func (s *AppService) SaveGameScreenshot() (ScreenshotResult, error) {
-	client, ok := overlay.GameClient()
-	if !ok || client.Empty() {
-		return ScreenshotResult{}, errors.New(PlaceNoGame)
+	frame, err := s.beginRead(&s.screen.feedback, readOptions{})
+	if err != nil {
+		return ScreenshotResult{}, err
 	}
-	back := s.boxesOutOfRead(client)
-	var excluded []uintptr
-	for _, hwnd := range s.feedbackWindows() {
-		if hwnd != 0 && overlay.ExcludeFromCapture(hwnd, true) {
-			excluded = append(excluded, hwnd)
+	defer frame.close()
+	img, err := frame.picture(frame.client, func() func() {
+		var excluded []uintptr
+		for _, hwnd := range s.feedbackWindows() {
+			if hwnd != 0 && overlay.ExcludeFromCapture(hwnd, true) {
+				excluded = append(excluded, hwnd)
+			}
 		}
-	}
-	img, err := overlay.CaptureScreenRect(client)
-	for _, hwnd := range excluded {
-		overlay.ExcludeFromCapture(hwnd, false)
-	}
-	back()
+		return func() {
+			for _, hwnd := range excluded {
+				overlay.ExcludeFromCapture(hwnd, false)
+			}
+		}
+	})
 	if err != nil {
 		return ScreenshotResult{}, err
 	}

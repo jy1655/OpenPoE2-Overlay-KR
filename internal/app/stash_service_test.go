@@ -34,9 +34,9 @@ func TestStashHistory(t *testing.T) {
 }
 
 func TestStashThrottle(t *testing.T) {
-	var st stashState
+	var st screenReader
 	now := time.Unix(1000, 0)
-	if !st.due(now, false) || st.due(now.Add(stashInterval-1), false) || !st.due(now.Add(stashInterval), false) || !st.due(now.Add(stashInterval), true) {
+	if !st.due(now, stashInterval, false) || st.due(now.Add(stashInterval-1), stashInterval, false) || !st.due(now.Add(stashInterval), stashInterval, false) || !st.due(now.Add(stashInterval), stashInterval, true) {
 		t.Fatal("unexpected scan cadence")
 	}
 }

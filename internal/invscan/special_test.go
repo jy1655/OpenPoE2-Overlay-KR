@@ -7,6 +7,8 @@ import (
 	"math"
 	"math/rand"
 	"testing"
+
+	"poe2filter/internal/testfixture"
 )
 
 // nameColour is a colour told by a name: the synthetic tab paints each
@@ -201,20 +203,7 @@ func TestDetectRitualGrid(t *testing.T) {
 				}
 			}
 			g := Grid{X: x, Y: top, Cell: cell, Cols: RitualCols, Rows: RitualRows}
-			for r := 0; r < RitualRows; r++ {
-				for c := 0; c < RitualCols; c++ {
-					rect := g.Rect(c, r)
-					for py := rect.Min.Y; py < rect.Max.Y; py++ {
-						for px := rect.Min.X; px < rect.Max.X; px++ {
-							v := color.RGBA{8, 8, 10, 255}
-							if px == rect.Min.X || py == rect.Min.Y {
-								v = color.RGBA{90, 90, 90, 255}
-							}
-							img.Set(px, py, v)
-						}
-					}
-				}
-			}
+			testfixture.Grid(img, g.Cols, g.Rows, g.Rect)
 			found, ok := DetectRitual(FromImage(img, img.Bounds()), size.Y)
 			if !ok || math.Abs(found.X-x) > 2 || math.Abs(found.Y-top) > 2 || math.Abs(found.Cell-cell) > 0.5 {
 				t.Errorf("%v top %.0f: found %+v %v, want x %.1f", size, top, found, ok, x)
@@ -229,8 +218,8 @@ func TestDetectRitualGrid(t *testing.T) {
 
 func TestMatcherAgrees(t *testing.T) {
 	icons := []Icon{
-		{Key: "orb", Entries: []Entry{{Name: "Orb of Transmutation"}, {Name: "Greater Orb of Transmutation"}}, Image: blob(64, color.NRGBA{60, 90, 230, 255}, 7)},
-		{Key: "green", Entries: []Entry{{Name: "Green"}}, Image: blob(64, color.NRGBA{40, 200, 60, 255}, 3)},
+		{Key: "orb", Entries: []Entry{{Name: "Orb of Transmutation"}, {Name: "Greater Orb of Transmutation"}}, Image: testfixture.Icon(64, color.NRGBA{60, 90, 230, 255}, 7)},
+		{Key: "green", Entries: []Entry{{Name: "Green"}}, Image: testfixture.Icon(64, color.NRGBA{40, 200, 60, 255}, 3)},
 	}
 	const cell = 70
 	m := NewMatcher(icons, cell)

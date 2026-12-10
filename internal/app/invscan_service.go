@@ -76,7 +76,6 @@ type invScanState struct {
 	matchers map[int]*invscan.Matcher
 	view     InvScanView
 	timer    *time.Timer
-	busy     bool
 	// doubtsKept are the doubtful cells whose pictures the last read kept.
 	doubtsKept map[string]bool
 }
@@ -171,57 +170,44 @@ func (s *AppService) captureInventory() {
 		s.boxes["inventory"].Hide()
 		return
 	}
-	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
+	frame, err := s.beginRead(&s.screen.inventory, readOptions{foreground: true})
+	if err != nil {
 		return
 	}
-	s.invScan.mu.Lock()
-	if s.invScan.busy {
-		s.invScan.mu.Unlock()
-		return
-	}
-	s.invScan.busy = true
-	s.invScan.mu.Unlock()
-	defer func() {
-		s.invScan.mu.Lock()
-		s.invScan.busy = false
-		s.invScan.mu.Unlock()
-	}()
+	defer frame.close()
+	s.showInvScan(s.readInventory(frame), frame.client)
+}
 
-	client, ok := overlay.GameClient()
-	if !ok {
-		return
-	}
-	guess := invscan.InventoryGuess(client.Dx(), client.Dy())
-	view := InvScanView{Right: guess.X - 0.05*float64(client.Dy()), Top: 0.1 * float64(client.Dy()), Scale: float64(client.Dy()) / 2160}
-	if overlay.MouseButtonDown() {
+func (s *AppService) readInventory(frame *screenRead) InvScanView {
+	client := frame.client
+	geometry := inventoryGeometryFor(client)
+	guess := geometry.guess
+	view := InvScanView{Right: geometry.right, Top: geometry.top, Scale: geometry.scale}
+	if frame.source.mouseDown() {
 		view.Message = "button"
-		s.showInvScan(view, client)
-		return
+		return view
 	}
 	m := s.invScanMatcher(int(guess.Cell + 0.5))
 	if m == nil {
 		s.loadInvScanIcons()
 		view.Message = "loading"
-		s.showInvScan(view, client)
-		return
+		return view
 	}
 
 	readExp, readGold := s.readoutsOn()
 	s.placeLoot()
 	readExp = readExp && s.lootLog.InRest()
-	img, err := s.grabInventory(client, readExp)
+	img, err := s.grabInventory(frame, readExp)
 	if err != nil {
 		log.Printf("inventory scan: screen: %v", err)
 		view.Message = "error"
-		s.showInvScan(view, client)
-		return
+		return view
 	}
 	pic := invscan.FromImage(img, img.Bounds())
 	g := invscan.Align(pic, guess)
 	if !invscan.Shown(pic, g) {
 		view.Message = "closed"
-		s.showInvScan(view, client)
-		return
+		return view
 	}
 	if int(g.Cell+0.5) != int(guess.Cell+0.5) {
 		if mm := s.invScanMatcher(int(g.Cell + 0.5)); mm != nil {
@@ -238,7 +224,7 @@ func (s *AppService) captureInventory() {
 		read.gold = goldOf(img, invscan.GoldRect(g), client.Dy())
 	}
 	s.recordInventory(&view, read)
-	s.showInvScan(view, client)
+	return view
 }
 
 // readout is experience (with the total the next level takes) and gold read
@@ -254,7 +240,7 @@ func (s *AppService) readoutsOn() (exp, gold bool) {
 	return s.overlaySettings.LootExp, s.overlaySettings.LootGold
 }
 
-// expOf reads the experience off a picture of the game's client area, w×h
+// expOf reads the experience off a picture of the game's client area, w횞h
 // pixels, with the bar's tooltip showing.
 func expOf(img *image.RGBA, w, h int) readout {
 	if e, ok := overlay.ReadExperience(img, invscan.ExpRect(w, h), h); ok {
@@ -278,25 +264,24 @@ func goldOf(img *image.RGBA, r image.Rectangle, height int) *int64 {
 // items (no tooltip then) and the boxes the app lays over the game kept out
 // of the read: to the inventory's title, or with onBar to the experience
 // bar, whose tooltip is read from the same picture.
-func (s *AppService) grabInventory(client image.Rectangle, onBar bool) (*image.RGBA, error) {
-	x, y, ok := overlay.CursorPosition()
-	back := s.boxesOutOfRead(image.Rectangle{})
-	if ok {
-		h := float64(client.Dy())
-		if onBar {
-			p := invscan.ExpPoint(client.Dx(), client.Dy()).Add(client.Min)
-			overlay.MoveCursor(p.X, p.Y)
-		} else {
-			overlay.MoveCursor(client.Max.X-int(0.32*h), client.Min.Y+int(0.065*h))
+func (s *AppService) grabInventory(frame *screenRead, onBar bool) (*image.RGBA, error) {
+	client := frame.client
+	return frame.picture(client, func() func() {
+		x, y, ok := frame.source.cursor()
+		if ok {
+			p := inventoryGeometryFor(client).title
+			if onBar {
+				p = invscan.ExpPoint(client.Dx(), client.Dy()).Add(client.Min)
+			}
+			frame.source.moveCursor(p.X, p.Y)
 		}
-	}
-	time.Sleep(invScanSettle)
-	img, _, err := overlay.CaptureGameClient()
-	if ok {
-		overlay.MoveCursor(x, y)
-	}
-	back()
-	return img, err
+		time.Sleep(invScanSettle)
+		return func() {
+			if ok {
+				frame.source.moveCursor(x, y)
+			}
+		}
+	})
 }
 
 // priceInventory adds up the read cells by item: an icon shared by several

@@ -121,10 +121,16 @@ func (s *AppService) hideRitualOnClick(seq uint64, until time.Time) {
 // readRitual reads and prices the window; client is the game's client area
 // (empty when the game is not found).
 func (s *AppService) readRitual(settings overlay.Settings, now time.Time) (StashView, image.Rectangle) {
-	img, client, err := overlay.CaptureGameClient()
+	frame, err := s.beginRead(&s.screen.ritual, readOptions{})
+	if err != nil {
+		return StashView{Message: "error", Tribute: -1}, image.Rectangle{}
+	}
+	defer frame.close()
+	client := frame.client
+	img, err := frame.picture(client, nil)
 	if err != nil {
 		log.Printf("ritual: capture: %v", err)
-		return StashView{Message: "error", Tribute: -1}, client
+		return StashView{Message: "error", Tribute: -1}, image.Rectangle{}
 	}
 	pic := invscan.FromImage(img, img.Bounds())
 	g, ok := invscan.DetectRitual(pic, client.Dy())
@@ -153,7 +159,7 @@ func (s *AppService) readRitual(settings overlay.Settings, now time.Time) (Stash
 	} else {
 		bottom := g.Y + float64(g.Rows)*g.Cell
 		tribute = overlay.ParseRitualTribute(lines, g.X, g.X+float64(g.Cols)*g.Cell, bottom)
-		if cx, cy, ok := overlay.CursorPosition(); ok {
+		if cx, cy, ok := frame.source.cursor(); ok {
 			x, y := float64(cx-client.Min.X), float64(cy-client.Min.Y)
 			col, row := int(math.Floor((x-g.X)/g.Cell)), int(math.Floor((y-g.Y)/g.Cell))
 			if col >= 0 && col < g.Cols && row >= 0 && row < g.Rows {
