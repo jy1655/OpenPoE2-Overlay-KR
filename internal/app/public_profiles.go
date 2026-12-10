@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"poe2filter/internal/engine"
@@ -14,6 +15,8 @@ import (
 )
 
 type PublicProfileService struct {
+	// Serialize operations that change a remote link and its local record.
+	linksMu sync.Mutex
 	eventOutput
 	client        *profileclient.Client
 	eng           *engine.Engine
@@ -74,6 +77,8 @@ func (s *PublicProfileService) PublicProfiles(query, tag string, page int) ([]pu
 
 // ProfilePublishInfo describes a profile for the publish form.
 func (s *PublicProfileService) ProfilePublishInfo(name string) (PublishInfo, error) {
+	s.linksMu.Lock()
+	defer s.linksMu.Unlock()
 	info := PublishInfo{Account: s.accountName(), Sounds: []publicprofile.SoundSwap{}}
 	_, swaps, publicID, err := s.eng.SharedProfile(name)
 	if err != nil {
@@ -112,6 +117,8 @@ func (s *PublicProfileService) ProfilePublishInfo(name string) (PublishInfo, err
 // PublishProfile publishes a profile, or updates the published copy. Only
 // the filter settings go; sound files fall back to built-in sounds.
 func (s *PublicProfileService) PublishProfile(name string, meta publicprofile.Meta) (publicprofile.Listing, error) {
+	s.linksMu.Lock()
+	defer s.linksMu.Unlock()
 	account := s.accountName()
 	if account == "" {
 		return publicprofile.Listing{}, errors.New(i18n.T("err.publishNoAccount"))
@@ -135,6 +142,8 @@ func (s *PublicProfileService) PublishProfile(name string, meta publicprofile.Me
 // UnpublishProfile removes a profile from the server; followers keep their
 // last copy.
 func (s *PublicProfileService) UnpublishProfile(name string) error {
+	s.linksMu.Lock()
+	defer s.linksMu.Unlock()
 	_, _, publicID, err := s.eng.SharedProfile(name)
 	if err != nil || publicID == "" {
 		return err
@@ -147,9 +156,30 @@ func (s *PublicProfileService) UnpublishProfile(name string) error {
 	return s.eng.SetPublicID(name, "")
 }
 
+// unlinkProfile is idempotent so a failed local write can be retried.
+func (s *PublicProfileService) unlinkProfile(p engine.Profile) error {
+	ctx, cancel := s.profileCtx()
+	defer cancel()
+	if p.Follow != nil {
+		_, err := s.client.Follow(ctx, p.Follow.ID, false)
+		if err != nil && !profileclient.IsCode(err, "not_found") {
+			return serverErr(err)
+		}
+	}
+	if p.PublicID != "" {
+		err := s.client.Unpublish(ctx, p.PublicID)
+		if err != nil && !profileclient.IsCode(err, "not_found") {
+			return serverErr(err)
+		}
+	}
+	return nil
+}
+
 // FollowProfile downloads a published profile, adds it as a followed
 // profile and switches to it.
 func (s *PublicProfileService) FollowProfile(id string) (filter.Config, error) {
+	s.linksMu.Lock()
+	defer s.linksMu.Unlock()
 	ctx, cancel := s.profileCtx()
 	defer cancel()
 	l, doc, err := s.client.Get(ctx, id)
@@ -195,6 +225,8 @@ func (s *PublicProfileService) followLoop(ctx context.Context) {
 }
 
 func (s *PublicProfileService) checkFollowed(ctx context.Context) {
+	s.linksMu.Lock()
+	defer s.linksMu.Unlock()
 	local := s.eng.FollowedVersions()
 	if len(local) == 0 {
 		return
@@ -221,9 +253,14 @@ func (s *PublicProfileService) checkFollowed(ctx context.Context) {
 		v, ok := remote[id]
 		switch {
 		case !ok:
-			// Removed on the server: keep the last copy, mark it.
-		case v == have:
-			continue
+			if have.Gone {
+				continue
+			}
+			u.Gone = true
+		case v == have.Version:
+			if !have.Gone {
+				continue
+			}
 		default:
 			l, doc, err := s.client.Get(cctx, id)
 			if err != nil {
