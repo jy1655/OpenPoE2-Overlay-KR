@@ -129,6 +129,7 @@ func Run(opt Options) {
 	svc.notify = func(id, title, body string) {
 		toasts.Push(notifications.NotificationOptions{ID: id, Title: title, Body: body})
 	}
+	svc.profiles.notify = svc.notify
 	svc.liveSearch.notify = svc.notify
 	svc.updates.notify = svc.notify
 	svc.updates.notifyAppUpdate = func(version string) {
@@ -159,6 +160,7 @@ func Run(opt Options) {
 			application.NewService(svc.sales),
 			application.NewService(svc.stashFeature),
 			application.NewService(svc.economy),
+			application.NewService(svc.profiles),
 			application.NewService(svc.liveSearch),
 			application.NewService(&svc.sheets),
 			application.NewService(&svc.history),
@@ -423,6 +425,7 @@ func Run(opt Options) {
 		},
 	})
 
+	svc.profiles.eng = svc.eng
 	go svc.watchGameFocus()
 	err := app.Run()
 	log.Printf("app.Run returned: %v", err)

@@ -10,6 +10,7 @@ import * as HomeService from "./homeservice.js";
 import * as LiveSearchService from "./livesearchservice.js";
 import * as LootService from "./lootservice.js";
 import * as PoBService from "./pobservice.js";
+import * as PublicProfileService from "./publicprofileservice.js";
 import * as SpeedrunService from "./speedrunservice.js";
 import * as StashService from "./stashservice.js";
 import * as TradeService from "./tradeservice.js";
@@ -24,6 +25,7 @@ export {
     LiveSearchService,
     LootService,
     PoBService,
+    PublicProfileService,
     SpeedrunService,
     StashService,
     TradeService,

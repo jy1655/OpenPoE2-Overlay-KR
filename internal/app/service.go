@@ -157,7 +157,7 @@ type AppService struct {
 	link           browserLink
 
 	// profiles talks to the public profile server.
-	profiles *profileclient.Client
+	profiles *PublicProfileService
 
 	expedition expeditionState
 	// The same shortcut reads the Well of Souls window: its tier labels come
@@ -208,7 +208,6 @@ func newAppService(meta Meta) *AppService {
 		overlayEvalFlights: make(map[string]*overlayEvaluationFlight),
 		session:            sessions,
 		kakaoSession:       session.NewKakao(meta.DataDir),
-		profiles:           profileclient.New(meta.DataDir),
 	}
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.
@@ -223,9 +222,12 @@ func newAppService(meta Meta) *AppService {
 	}
 	svc.live = newLiveManager(svc.liveSearch)
 	svc.liveSearch.live = svc.live
+	svc.profiles = &PublicProfileService{eventOutput: svc, client: profileclient.New(meta.DataDir),
+		accountName: svc.session.AccountName, switchProfile: svc.SwitchProfile, applyLanguage: svc.applyLanguage, configChanged: svc.configChanged,
+	}
 	// Testing points the app at a local profile server instead of the real one.
 	if base := os.Getenv("MRW_PROFILE_SERVER"); base != "" {
-		svc.profiles.Base = base
+		svc.profiles.client.Base = base
 	}
 	svc.settings.lock = &svc.overlayMu
 	svc.settings.rebind = func(old, next overlay.Settings) error {
@@ -286,7 +288,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		})
 		go s.sales.tradeHistoryLoop()
 		go s.liveSearch.restoreLiveSearches(ctx)
-		go s.followLoop(ctx)
+		go s.profiles.followLoop(ctx)
 		s.updates.start(ctx)
 	})
 	return nil
@@ -594,13 +596,13 @@ func (s *AppService) DeleteProfile(name string) (filter.Config, error) {
 	}
 	if removed.Follow != nil || removed.PublicID != "" {
 		go func() {
-			ctx, cancel := s.profileCtx()
+			ctx, cancel := s.profiles.profileCtx()
 			defer cancel()
 			if removed.Follow != nil {
-				_, _ = s.profiles.Follow(ctx, removed.Follow.ID, false)
+				_, _ = s.profiles.client.Follow(ctx, removed.Follow.ID, false)
 			}
 			if removed.PublicID != "" {
-				_ = s.profiles.Unpublish(ctx, removed.PublicID)
+				_ = s.profiles.client.Unpublish(ctx, removed.PublicID)
 			}
 		}()
 	}

@@ -13,6 +13,17 @@ import (
 	"poe2filter/internal/publicprofile"
 )
 
+type PublicProfileService struct {
+	eventOutput
+	client        *profileclient.Client
+	eng           *engine.Engine
+	accountName   func() string
+	switchProfile func(string) (filter.Config, error)
+	configChanged func(filter.Config)
+	applyLanguage func(filter.Config, i18n.Lang)
+	notify        func(string, string, string)
+}
+
 // Followed profiles are checked this often; an author's change reaches
 // followers within this time (or at the next start).
 const followCheckEvery = 30 * time.Minute
@@ -30,14 +41,14 @@ type PublishInfo struct {
 }
 
 // PublicProfileTags are the labels an author may choose from.
-func (s *AppService) PublicProfileTags() []string { return publicprofile.Tags }
+func (s *PublicProfileService) PublicProfileTags() []string { return publicprofile.Tags }
 
 // PublicProfileReasons are the reasons a report may give.
-func (s *AppService) PublicProfileReasons() []string {
+func (s *PublicProfileService) PublicProfileReasons() []string {
 	return []string{"spam", "offensive", "broken", "other"}
 }
 
-func (s *AppService) profileCtx() (context.Context, context.CancelFunc) {
+func (s *PublicProfileService) profileCtx() (context.Context, context.CancelFunc) {
 	return context.WithTimeout(context.Background(), 30*time.Second)
 }
 
@@ -54,16 +65,16 @@ func serverErr(err error) error {
 
 // PublicProfiles lists one page of published profiles (most followed first),
 // optionally searched by name/author and narrowed to a tag.
-func (s *AppService) PublicProfiles(query, tag string, page int) ([]publicprofile.Listing, error) {
+func (s *PublicProfileService) PublicProfiles(query, tag string, page int) ([]publicprofile.Listing, error) {
 	ctx, cancel := s.profileCtx()
 	defer cancel()
-	list, err := s.profiles.List(ctx, query, tag, page)
+	list, err := s.client.List(ctx, query, tag, page)
 	return list, serverErr(err)
 }
 
 // ProfilePublishInfo describes a profile for the publish form.
-func (s *AppService) ProfilePublishInfo(name string) (PublishInfo, error) {
-	info := PublishInfo{Account: s.session.AccountName(), Sounds: []publicprofile.SoundSwap{}}
+func (s *PublicProfileService) ProfilePublishInfo(name string) (PublishInfo, error) {
+	info := PublishInfo{Account: s.accountName(), Sounds: []publicprofile.SoundSwap{}}
 	_, swaps, publicID, err := s.eng.SharedProfile(name)
 	if err != nil {
 		for _, p := range s.eng.Profiles() {
@@ -82,7 +93,7 @@ func (s *AppService) ProfilePublishInfo(name string) (PublishInfo, error) {
 	}
 	ctx, cancel := s.profileCtx()
 	defer cancel()
-	mine, err := s.profiles.Mine(ctx)
+	mine, err := s.client.Mine(ctx)
 	if err != nil {
 		return info, serverErr(err)
 	}
@@ -100,8 +111,8 @@ func (s *AppService) ProfilePublishInfo(name string) (PublishInfo, error) {
 
 // PublishProfile publishes a profile, or updates the published copy. Only
 // the filter settings go; sound files fall back to built-in sounds.
-func (s *AppService) PublishProfile(name string, meta publicprofile.Meta) (publicprofile.Listing, error) {
-	account := s.session.AccountName()
+func (s *PublicProfileService) PublishProfile(name string, meta publicprofile.Meta) (publicprofile.Listing, error) {
+	account := s.accountName()
 	if account == "" {
 		return publicprofile.Listing{}, errors.New(i18n.T("err.publishNoAccount"))
 	}
@@ -111,9 +122,9 @@ func (s *AppService) PublishProfile(name string, meta publicprofile.Meta) (publi
 	}
 	ctx, cancel := s.profileCtx()
 	defer cancel()
-	l, err := s.profiles.Publish(ctx, publicID, account, meta, doc)
+	l, err := s.client.Publish(ctx, publicID, account, meta, doc)
 	if publicID != "" && profileclient.IsCode(err, "not_found") {
-		l, err = s.profiles.Publish(ctx, "", account, meta, doc)
+		l, err = s.client.Publish(ctx, "", account, meta, doc)
 	}
 	if err != nil {
 		return l, serverErr(err)
@@ -123,14 +134,14 @@ func (s *AppService) PublishProfile(name string, meta publicprofile.Meta) (publi
 
 // UnpublishProfile removes a profile from the server; followers keep their
 // last copy.
-func (s *AppService) UnpublishProfile(name string) error {
+func (s *PublicProfileService) UnpublishProfile(name string) error {
 	_, _, publicID, err := s.eng.SharedProfile(name)
 	if err != nil || publicID == "" {
 		return err
 	}
 	ctx, cancel := s.profileCtx()
 	defer cancel()
-	if err := s.profiles.Unpublish(ctx, publicID); err != nil && !profileclient.IsCode(err, "not_found") {
+	if err := s.client.Unpublish(ctx, publicID); err != nil && !profileclient.IsCode(err, "not_found") {
 		return serverErr(err)
 	}
 	return s.eng.SetPublicID(name, "")
@@ -138,10 +149,10 @@ func (s *AppService) UnpublishProfile(name string) error {
 
 // FollowProfile downloads a published profile, adds it as a followed
 // profile and switches to it.
-func (s *AppService) FollowProfile(id string) (filter.Config, error) {
+func (s *PublicProfileService) FollowProfile(id string) (filter.Config, error) {
 	ctx, cancel := s.profileCtx()
 	defer cancel()
-	l, doc, err := s.profiles.Get(ctx, id)
+	l, doc, err := s.client.Get(ctx, id)
 	if err != nil {
 		return s.eng.Config(), serverErr(err)
 	}
@@ -149,25 +160,25 @@ func (s *AppService) FollowProfile(id string) (filter.Config, error) {
 	if err != nil {
 		return s.eng.Config(), err
 	}
-	if _, err := s.profiles.Follow(ctx, id, true); err != nil {
+	if _, err := s.client.Follow(ctx, id, true); err != nil {
 		// The profile works without the count; it is retried on the next check.
 		s.eng.Logf("profile follow count: %v", err)
 	} else {
 		_ = s.eng.SetFollowCounted(id)
 	}
-	return s.SwitchProfile(name)
+	return s.switchProfile(name)
 }
 
 // ReportProfile flags a published profile for moderation.
-func (s *AppService) ReportProfile(id, reason, note string) error {
+func (s *PublicProfileService) ReportProfile(id, reason, note string) error {
 	ctx, cancel := s.profileCtx()
 	defer cancel()
-	return serverErr(s.profiles.Report(ctx, id, reason, note))
+	return serverErr(s.client.Report(ctx, id, reason, note))
 }
 
 // followLoop keeps followed profiles current, the way followed filters work
 // elsewhere in PoE: the author updates, followers get it without asking.
-func (s *AppService) followLoop(ctx context.Context) {
+func (s *PublicProfileService) followLoop(ctx context.Context) {
 	select {
 	case <-time.After(20 * time.Second):
 	case <-ctx.Done():
@@ -183,7 +194,7 @@ func (s *AppService) followLoop(ctx context.Context) {
 	}
 }
 
-func (s *AppService) checkFollowed(ctx context.Context) {
+func (s *PublicProfileService) checkFollowed(ctx context.Context) {
 	local := s.eng.FollowedVersions()
 	if len(local) == 0 {
 		return
@@ -195,11 +206,11 @@ func (s *AppService) checkFollowed(ctx context.Context) {
 	cctx, cancel := context.WithTimeout(ctx, time.Minute)
 	defer cancel()
 	for _, id := range s.eng.UncountedFollows() {
-		if _, err := s.profiles.Follow(cctx, id, true); err == nil || profileclient.IsCode(err, "not_found") {
+		if _, err := s.client.Follow(cctx, id, true); err == nil || profileclient.IsCode(err, "not_found") {
 			_ = s.eng.SetFollowCounted(id)
 		}
 	}
-	remote, err := s.profiles.Versions(cctx, ids)
+	remote, err := s.client.Versions(cctx, ids)
 	if err != nil {
 		s.eng.Logf("followed profiles: %v", err)
 		return
@@ -214,7 +225,7 @@ func (s *AppService) checkFollowed(ctx context.Context) {
 		case v == have:
 			continue
 		default:
-			l, doc, err := s.profiles.Get(cctx, id)
+			l, doc, err := s.client.Get(cctx, id)
 			if err != nil {
 				s.eng.Logf("followed profile %s: %v", id, err)
 				continue
@@ -246,7 +257,7 @@ func (s *AppService) checkFollowed(ctx context.Context) {
 			}
 		}
 	}
-	if changed && s.app != nil {
-		s.app.Event.Emit("profiles", s.eng.Profiles())
+	if changed && s.eventsAvailable() {
+		s.emit("profiles", s.eng.Profiles())
 	}
 }
