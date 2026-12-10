@@ -31,6 +31,7 @@
   import type { ProfileInfo } from '../bindings/poe2filter/internal/engine/models'
   import type { State as AppUpdateState } from '../bindings/poe2filter/internal/appupdate/models'
   import PublicStashSettings from './PublicStashSettings.svelte'
+  import TradeWhisperSettings from './lib/TradeWhisperSettings.svelte'
   import PatchNotes from './lib/PatchNotes.svelte'
   import BuildGuide from './lib/BuildGuide.svelte'
   import type { Settings as OverlaySettings } from '../bindings/poe2filter/internal/overlay/models'
@@ -2308,6 +2309,7 @@
                       </div>
                       <p class="desc hint">{t('chat.lastHint')}</p>
                     </section>
+                    <TradeWhisperSettings bind:settings={overlaySettings.trade_whispers} onchange={queueOverlaySave} />
                   </div>
                 {/if}
               {:else if section === 'general'}

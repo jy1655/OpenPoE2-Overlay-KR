@@ -89,6 +89,7 @@ func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Setting
 	if old.Enabled != next.Enabled || old.SpeedrunBox != next.SpeedrunBox || old.SpeedrunExpanded != next.SpeedrunExpanded {
 		s.speedrunChanged()
 	}
+	s.applyTradeWhisperSettings()
 	return next, nil
 }
 

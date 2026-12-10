@@ -145,6 +145,9 @@ type Settings struct {
 	SpeedrunCorner   string  `json:"speedrun_corner,omitempty"`
 	SpeedrunX        float64 `json:"speedrun_x,omitempty"`
 	SpeedrunY        float64 `json:"speedrun_y,omitempty"`
+	// TradeWhispers sets the panel that shows buyers' trade whispers over
+	// the game (tradewhisper.go); it starts off.
+	TradeWhispers TradeWhisperSettings `json:"trade_whispers"`
 }
 
 // The loot box's lines, in the order it shows them: the scan's state, the
@@ -416,6 +419,7 @@ func (s *Settings) Normalize() {
 	}
 	s.SpeedrunX = min(max(s.SpeedrunX, 0), 1)
 	s.SpeedrunY = min(max(s.SpeedrunY, 0), 1)
+	s.TradeWhispers.Normalize()
 	if s.LootBoxFields == nil {
 		s.LootBoxFields = slices.Clone(DefaultLootBoxFields)
 	} else {

@@ -210,6 +210,10 @@ type AppService struct {
 	speedrun          *speedrun.Store
 	speedrunBoxWindow application.Window
 	speedrunPlacing   atomic.Bool
+	// tradeWhisperWindow shows buyers' trade whispers over the game, the
+	// cards in tradeWhisper (trade_whisper_service.go).
+	tradeWhisperWindow application.Window
+	tradeWhisper       tradeWhisperState
 	// boxDrag follows a box being dragged (DragBox); grips are the boxes'
 	// handles, by box name.
 	boxDrag boxDragState
@@ -297,6 +301,8 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		go s.campaignPanelLoop(ctx)
 		s.whispers.SetOnMerchant(s.merchantSpoke)
 		s.whispers.SetOnLoaded(s.loadingScreenOver)
+		s.whispers.SetOnWhisper(s.tradeWhisperArrived)
+		s.applyTradeWhisperSettings()
 		s.whispers.SetOnArea(func(a overlay.Area) {
 			s.expeditionAreaEntered(a)
 			s.lootAreaEntered(a)

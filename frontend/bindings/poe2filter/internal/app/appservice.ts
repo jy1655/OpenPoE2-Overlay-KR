@@ -577,6 +577,13 @@ export function GetTradeHistory(): $CancellablePromise<$models.TradeHistoryView>
     return $Call.ByID(3592112709);
 }
 
+/**
+ * GetTradeWhispers returns the panel's cards, newest first.
+ */
+export function GetTradeWhispers(): $CancellablePromise<$models.TradeWhisperCard[] | null> {
+    return $Call.ByID(4067350000);
+}
+
 export function GetUIThemes(): $CancellablePromise<uitheme$0.State> {
     return $Call.ByID(2536073259);
 }
@@ -1161,6 +1168,14 @@ export function ShowTracker(): $CancellablePromise<void> {
 }
 
 /**
+ * ShowTradeWhisperSample puts a sample card on the panel, to see it over
+ * the game and where it sits; its buttons send nothing.
+ */
+export function ShowTradeWhisperSample(): $CancellablePromise<void> {
+    return $Call.ByID(204734902);
+}
+
+/**
  * StartLiveSearch opens a live search for a saved search.
  */
 export function StartLiveSearch(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
@@ -1231,6 +1246,24 @@ export function ToggleSpeedrunExpanded(): $CancellablePromise<void> {
  */
 export function TradeCurrencies(): $CancellablePromise<overlay$0.CurrencyEntry[] | null> {
     return $Call.ByID(3072648418);
+}
+
+/**
+ * TradeWhisperAction does what a card's button says: "close" takes the card
+ * away; the others type a command or a reply to the card's buyer into the
+ * game's chat (overlay.TradeWhisperCommand).
+ */
+export function TradeWhisperAction(id: number, action: string): $CancellablePromise<void> {
+    return $Call.ByID(4067736123, id, action);
+}
+
+/**
+ * TradeWhisperUnknownPrefix is the last marker the game's log put on a
+ * trade whisper that is in neither marker list ("" when none): what to add
+ * to the received markers should the Korean client write another one.
+ */
+export function TradeWhisperUnknownPrefix(): $CancellablePromise<string> {
+    return $Call.ByID(348018393);
 }
 
 /**

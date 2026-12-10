@@ -51,5 +51,6 @@ export type {
     TabWorth,
     TradeHistoryView,
     TradeSale,
+    TradeWhisperCard,
     WellLabel
 } from "./models.js";
