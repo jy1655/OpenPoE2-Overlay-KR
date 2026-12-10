@@ -43,6 +43,20 @@ frontend/public/craft/data/*
     text itself belongs to Grinding Gear Games and its Korean publisher Kakao
     Games.
 
+internal/atlas/maps.json
+    The endgame maps' area ids, English and Korean names, biomes and bosses,
+    and the damage types each boss's skills deal (from the skills' "Deals A
+    to B <type> Damage" lines), taken from PoE2DB: the "EndGame Maps" list
+    of https://poe2db.tw/us/Waystones, each map's page in English and Korean
+    (https://poe2db.tw/us/<Map>, https://poe2db.tw/kr/<Map>) and each boss's
+    English page, and reduced by build/atlas/build_atlas.py; the file
+    records its sources and when it was built. poe2db.tw publishes this data
+    under CC BY-NC-SA 3.0 (https://creativecommons.org/licenses/by-nc-sa/3.0/);
+    the file is shared under the same licence, not under the MIT licence of
+    the code. The underlying game data belongs to Grinding Gear Games and
+    the Korean game text to Grinding Gear Games and its Korean publisher
+    Kakao Games; the compilation is poe2db.tw's.
+
 internal/overlay/data/runeshape.json
     Expedition's Runeshape Combinations recipes (each reward, its count and
     the runes that make it), taken from

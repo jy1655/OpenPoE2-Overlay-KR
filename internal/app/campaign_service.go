@@ -4,13 +4,17 @@ import (
 	"image"
 	"log"
 
+	"poe2filter/internal/atlas"
 	"poe2filter/internal/campaign"
 	"poe2filter/internal/overlay"
 )
 
 // The campaign box lies over the game while the player is in a campaign
-// area and says what to watch for there, following the game's log. Off the
-// campaign (maps, hideouts) it is hidden.
+// area and says what to watch for there, following the game's log; in an
+// endgame map it shows the map's biomes, boss and the resistances the boss
+// calls for. Elsewhere (hideouts, towns, areas neither knows) it is hidden,
+// and while the inventory is open (stash, vendor) too, unless the player
+// keeps it over the panels (see campaign_panels.go).
 
 // The box's window size in window pixels: a note's wrapped lines must fit
 // (see the guide's test). The window stays this size and the box inside it
@@ -21,11 +25,13 @@ const (
 )
 
 // CampaignStatusView is what the campaign box shows: the area the player is
-// in, with its act (Area nil when it is not a campaign area).
+// in, with its act (Area nil when it is not a campaign area), or the
+// endgame map (Map nil when it is not one).
 type CampaignStatusView struct {
 	On      bool           `json:"on"`
 	Placing bool           `json:"placing"`
 	Area    *campaign.Area `json:"area"`
+	Map     *atlas.Map     `json:"map"`
 	ActID   string         `json:"actId"`
 	ActEN   string         `json:"actEn"`
 	ActTR   string         `json:"actTr"`
@@ -43,8 +49,19 @@ func (s *AppService) GetCampaignStatus() CampaignStatusView {
 	v := CampaignStatusView{On: s.campaignBoxOn(), Placing: s.campaignPlacing.Load()}
 	if a, act, ok := campaign.Find(id); ok {
 		v.Area, v.ActID, v.ActEN, v.ActTR, v.ActKO = &a, act.ID, act.EN, act.TR, act.KO
+	} else if m, ok := atlas.Find(id); ok {
+		v.Map = &m
 	}
 	return v
+}
+
+// campaignKnown tells whether the box has something to say about area id.
+func campaignKnown(id string) bool {
+	if _, _, ok := campaign.Find(id); ok {
+		return true
+	}
+	_, ok := atlas.Find(id)
+	return ok
 }
 
 // SetCampaignBox shows or hides the campaign box over the game.
@@ -91,7 +108,8 @@ func (s *AppService) campaignChanged() {
 }
 
 // syncCampaignBox shows the box over the game while it is the active window,
-// the box is on and the player is in a campaign area, and hides it otherwise.
+// the box is on, the player is in a campaign area or a map and no panel it
+// gives way to is open, and hides it otherwise.
 func (s *AppService) syncCampaignBox() {
 	defer s.syncGrip("campaign")
 	w := s.campaignBoxWindow
@@ -99,8 +117,7 @@ func (s *AppService) syncCampaignBox() {
 		return
 	}
 	id, _ := s.campaignArea.Load().(string)
-	_, _, known := campaign.Find(id)
-	if !known || !s.campaignBoxOn() || !s.boxesShown.Load() {
+	if !campaignKnown(id) || !s.campaignBoxOn() || !s.boxesShown.Load() || s.campaignPanels.Hidden() {
 		if w.IsVisible() {
 			w.Hide()
 		}

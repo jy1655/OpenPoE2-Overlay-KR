@@ -199,6 +199,8 @@ type AppService struct {
 	campaignBoxWindow application.Window
 	campaignArea      atomic.Value
 	campaignPlacing   atomic.Bool
+	// campaignPanels hides the campaign box while the inventory is open.
+	campaignPanels panelHider
 	// speedrun times each character's campaign from the game's log;
 	// speedrunBoxWindow shows the run's clock and splits over the game,
 	// speedrunPlacing is set while it is being dragged.
@@ -287,6 +289,7 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		go s.stashLoop(ctx)
 		go s.farmLoop(ctx)
 		go s.speedrunLoop(ctx)
+		go s.campaignPanelLoop(ctx)
 		s.whispers.SetOnMerchant(s.merchantSpoke)
 		s.whispers.SetOnLoaded(s.loadingScreenOver)
 		s.whispers.SetOnArea(func(a overlay.Area) {

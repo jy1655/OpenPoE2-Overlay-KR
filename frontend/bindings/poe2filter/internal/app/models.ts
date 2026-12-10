@@ -3,6 +3,9 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as atlas$0 from "../atlas/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as campaign$0 from "../campaign/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -69,12 +72,14 @@ export interface BrowserLinkStatus {
 
 /**
  * CampaignStatusView is what the campaign box shows: the area the player is
- * in, with its act (Area nil when it is not a campaign area).
+ * in, with its act (Area nil when it is not a campaign area), or the
+ * endgame map (Map nil when it is not one).
  */
 export interface CampaignStatusView {
     "on": boolean;
     "placing": boolean;
     "area": campaign$0.Area | null;
+    "map": atlas$0.Map | null;
     "actId": string;
     "actEn": string;
     "actTr": string;

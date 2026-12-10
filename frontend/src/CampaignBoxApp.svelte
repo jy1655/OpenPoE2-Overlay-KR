@@ -1,6 +1,7 @@
 <script lang="ts">
   // The campaign box: over the game while the player is in a campaign area,
-  // it says what to watch for there. It lets clicks through and is only as
+  // it says what to watch for there; in an endgame map, the map's biomes,
+  // its boss and the resistances the boss calls for. It lets clicks through and is only as
   // tall as its notes; while being placed it takes the mouse and shows the
   // whole room it may need, so it can be dragged clear of the game's panels.
   import { onMount } from 'svelte'
@@ -10,11 +11,12 @@
   import { boxDrag } from './lib/boxDrag'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
-  import { areaLang, areaName, noteMark, say } from './lib/campaign'
+  import { areaLang, areaName, biomes, damageLabel, noteMark, resists, say } from './lib/campaign'
 
   let view = $state<CampaignStatusView | null>(null)
   const placing = $derived(!!view?.placing)
   const area = $derived(view?.area ?? null)
+  const map = $derived(view?.map ?? null)
 
   onMount(() => {
     for (const el of [document.documentElement, document.body]) {
@@ -54,6 +56,29 @@
     <ul>
       {#each area.notes as note, i (i)}
         <li class={note.kind}><span class="mark">{noteMark(note.kind)}</span><span>{say(note)}</span></li>
+      {/each}
+    </ul>
+  </div>
+{:else if map}
+  <div class="box">
+    <div class="head">
+      <span class="name" lang={areaLang(map)}>{areaName(map)}</span>
+      <span class="act">{t('atlas.map')}</span>
+    </div>
+    <ul>
+      {#if biomes(map).length}
+        <li class="tip"><span class="mark">·</span><span>{t('atlas.biomes')}: {biomes(map).join(', ')}</span></li>
+      {/if}
+      {#each map.bosses ?? [] as boss, i (i)}
+        <li class="must"><span class="mark">★</span><span lang={areaLang(boss)}>{t('atlas.boss')}: {areaName(boss)}</span></li>
+        {#if boss.damage?.length}
+          <li class="tip"><span class="mark">·</span><span>{t('atlas.damage')}: {boss.damage.map(damageLabel).join(', ')}</span></li>
+        {/if}
+        {#if resists(boss).length}
+          <li class="next"><span class="mark">→</span><span>{t('atlas.resists')}: {resists(boss).map(damageLabel).join(', ')}</span></li>
+        {/if}
+      {:else}
+        <li class="tip"><span class="mark">·</span><span>{t('atlas.noBoss')}</span></li>
       {/each}
     </ul>
   </div>

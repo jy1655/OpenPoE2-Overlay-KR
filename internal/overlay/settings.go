@@ -125,6 +125,9 @@ type Settings struct {
 	CampaignCorner string  `json:"campaign_corner,omitempty"`
 	CampaignX      float64 `json:"campaign_x,omitempty"`
 	CampaignY      float64 `json:"campaign_y,omitempty"`
+	// CampaignOverPanels keeps the campaign box shown while the inventory
+	// (and with it the stash or a vendor) is open; by default it gives way.
+	CampaignOverPanels bool `json:"campaign_over_panels,omitempty"`
 	// SpeedrunBox shows the campaign's run clock and its splits over the
 	// game; it starts off. SpeedrunExpanded lists every act's split, else
 	// only the clock and the current act; SpeedrunHotkey switches between

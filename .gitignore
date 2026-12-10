@@ -3,3 +3,4 @@ frontend/dist/
 bin/
 *.exe
 *.syso
+__pycache__/
