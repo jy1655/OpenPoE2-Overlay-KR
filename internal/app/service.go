@@ -17,21 +17,19 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
-	"poe2filter/internal/appupdate"
-
 	"poe2filter/internal/edition"
 	"poe2filter/internal/engine"
-	"poe2filter/internal/expeditionhistory"
+
 	"poe2filter/internal/filter"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/insights"
-	"poe2filter/internal/lootlog"
+
 	"poe2filter/internal/notices"
 	"poe2filter/internal/overlay"
-	"poe2filter/internal/pob"
+
 	"poe2filter/internal/profileclient"
 	"poe2filter/internal/session"
-	"poe2filter/internal/speedrun"
+
 	"poe2filter/internal/trade"
 	"poe2filter/internal/uitheme"
 )
@@ -76,14 +74,13 @@ type AppService struct {
 	stashFeature  *StashService
 	economy       *EconomyService
 	screen        screenReads
-	patch         patchChecker
+	updates       *UpdateService
 	filterEditMu  sync.Mutex
 	voice         voiceInput
 	mcpState      mcpState
 	uiThemes      *uitheme.Store
 	uiThemeMu     sync.Mutex // serializes persisted changes and window broadcasts
 	eng           *engine.Engine
-	updater       *appupdate.Manager
 	app           *application.App
 	tray          *application.SystemTray
 	// panel is the tray window; file dialogs attach to it so the panel does not
@@ -95,21 +92,16 @@ type AppService struct {
 	// relabel rebuilds the tray menu after a language change; the menu is
 	// created once at start, so its labels do not follow i18n on their own.
 	relabel func()
-	// notifyAppUpdate is supplied by main after the platform notification
-	// service exists. The manager remembers the last notified version.
-	notifyAppUpdate func(string)
-	updateCancel    context.CancelFunc
 
 	// Overlay preferences are application-wide and intentionally separate from
 	// filter profiles. The two windows share the latest captured item.
 	overlayMu      sync.RWMutex
-	pobClient      pob.Client
+	pob            *PoBService
 	settings       settingsStore
 	overlayCatalog *overlay.CatalogStore
 	overlayTiers   *overlay.TierStore
 	live           *trade.LiveManager
-	liveAlert      liveAlerts
-	liveMu         sync.Mutex // guards live_searches.json
+	liveSearch     *LiveSearchService
 	// notify shows a Windows notification (set by main); a later one with
 	// the same id replaces it.
 	notify             func(id, title, body string)
@@ -166,7 +158,7 @@ type AppService struct {
 	link           browserLink
 
 	// profiles talks to the public profile server.
-	profiles *profileclient.Client
+	profiles *PublicProfileService
 
 	expedition expeditionState
 	// The same shortcut reads the Well of Souls window: its tier labels come
@@ -178,21 +170,20 @@ type AppService struct {
 	// itemInfo holds the item info card's tables and the item alert rules
 	// (iteminfo_service.go); sheets the cheat sheets over the game
 	// (cheatsheet_service.go).
-	itemInfo itemInfoState
-	sheets   sheetState
+	links    QuickLinkService
+	feedback FeedbackService
+	itemInfo ItemInfoService
+	sheets   CheatSheetService
 
-	expeditionLog *expeditionhistory.Store
+	history ExpeditionHistoryService
 
 	invScan invScanState
 	ritual  ritualState
-	lootLog *lootlog.Store
-	// farmFollow keeps one read of the game's log into the loot log's
-	// session at a time.
-	farmFollow sync.Mutex
+	loot    LootService
 	// speedrun times each character's campaign from the game's log;
-	speedrun *speedrun.Store
+	speedrun SpeedrunService
 	// notices are the home panel's notices and new marks.
-	notices *notices.Store
+	home *HomeService
 	// boxDrag follows a box being dragged (DragBox); grips are the boxes'
 	// handles, by box name.
 	boxDrag boxDragState
@@ -220,11 +211,6 @@ func newAppService(meta Meta) *AppService {
 		overlayEvalFlights: make(map[string]*overlayEvaluationFlight),
 		session:            sessions,
 		kakaoSession:       session.NewKakao(meta.DataDir),
-		profiles:           profileclient.New(meta.DataDir),
-		expeditionLog:      expeditionhistory.New(meta.DataDir),
-		lootLog:            lootlog.New(meta.DataDir),
-		speedrun:           speedrun.NewStore(meta.DataDir),
-		notices:            notices.NewStore(meta.DataDir),
 	}
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.
@@ -233,10 +219,18 @@ func newAppService(meta Meta) *AppService {
 	svc.overlayClient.SetKakaoSession(svc.kakaoSession.Load())
 	svc.setupGameLanguages()
 	svc.overlayTiers = overlay.NewTierStore(meta.DataDir, svc.overlayCatalog.Load)
-	svc.live = newLiveManager(svc)
+	svc.liveSearch = &LiveSearchService{eventOutput: svc, dir: meta.DataDir, settings: &svc.settings,
+		overlayClient: svc.overlayClient, overlaySearches: svc.overlaySearches, overlayCatalog: svc.overlayCatalog,
+		tagListingStats: svc.tagListingStats, rememberSeller: svc.RememberSeller,
+	}
+	svc.live = newLiveManager(svc.liveSearch)
+	svc.liveSearch.live = svc.live
+	svc.profiles = &PublicProfileService{eventOutput: svc, client: profileclient.New(meta.DataDir),
+		accountName: svc.session.AccountName, switchProfile: svc.SwitchProfile, applyLanguage: svc.applyLanguage, configChanged: svc.configChanged,
+	}
 	// Testing points the app at a local profile server instead of the real one.
 	if base := os.Getenv("MRW_PROFILE_SERVER"); base != "" {
-		svc.profiles.Base = base
+		svc.profiles.client.Base = base
 	}
 	svc.settings.lock = &svc.overlayMu
 	svc.settings.rebind = func(old, next overlay.Settings) error {
@@ -245,6 +239,9 @@ func newAppService(meta Meta) *AppService {
 		}
 		return nil
 	}
+	svc.pob = &PoBService{settings: &svc.settings, openFile: func() *application.OpenFileDialogStruct { return svc.app.Dialog.OpenFile() }, dialogOwner: svc.dialogOwner}
+	svc.updates = &UpdateService{meta: meta, speedrunLogPath: svc.speedrun.speedrunLogPath}
+	svc.home = &HomeService{eventOutput: svc, notices: notices.NewStore(meta.DataDir), version: meta.Version, openPage: svc.openPage}
 	svc.subscribeSettings()
 	svc.initFeatures()
 	return svc
@@ -280,26 +277,22 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		s.loadInvScanIcons()
 		go s.autoScanLoop(ctx)
 		go s.stashFeature.stashLoop(ctx)
-		go s.farmLoop(ctx)
-		go s.speedrunLoop(ctx)
+		go s.loot.farmLoop(ctx)
+		go s.speedrun.speedrunLoop(ctx)
 		go s.campaignGuide.campaignPanelLoop(ctx)
 		s.whispers.SetOnMerchant(s.sales.merchantSpoke)
 		s.whispers.SetOnLoaded(s.loadingScreenOver)
 		s.whispers.SetOnWhisper(s.sales.tradeWhisperArrived)
 		s.sales.applyTradeWhisperSettings()
 		s.whispers.SetOnArea(func(a overlay.Area) {
-			s.expeditionAreaEntered(a)
-			s.lootAreaEntered(a)
+			s.history.expeditionAreaEntered(a)
+			s.loot.lootAreaEntered(a)
 			s.campaignGuide.campaignAreaEntered(a)
 		})
 		go s.sales.tradeHistoryLoop()
-		go s.restoreLiveSearches(ctx)
-		go s.followLoop(ctx)
-		if s.updater != nil {
-			var updateCtx context.Context
-			updateCtx, s.updateCancel = context.WithCancel(ctx)
-			go s.scheduledChecks(updateCtx)
-		}
+		go s.liveSearch.restoreLiveSearches(ctx)
+		go s.profiles.followLoop(ctx)
+		s.updates.start(ctx)
 	})
 	return nil
 }
@@ -309,34 +302,16 @@ func (s *AppService) ServiceShutdown() error {
 	s.voice.abort()
 	s.stopMCP()
 	s.stashFeature.CancelStashRecord()
-	s.pobClient.Close()
-	if s.updateCancel != nil {
-		s.updateCancel()
+	s.pob.pobClient.Close()
+	if s.updates.cancel != nil {
+		s.updates.cancel()
 	}
 	s.live.StopAll()
 	s.eng.Stop()
-	if err := s.speedrun.Flush(); err != nil {
+	if err := s.speedrun.store.Flush(); err != nil {
 		log.Printf("speedrun: save: %v", err)
 	}
 	return nil
-}
-
-func (s *AppService) appUpdateChanged(st appupdate.State) {
-	if s.app != nil {
-		s.app.Event.Emit("app-update", st)
-		if s.relabel != nil && st.Status != "downloading" {
-			application.InvokeAsync(s.relabel)
-		}
-	}
-}
-
-func (s *AppService) notifyAvailableUpdate() {
-	if s.updater == nil || s.notifyAppUpdate == nil {
-		return
-	}
-	if version := s.updater.TakeNotification(); version != "" {
-		s.notifyAppUpdate(version)
-	}
 }
 
 // pump coalesces change signals and pushes state to the panel and tray.
@@ -625,13 +600,13 @@ func (s *AppService) DeleteProfile(name string) (filter.Config, error) {
 	}
 	if removed.Follow != nil || removed.PublicID != "" {
 		go func() {
-			ctx, cancel := s.profileCtx()
+			ctx, cancel := s.profiles.profileCtx()
 			defer cancel()
 			if removed.Follow != nil {
-				_, _ = s.profiles.Follow(ctx, removed.Follow.ID, false)
+				_, _ = s.profiles.client.Follow(ctx, removed.Follow.ID, false)
 			}
 			if removed.PublicID != "" {
-				_ = s.profiles.Unpublish(ctx, removed.PublicID)
+				_ = s.profiles.client.Unpublish(ctx, removed.PublicID)
 			}
 		}()
 	}
@@ -803,68 +778,6 @@ func (s *AppService) Leagues() []string { return s.eng.Leagues() }
 // UpdateNow starts a filter update in the background.
 func (s *AppService) UpdateNow() error { return s.eng.UpdateNow() }
 
-// GetAppUpdateState returns the cached application-update status without doing
-// network work, so opening the settings panel stays instant.
-func (s *AppService) GetAppUpdateState() appupdate.State {
-	if s.updater == nil {
-		return appupdate.State{Status: "disabled", CurrentVersion: s.meta.Version}
-	}
-	return s.updater.State()
-}
-
-// CheckForAppUpdate checks GitHub Releases now, regardless of the daily timer.
-func (s *AppService) CheckForAppUpdate() (appupdate.State, error) {
-	if s.updater == nil {
-		return appupdate.State{}, errors.New("application updater is not available")
-	}
-	ctx := context.Background()
-	st, err := s.updater.Check(ctx)
-	if err == nil {
-		s.notifyAvailableUpdate()
-		if st.Status == "available" && st.CanInstall && s.AutoDownloadUpdates() {
-			return s.updater.Download(ctx)
-		}
-	}
-	return st, err
-}
-
-// DownloadAppUpdate downloads and verifies the release executable.
-func (s *AppService) DownloadAppUpdate() (appupdate.State, error) {
-	if s.updater == nil {
-		return appupdate.State{}, errors.New("application updater is not available")
-	}
-	return s.updater.Download(context.Background())
-}
-
-// InstallAppUpdate starts the staged updater and exits this process. The
-// updater waits until Windows releases this executable before replacing it.
-func (s *AppService) InstallAppUpdate() error {
-	if s.updater == nil {
-		return errors.New("application updater is not available")
-	}
-	if err := s.updater.LaunchInstaller(); err != nil {
-		return err
-	}
-	go func() {
-		time.Sleep(250 * time.Millisecond)
-		s.app.Quit()
-	}()
-	return nil
-}
-
-// OpenAppUpdatePage opens the trusted GitHub release page in the default
-// browser. Only URLs originating from the fixed GitHub API are accepted.
-func (s *AppService) OpenAppUpdatePage() error {
-	if s.updater == nil {
-		return errors.New("application updater is not available")
-	}
-	url := s.updater.State().ReleaseURL
-	if !strings.HasPrefix(url, appupdate.ReleasePagePrefix) {
-		return errors.New("invalid application update page")
-	}
-	return exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url).Start()
-}
-
 // SearchItems finds uniques, currency and bases for the custom lists.
 func (s *AppService) SearchItems(query string) []insights.SearchItem {
 	return s.eng.SearchItems(query, 12)
@@ -934,13 +847,13 @@ func (s *AppService) Quit() { s.app.Quit() }
 // Resolve edition before sales history reads its store, and set window scale before positioning Boxes.
 func (s *AppService) subscribeSettings() {
 	s.subscribeEdition(&s.settings)
-	s.subscribeQuickLinks(&s.settings)
-	s.subscribePob(&s.settings)
+	s.links.subscribeQuickLinks(&s.settings)
+	s.pob.subscribePob(&s.settings)
 	s.subscribeWindows(&s.settings)
 	s.subscribeChat(&s.settings)
 	s.subscribeInventory(&s.settings)
 	s.subscribeExpedition(&s.settings)
-	s.subscribeLoot(&s.settings)
-	s.subscribeSpeedrun(&s.settings)
-	s.subscribeSheets(&s.settings)
+	s.loot.subscribeLoot(&s.settings)
+	s.speedrun.subscribeSpeedrun(&s.settings)
+	s.sheets.subscribeSheets(&s.settings)
 }

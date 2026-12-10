@@ -4,7 +4,10 @@ import (
 	"errors"
 	"image"
 
+	"poe2filter/internal/expeditionhistory"
+	"poe2filter/internal/lootlog"
 	"poe2filter/internal/prices"
+	"poe2filter/internal/speedrun"
 )
 
 type eventOutput interface {
@@ -34,9 +37,27 @@ func (s *AppService) initFeatures() {
 		boxPlacement: s, eventOutput: s, priceData: s,
 		hidePanel: s.HidePanel, syncGrip: s.syncGrip, typeTradeWhisperLine: s.typeTradeWhisperLine,
 	}, &s.settings, s.overlayClient, &s.whispers, &s.stashFeature.highlight)
+	s.links = QuickLinkService{settings: &s.settings, edition: s.overlayClient.Edition, showSettings: s.ShowSettings, openPage: s.openPage, refresh: s.refreshQuickLinks}
+	s.feedback = FeedbackService{
+		meta: s.meta, settings: &s.settings, gameLanguage: s.gameLanguage,
+		editionName: func() string { return s.overlayClient.Edition().DisplayName() },
+		redact:      s.feedbackRedactor, openPage: s.openPage,
+		setClipboard:    func(body string) bool { return s.app.Clipboard.SetText(body) },
+		capture:         func() (*screenRead, error) { return s.beginRead(&s.screen.feedback, readOptions{}) },
+		feedbackWindows: s.feedbackWindows,
+	}
+	s.itemInfo = ItemInfoService{dir: dir, currentItem: s.currentItem, previewSound: s.PreviewGameSound}
+	s.sheets = CheatSheetService{eventOutput: s, boxPlacement: s, settings: &s.settings, dir: dir, pickFile: s.pickFile}
+	s.history = ExpeditionHistoryService{
+		eventOutput: s, boxPlacement: s, priceData: s, settings: &s.settings,
+		store: expeditionhistory.New(dir), expedition: &s.expedition,
+		league: s.overlayClient.League, sessionStart: s.sales.sessionStart,
+	}
+	s.loot = LootService{boxPlacement: s, eventOutput: s, priceData: s, lootLog: lootlog.New(dir), settings: &s.settings, autoScan: &s.autoScan, league: func() string { return s.overlayClient.League() }, logPath: s.logPath, trackerVisible: s.sales.trackerVisible, invScanMode: s.invScanMode, closeAfterIfDue: s.closeAfterIfDue, saveToFile: s.saveToFile}
+	s.speedrun = SpeedrunService{store: speedrun.NewStore(dir), settings: &s.settings, eventOutput: s, boxPlacement: s, logPath: s.logPath, trackerVisible: func() bool { return s.sales.trackerVisible() }}
 	s.campaignGuide = newCampaignService(dir, campaignDependencies{
 		boxPlacement: s, eventOutput: s, campaignWorld: s, openPage: s.openPage,
-	}, &s.settings, screenPanels{s}, s.speedrun)
+	}, &s.settings, screenPanels{s}, s.speedrun.store)
 	s.economy = newEconomyService(dir, s.prices)
 }
 

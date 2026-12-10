@@ -5,7 +5,7 @@
   import { onMount } from 'svelte'
   import MCPSettings from './lib/MCPSettings.svelte'
   import { Events, Window } from '@wailsio/runtime'
-  import { AppService, TradeService, type Meta } from '../bindings/poe2filter/internal/app'
+  import { AppService, UpdateService, PoBService, TradeService, type Meta } from '../bindings/poe2filter/internal/app'
   import type { Config } from '../bindings/poe2filter/internal/filter/models'
   import type { State } from '../bindings/poe2filter/internal/engine/models'
   import ObservationData from './lib/ObservationData.svelte'
@@ -150,7 +150,7 @@
   let actionError = $state('')
   let autoDownload = $state(false)
   async function setAuto(enabled: boolean) {
-    try { await AppService.SetAutoDownloadUpdates(enabled); autoDownload = enabled }
+    try { await UpdateService.SetAutoDownloadUpdates(enabled); autoDownload = enabled }
     catch (err) { appUpdateActionError = String(err) }
   }
   let appUpdateActionError = $state('')
@@ -268,8 +268,8 @@
   onMount(() => {
     ;(async () => {
       meta = await AppService.GetMeta()
-      appUpdate = await AppService.GetAppUpdateState()
-      autoDownload = await AppService.AutoDownloadUpdates()
+      appUpdate = await UpdateService.GetAppUpdateState()
+      autoDownload = await UpdateService.AutoDownloadUpdates()
       themes = (await AppService.Themes()) ?? []
       nsThemes = (await AppService.NeverSinkThemes()) ?? []
       styleOptions = (await AppService.StyleOptions()) ?? styleOptions
@@ -359,7 +359,7 @@
 
   async function pickPoBPath(key: 'pob_build' | 'pob_folder') {
     try {
-      const path = await AppService.PickPoBPath(key === 'pob_build')
+      const path = await PoBService.PickPoBPath(key === 'pob_build')
       if (path && overlaySettings) {
         overlaySettings[key] = path
         queueOverlaySave()
@@ -715,7 +715,7 @@
   async function checkForAppUpdate() {
     appUpdateActionError = ''
     try {
-      appUpdate = await AppService.CheckForAppUpdate()
+      appUpdate = await UpdateService.CheckForAppUpdate()
     } catch (e) {
       appUpdateActionError = String(e)
     }
@@ -724,7 +724,7 @@
   async function downloadAppUpdate() {
     appUpdateActionError = ''
     try {
-      appUpdate = await AppService.DownloadAppUpdate()
+      appUpdate = await UpdateService.DownloadAppUpdate()
     } catch (e) {
       appUpdateActionError = String(e)
     }
@@ -733,8 +733,8 @@
   async function installAppUpdate() {
     appUpdateActionError = ''
     try {
-      if (appUpdate?.status === 'available') appUpdate = await AppService.DownloadAppUpdate()
-      await AppService.InstallAppUpdate()
+      if (appUpdate?.status === 'available') appUpdate = await UpdateService.DownloadAppUpdate()
+      await UpdateService.InstallAppUpdate()
     } catch (e) {
       appUpdateActionError = String(e)
     }
@@ -743,7 +743,7 @@
   async function openAppUpdatePage() {
     appUpdateActionError = ''
     try {
-      await AppService.OpenAppUpdatePage()
+      await UpdateService.OpenAppUpdatePage()
     } catch (e) {
       appUpdateActionError = String(e)
     }

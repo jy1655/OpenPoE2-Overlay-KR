@@ -49,11 +49,11 @@ const farmTop = 12
 
 // followLog reads what the game's log added since the last read into the
 // loot log's open session, while the inventory scan is on.
-func (s *AppService) followLog() {
+func (s *LootService) followLog() {
 	if mode, _ := s.invScanMode(); mode == overlay.ScanOff {
 		return
 	}
-	path, _ := s.gameLog.Load().(string)
+	path := s.logPath()
 	if path == "" {
 		return
 	}
@@ -71,14 +71,14 @@ func (s *AppService) followLog() {
 			lines[i].Area = &a
 		}
 	}
-	if err := s.lootLog.Follow(s.overlayClient.League(), lines, lootlog.LogPos(next), again); err != nil {
+	if err := s.lootLog.Follow(s.league(), lines, lootlog.LogPos(next), again); err != nil {
 		log.Printf("loot log: follow: %v", err)
 	}
 }
 
 // farmNow is the time the open session's clock stands at: now while the
 // game runs, else the log's last line; running tells which.
-func (s *AppService) farmNow() (time.Time, bool) {
+func (s *LootService) farmNow() (time.Time, bool) {
 	if _, ok := overlay.GameClient(); !ok {
 		if last := s.lootLog.LogPos().Last; !last.IsZero() {
 			return last, false
@@ -90,7 +90,7 @@ func (s *AppService) farmNow() (time.Time, bool) {
 // farmTimes is the figures of session sess, with maps its maps (newest
 // first) and now as farmNow gives it. The time of each map the open session
 // has left is kept in the loot log.
-func (s *AppService) farmTimes(league string, sess lootlog.Session, maps []lootlog.Map, now time.Time, running bool) FarmView {
+func (s *LootService) farmTimes(league string, sess lootlog.Session, maps []lootlog.Map, now time.Time, running bool) FarmView {
 	t, sum := sess.Clock(now)
 	v := FarmView{At: now.UnixMilli(), Timed: sum.Active > 0 || len(sess.Marks) > 0}
 	v.Active, v.InMaps, v.InRest, v.Breaks = float64(sum.Active), float64(sum.InMaps), float64(sum.InRest), float64(sum.Breaks)
@@ -170,7 +170,7 @@ func farmFill(v *FarmView, list []lootlog.Map) {
 
 // farmLoop sends the figures again while the loot box or the tracker
 // shows them, for the times to follow the game's log.
-func (s *AppService) farmLoop(ctx context.Context) {
+func (s *LootService) farmLoop(ctx context.Context) {
 	tick := time.NewTicker(5 * time.Second)
 	defer tick.Stop()
 	for {
@@ -180,14 +180,14 @@ func (s *AppService) farmLoop(ctx context.Context) {
 		case <-tick.C:
 		}
 		s.followLog()
-		if s.app == nil {
+		if !s.eventsAvailable() {
 			continue
 		}
-		if w := s.boxes["loot"]; w != nil && w.IsVisible() {
-			s.app.Event.Emit("loot-status", s.GetLootStatus())
+		if w := s.box("loot"); w != nil && w.IsVisible() {
+			s.emit("loot-status", s.GetLootStatus())
 		}
-		if s.sales.trackerVisible() {
-			s.app.Event.Emit("loot-log", s.GetLootLog())
+		if s.trackerVisible() {
+			s.emit("loot-log", s.GetLootLog())
 		}
 	}
 }

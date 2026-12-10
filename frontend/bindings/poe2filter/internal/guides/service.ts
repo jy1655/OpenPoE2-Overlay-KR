@@ -56,6 +56,13 @@ export function PatchNoteIndex(force: boolean): $CancellablePromise<$models.Patc
 }
 
 /**
+ * ReadPatchImage downloads the official image and reads its English text on this PC.
+ */
+export function ReadPatchImage(raw: string): $CancellablePromise<string> {
+    return $Call.ByID(2481175513, raw);
+}
+
+/**
  * SuggestVariant returns the index of the variant meant for a character
  * level, or -1.
  */

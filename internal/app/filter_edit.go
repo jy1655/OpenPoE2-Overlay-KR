@@ -8,7 +8,6 @@ import (
 
 	"poe2filter/internal/filter"
 	"poe2filter/internal/guides"
-	"poe2filter/internal/pob"
 )
 
 func (s *AppService) saveFilterEdit(cfg filter.Config) error {
@@ -56,17 +55,4 @@ func (s *AppService) SetBuildFilter(m *filter.BuildMatch) error {
 	cfg := s.eng.Config()
 	cfg.BuildMatch = m
 	return s.saveFilterEdit(cfg)
-}
-
-func (s *AppService) ExportBuildPlanner() (string, error) {
-	settings := s.GetOverlaySettings()
-	dir := filter.GetPoE2GameDir()
-	if dir == "" {
-		return "", errors.New("Path of Exile 2 Documents folder missing")
-	}
-	raw, err := s.pobClient.ExportPlanner(settings.PoBFolder, settings.PoBBuild)
-	if err != nil {
-		return "", err
-	}
-	return pob.WritePlanner(filepath.Join(dir, "BuildPlanner"), raw)
 }

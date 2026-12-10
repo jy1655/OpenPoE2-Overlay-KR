@@ -5,7 +5,7 @@
   // the player's are their text or image.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService, CampaignService } from '../bindings/poe2filter/internal/app'
+  import { AppService, CheatSheetService, CampaignService } from '../bindings/poe2filter/internal/app'
   import type { CheatSheetView } from '../bindings/poe2filter/internal/app/models'
   import type { Guide } from '../bindings/poe2filter/internal/campaign/models'
   import type { Settings } from '../bindings/poe2filter/internal/overlay/models'
@@ -24,7 +24,7 @@
     image = ''
     if (v.sheet?.kind === 'image') {
       const id = v.sheet.id
-      AppService.CheatSheetImage(id).then((url) => { if (view?.sheet?.id === id) image = url }).catch(() => {})
+      CheatSheetService.CheatSheetImage(id).then((url) => { if (view?.sheet?.id === id) image = url }).catch(() => {})
     }
     if (v.id === 'builtin:keys') AppService.GetOverlaySettings().then((s) => (settings = s)).catch(() => {})
     if (v.id === 'builtin:rewards' && !guide) CampaignService.GetCampaignGuide().then((g) => (guide = g)).catch(() => {})
@@ -37,7 +37,7 @@
       el.style.userSelect = 'none'
       el.style.pointerEvents = 'none'
     }
-    AppService.CurrentCheatSheet().then(load).catch(() => {})
+    CheatSheetService.CurrentCheatSheet().then(load).catch(() => {})
     const off = Events.On('cheatsheet', (event) => load(event.data as CheatSheetView))
     const offLang = followAppLanguage()
     return () => { off(); offLang() }

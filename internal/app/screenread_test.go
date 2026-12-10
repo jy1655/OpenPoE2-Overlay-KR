@@ -172,7 +172,7 @@ func featureScreen(t *testing.T) (*AppService, *storedScreen) {
 	s.settings.value.Enabled = true
 	s.settings.value.LootGold = false
 	s.settings.value.LootExp = false
-	s.lootLog.Place(lootlog.Area{ID: "hideout", Rest: true})
+	s.loot.lootLog.Place(lootlog.Area{ID: "hideout", Rest: true})
 	return s, src
 }
 func TestScreenStash(t *testing.T) {
@@ -260,7 +260,7 @@ func TestScreenAutoInventoryAndLootBox(t *testing.T) {
 			t.Fatal(wait)
 		}
 	}
-	if v := s.GetLootStatus(); v.Phase != LootBased || v.BaseAt == 0 || src.calls != 3 {
+	if v := s.loot.GetLootStatus(); v.Phase != LootBased || v.BaseAt == 0 || src.calls != 3 {
 		t.Fatal(v, src.calls)
 	}
 }
@@ -277,7 +277,7 @@ func TestScreenFeedback(t *testing.T) {
 	s, src := featureScreen(t)
 	src.hwnd = 0
 	src.pixels.Set(20, 30, color.White)
-	result, err := s.SaveGameScreenshot()
+	result, err := s.feedback.SaveGameScreenshot()
 	if err != nil {
 		t.Fatal(err)
 	}

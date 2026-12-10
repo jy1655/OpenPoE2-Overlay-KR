@@ -5,7 +5,7 @@
   // the speedrun box over the game.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { SpeedrunService } from '../../bindings/poe2filter/internal/app'
   import type { SpeedrunActView, SpeedrunRunView, SpeedrunView } from '../../bindings/poe2filter/internal/app/models'
   import type { Best } from '../../bindings/poe2filter/internal/speedrun/models'
   import { t, locale } from './i18n.svelte'
@@ -62,7 +62,7 @@
   function refresh(force = false) {
     if (!force && Date.now() - lastFetch < 5000) return
     lastFetch = Date.now()
-    AppService.GetSpeedrunRuns()
+    SpeedrunService.GetSpeedrunRuns()
       .then((list) => {
         runs = list
         runsAt = Date.now()
@@ -72,12 +72,12 @@
 
   $effect(() => {
     const id = run?.id ?? ''
-    AppService.GetSpeedrunBest(id).then((b) => (best = b)).catch(() => {})
+    SpeedrunService.GetSpeedrunBest(id).then((b) => (best = b)).catch(() => {})
   })
 
   onMount(() => {
     refresh(true)
-    AppService.GetSpeedrunStatus().then((v) => (status = v)).catch(() => {})
+    SpeedrunService.GetSpeedrunStatus().then((v) => (status = v)).catch(() => {})
     const off = Events.On('speedrun-status', (event) => {
       status = event.data as SpeedrunView
       refresh()
@@ -90,11 +90,11 @@
   })
 
   async function setBox(on: boolean) {
-    await AppService.SetSpeedrunBox(on)
-    status = await AppService.GetSpeedrunStatus()
+    await SpeedrunService.SetSpeedrunBox(on)
+    status = await SpeedrunService.GetSpeedrunStatus()
   }
   async function place() {
-    placeError = (await AppService.PlaceSpeedrunBox()) ?? ''
+    placeError = (await SpeedrunService.PlaceSpeedrunBox()) ?? ''
   }
   async function remove(id: string) {
     if (deleting !== id) {
@@ -102,7 +102,7 @@
       return
     }
     deleting = ''
-    await AppService.DeleteSpeedrun(id).catch(() => {})
+    await SpeedrunService.DeleteSpeedrun(id).catch(() => {})
     if (picked === id) picked = null
     refresh(true)
   }
@@ -123,11 +123,11 @@
     <div class="place">
       {#if status.placing}
         <span class="muted small">{t('tracker.placeHint')}</span>
-        <button class="primary" onclick={() => AppService.FinishSpeedrunBoxPlace(true)}>{t('tracker.placeSave')}</button>
-        <button onclick={() => AppService.FinishSpeedrunBoxPlace(false)}>{t('tracker.placeCancel')}</button>
+        <button class="primary" onclick={() => SpeedrunService.FinishSpeedrunBoxPlace(true)}>{t('tracker.placeSave')}</button>
+        <button onclick={() => SpeedrunService.FinishSpeedrunBoxPlace(false)}>{t('tracker.placeCancel')}</button>
       {:else}
         <button onclick={place}>{t('tracker.place')}</button>
-        <button onclick={() => AppService.ToggleSpeedrunExpanded()}>{status.expanded ? t('speedrun.collapse') : t('speedrun.expand')}</button>
+        <button onclick={() => SpeedrunService.ToggleSpeedrunExpanded()}>{status.expanded ? t('speedrun.collapse') : t('speedrun.expand')}</button>
         {#if placeError === 'noGame'}<span class="muted small">{t('tracker.placeNoGame')}</span>{/if}
       {/if}
     </div>

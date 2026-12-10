@@ -4,7 +4,7 @@
   // exactly the title and body that will be filled in; changing the form
   // asks for a new preview. Screenshots are saved to a file to attach by
   // hand, never uploaded.
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { FeedbackService } from '../../bindings/poe2filter/internal/app'
   import type { FeedbackPreview, ScreenshotResult } from '../../bindings/poe2filter/internal/app/models'
   import { t } from './i18n.svelte'
   import Segmented from './Segmented.svelte'
@@ -34,7 +34,7 @@
     }
     busy = true
     try {
-      preview = await AppService.PreviewFeedback({ kind, title, description, diagnostics })
+      preview = await FeedbackService.PreviewFeedback({ kind, title, description, diagnostics })
       previewFor = formKey
     } catch (e) {
       error = String(e)
@@ -48,7 +48,7 @@
     error = ''
     busy = true
     try {
-      const res = await AppService.SendFeedback(kind, preview.title, preview.body)
+      const res = await FeedbackService.SendFeedback(kind, preview.title, preview.body)
       sent = res.copied ? t('fb.sentCopied') : t('fb.sent')
     } catch (e) {
       error = String(e)
@@ -60,7 +60,7 @@
   async function screenshot() {
     shotError = ''
     try {
-      shot = await AppService.SaveGameScreenshot()
+      shot = await FeedbackService.SaveGameScreenshot()
     } catch (e) {
       const msg = String(e)
       shotError = msg.includes('noGame') ? t('fb.shotNoGame') : msg
@@ -114,7 +114,7 @@
   <p class="desc">{t('fb.shotHint')}</p>
   <div class="actions">
     <button onclick={screenshot}>{t('fb.shot')}</button>
-    <button onclick={() => AppService.OpenScreenshotFolder()}>{t('fb.shotFolder')}</button>
+    <button onclick={() => FeedbackService.OpenScreenshotFolder()}>{t('fb.shotFolder')}</button>
   </div>
   {#if shot}<p class="ok">{t('fb.shotSaved', shot.shown)}</p>{/if}
   {#if shotError}<p class="error">{shotError}</p>{/if}

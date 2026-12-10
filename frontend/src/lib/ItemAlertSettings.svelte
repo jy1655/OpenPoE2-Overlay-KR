@@ -5,7 +5,7 @@
   // plays the rule's sound. Saved on their own, not with the overlay
   // settings.
   import { onMount } from 'svelte'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { AppService, ItemInfoService } from '../../bindings/poe2filter/internal/app'
   import type { AlertRule } from '../../bindings/poe2filter/internal/overlay/models'
   import Toggle from './Toggle.svelte'
   import { t } from './i18n.svelte'
@@ -24,9 +24,9 @@
   let timer: ReturnType<typeof setTimeout> | undefined
 
   onMount(() => {
-    AppService.GetItemAlerts().then((list) => (rules = list ?? [])).catch((e) => (error = clean(e)))
-    AppService.ItemAlertStats().then((list) => (stats = list ?? [])).catch(() => {})
-    AppService.ItemAlertPresets().then((list) => (presets = list ?? [])).catch(() => {})
+    ItemInfoService.GetItemAlerts().then((list) => (rules = list ?? [])).catch((e) => (error = clean(e)))
+    ItemInfoService.ItemAlertStats().then((list) => (stats = list ?? [])).catch(() => {})
+    ItemInfoService.ItemAlertPresets().then((list) => (presets = list ?? [])).catch(() => {})
     AppService.StyleOptions().then((o) => (soundIds = o.sounds ?? [])).catch(() => {})
     return () => clearTimeout(timer)
   })
@@ -40,7 +40,7 @@
   }
   async function save() {
     try {
-      const kept = await AppService.SaveItemAlerts($state.snapshot(rules) as AlertRule[])
+      const kept = await ItemInfoService.SaveItemAlerts($state.snapshot(rules) as AlertRule[])
       // Keep the rows being edited; take the ids the app gave new rules.
       kept?.forEach((r, i) => { if (rules[i] && !rules[i].id) rules[i].id = r.id })
       saveState = 'saved'

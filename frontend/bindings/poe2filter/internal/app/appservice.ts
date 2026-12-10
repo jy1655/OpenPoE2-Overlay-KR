@@ -13,9 +13,6 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as appupdate$0 from "../appupdate/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as engine$0 from "../engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -25,19 +22,7 @@ import * as filter$0 from "../filter/models.js";
 import * as insights$0 from "../insights/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as iteminfo$0 from "../iteminfo/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as overlay$0 from "../overlay/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
-import * as pob$0 from "../pob/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
-import * as publicprofile$0 from "../publicprofile/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
-import * as speedrun$0 from "../speedrun/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as trade$0 from "../trade/models.js";
@@ -48,18 +33,6 @@ import * as uitheme$0 from "../uitheme/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
-
-export function ActiveDataPack(): $CancellablePromise<boolean> {
-    return $Call.ByID(686532322);
-}
-
-/**
- * AddCheatSheetImage asks for an image file and copies it in as a new
- * sheet; a cancelled dialog returns an empty sheet.
- */
-export function AddCheatSheetImage(name: string): $CancellablePromise<overlay$0.CheatSheet> {
-    return $Call.ByID(3387882059, name);
-}
 
 /**
  * AddExotic adds an entry to the Exotic group and rewrites the filter.
@@ -85,10 +58,6 @@ export function AnalyzeModImpact(run: string, queries: trade$0.EvaluateRequest[]
     return $Call.ByID(4119823443, run, queries);
 }
 
-export function AutoDownloadUpdates(): $CancellablePromise<boolean> {
-    return $Call.ByID(2696178588);
-}
-
 /**
  * BrowserLinkState is polled by Settings while a connection is in progress.
  */
@@ -108,35 +77,6 @@ export function ChangeQuickRule(rule: filter$0.QuickRule, undo: boolean, groupNa
 }
 
 /**
- * CheatSheetImage returns a sheet's image as a data URL.
- */
-export function CheatSheetImage(id: string): $CancellablePromise<string> {
-    return $Call.ByID(2259213732, id);
-}
-
-/**
- * CheatSheets lists the player's own sheets.
- */
-export function CheatSheets(): $CancellablePromise<overlay$0.CheatSheet[] | null> {
-    return $Call.ByID(401615876);
-}
-
-export function CheckDataUpdate(): $CancellablePromise<string> {
-    return $Call.ByID(1375049182);
-}
-
-/**
- * CheckForAppUpdate checks GitHub Releases now, regardless of the daily timer.
- */
-export function CheckForAppUpdate(): $CancellablePromise<appupdate$0.State> {
-    return $Call.ByID(2181989680);
-}
-
-export function CheckGamePatch(): $CancellablePromise<$models.PatchStatus> {
-    return $Call.ByID(3813017809);
-}
-
-/**
  * ChromiumBrowsers lists the Chromium browsers found through Windows' "App
  * Paths" registration, the default browser marked.
  */
@@ -144,26 +84,8 @@ export function ChromiumBrowsers(): $CancellablePromise<$models.ChromiumBrowser[
     return $Call.ByID(342838824);
 }
 
-/**
- * ClearExpeditionHistory forgets the chosen rewards of every league.
- */
-export function ClearExpeditionHistory(): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(1134481667);
-}
-
 export function ClearKakaoSession(): $CancellablePromise<void> {
     return $Call.ByID(3952964713);
-}
-
-export function ClearLiveResults(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
-    return $Call.ByID(2538878790, id);
-}
-
-/**
- * ClearLootLog forgets every map and read.
- */
-export function ClearLootLog(): $CancellablePromise<$models.LootLogView> {
-    return $Call.ByID(1424433966);
 }
 
 export function ClearObservations(): $CancellablePromise<void> {
@@ -175,10 +97,6 @@ export function ClearObservations(): $CancellablePromise<void> {
  */
 export function CommunityLinks(): $CancellablePromise<string[] | null> {
     return $Call.ByID(2447826607);
-}
-
-export function CompareWithBuild(item: string, buildFile: string, skill: string, language: string): $CancellablePromise<pob$0.Result | null> {
-    return $Call.ByID(1744960940, item, buildFile, skill, language);
 }
 
 /**
@@ -205,13 +123,6 @@ export function CreateUITheme(sourceID: string, name: string): $CancellablePromi
 }
 
 /**
- * CurrentCheatSheet returns the sheet showing ("" id when none).
- */
-export function CurrentCheatSheet(): $CancellablePromise<$models.CheatSheetView> {
-    return $Call.ByID(2237798804);
-}
-
-/**
  * DefaultChatCommands are the game command shortcuts a new install starts
  * with, for the settings page's "restore defaults".
  */
@@ -224,38 +135,6 @@ export function DefaultChatCommands(): $CancellablePromise<overlay$0.ChatCommand
  */
 export function DefaultConfig(): $CancellablePromise<filter$0.Config> {
     return $Call.ByID(2004697416);
-}
-
-/**
- * DeleteCheatSheet removes one of the player's sheets and takes it out of
- * the picked ones.
- */
-export function DeleteCheatSheet(id: string): $CancellablePromise<void> {
-    return $Call.ByID(2038190436, id);
-}
-
-/**
- * DeleteExpeditionChoice forgets one choice, named by when it was made
- * (RFC 3339 as the history shows it).
- */
-export function DeleteExpeditionChoice(at: string): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(2679628490, at);
-}
-
-/**
- * DeleteLootMap forgets the map first entered at at (RFC 3339, as the view
- * gives it).
- */
-export function DeleteLootMap(at: string): $CancellablePromise<$models.LootLogView> {
-    return $Call.ByID(131104490, at);
-}
-
-/**
- * DeleteLootSession forgets session id and its maps; the open one begins
- * again now.
- */
-export function DeleteLootSession(id: number): $CancellablePromise<$models.LootLogView> {
-    return $Call.ByID(2641002784, id);
 }
 
 export function DeleteOverlaySearch(id: string): $CancellablePromise<overlay$0.SearchLibrary> {
@@ -278,13 +157,6 @@ export function DeleteSearchFolder(id: string): $CancellablePromise<overlay$0.Se
     return $Call.ByID(3261759658, id);
 }
 
-/**
- * DeleteSpeedrun forgets a run; its character starts no new one.
- */
-export function DeleteSpeedrun(id: string): $CancellablePromise<void> {
-    return $Call.ByID(1241089234, id);
-}
-
 export function DeleteUITheme(id: string): $CancellablePromise<uitheme$0.State> {
     return $Call.ByID(2475084489, id);
 }
@@ -294,13 +166,6 @@ export function DeleteUITheme(id: string): $CancellablePromise<uitheme$0.State> 
  */
 export function DisconnectBrowser(): $CancellablePromise<$models.BrowserLinkStatus> {
     return $Call.ByID(1127413969);
-}
-
-/**
- * DownloadAppUpdate downloads and verifies the release executable.
- */
-export function DownloadAppUpdate(): $CancellablePromise<appupdate$0.State> {
-    return $Call.ByID(2346477993);
 }
 
 /**
@@ -357,25 +222,12 @@ export function ExplainItem(raw: string): $CancellablePromise<$models.FilterExpl
     return $Call.ByID(3149791955, raw);
 }
 
-export function ExportBuildPlanner(): $CancellablePromise<string> {
-    return $Call.ByID(1365067791);
-}
-
 /**
  * ExportFilter saves a copy of the filter that was last written, for sharing or
  * for using it on a machine that does not run this app.
  */
 export function ExportFilter(): $CancellablePromise<string> {
     return $Call.ByID(1852886141);
-}
-
-/**
- * ExportLootCSV asks where to save the current league's maps as a CSV
- * file (UTF-8 with a byte order mark, for Excel) and writes them. It
- * returns the path written, "" when the dialog was cancelled.
- */
-export function ExportLootCSV(): $CancellablePromise<string> {
-    return $Call.ByID(1303955863);
 }
 
 /**
@@ -401,28 +253,8 @@ export function FetchOverlayListings(searchID: string, ids: string[] | null): $C
     return $Call.ByID(3150189984, searchID, ids);
 }
 
-/**
- * FinishExpeditionPlace ends placing; with save, the box keeps the place it
- * was dragged to, as a share of the game's client area.
- */
-export function FinishExpeditionPlace(save: boolean): $CancellablePromise<void> {
-    return $Call.ByID(340303392, save);
-}
-
-/**
- * FinishLootBoxPlace ends placing; with save, the box keeps the place it
- * was dragged to, as a share of the game's client area.
- */
-export function FinishLootBoxPlace(save: boolean): $CancellablePromise<void> {
-    return $Call.ByID(3765237676, save);
-}
-
-/**
- * FinishSpeedrunBoxPlace ends placing; with save, the box keeps the place it
- * was dragged to, as a share of the game's client area.
- */
-export function FinishSpeedrunBoxPlace(save: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2840233606, save);
+export function FinishVoiceInput(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2371243656, id);
 }
 
 /**
@@ -433,22 +265,6 @@ export function FinishSpeedrunBoxPlace(save: boolean): $CancellablePromise<void>
  */
 export function FitOverlay(height: number): $CancellablePromise<void> {
     return $Call.ByID(1569686900, height);
-}
-
-/**
- * FollowProfile downloads a published profile, adds it as a followed
- * profile and switches to it.
- */
-export function FollowProfile(id: string): $CancellablePromise<filter$0.Config> {
-    return $Call.ByID(3014892149, id);
-}
-
-/**
- * GetAppUpdateState returns the cached application-update status without doing
- * network work, so opening the settings panel stays instant.
- */
-export function GetAppUpdateState(): $CancellablePromise<appupdate$0.State> {
-    return $Call.ByID(1207992012);
 }
 
 /**
@@ -463,26 +279,11 @@ export function GetCraftPrices(): $CancellablePromise<$models.CraftPrices> {
 }
 
 /**
- * GetExpeditionHistory returns the current league's chosen rewards.
- */
-export function GetExpeditionHistory(): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(1461137244);
-}
-
-/**
  * GetExpeditionView returns the labels on screen, for a window that opens
  * after the read; once they are hidden it returns no rows.
  */
 export function GetExpeditionView(): $CancellablePromise<$models.ExpeditionView> {
     return $Call.ByID(325550741);
-}
-
-/**
- * GetHome returns the notices and the new features, and fetches the
- * notices anew in the background when that is due.
- */
-export function GetHome(): $CancellablePromise<$models.HomeView> {
-    return $Call.ByID(1853846812);
 }
 
 export function GetHotkeyTable(): $CancellablePromise<overlay$0.HotkeySpec[] | null> {
@@ -495,27 +296,6 @@ export function GetHotkeyTable(): $CancellablePromise<overlay$0.HotkeySpec[] | n
  */
 export function GetInvScanView(): $CancellablePromise<$models.InvScanView> {
     return $Call.ByID(1020670814);
-}
-
-/**
- * GetItemAlerts returns the player's item alert rules.
- */
-export function GetItemAlerts(): $CancellablePromise<overlay$0.AlertRule[] | null> {
-    return $Call.ByID(253709575);
-}
-
-/**
- * GetLootLog returns the current league's sessions and maps.
- */
-export function GetLootLog(): $CancellablePromise<$models.LootLogView> {
-    return $Call.ByID(3427134829);
-}
-
-/**
- * GetLootStatus returns what the loot box shows.
- */
-export function GetLootStatus(): $CancellablePromise<$models.LootStatusView> {
-    return $Call.ByID(1980766419);
 }
 
 /**
@@ -548,35 +328,8 @@ export function GetOverlaySnapshot(): $CancellablePromise<overlay$0.Snapshot> {
     return $Call.ByID(1981238389);
 }
 
-export function GetPatchStatus(): $CancellablePromise<$models.PatchStatus> {
-    return $Call.ByID(3227958701);
-}
-
 export function GetSavedOverlaySearches(): $CancellablePromise<overlay$0.SearchLibrary> {
     return $Call.ByID(2874335354);
-}
-
-/**
- * GetSpeedrunBest returns what a run is set against: the best of the other
- * kept runs (all of them when skip is "").
- */
-export function GetSpeedrunBest(skip: string): $CancellablePromise<speedrun$0.Best> {
-    return $Call.ByID(575541909, skip);
-}
-
-/**
- * GetSpeedrunRuns returns every kept run, the latest first, after reading
- * on what the game's log added.
- */
-export function GetSpeedrunRuns(): $CancellablePromise<$models.SpeedrunRunView[] | null> {
-    return $Call.ByID(575981173);
-}
-
-/**
- * GetSpeedrunStatus returns what the speedrun box shows.
- */
-export function GetSpeedrunStatus(): $CancellablePromise<$models.SpeedrunView> {
-    return $Call.ByID(2730184757);
 }
 
 export function GetStartupStatus(): $CancellablePromise<$models.StartupStatus> {
@@ -642,35 +395,6 @@ export function ImportScan(): $CancellablePromise<trade$0.ImportResult | null> {
 }
 
 /**
- * InstallAppUpdate starts the staged updater and exits this process. The
- * updater waits until Windows releases this executable before replacing it.
- */
-export function InstallAppUpdate(): $CancellablePromise<void> {
-    return $Call.ByID(3880796138);
-}
-
-/**
- * ItemAlertPresets are levelling rules to start from.
- */
-export function ItemAlertPresets(): $CancellablePromise<overlay$0.AlertRule[] | null> {
-    return $Call.ByID(2400943352);
-}
-
-/**
- * ItemAlertStats lists the stats a rule can ask for, in the editor's order.
- */
-export function ItemAlertStats(): $CancellablePromise<string[] | null> {
-    return $Call.ByID(767222879);
-}
-
-/**
- * ItemInfo returns the tiers and rolls of the item last read.
- */
-export function ItemInfo(): $CancellablePromise<iteminfo$0.Info> {
-    return $Call.ByID(1782072342);
-}
-
-/**
  * Languages lists the interface languages, each named in its own language.
  * The first entry follows the Windows display language.
  */
@@ -694,43 +418,8 @@ export function ListSounds(): $CancellablePromise<string[] | null> {
     return $Call.ByID(3747684497);
 }
 
-/**
- * LiveResults are a live search's found listings, newest first.
- */
-export function LiveResults(id: string): $CancellablePromise<trade$0.EvaluatedListing[] | null> {
-    return $Call.ByID(3726817503, id);
-}
-
-/**
- * LiveSearches lists the live searches started in this session.
- */
-export function LiveSearches(): $CancellablePromise<trade$0.LiveState[] | null> {
-    return $Call.ByID(1469155687);
-}
-
 export function LocalModImpact($class: string, base: string, rarity: string, lang: string, level: number, ids: string[] | null): $CancellablePromise<$models.LocalImpactRow[] | null> {
     return $Call.ByID(130337710, $class, base, rarity, lang, level, ids);
-}
-
-/**
- * MarkFeatureOpened takes the "new" dot off a feature once it is opened.
- */
-export function MarkFeatureOpened(id: string): $CancellablePromise<void> {
-    return $Call.ByID(2614449231, id);
-}
-
-/**
- * MarkNoticesRead marks notices read: their red dot goes.
- */
-export function MarkNoticesRead(ids: string[] | null): $CancellablePromise<void> {
-    return $Call.ByID(1330037309, ids);
-}
-
-/**
- * MergeLootSession joins session id to the one before it.
- */
-export function MergeLootSession(id: number): $CancellablePromise<$models.LootLogView> {
-    return $Call.ByID(2176183971, id);
 }
 
 /**
@@ -775,26 +464,11 @@ export function OpenAIQuestion(): $CancellablePromise<void> {
 }
 
 /**
- * OpenAppUpdatePage opens the trusted GitHub release page in the default
- * browser. Only URLs originating from the fixed GitHub API are accepted.
- */
-export function OpenAppUpdatePage(): $CancellablePromise<void> {
-    return $Call.ByID(2618702970);
-}
-
-/**
  * OpenBrowserExtensionFolder writes the extension out and shows its folder,
  * which is what "Load unpacked" asks for.
  */
 export function OpenBrowserExtensionFolder(): $CancellablePromise<string> {
     return $Call.ByID(3305854032);
-}
-
-/**
- * OpenCardItemDB uses the displayed item, including a unique selected on the card.
- */
-export function OpenCardItemDB(rarity: string, name: string, base: string): $CancellablePromise<void> {
-    return $Call.ByID(2019326926, rarity, name, base);
 }
 
 /**
@@ -836,24 +510,6 @@ export function OpenLinkIn(id: string): $CancellablePromise<void> {
     return $Call.ByID(3314316502, id);
 }
 
-/**
- * OpenNoticeLink opens a notice's link in the default browser.
- */
-export function OpenNoticeLink(id: string): $CancellablePromise<void> {
-    return $Call.ByID(2242799369, id);
-}
-
-export function OpenQuickLink(id: string): $CancellablePromise<void> {
-    return $Call.ByID(1319796144, id);
-}
-
-/**
- * OpenScreenshotFolder shows the screenshots' folder in Explorer.
- */
-export function OpenScreenshotFolder(): $CancellablePromise<void> {
-    return $Call.ByID(3786874197);
-}
-
 export function OpenStartupSettings(): $CancellablePromise<void> {
     return $Call.ByID(2641595979);
 }
@@ -885,31 +541,6 @@ export function ParseOverlayText(raw: string): $CancellablePromise<overlay$0.Sna
     return $Call.ByID(4205673987, raw);
 }
 
-export function PickPoBPath(build: boolean): $CancellablePromise<string> {
-    return $Call.ByID(1593172486, build);
-}
-
-/**
- * PlaceExpeditionStrip starts placing the Expedition box over the game.
- */
-export function PlaceExpeditionStrip(): $CancellablePromise<string> {
-    return $Call.ByID(2583894443);
-}
-
-/**
- * PlaceLootBox starts placing the loot box over the game.
- */
-export function PlaceLootBox(): $CancellablePromise<string> {
-    return $Call.ByID(712626147);
-}
-
-/**
- * PlaceSpeedrunBox starts placing the speedrun box over the game.
- */
-export function PlaceSpeedrunBox(): $CancellablePromise<string> {
-    return $Call.ByID(760137081);
-}
-
 /**
  * PrepareBrowserExtension writes the extension into the data folder, where
  * the browser can load it ("Load unpacked"), and returns that folder.
@@ -920,13 +551,6 @@ export function PrepareBrowserExtension(): $CancellablePromise<string> {
 
 export function PreviewBuildFilter(): $CancellablePromise<filter$0.BuildMatch | null> {
     return $Call.ByID(351064015);
-}
-
-/**
- * PreviewFeedback builds the issue from the form.
- */
-export function PreviewFeedback(req: $models.FeedbackRequest): $CancellablePromise<$models.FeedbackPreview> {
-    return $Call.ByID(865147276, req);
 }
 
 /**
@@ -955,13 +579,6 @@ export function PreviewSound(name: string, volume: number): $CancellablePromise<
 }
 
 /**
- * ProfilePublishInfo describes a profile for the publish form.
- */
-export function ProfilePublishInfo(name: string): $CancellablePromise<$models.PublishInfo> {
-    return $Call.ByID(3775769357, name);
-}
-
-/**
  * ProfileTemplates lists the ready-made starting points for a new profile.
  */
 export function ProfileTemplates(): $CancellablePromise<filter$0.ProfileTemplate[] | null> {
@@ -973,40 +590,6 @@ export function ProfileTemplates(): $CancellablePromise<filter$0.ProfileTemplate
  */
 export function Profiles(): $CancellablePromise<engine$0.ProfileInfo[] | null> {
     return $Call.ByID(1685047943);
-}
-
-/**
- * PublicProfileReasons are the reasons a report may give.
- */
-export function PublicProfileReasons(): $CancellablePromise<string[] | null> {
-    return $Call.ByID(3372140574);
-}
-
-/**
- * PublicProfileTags are the labels an author may choose from.
- */
-export function PublicProfileTags(): $CancellablePromise<string[] | null> {
-    return $Call.ByID(2324903904);
-}
-
-/**
- * PublicProfiles lists one page of published profiles (most followed first),
- * optionally searched by name/author and narrowed to a tag.
- */
-export function PublicProfiles(query: string, tag: string, page: number): $CancellablePromise<publicprofile$0.Listing[] | null> {
-    return $Call.ByID(221097826, query, tag, page);
-}
-
-/**
- * PublishProfile publishes a profile, or updates the published copy. Only
- * the filter settings go; sound files fall back to built-in sounds.
- */
-export function PublishProfile(name: string, meta: publicprofile$0.Meta): $CancellablePromise<publicprofile$0.Listing> {
-    return $Call.ByID(4062430093, name, meta);
-}
-
-export function QuickLinks(): $CancellablePromise<overlay$0.QuickLink[] | null> {
-    return $Call.ByID(711187757);
 }
 
 /**
@@ -1023,11 +606,8 @@ export function QuoteCurrency(name: string): $CancellablePromise<overlay$0.Curre
     return $Call.ByID(978223596, name);
 }
 
-/**
- * RefreshNotices fetches the notices now and returns them.
- */
-export function RefreshNotices(): $CancellablePromise<$models.HomeView> {
-    return $Call.ByID(1410310313);
+export function RecognizeVoiceInput(id: string): $CancellablePromise<$models.VoiceResult> {
+    return $Call.ByID(1642224637, id);
 }
 
 export function RefreshTradeCatalog(): $CancellablePromise<overlay$0.Catalog> {
@@ -1049,13 +629,6 @@ export function RememberSeller(token: string): $CancellablePromise<void> {
     return $Call.ByID(2420644149, token);
 }
 
-/**
- * RenameLootSession names session id ("": its number again).
- */
-export function RenameLootSession(id: number, name: string): $CancellablePromise<$models.LootLogView> {
-    return $Call.ByID(178397439, id, name);
-}
-
 export function RenameOverlaySearch(id: string, name: string): $CancellablePromise<overlay$0.SearchLibrary> {
     return $Call.ByID(496632141, id, name);
 }
@@ -1072,33 +645,11 @@ export function RenameSearchFolder(id: string, name: string): $CancellablePromis
 }
 
 /**
- * ReportProfile flags a published profile for moderation.
- */
-export function ReportProfile(id: string, reason: string, note: string): $CancellablePromise<void> {
-    return $Call.ByID(1581234324, id, reason, note);
-}
-
-/**
- * ResetExpeditionMap forgets every choice of the current map, for choosing
- * again from the start.
- */
-export function ResetExpeditionMap(): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(2766594263);
-}
-
-/**
  * ResetProfile puts the active profile's filter settings back at their
  * defaults (see filter.ResetRules) and rewrites the filter.
  */
 export function ResetProfile(): $CancellablePromise<filter$0.Config> {
     return $Call.ByID(1202324965);
-}
-
-/**
- * SaveCheatSheetText adds a text sheet (id "") or changes one.
- */
-export function SaveCheatSheetText(id: string, name: string, text: string): $CancellablePromise<overlay$0.CheatSheet> {
-    return $Call.ByID(2296806329, id, name, text);
 }
 
 /**
@@ -1113,26 +664,6 @@ export function SaveConfig(c: filter$0.Config): $CancellablePromise<filter$0.Con
  */
 export function SaveCraftLibrary(data: string): $CancellablePromise<void> {
     return $Call.ByID(348271293, data);
-}
-
-export function SaveCustomLinks(links: overlay$0.QuickLink[] | null): $CancellablePromise<void> {
-    return $Call.ByID(3439804060, links);
-}
-
-/**
- * SaveGameScreenshot saves the game window's picture as a PNG for the
- * player to attach to the issue by hand. The app's own windows over the
- * game are left out of the picture.
- */
-export function SaveGameScreenshot(): $CancellablePromise<$models.ScreenshotResult> {
-    return $Call.ByID(4327038);
-}
-
-/**
- * SaveItemAlerts keeps the rules and returns them as kept.
- */
-export function SaveItemAlerts(rules: overlay$0.AlertRule[] | null): $CancellablePromise<overlay$0.AlertRule[] | null> {
-    return $Call.ByID(3518710152, rules);
 }
 
 export function SaveKakaoSession(value: string): $CancellablePromise<void> {
@@ -1177,26 +708,8 @@ export function SendAIQuestion(c: $models.AIContext, copyOnly: boolean): $Cancel
     return $Call.ByID(3619197489, c, copyOnly);
 }
 
-/**
- * SendFeedback opens the new-issue page with the previewed title and body.
- */
-export function SendFeedback(kind: string, title: string, body: string): $CancellablePromise<$models.FeedbackResult> {
-    return $Call.ByID(2138693524, kind, title, body);
-}
-
-export function SetAutoDownloadUpdates(enabled: boolean): $CancellablePromise<void> {
-    return $Call.ByID(935166766, enabled);
-}
-
 export function SetBuildFilter(m: filter$0.BuildMatch | null): $CancellablePromise<void> {
     return $Call.ByID(42827547, m);
-}
-
-/**
- * SetExpeditionStrip shows or hides the chosen reward over the game.
- */
-export function SetExpeditionStrip(on: boolean): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(3695132590, on);
 }
 
 /**
@@ -1207,49 +720,12 @@ export function SetHotkeyCapture(active: boolean): $CancellablePromise<void> {
     return $Call.ByID(389946909, active);
 }
 
-/**
- * SetLiveAlerts changes how a live search announces a find, without touching
- * the overlay's shortcuts.
- */
-export function SetLiveAlerts(sound: string, notify: boolean): $CancellablePromise<overlay$0.Settings> {
-    return $Call.ByID(2418144930, sound, notify);
-}
-
-/**
- * SetLootBox shows or hides the loot box over the game.
- */
-export function SetLootBox(on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(391201242, on);
-}
-
-/**
- * SetLootSessionCost keeps what went into session id, in Exalted (0:
- * nothing).
- */
-export function SetLootSessionCost(id: number, valueEx: number): $CancellablePromise<$models.LootLogView> {
-    return $Call.ByID(4129172534, id, valueEx);
-}
-
 export function SetMCPEnabled(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(1302337866, enabled);
 }
 
-/**
- * SetSpeedrunBox shows or hides the speedrun box over the game.
- */
-export function SetSpeedrunBox(on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(589713320, on);
-}
-
 export function SetStartupEnabled(enabled: boolean): $CancellablePromise<$models.StartupStatus> {
     return $Call.ByID(1350568245, enabled);
-}
-
-/**
- * ShowCheatSheet shows the sheet at index i of the picked ones (-1 hides).
- */
-export function ShowCheatSheet(i: number): $CancellablePromise<void> {
-    return $Call.ByID(3958852302, i);
 }
 
 export function ShowCraft(): $CancellablePromise<void> {
@@ -1285,31 +761,12 @@ export function ShowSettings(section: string): $CancellablePromise<void> {
 }
 
 /**
- * StartLiveSearch opens a live search for a saved search.
- */
-export function StartLiveSearch(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
-    return $Call.ByID(1942713993, id);
-}
-
-/**
- * StartLootSession ends the open session now and begins another: the maps
- * stay with the session they were entered in.
- */
-export function StartLootSession(): $CancellablePromise<$models.LootLogView> {
-    return $Call.ByID(2657629867);
-}
-
-/**
  * StatTiers returns the modifier tier tables of a base, or of an item class
  * when the search names only a category. An empty list means none are known
  * (the tiers could not be built yet, or the item rolls no tiered stats).
  */
 export function StatTiers(baseType: string, itemClass: string): $CancellablePromise<overlay$0.TierTable[] | null> {
     return $Call.ByID(1744106300, baseType, itemClass);
-}
-
-export function StopLiveSearch(id: string): $CancellablePromise<trade$0.LiveState[] | null> {
-    return $Call.ByID(2125919487, id);
 }
 
 /**
@@ -1342,14 +799,6 @@ export function Themes(): $CancellablePromise<filter$0.Theme[] | null> {
 }
 
 /**
- * ToggleSpeedrunExpanded switches the box between the clock alone and every
- * act's split.
- */
-export function ToggleSpeedrunExpanded(): $CancellablePromise<void> {
-    return $Call.ByID(692705288);
-}
-
-/**
  * TradeCurrencies lists the currencies listings are priced in, with icons,
  * without sending the whole stat catalog to a window that only shows prices.
  */
@@ -1375,13 +824,6 @@ export function UIZoom(window: string): $CancellablePromise<number> {
 }
 
 /**
- * UndoExpeditionChoice takes back the latest choice of the current map.
- */
-export function UndoExpeditionChoice(): $CancellablePromise<$models.ExpeditionHistoryView> {
-    return $Call.ByID(4248233631);
-}
-
-/**
  * UnhideItem removes the entry with the same base and limits and rewrites
  * the filter.
  */
@@ -1396,14 +838,6 @@ export function UnhideItem(entry: filter$0.HiddenItem): $CancellablePromise<$mod
  */
 export function UniqueIcons(): $CancellablePromise<{ [_ in string]?: string } | null> {
     return $Call.ByID(1751108448);
-}
-
-/**
- * UnpublishProfile removes a profile from the server; followers keep their
- * last copy.
- */
-export function UnpublishProfile(name: string): $CancellablePromise<void> {
-    return $Call.ByID(2496674306, name);
 }
 
 /**

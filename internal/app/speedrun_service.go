@@ -14,6 +14,15 @@ import (
 	"poe2filter/internal/speedrun"
 )
 
+type SpeedrunService struct {
+	eventOutput
+	boxPlacement
+	settings       settingsAccess
+	store          *speedrun.Store
+	logPath        func() string
+	trackerVisible func() bool
+}
+
 // The campaign's speedrun: each character's campaign timed from the game's
 // log (internal/speedrun), shown in the tracker and, while it runs, in a
 // box over the game with the run's clock and its splits against the best
@@ -100,19 +109,19 @@ type SpeedrunView struct {
 	Best     speedrun.Best    `json:"best"`
 }
 
-func (s *AppService) speedrunBoxOn() bool {
+func (s *SpeedrunService) speedrunBoxOn() bool {
 	st := s.settings.Get()
 	return st.Enabled && st.SpeedrunBox
 }
 
 // speedrunLogPath is the game's log: the one the game showed this time, or
 // the one read last.
-func (s *AppService) speedrunLogPath() string {
-	if path, _ := s.gameLog.Load().(string); path != "" {
+func (s *SpeedrunService) speedrunLogPath() string {
+	if path := s.logPath(); path != "" {
 		return path
 	}
 	path := ""
-	s.speedrun.With(func(b *speedrun.Book) bool {
+	s.store.With(func(b *speedrun.Book) bool {
 		path = b.Pos.Path
 		return false
 	})
@@ -121,12 +130,12 @@ func (s *AppService) speedrunLogPath() string {
 
 // readSpeedrun reads on what the game's log added; it tells whether
 // anything was read.
-func (s *AppService) readSpeedrun() bool {
+func (s *SpeedrunService) readSpeedrun() bool {
 	path := s.speedrunLogPath()
 	if path == "" {
 		return false
 	}
-	read, err := s.speedrun.Read(path)
+	read, err := s.store.Read(path)
 	if err != nil {
 		log.Printf("speedrun: read log: %v", err)
 	}
@@ -135,16 +144,16 @@ func (s *AppService) readSpeedrun() bool {
 
 // speedrunWanted tells whether the log is to be followed: the box is on or
 // the tracker shows.
-func (s *AppService) speedrunWanted() bool {
+func (s *SpeedrunService) speedrunWanted() bool {
 	if s.speedrunBoxOn() {
 		return true
 	}
-	return s.sales.trackerVisible()
+	return s.trackerVisible()
 }
 
 // speedrunLoop follows the game's log while it is wanted and tells the box
 // and the tracker what changed.
-func (s *AppService) speedrunLoop(ctx context.Context) {
+func (s *SpeedrunService) speedrunLoop(ctx context.Context) {
 	tick := time.NewTicker(time.Second)
 	defer tick.Stop()
 	running := false
@@ -235,13 +244,13 @@ func speedrunStats(b *speedrun.Book) (map[string]speedrun.Stats, map[string]bool
 }
 
 // GetSpeedrunStatus returns what the speedrun box shows.
-func (s *AppService) GetSpeedrunStatus() SpeedrunView {
-	st := s.GetOverlaySettings()
-	v := SpeedrunView{On: st.Enabled && st.SpeedrunBox, Placing: s.boxes["speedrun"].isPlacing(), Expanded: st.SpeedrunExpanded, Hotkey: st.SpeedrunHotkey}
+func (s *SpeedrunService) GetSpeedrunStatus() SpeedrunView {
+	st := s.settings.Get()
+	v := SpeedrunView{On: st.Enabled && st.SpeedrunBox, Placing: s.box("speedrun").isPlacing(), Expanded: st.SpeedrunExpanded, Hotkey: st.SpeedrunHotkey}
 	_, running := overlay.GameClient()
 	now := time.Now()
 	v.At = now.UnixMilli()
-	s.speedrun.With(func(b *speedrun.Book) bool {
+	s.store.With(func(b *speedrun.Book) bool {
 		v.Read = b.Pos.Path != ""
 		stats, done := speedrunStats(b)
 		r, pending := b.Current()
@@ -259,12 +268,12 @@ func (s *AppService) GetSpeedrunStatus() SpeedrunView {
 
 // GetSpeedrunRuns returns every kept run, the latest first, after reading
 // on what the game's log added.
-func (s *AppService) GetSpeedrunRuns() []SpeedrunRunView {
+func (s *SpeedrunService) GetSpeedrunRuns() []SpeedrunRunView {
 	s.readSpeedrun()
 	_, running := overlay.GameClient()
 	now := time.Now()
 	var out []SpeedrunRunView
-	s.speedrun.With(func(b *speedrun.Book) bool {
+	s.store.With(func(b *speedrun.Book) bool {
 		cur, pending := b.Current()
 		for _, r := range b.Runs {
 			if r == cur {
@@ -284,9 +293,9 @@ func (s *AppService) GetSpeedrunRuns() []SpeedrunRunView {
 
 // GetSpeedrunBest returns what a run is set against: the best of the other
 // kept runs (all of them when skip is "").
-func (s *AppService) GetSpeedrunBest(skip string) speedrun.Best {
+func (s *SpeedrunService) GetSpeedrunBest(skip string) speedrun.Best {
 	var best speedrun.Best
-	s.speedrun.With(func(b *speedrun.Book) bool {
+	s.store.With(func(b *speedrun.Book) bool {
 		stats, done := speedrunStats(b)
 		best = speedrun.BestOf(stats, done, skip)
 		return false
@@ -295,9 +304,9 @@ func (s *AppService) GetSpeedrunBest(skip string) speedrun.Best {
 }
 
 // DeleteSpeedrun forgets a run; its character starts no new one.
-func (s *AppService) DeleteSpeedrun(id string) error {
+func (s *SpeedrunService) DeleteSpeedrun(id string) error {
 	found := false
-	s.speedrun.With(func(b *speedrun.Book) bool {
+	s.store.With(func(b *speedrun.Book) bool {
 		found = b.Delete(id)
 		return found
 	})
@@ -309,31 +318,31 @@ func (s *AppService) DeleteSpeedrun(id string) error {
 }
 
 // SetSpeedrunBox shows or hides the speedrun box over the game.
-func (s *AppService) SetSpeedrunBox(on bool) error {
+func (s *SpeedrunService) SetSpeedrunBox(on bool) error {
 	_, err := s.settings.Update(func(next *overlay.Settings) { next.SpeedrunBox = on })
 	return err
 }
 
 // ToggleSpeedrunExpanded switches the box between the clock alone and every
 // act's split.
-func (s *AppService) ToggleSpeedrunExpanded() {
+func (s *SpeedrunService) ToggleSpeedrunExpanded() {
 	if _, err := s.settings.Update(func(next *overlay.Settings) { next.SpeedrunExpanded = !next.SpeedrunExpanded }); err != nil {
 		log.Printf("speedrun box: %v", err)
 	}
 }
 
-func (s *AppService) speedrunChanged() {
-	if s.app != nil {
-		s.app.Event.Emit("speedrun-status", s.GetSpeedrunStatus())
+func (s *SpeedrunService) speedrunChanged() {
+	if s.eventsAvailable() {
+		s.emit("speedrun-status", s.GetSpeedrunStatus())
 	}
 	s.syncSpeedrunBox()
 }
 
 // speedrunShowing tells whether a run plays now: one that has not ended,
 // or ended a short while ago.
-func (s *AppService) speedrunShowing() bool {
+func (s *SpeedrunService) speedrunShowing() bool {
 	show := false
-	s.speedrun.With(func(b *speedrun.Book) bool {
+	s.store.With(func(b *speedrun.Book) bool {
 		r, _ := b.Current()
 		show = r != nil && (!r.Done() || time.Since(r.End) < speedrunShowsDone)
 		return false
@@ -343,22 +352,22 @@ func (s *AppService) speedrunShowing() bool {
 
 // syncSpeedrunBox shows the box over the game while it is the active
 // window, the box is on and a run plays, and hides it otherwise.
-func (s *AppService) syncSpeedrunBox() {
+func (s *SpeedrunService) syncSpeedrunBox() {
 	s.syncBox("speedrun", func() bool {
 		return s.speedrunBoxOn() && s.speedrunShowing()
 	}, s.speedrunBoxRect)
 }
 
 // speedrunBoxRect is the box's place in client for the current settings.
-func (s *AppService) speedrunBoxRect(client image.Rectangle) image.Rectangle {
-	st := s.GetOverlaySettings()
+func (s *SpeedrunService) speedrunBoxRect(client image.Rectangle) image.Rectangle {
+	st := s.settings.Get()
 	dpi := s.boxDPI()
-	return s.boxes["speedrun"].rect(client, &st, dpi, speedrunBoxWidth, speedrunBoxHeight)
+	return s.box("speedrun").rect(client, &st, dpi, speedrunBoxWidth, speedrunBoxHeight)
 }
 
 // PlaceSpeedrunBox starts placing the speedrun box over the game.
-func (s *AppService) PlaceSpeedrunBox() string {
-	if !s.boxes["speedrun"].beginPlacement(s.speedrunBoxRect) {
+func (s *SpeedrunService) PlaceSpeedrunBox() string {
+	if !s.box("speedrun").beginPlacement(s.speedrunBoxRect) {
 		return PlaceNoGame
 	}
 	s.speedrunChanged()
@@ -367,17 +376,19 @@ func (s *AppService) PlaceSpeedrunBox() string {
 
 // FinishSpeedrunBoxPlace ends placing; with save, the box keeps the place it
 // was dragged to, as a share of the game's client area.
-func (s *AppService) FinishSpeedrunBoxPlace(save bool) {
+func (s *SpeedrunService) FinishSpeedrunBoxPlace(save bool) {
 	if !s.finishPlacement("speedrun", save, true) {
 		return
 	}
 	s.speedrunChanged()
 }
 
-func (s *AppService) subscribeSpeedrun(store settingsAccess) {
+func (s *SpeedrunService) subscribeSpeedrun(store settingsAccess) {
 	store.Subscribe(func(old, next overlay.Settings) {
 		if old.Enabled != next.Enabled || old.SpeedrunBox != next.SpeedrunBox || old.SpeedrunExpanded != next.SpeedrunExpanded {
 			s.speedrunChanged()
 		}
 	})
 }
+
+func (s *AppService) syncSpeedrunBox() { s.speedrun.syncSpeedrunBox() }

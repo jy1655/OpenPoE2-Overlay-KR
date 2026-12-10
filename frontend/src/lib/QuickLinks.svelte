@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { Events, Window } from '@wailsio/runtime'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { QuickLinkService } from '../../bindings/poe2filter/internal/app'
   import type { QuickLink } from '../../bindings/poe2filter/internal/overlay/models'
   import { t } from './i18n.svelte'
   import { followAppLanguage } from './windowLang'
@@ -16,7 +16,7 @@
   let loaded = $state(false)
 
   async function refresh() {
-    links = (await AppService.QuickLinks()) ?? []
+    links = (await QuickLinkService.QuickLinks()) ?? []
     loaded = true
   }
 
@@ -30,7 +30,7 @@
   async function open(id: string) {
     try {
       message = ''
-      await AppService.OpenQuickLink(id)
+      await QuickLinkService.OpenQuickLink(id)
       if (floating) await Window.Hide()
     } catch { message = 'links.failed' }
   }
@@ -38,7 +38,7 @@
   async function save(next: QuickLink[]) {
     saving = true
     try {
-      await AppService.SaveCustomLinks(next)
+      await QuickLinkService.SaveCustomLinks(next)
       await refresh()
       message = ''
       return true

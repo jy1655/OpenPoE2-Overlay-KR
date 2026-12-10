@@ -2,6 +2,7 @@ package app
 
 import (
 	"log"
+	"sync"
 	"time"
 
 	"poe2filter/internal/lootlog"
@@ -78,7 +79,23 @@ func lootArea(a overlay.Area) lootlog.Area {
 
 // lootAreaEntered follows the game into an area, while the inventory scan
 // is on.
-func (s *AppService) lootAreaEntered(a overlay.Area) {
+type LootService struct {
+	boxPlacement
+	eventOutput
+	priceData
+	lootLog         *lootlog.Store
+	farmFollow      sync.Mutex
+	settings        settingsAccess
+	autoScan        *autoScanState
+	league          func() string
+	logPath         func() string
+	trackerVisible  func() bool
+	invScanMode     func() (string, bool)
+	closeAfterIfDue func(bool)
+	saveToFile      func(string, string, string, []byte) (string, error)
+}
+
+func (s *LootService) lootAreaEntered(a overlay.Area) {
 	if mode, _ := s.invScanMode(); mode == overlay.ScanOff {
 		return
 	}
@@ -88,7 +105,7 @@ func (s *AppService) lootAreaEntered(a overlay.Area) {
 		s.closeAfterIfDue(true)
 		s.autoScan.expTries.Store(0)
 	}
-	if err := s.lootLog.Entered(s.overlayClient.League(), lootArea(a), time.Now()); err != nil {
+	if err := s.lootLog.Entered(s.league(), lootArea(a), time.Now()); err != nil {
 		log.Printf("loot log: %v", err)
 	}
 	s.lootChanged()
@@ -96,11 +113,11 @@ func (s *AppService) lootAreaEntered(a overlay.Area) {
 
 // placeLoot tells the loot log where the player is, from the game's log,
 // when the app has not followed them yet.
-func (s *AppService) placeLoot() {
+func (s *LootService) placeLoot() {
 	if s.lootLog.Known() {
 		return
 	}
-	if path, _ := s.gameLog.Load().(string); path != "" {
+	if path := s.logPath(); path != "" {
 		if a, ok := overlay.CurrentArea(path); ok {
 			s.lootLog.Place(lootArea(a))
 		}
@@ -111,10 +128,10 @@ func (s *AppService) placeLoot() {
 // for sure, experience and gold) in the loot log: in a hideout or town it is
 // the next map's base, and the first one after a map closes that map's run,
 // returned.
-func (s *AppService) keepRead(items map[string]int, unsure int, doubts []lootlog.Doubt, read readout) *InvScanMap {
-	snap := s.eng.Prices()
+func (s *LootService) keepRead(items map[string]int, unsure int, doubts []lootlog.Doubt, read readout) *InvScanMap {
+	snap := s.prices()
 	worth := func(name string) float64 { return overlay.QuoteCurrency(snap, name).ValueEx }
-	m, r, err := s.lootLog.Scanned(s.overlayClient.League(), lootlog.Scan{At: time.Now(), Items: items, Unsure: unsure, Doubts: doubts, Exp: read.exp, Next: read.next, Gold: read.gold}, worth)
+	m, r, err := s.lootLog.Scanned(s.league(), lootlog.Scan{At: time.Now(), Items: items, Unsure: unsure, Doubts: doubts, Exp: read.exp, Next: read.next, Gold: read.gold}, worth)
 	if err != nil {
 		log.Printf("loot log: %v", err)
 	}
@@ -136,7 +153,7 @@ func readItems(view *InvScanView) map[string]int {
 
 // recordInventory files a read made with the shortcut: kept in a hideout
 // or town (shown on the card), kept for nothing in a map.
-func (s *AppService) recordInventory(view *InvScanView, read readout) {
+func (s *LootService) recordInventory(view *InvScanView, read readout) {
 	s.placeLoot()
 	if !s.lootLog.InRest() {
 		view.InMap = s.lootLog.Known()
@@ -149,7 +166,7 @@ func (s *AppService) recordInventory(view *InvScanView, read readout) {
 // lootSessions are league's sessions (oldest first) with their maps, the
 // maps from before the first and all of them, after the game's log is read
 // on.
-func (s *AppService) lootSessions(league string) ([]lootlog.Session, [][]lootlog.Map, []lootlog.Map, []lootlog.Map) {
+func (s *LootService) lootSessions(league string) ([]lootlog.Session, [][]lootlog.Map, []lootlog.Map, []lootlog.Map) {
 	s.followLog()
 	sessions := s.lootLog.Sessions(league)
 	list := s.lootLog.Maps(league)
@@ -165,7 +182,7 @@ func lootMaps(list []lootlog.Map) []LootMap {
 	return out
 }
 
-func (s *AppService) sessionView(league string, n int, sess lootlog.Session, maps []lootlog.Map, now time.Time, running bool) LootSessionView {
+func (s *LootService) sessionView(league string, n int, sess lootlog.Session, maps []lootlog.Map, now time.Time, running bool) LootSessionView {
 	v := LootSessionView{ID: sess.ID(), N: n, Name: sess.Name, Start: sess.Start.UnixMilli(), Open: sess.Open(), Total: lootlog.Sum(maps, time.Time{}), Maps: lootMaps(maps)}
 	if !sess.Open() {
 		v.End = sess.End.UnixMilli()
@@ -178,11 +195,11 @@ func (s *AppService) sessionView(league string, n int, sess lootlog.Session, map
 }
 
 // GetLootLog returns the current league's sessions and maps.
-func (s *AppService) GetLootLog() LootLogView {
-	league := s.overlayClient.League()
+func (s *LootService) GetLootLog() LootLogView {
+	league := s.league()
 	sessions, by, before, list := s.lootSessions(league)
 	mode, _ := s.invScanMode()
-	v := LootLogView{League: league, Mode: mode, Before: lootMaps(before), BeforeTotal: lootlog.Sum(before, time.Time{}), Box: s.lootBoxOn(), Placing: s.boxes["loot"].isPlacing(), ExpLeft: s.lootLog.ExpLeft(league)}
+	v := LootLogView{League: league, Mode: mode, Before: lootMaps(before), BeforeTotal: lootlog.Sum(before, time.Time{}), Box: s.lootBoxOn(), Placing: s.box("loot").isPlacing(), ExpLeft: s.lootLog.ExpLeft(league)}
 	now, running := s.farmNow()
 	for i := len(sessions) - 1; i >= 0; i-- {
 		v.Sessions = append(v.Sessions, s.sessionView(league, i+1, sessions[i], by[i], now, running))
@@ -190,7 +207,7 @@ func (s *AppService) GetLootLog() LootLogView {
 	if id, _, ok := s.lootLog.Waiting(league); ok {
 		v.Waiting = mapName(id)
 	}
-	if snap := s.eng.Prices(); snap != nil {
+	if snap := s.prices(); snap != nil {
 		v.DivineEx = overlay.QuoteCurrency(snap, "Divine Orb").DivineEx
 	}
 	today := time.Now()
@@ -201,9 +218,9 @@ func (s *AppService) GetLootLog() LootLogView {
 
 // StartLootSession ends the open session now and begins another: the maps
 // stay with the session they were entered in.
-func (s *AppService) StartLootSession() LootLogView {
+func (s *LootService) StartLootSession() LootLogView {
 	s.followLog()
-	if err := s.lootLog.NewSession(s.overlayClient.League(), time.Now()); err != nil {
+	if err := s.lootLog.NewSession(s.league(), time.Now()); err != nil {
 		log.Printf("loot log: new session: %v", err)
 	}
 	s.lootChanged()
@@ -211,30 +228,30 @@ func (s *AppService) StartLootSession() LootLogView {
 }
 
 // RenameLootSession names session id ("": its number again).
-func (s *AppService) RenameLootSession(id int64, name string) LootLogView {
-	return s.editSession(s.lootLog.RenameSession(s.overlayClient.League(), id, name))
+func (s *LootService) RenameLootSession(id int64, name string) LootLogView {
+	return s.editSession(s.lootLog.RenameSession(s.league(), id, name))
 }
 
 // SetLootSessionCost keeps what went into session id, in Exalted (0:
 // nothing).
-func (s *AppService) SetLootSessionCost(id int64, valueEx float64) LootLogView {
-	return s.editSession(s.lootLog.SetSessionCost(s.overlayClient.League(), id, &lootlog.Cost{ValueEx: valueEx}))
+func (s *LootService) SetLootSessionCost(id int64, valueEx float64) LootLogView {
+	return s.editSession(s.lootLog.SetSessionCost(s.league(), id, &lootlog.Cost{ValueEx: valueEx}))
 }
 
 // MergeLootSession joins session id to the one before it.
-func (s *AppService) MergeLootSession(id int64) LootLogView {
+func (s *LootService) MergeLootSession(id int64) LootLogView {
 	s.followLog()
-	return s.editSession(s.lootLog.MergeSession(s.overlayClient.League(), id))
+	return s.editSession(s.lootLog.MergeSession(s.league(), id))
 }
 
 // DeleteLootSession forgets session id and its maps; the open one begins
 // again now.
-func (s *AppService) DeleteLootSession(id int64) LootLogView {
+func (s *LootService) DeleteLootSession(id int64) LootLogView {
 	s.followLog()
-	return s.editSession(s.lootLog.DeleteSession(s.overlayClient.League(), id, time.Now()))
+	return s.editSession(s.lootLog.DeleteSession(s.league(), id, time.Now()))
 }
 
-func (s *AppService) editSession(ok bool, err error) LootLogView {
+func (s *LootService) editSession(ok bool, err error) LootLogView {
 	if err != nil {
 		log.Printf("loot log: session: %v", err)
 	}
@@ -246,9 +263,9 @@ func (s *AppService) editSession(ok bool, err error) LootLogView {
 
 // DeleteLootMap forgets the map first entered at at (RFC 3339, as the view
 // gives it).
-func (s *AppService) DeleteLootMap(at string) LootLogView {
+func (s *LootService) DeleteLootMap(at string) LootLogView {
 	if t, err := time.Parse(time.RFC3339Nano, at); err == nil {
-		if err := s.lootLog.Delete(s.overlayClient.League(), t); err != nil {
+		if err := s.lootLog.Delete(s.league(), t); err != nil {
 			log.Printf("loot log: delete: %v", err)
 		}
 	}
@@ -257,15 +274,15 @@ func (s *AppService) DeleteLootMap(at string) LootLogView {
 }
 
 // ClearLootLog forgets every map and read.
-func (s *AppService) ClearLootLog() (LootLogView, error) {
+func (s *LootService) ClearLootLog() (LootLogView, error) {
 	err := s.lootLog.Clear()
 	s.lootChanged()
 	return s.GetLootLog(), err
 }
 
-func (s *AppService) lootChanged() {
-	if s.app != nil {
-		s.app.Event.Emit("loot-log", s.GetLootLog())
+func (s *LootService) lootChanged() {
+	if s.eventsAvailable() {
+		s.emit("loot-log", s.GetLootLog())
 	}
 	s.emitLootStatus()
 }

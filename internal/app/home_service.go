@@ -16,6 +16,13 @@ import (
 // in data\home_state.json. The panel never gets a URL to open: it names a
 // notice, and its link is taken from the cached file, allowlisted again.
 
+type HomeService struct {
+	eventOutput
+	notices  *notices.Store
+	version  string
+	openPage func(string) error
+}
+
 // HomeView is what the panel shows of the notices and new features.
 type HomeView struct {
 	Notices []notices.View `json:"notices"`
@@ -25,31 +32,31 @@ type HomeView struct {
 	NewFeatures []string `json:"newFeatures"`
 }
 
-func (s *AppService) homeView() HomeView {
-	v := HomeView{Notices: s.notices.Notices(time.Now(), s.meta.Version)}
+func (s *HomeService) homeView() HomeView {
+	v := HomeView{Notices: s.notices.Notices(time.Now(), s.version)}
 	for _, n := range v.Notices {
 		if !n.Read {
 			v.Unread++
 		}
 	}
-	v.NewFeatures = notices.NewFeatures(s.meta.Version, s.notices.Opened())
+	v.NewFeatures = notices.NewFeatures(s.version, s.notices.Opened())
 	return v
 }
 
 // GetHome returns the notices and the new features, and fetches the
 // notices anew in the background when that is due.
-func (s *AppService) GetHome() HomeView {
+func (s *HomeService) GetHome() HomeView {
 	go s.refreshNotices(false)
 	return s.homeView()
 }
 
 // RefreshNotices fetches the notices now and returns them.
-func (s *AppService) RefreshNotices() (HomeView, error) {
+func (s *HomeService) RefreshNotices() (HomeView, error) {
 	err := s.refreshNotices(true)
 	return s.homeView(), err
 }
 
-func (s *AppService) refreshNotices(force bool) error {
+func (s *HomeService) refreshNotices(force bool) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	changed, err := s.notices.Refresh(ctx, time.Now(), force)
@@ -62,14 +69,14 @@ func (s *AppService) refreshNotices(force bool) error {
 	return err
 }
 
-func (s *AppService) emitHome() {
-	if s.app != nil {
-		s.app.Event.Emit("home", s.homeView())
+func (s *HomeService) emitHome() {
+	if s.eventsAvailable() {
+		s.emit("home", s.homeView())
 	}
 }
 
 // MarkNoticesRead marks notices read: their red dot goes.
-func (s *AppService) MarkNoticesRead(ids []string) error {
+func (s *HomeService) MarkNoticesRead(ids []string) error {
 	if err := s.notices.MarkRead(ids...); err != nil {
 		return err
 	}
@@ -78,7 +85,7 @@ func (s *AppService) MarkNoticesRead(ids []string) error {
 }
 
 // MarkFeatureOpened takes the "new" dot off a feature once it is opened.
-func (s *AppService) MarkFeatureOpened(id string) error {
+func (s *HomeService) MarkFeatureOpened(id string) error {
 	if err := s.notices.MarkOpened(id); err != nil {
 		return err
 	}
@@ -87,10 +94,10 @@ func (s *AppService) MarkFeatureOpened(id string) error {
 }
 
 // OpenNoticeLink opens a notice's link in the default browser.
-func (s *AppService) OpenNoticeLink(id string) error {
-	for _, n := range s.notices.Notices(time.Now(), s.meta.Version) {
+func (s *HomeService) OpenNoticeLink(id string) error {
+	for _, n := range s.notices.Notices(time.Now(), s.version) {
 		if n.ID == id && n.Link != "" && notices.AllowedLink(n.Link) {
-			return s.app.Browser.OpenURL(n.Link)
+			return s.openPage(n.Link)
 		}
 	}
 	return errors.New("notice has no link")

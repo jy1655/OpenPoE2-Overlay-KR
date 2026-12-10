@@ -3,7 +3,7 @@
 // opened (home_service.go); each window loads them once and follows the
 // "home" event after that.
 import { Events } from '@wailsio/runtime'
-import { AppService } from '../../bindings/poe2filter/internal/app'
+import { HomeService } from '../../bindings/poe2filter/internal/app'
 import type { HomeView } from '../../bindings/poe2filter/internal/app/models'
 
 let view = $state<HomeView>({ notices: [], unread: 0, newFeatures: [] })
@@ -12,7 +12,7 @@ let started = false
 function start() {
   if (started) return
   started = true
-  AppService.GetHome()
+  HomeService.GetHome()
     .then((v) => (view = v))
     .catch(() => (started = false))
   Events.On('home', (event) => (view = event.data as HomeView))
@@ -34,7 +34,7 @@ export function isNew(id: string): boolean {
 export function opened(id: string) {
   if (!isNew(id)) return
   view = { ...view, newFeatures: (view.newFeatures ?? []).filter((f) => f !== id) }
-  AppService.MarkFeatureOpened(id).catch(() => {})
+  HomeService.MarkFeatureOpened(id).catch(() => {})
 }
 
 /** Marks notices read. */
@@ -46,10 +46,10 @@ export function markRead(ids: string[]) {
     notices: (view.notices ?? []).map((n) => (unread.includes(n.id) ? { ...n, read: true } : n)),
     unread: Math.max(0, view.unread - unread.length),
   }
-  AppService.MarkNoticesRead(unread).catch(() => {})
+  HomeService.MarkNoticesRead(unread).catch(() => {})
 }
 
 /** Fetches the notices now. */
 export async function refreshNotices() {
-  view = await AppService.RefreshNotices()
+  view = await HomeService.RefreshNotices()
 }

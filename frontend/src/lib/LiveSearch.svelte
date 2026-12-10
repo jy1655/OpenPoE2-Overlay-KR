@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { AppService, LiveSearchService } from '../../bindings/poe2filter/internal/app'
   import type { SearchLibrary } from '../../bindings/poe2filter/internal/overlay/models'
   import type { EvaluatedListing, Evaluation, LiveState } from '../../bindings/poe2filter/internal/trade/models'
   import TradeResults from './TradeResults.svelte'
@@ -42,12 +42,12 @@
   async function loadResults() {
     if (!selected) { results = []; return }
     const id = selected
-    const list = await AppService.LiveResults(id)
+    const list = await LiveSearchService.LiveResults(id)
     if (id === selected) results = list ?? []
   }
 
   onMount(() => {
-    AppService.LiveSearches().then(adopt)
+    LiveSearchService.LiveSearches().then(adopt)
     AppService.GetOverlaySettings().then((settings) => { sound = settings.live_sound || 'ShExalted'; notify = settings.live_notify })
     AppService.StyleOptions().then((options) => (soundIds = options.sounds ?? []))
     AppService.BrowserLinkState().then((link) => (signedIn = link.connected)).catch(() => {})
@@ -67,7 +67,7 @@
     busy = id
     error = ''
     try {
-      adopt(await AppService.StartLiveSearch(id))
+      adopt(await LiveSearchService.StartLiveSearch(id))
       if (!selected) select(id)
     } catch (e) {
       error = String(e).replace(/^RuntimeError:\s*/i, '')
@@ -77,18 +77,18 @@
   }
 
   async function stop(id: string) {
-    adopt(await AppService.StopLiveSearch(id))
+    adopt(await LiveSearchService.StopLiveSearch(id))
   }
 
   async function clear() {
     if (!selected) return
-    adopt(await AppService.ClearLiveResults(selected))
+    adopt(await LiveSearchService.ClearLiveResults(selected))
     results = []
   }
 
   async function saveAlerts() {
     try {
-      const settings = await AppService.SetLiveAlerts(sound, notify)
+      const settings = await LiveSearchService.SetLiveAlerts(sound, notify)
       sound = settings.live_sound
       notify = settings.live_notify
     } catch (e) {

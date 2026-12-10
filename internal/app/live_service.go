@@ -23,6 +23,21 @@ import (
 // Live Search tab. New listings raise a Windows notification and the chosen
 // game sound; the market lists them with the usual hideout button.
 
+type LiveSearchService struct {
+	eventOutput
+	dir             string
+	settings        settingsAccess
+	live            *trade.LiveManager
+	overlayClient   *trade.Client
+	overlaySearches *overlay.SearchStore
+	overlayCatalog  *overlay.CatalogStore
+	liveAlert       liveAlerts
+	liveMu          sync.Mutex
+	notify          func(string, string, string)
+	tagListingStats func([]trade.EvaluatedListing)
+	rememberSeller  func(string)
+}
+
 // liveAlerts keeps the sound from piling up when several searches fire at
 // once.
 type liveAlerts struct {
@@ -30,7 +45,7 @@ type liveAlerts struct {
 	lastSound time.Time
 }
 
-func newLiveManager(s *AppService) *trade.LiveManager {
+func newLiveManager(s *LiveSearchService) *trade.LiveManager {
 	return trade.NewLiveManager(trade.LiveOptions{
 		Client:   s.overlayClient,
 		OnChange: s.liveChanged,
@@ -43,9 +58,9 @@ func newLiveManager(s *AppService) *trade.LiveManager {
 // liveLog appends to <data>\live.log what the live sockets do (connects,
 // GGG's frames, fetch errors), so a search that finds nothing can be
 // diagnosed. It never holds the session. The file restarts past 512 KB.
-func (s *AppService) liveLog(msg string) {
+func (s *LiveSearchService) liveLog(msg string) {
 	log.Print(msg)
-	path := filepath.Join(s.meta.DataDir, "live.log")
+	path := filepath.Join(s.dir, "live.log")
 	s.liveAlert.mu.Lock()
 	defer s.liveAlert.mu.Unlock()
 	flag := os.O_APPEND | os.O_CREATE | os.O_WRONLY
@@ -93,22 +108,22 @@ func shortDuration(d time.Duration) string {
 	return d.String()
 }
 
-func (s *AppService) liveChanged() {
-	if s.app != nil {
-		s.app.Event.Emit("live-state", s.live.States())
+func (s *LiveSearchService) liveChanged() {
+	if s.eventsAvailable() {
+		s.emit("live-state", s.live.States())
 	}
 }
 
-func (s *AppService) liveFound(state trade.LiveState, listings []trade.EvaluatedListing) {
+func (s *LiveSearchService) liveFound(state trade.LiveState, listings []trade.EvaluatedListing) {
 	s.tagListingStats(listings)
-	if s.app != nil {
-		s.app.Event.Emit("live-found", state)
+	if s.eventsAvailable() {
+		s.emit("live-found", state)
 	}
 	settings := s.settings.Get()
 
 	if settings.LiveNotify && s.notify != nil {
 		first := listings[0]
-		s.RememberSeller(first.HideoutToken)
+		s.rememberSeller(first.HideoutToken)
 		name := first.Item.Name
 		if name == "" {
 			name = first.Item.BaseType
@@ -128,7 +143,7 @@ func (s *AppService) liveFound(state trade.LiveState, listings []trade.Evaluated
 		}
 		s.liveAlert.mu.Unlock()
 		if due {
-			if path, err := gamesounds.Ensure(s.meta.DataDir, settings.LiveSound); err == nil {
+			if path, err := gamesounds.Ensure(s.dir, settings.LiveSound); err == nil {
 				_ = playSound(path, 0)
 			}
 		}
@@ -137,7 +152,7 @@ func (s *AppService) liveFound(state trade.LiveState, listings []trade.Evaluated
 
 // formatPrice names the currency the way the trade site does ("5 × Divine
 // Orb"), falling back to GGG's id when the catalog is not loaded.
-func (s *AppService) formatPrice(amount float64, currency string) string {
+func (s *LiveSearchService) formatPrice(amount float64, currency string) string {
 	name := currency
 	if catalog, err := s.overlayCatalog.Load(context.Background()); err == nil {
 		for _, c := range catalog.Currencies {
@@ -151,12 +166,12 @@ func (s *AppService) formatPrice(amount float64, currency string) string {
 }
 
 // LiveSearches lists the live searches started in this session.
-func (s *AppService) LiveSearches() []trade.LiveState {
+func (s *LiveSearchService) LiveSearches() []trade.LiveState {
 	return s.live.States()
 }
 
 // StartLiveSearch opens a live search for a saved search.
-func (s *AppService) StartLiveSearch(id string) ([]trade.LiveState, error) {
+func (s *LiveSearchService) StartLiveSearch(id string) ([]trade.LiveState, error) {
 	library, err := s.overlaySearches.List()
 	if err != nil {
 		return s.live.States(), err
@@ -173,7 +188,7 @@ func (s *AppService) StartLiveSearch(id string) ([]trade.LiveState, error) {
 	return s.live.States(), errors.New(i18n.T("live.err.missing"))
 }
 
-func (s *AppService) StopLiveSearch(id string) []trade.LiveState {
+func (s *LiveSearchService) StopLiveSearch(id string) []trade.LiveState {
 	s.live.Stop(id)
 	s.rememberLive(id, false)
 	return s.live.States()
@@ -188,9 +203,9 @@ type liveFile struct {
 	IDs []string `json:"ids"`
 }
 
-func (s *AppService) livePath() string { return filepath.Join(s.meta.DataDir, "live_searches.json") }
+func (s *LiveSearchService) livePath() string { return filepath.Join(s.dir, "live_searches.json") }
 
-func (s *AppService) rememberedLive() []string {
+func (s *LiveSearchService) rememberedLive() []string {
 	var f liveFile
 	if raw, err := os.ReadFile(s.livePath()); err == nil {
 		_ = json.Unmarshal(raw, &f)
@@ -198,7 +213,7 @@ func (s *AppService) rememberedLive() []string {
 	return f.IDs
 }
 
-func (s *AppService) rememberLive(id string, on bool) {
+func (s *LiveSearchService) rememberLive(id string, on bool) {
 	s.liveMu.Lock()
 	defer s.liveMu.Unlock()
 	ids := slices.DeleteFunc(s.rememberedLive(), func(x string) bool { return x == id })
@@ -213,7 +228,7 @@ func (s *AppService) rememberLive(id string, on bool) {
 
 // restoreLiveSearches starts the remembered searches again. Without a
 // pathofexile.com session it does nothing and keeps the list for later.
-func (s *AppService) restoreLiveSearches(ctx context.Context) {
+func (s *LiveSearchService) restoreLiveSearches(ctx context.Context) {
 	ids := s.rememberedLive()
 	if len(ids) == 0 {
 		return
@@ -248,21 +263,24 @@ func (s *AppService) restoreLiveSearches(ctx context.Context) {
 }
 
 // LiveResults are a live search's found listings, newest first.
-func (s *AppService) LiveResults(id string) []trade.EvaluatedListing {
+func (s *LiveSearchService) LiveResults(id string) []trade.EvaluatedListing {
 	return s.live.Results(id)
 }
 
-func (s *AppService) ClearLiveResults(id string) []trade.LiveState {
+func (s *LiveSearchService) ClearLiveResults(id string) []trade.LiveState {
 	s.live.Clear(id)
 	return s.live.States()
 }
 
 // SetLiveAlerts changes how a live search announces a find, without touching
 // the overlay's shortcuts.
-func (s *AppService) SetLiveAlerts(sound string, notify bool) (overlay.Settings, error) {
+func (s *LiveSearchService) SetLiveAlerts(sound string, notify bool) (overlay.Settings, error) {
 	if sound != "none" && !gamesounds.Known(sound) {
-		return s.GetOverlaySettings(), errors.New(i18n.T("err.soundInvalid"))
+		return s.settings.Get(), errors.New(i18n.T("err.soundInvalid"))
 	}
 	next, err := s.settings.Update(func(next *overlay.Settings) { next.LiveSound, next.LiveNotify = sound, notify })
 	return next, err
 }
+
+func (s *AppService) rememberLive(id string, on bool) { s.liveSearch.rememberLive(id, on) }
+func (s *AppService) liveLog(msg string)              { s.liveSearch.liveLog(msg) }

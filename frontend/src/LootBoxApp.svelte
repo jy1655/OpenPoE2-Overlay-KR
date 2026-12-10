@@ -7,7 +7,7 @@
   // being placed it takes the mouse so it can be dragged.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService } from '../bindings/poe2filter/internal/app'
+  import { LootService } from '../bindings/poe2filter/internal/app'
   import type { LootStatusView } from '../bindings/poe2filter/internal/app/models'
   import { boxDrag } from './lib/boxDrag'
   import { t } from './lib/i18n.svelte'
@@ -28,7 +28,7 @@
       el.style.overflow = 'hidden'
       el.style.userSelect = 'none'
     }
-    AppService.GetLootStatus().then((v) => (view = v)).catch(() => {})
+    LootService.GetLootStatus().then((v) => (view = v)).catch(() => {})
     const off = Events.On('loot-status', (event) => (view = event.data as LootStatusView))
     const offLang = followAppLanguage()
     const tick = setInterval(() => (now = Date.now()), 500)
@@ -94,8 +94,8 @@
     {#if placing}
       <div class="line"><span class="k">⠿ {t('earnings.drag')}</span></div>
       <div class="line buttons">
-        <button title={t('tracker.placeSave')} onclick={() => AppService.FinishLootBoxPlace(true)}>✓ {t('earnings.save')}</button>
-        <button title={t('tracker.placeCancel')} onclick={() => AppService.FinishLootBoxPlace(false)}>✕</button>
+        <button title={t('tracker.placeSave')} onclick={() => LootService.FinishLootBoxPlace(true)}>✓ {t('earnings.save')}</button>
+        <button title={t('tracker.placeCancel')} onclick={() => LootService.FinishLootBoxPlace(false)}>✕</button>
       </div>
     {:else}
       {#each view.fields ?? [] as key (key)}

@@ -12,6 +12,17 @@ import (
 	"poe2filter/internal/overlay"
 )
 
+type ExpeditionHistoryService struct {
+	eventOutput
+	boxPlacement
+	priceData
+	settings     settingsAccess
+	store        *expeditionhistory.Store
+	expedition   *expeditionState
+	league       func() string
+	sessionStart func() time.Time
+}
+
 // The Expedition history keeps the reward chosen on the Runeshape panel in
 // each map. The game logs no choice, so it is taken from where the player
 // clicks while the price labels show (the labels let clicks through to the
@@ -49,20 +60,20 @@ type ExpeditionHistoryView struct {
 	Names bool `json:"names"`
 }
 
-func (s *AppService) expeditionStripNames() bool {
+func (s *ExpeditionHistoryService) expeditionStripNames() bool {
 	return s.settings.Get().ExpeditionStripNames
 }
 
-func (s *AppService) expeditionStripOn() bool {
+func (s *ExpeditionHistoryService) expeditionStripOn() bool {
 	st := s.settings.Get()
 	return st.Enabled && !st.ExpeditionStripHidden
 }
 
 // GetExpeditionHistory returns the current league's chosen rewards.
-func (s *AppService) GetExpeditionHistory() ExpeditionHistoryView {
-	league := s.overlayClient.League()
-	entries := s.expeditionLog.Entries(league)
-	v := ExpeditionHistoryView{League: league, Strip: s.expeditionStripOn(), Placing: s.boxes["expedition"].isPlacing(), Names: s.expeditionStripNames(), Entries: make([]ExpeditionEntry, len(entries))}
+func (s *ExpeditionHistoryService) GetExpeditionHistory() ExpeditionHistoryView {
+	league := s.league()
+	entries := s.store.Entries(league)
+	v := ExpeditionHistoryView{League: league, Strip: s.expeditionStripOn(), Placing: s.box("expedition").isPlacing(), Names: s.expeditionStripNames(), Entries: make([]ExpeditionEntry, len(entries))}
 	for i, e := range entries {
 		v.Entries[i] = ExpeditionEntry{Entry: e, Map: mapName(e.AreaID)}
 	}
@@ -70,10 +81,10 @@ func (s *AppService) GetExpeditionHistory() ExpeditionHistoryView {
 		p := v.Entries[0]
 		v.Pending = &p
 	}
-	if snap := s.eng.Prices(); snap != nil {
+	if snap := s.prices(); snap != nil {
 		v.DivineEx = snap.Rates.DivineEx
 	}
-	start := s.sales.sessionStart()
+	start := s.sessionStart()
 	now := time.Now()
 	v.SessionStart = start.UnixMilli()
 	v.Map = expeditionhistory.Open(entries)
@@ -84,8 +95,8 @@ func (s *AppService) GetExpeditionHistory() ExpeditionHistoryView {
 }
 
 // UndoExpeditionChoice takes back the latest choice of the current map.
-func (s *AppService) UndoExpeditionChoice() ExpeditionHistoryView {
-	if _, ok, err := s.expeditionLog.Undo(s.overlayClient.League()); err != nil {
+func (s *ExpeditionHistoryService) UndoExpeditionChoice() ExpeditionHistoryView {
+	if _, ok, err := s.store.Undo(s.league()); err != nil {
 		log.Printf("expedition history: undo: %v", err)
 	} else if ok {
 		s.expeditionChanged()
@@ -95,8 +106,8 @@ func (s *AppService) UndoExpeditionChoice() ExpeditionHistoryView {
 
 // ResetExpeditionMap forgets every choice of the current map, for choosing
 // again from the start.
-func (s *AppService) ResetExpeditionMap() ExpeditionHistoryView {
-	if n, err := s.expeditionLog.ResetMap(s.overlayClient.League()); err != nil {
+func (s *ExpeditionHistoryService) ResetExpeditionMap() ExpeditionHistoryView {
+	if n, err := s.store.ResetMap(s.league()); err != nil {
 		log.Printf("expedition history: reset map: %v", err)
 	} else if n > 0 {
 		s.expeditionChanged()
@@ -106,12 +117,12 @@ func (s *AppService) ResetExpeditionMap() ExpeditionHistoryView {
 
 // DeleteExpeditionChoice forgets one choice, named by when it was made
 // (RFC 3339 as the history shows it).
-func (s *AppService) DeleteExpeditionChoice(at string) ExpeditionHistoryView {
+func (s *ExpeditionHistoryService) DeleteExpeditionChoice(at string) ExpeditionHistoryView {
 	when, err := time.Parse(time.RFC3339Nano, at)
 	if err != nil {
 		return s.GetExpeditionHistory()
 	}
-	if ok, err := s.expeditionLog.Delete(s.overlayClient.League(), when); err != nil {
+	if ok, err := s.store.Delete(s.league(), when); err != nil {
 		log.Printf("expedition history: delete: %v", err)
 	} else if ok {
 		s.expeditionChanged()
@@ -120,21 +131,21 @@ func (s *AppService) DeleteExpeditionChoice(at string) ExpeditionHistoryView {
 }
 
 // ClearExpeditionHistory forgets the chosen rewards of every league.
-func (s *AppService) ClearExpeditionHistory() (ExpeditionHistoryView, error) {
-	err := s.expeditionLog.Clear()
+func (s *ExpeditionHistoryService) ClearExpeditionHistory() (ExpeditionHistoryView, error) {
+	err := s.store.Clear()
 	s.expeditionChanged()
 	return s.GetExpeditionHistory(), err
 }
 
 // SetExpeditionStrip shows or hides the chosen reward over the game.
-func (s *AppService) SetExpeditionStrip(on bool) (ExpeditionHistoryView, error) {
+func (s *ExpeditionHistoryService) SetExpeditionStrip(on bool) (ExpeditionHistoryView, error) {
 	_, err := s.settings.Update(func(next *overlay.Settings) { next.ExpeditionStripHidden = !on })
 	return s.GetExpeditionHistory(), err
 }
 
-func (s *AppService) expeditionChanged() {
-	if s.app != nil {
-		s.app.Event.Emit("expedition-history", s.GetExpeditionHistory())
+func (s *ExpeditionHistoryService) expeditionChanged() {
+	if s.eventsAvailable() {
+		s.emit("expedition-history", s.GetExpeditionHistory())
 	}
 	s.syncExpeditionStrip()
 }
@@ -169,27 +180,27 @@ func expeditionStripSize(names int) (w, h int) {
 // syncExpeditionStrip shows the totals of the chosen rewards over the game
 // while it is the active window, the box is switched on and the league has a
 // choice, and hides it otherwise.
-func (s *AppService) syncExpeditionStrip() {
+func (s *ExpeditionHistoryService) syncExpeditionStrip() {
 	s.syncBox("expedition", func() bool {
-		return s.expeditionStripOn() && len(s.expeditionLog.Entries(s.overlayClient.League())) > 0
+		return s.expeditionStripOn() && len(s.store.Entries(s.league())) > 0
 	}, s.expeditionStripRect)
 }
 
 // expeditionStripRect is the box's place in client for the current settings.
-func (s *AppService) expeditionStripRect(client image.Rectangle) image.Rectangle {
+func (s *ExpeditionHistoryService) expeditionStripRect(client image.Rectangle) image.Rectangle {
 	st := s.settings.Get()
 	dpi := s.boxDPI()
 	names := 0
-	if st.ExpeditionStripNames && !s.boxes["expedition"].isPlacing() {
-		names = expeditionhistory.Open(s.expeditionLog.Entries(s.overlayClient.League())).Maps
+	if st.ExpeditionStripNames && !s.box("expedition").isPlacing() {
+		names = expeditionhistory.Open(s.store.Entries(s.league())).Maps
 	}
 	w, h := expeditionStripSize(names)
-	return s.boxes["expedition"].rect(client, &st, dpi, w, h)
+	return s.box("expedition").rect(client, &st, dpi, w, h)
 }
 
 // PlaceExpeditionStrip starts placing the Expedition box over the game.
-func (s *AppService) PlaceExpeditionStrip() string {
-	if !s.boxes["expedition"].beginPlacement(s.expeditionStripRect) {
+func (s *ExpeditionHistoryService) PlaceExpeditionStrip() string {
+	if !s.box("expedition").beginPlacement(s.expeditionStripRect) {
 		return PlaceNoGame
 	}
 	s.expeditionChanged()
@@ -198,7 +209,7 @@ func (s *AppService) PlaceExpeditionStrip() string {
 
 // FinishExpeditionPlace ends placing; with save, the box keeps the place it
 // was dragged to, as a share of the game's client area.
-func (s *AppService) FinishExpeditionPlace(save bool) {
+func (s *ExpeditionHistoryService) FinishExpeditionPlace(save bool) {
 	if !s.finishPlacement("expedition", save, true) {
 		return
 	}
@@ -207,7 +218,7 @@ func (s *AppService) FinishExpeditionPlace(save bool) {
 
 // expeditionClicked takes a left click at screen pixel x, y while the labels
 // of read seq showed: on a reward's row, that reward is chosen.
-func (s *AppService) expeditionClicked(seq, x, y int) {
+func (s *ExpeditionHistoryService) expeditionClicked(seq, x, y int) {
 	s.expedition.mu.Lock()
 	view, client, area := s.expedition.view, s.expedition.client, s.expedition.area
 	s.expedition.mu.Unlock()
@@ -223,7 +234,7 @@ func (s *AppService) expeditionClicked(seq, x, y int) {
 		At: time.Now(), AreaID: area.ID, AreaLevel: area.Level, Seed: area.Seed,
 		Name: row.Name, Display: row.Display, Text: row.Text, Count: row.Count, CountKnown: row.CountKnown, ValueEx: row.ValueEx,
 	}
-	if err := s.expeditionLog.Choose(s.overlayClient.League(), e); err != nil {
+	if err := s.store.Choose(s.league(), e); err != nil {
 		log.Printf("expedition history: %v", err)
 	}
 	s.expeditionChanged()
@@ -231,8 +242,8 @@ func (s *AppService) expeditionClicked(seq, x, y int) {
 
 // expeditionAreaEntered follows the game into an area: another map closes
 // the pending choice.
-func (s *AppService) expeditionAreaEntered(a overlay.Area) {
-	changed, err := s.expeditionLog.Entered(s.overlayClient.League(), a.ID, a.Seed, a.Rest())
+func (s *ExpeditionHistoryService) expeditionAreaEntered(a overlay.Area) {
+	changed, err := s.store.Entered(s.league(), a.ID, a.Seed, a.Rest())
 	if err != nil {
 		log.Printf("expedition history: %v", err)
 	}
@@ -310,3 +321,5 @@ func mapName(id string) string {
 	}
 	return strings.TrimSpace(b.String())
 }
+
+func (s *AppService) syncExpeditionStrip() { s.history.syncExpeditionStrip() }

@@ -4,9 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/wailsapp/wails/v3/pkg/application"
 	"log"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"poe2filter/internal/appupdate"
+	"strings"
 	"sync"
 	"time"
 
@@ -21,36 +25,44 @@ type PatchStatus struct {
 	Date    int64    `json:"date"`
 	Stale   []string `json:"stale"`
 }
-type patchChecker struct {
-	check  sync.Mutex
-	mu     sync.Mutex
-	status PatchStatus
-	guides *guides.Service
+type UpdateService struct {
+	meta            Meta
+	updater         *appupdate.Manager
+	app             *application.App
+	relabel         func()
+	notify          func(string, string, string)
+	notifyAppUpdate func(string)
+	cancel          context.CancelFunc
+	speedrunLogPath func() string
+	check           sync.Mutex
+	mu              sync.Mutex
+	status          PatchStatus
+	guides          *guides.Service
 }
 
-func (s *AppService) ActiveDataPack() bool { return datapack.WorkerPath() != "" }
+func (s *UpdateService) ActiveDataPack() bool { return datapack.WorkerPath() != "" }
 
-func (s *AppService) GetPatchStatus() PatchStatus {
-	s.patch.mu.Lock()
-	defer s.patch.mu.Unlock()
-	return s.patch.status
+func (s *UpdateService) GetPatchStatus() PatchStatus {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.status
 }
-func (s *AppService) initPatch() {
-	s.patch.guides = guides.NewService(s.meta.DataDir)
+func (s *UpdateService) initPatch() {
+	s.guides = guides.NewService(s.meta.DataDir)
 	raw, _ := os.ReadFile(filepath.Join(s.meta.DataDir, "game-patch.json"))
 	var prev PatchStatus
 	if json.Unmarshal(raw, &prev) != nil {
 		prev = PatchStatus{}
 	}
 	prev.Stale = datapack.Stale(datapack.Sets(), prev.Version, prev.Date)
-	s.patch.status = prev
+	s.status = prev
 }
-func (s *AppService) CheckGamePatch(ctx context.Context) PatchStatus {
+func (s *UpdateService) CheckGamePatch(ctx context.Context) PatchStatus {
 	return s.checkGamePatch(ctx, true)
 }
-func (s *AppService) checkGamePatch(ctx context.Context, force bool) PatchStatus {
-	s.patch.check.Lock()
-	defer s.patch.check.Unlock()
+func (s *UpdateService) checkGamePatch(ctx context.Context, force bool) PatchStatus {
+	s.check.Lock()
+	defer s.check.Unlock()
 	prev := s.GetPatchStatus()
 	path := s.speedrunLogPath()
 	if path == "" {
@@ -58,7 +70,7 @@ func (s *AppService) checkGamePatch(ctx context.Context, force bool) PatchStatus
 	}
 	v := datapack.Newest(prev.Version, datapack.LogVersion(path))
 	date := prev.Date
-	index := s.patch.guides.PatchNoteIndex(ctx, force)
+	index := s.guides.PatchNoteIndex(ctx, force)
 	if len(index.Entries) > 0 {
 		entry := index.Entries[0]
 		v = datapack.Newest(v, entry.Version)
@@ -66,7 +78,7 @@ func (s *AppService) checkGamePatch(ctx context.Context, force bool) PatchStatus
 	}
 	return s.recordGamePatch(v, date)
 }
-func (s *AppService) recordGamePatch(v string, date int64) PatchStatus {
+func (s *UpdateService) recordGamePatch(v string, date int64) PatchStatus {
 	prev := s.GetPatchStatus()
 	st := PatchStatus{v, date, datapack.Stale(datapack.Sets(), v, date)}
 	if v != prev.Version || date != prev.Date {
@@ -76,9 +88,9 @@ func (s *AppService) recordGamePatch(v string, date int64) PatchStatus {
 			log.Printf("save game patch state: %v", err)
 		}
 	}
-	s.patch.mu.Lock()
-	s.patch.status = st
-	s.patch.mu.Unlock()
+	s.mu.Lock()
+	s.status = st
+	s.mu.Unlock()
 	if v != "" && v != prev.Version && s.notify != nil {
 		s.notify("game-patch", i18n.T("patch.detected", v), i18n.T("patch.openNotes"))
 	}
@@ -87,17 +99,17 @@ func (s *AppService) recordGamePatch(v string, date int64) PatchStatus {
 	}
 	return st
 }
-func (s *AppService) CheckDataUpdate(ctx context.Context) (string, error) {
+func (s *UpdateService) CheckDataUpdate(ctx context.Context) (string, error) {
 	if s.meta.TestMode {
 		return "", errors.New("data updates disabled in test mode")
 	}
 	return datapack.Check(ctx, s.meta.DataDir)
 }
-func (s *AppService) AutoDownloadUpdates() bool {
+func (s *UpdateService) AutoDownloadUpdates() bool {
 	_, err := os.Stat(filepath.Join(s.meta.DataDir, "auto-download-updates"))
 	return err == nil
 }
-func (s *AppService) SetAutoDownloadUpdates(enabled bool) error {
+func (s *UpdateService) SetAutoDownloadUpdates(enabled bool) error {
 	path := filepath.Join(s.meta.DataDir, "auto-download-updates")
 	if enabled {
 		return prices.WriteFileAtomic(path, nil)
@@ -108,7 +120,7 @@ func (s *AppService) SetAutoDownloadUpdates(enabled bool) error {
 	}
 	return err
 }
-func (s *AppService) scheduledChecks(ctx context.Context) {
+func (s *UpdateService) scheduledChecks(ctx context.Context) {
 	if s.meta.TestMode {
 		return
 	}
@@ -132,5 +144,92 @@ func (s *AppService) scheduledChecks(ctx context.Context) {
 		}
 		s.checkGamePatch(ctx, false)
 		timer.Reset(next)
+	}
+}
+
+// GetAppUpdateState returns the cached application-update status without doing
+// network work, so opening the settings panel stays instant.
+func (s *UpdateService) GetAppUpdateState() appupdate.State {
+	if s.updater == nil {
+		return appupdate.State{Status: "disabled", CurrentVersion: s.meta.Version}
+	}
+	return s.updater.State()
+}
+
+// CheckForAppUpdate checks GitHub Releases now, regardless of the daily timer.
+func (s *UpdateService) CheckForAppUpdate() (appupdate.State, error) {
+	if s.updater == nil {
+		return appupdate.State{}, errors.New("application updater is not available")
+	}
+	ctx := context.Background()
+	st, err := s.updater.Check(ctx)
+	if err == nil {
+		s.notifyAvailableUpdate()
+		if st.Status == "available" && st.CanInstall && s.AutoDownloadUpdates() {
+			return s.updater.Download(ctx)
+		}
+	}
+	return st, err
+}
+
+// DownloadAppUpdate downloads and verifies the release executable.
+func (s *UpdateService) DownloadAppUpdate() (appupdate.State, error) {
+	if s.updater == nil {
+		return appupdate.State{}, errors.New("application updater is not available")
+	}
+	return s.updater.Download(context.Background())
+}
+
+// InstallAppUpdate starts the staged updater and exits this process. The
+// updater waits until Windows releases this executable before replacing it.
+func (s *UpdateService) InstallAppUpdate() error {
+	if s.updater == nil {
+		return errors.New("application updater is not available")
+	}
+	if err := s.updater.LaunchInstaller(); err != nil {
+		return err
+	}
+	go func() {
+		time.Sleep(250 * time.Millisecond)
+		s.app.Quit()
+	}()
+	return nil
+}
+
+// OpenAppUpdatePage opens the trusted GitHub release page in the default
+// browser. Only URLs originating from the fixed GitHub API are accepted.
+func (s *UpdateService) OpenAppUpdatePage() error {
+	if s.updater == nil {
+		return errors.New("application updater is not available")
+	}
+	url := s.updater.State().ReleaseURL
+	if !strings.HasPrefix(url, appupdate.ReleasePagePrefix) {
+		return errors.New("invalid application update page")
+	}
+	return exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url).Start()
+}
+
+func (s *UpdateService) appUpdateChanged(st appupdate.State) {
+	if s.app != nil {
+		s.app.Event.Emit("app-update", st)
+		if s.relabel != nil && st.Status != "downloading" {
+			application.InvokeAsync(s.relabel)
+		}
+	}
+}
+
+func (s *UpdateService) notifyAvailableUpdate() {
+	if s.updater == nil || s.notifyAppUpdate == nil {
+		return
+	}
+	if version := s.updater.TakeNotification(); version != "" {
+		s.notifyAppUpdate(version)
+	}
+}
+func (s *UpdateService) start(ctx context.Context) {
+	if s.updater != nil {
+		var updateCtx context.Context
+		updateCtx, s.cancel = context.WithCancel(ctx)
+		go s.scheduledChecks(updateCtx)
 	}
 }

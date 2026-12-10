@@ -5,7 +5,7 @@
   // Everything stays on this PC (data\campaign_progress.json).
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
-  import { AppService, CampaignService } from '../../bindings/poe2filter/internal/app'
+  import { SpeedrunService, CampaignService } from '../../bindings/poe2filter/internal/app'
   import type { CampaignProgressView, SpeedrunRunView } from '../../bindings/poe2filter/internal/app/models'
   import type { Guide } from '../../bindings/poe2filter/internal/campaign/models'
   import { t } from './i18n.svelte'
@@ -54,7 +54,7 @@
   }
   async function loadRuns() {
     try {
-      runs = (await AppService.GetSpeedrunRuns()) ?? []
+      runs = (await SpeedrunService.GetSpeedrunRuns()) ?? []
       runsAt = Date.now()
     } catch {}
   }

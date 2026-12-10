@@ -2,7 +2,7 @@
   import QuickRules from './lib/QuickRules.svelte'
   import { onMount } from 'svelte'
   import { Call, Events } from '@wailsio/runtime'
-  import { AppService } from '../bindings/poe2filter/internal/app'
+  import { AppService, QuickLinkService } from '../bindings/poe2filter/internal/app'
   import type { AlertMatch, Catalog, CurrencyQuote, Item, ItemEntry, Snapshot } from '../bindings/poe2filter/internal/overlay/models'
   import type { Evaluation, SelectedFilter } from '../bindings/poe2filter/internal/trade/models'
   import CurrencyCard from './lib/CurrencyCard.svelte'
@@ -520,7 +520,7 @@
     {#if mode !== 'quick'}
     {#if item && mode !== 'hide'}
       <button class="ai-button" title={t('links.dbAction')} aria-label={t('links.dbAction')}
-        onclick={() => item && AppService.OpenCardItemDB(item.rarity, item.name, item.baseType).catch(() => { error = t('links.failed') })}>DB</button>
+        onclick={() => item && QuickLinkService.OpenCardItemDB(item.rarity, item.name, item.baseType).catch(() => { error = t('links.failed') })}>DB</button>
     {/if}
     <button class="ai-button" onclick={openQuestion}>{t('ai.ask')}</button>
     <button title={t('craft.open')} aria-label={t('craft.open')} onclick={() => AppService.ShowCraftFromOverlay()}>⚒</button>

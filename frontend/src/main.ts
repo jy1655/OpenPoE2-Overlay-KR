@@ -9,14 +9,14 @@ import { installWheelNumbers } from './lib/wheelNumbers'
 import { followUIZoom } from './lib/uiZoom'
 import { followUITheme } from './lib/uiTheme'
 
-import { AppService } from '../bindings/poe2filter/internal/app'
+import { UpdateService } from '../bindings/poe2filter/internal/app'
 import { loadPackModifiers } from './lib/regex/catalog'
 import { loadPackCurrency } from './lib/economyMarket'
 
 const view = new URLSearchParams(location.search).get('view')
 const target = document.getElementById('app')!
 async function start() {
-  if ((!view || view === 'overlay') && await AppService.ActiveDataPack().catch(() => false)) {
+  if ((!view || view === 'overlay') && await UpdateService.ActiveDataPack().catch(() => false)) {
     await Promise.allSettled(view ? [loadPackModifiers()] : [loadPackModifiers(), loadPackCurrency()])
   }
   mountWindow()

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
-  import { AppService } from '../../bindings/poe2filter/internal/app'
+  import { AppService, PublicProfileService } from '../../bindings/poe2filter/internal/app'
   import type { PublishInfo } from '../../bindings/poe2filter/internal/app/models'
   import type { ProfileInfo } from '../../bindings/poe2filter/internal/engine/models'
   import type { Config, StyleGroup } from '../../bindings/poe2filter/internal/filter/models'
@@ -53,8 +53,8 @@
   let searchTimer: ReturnType<typeof setTimeout> | undefined
 
   onMount(() => {
-    void AppService.PublicProfileTags().then((v) => (tags = v ?? []))
-    void AppService.PublicProfileReasons().then((v) => (reasons = v ?? []))
+    void PublicProfileService.PublicProfileTags().then((v) => (tags = v ?? []))
+    void PublicProfileService.PublicProfileReasons().then((v) => (reasons = v ?? []))
     void load(true)
   })
 
@@ -73,7 +73,7 @@
     confirmUnpublish = confirmUnfollow = reporting = false
     info = null
     try {
-      info = await AppService.ProfilePublishInfo(name)
+      info = await PublicProfileService.ProfilePublishInfo(name)
     } catch (e) {
       shareErr = String(e)
     }
@@ -98,7 +98,7 @@
     shareMsg = shareErr = ''
     const wasLive = !!info?.listing
     try {
-      const l = await AppService.PublishProfile(active.name, { name: pubName.trim(), description: pubDesc.trim(), tags: pubTags })
+      const l = await PublicProfileService.PublishProfile(active.name, { name: pubName.trim(), description: pubDesc.trim(), tags: pubTags })
       onProfiles((await AppService.Profiles()) ?? profiles)
       await loadInfo(active.name)
       shareMsg = wasLive ? t('pub.updated', l.version) : t('pub.published')
@@ -114,7 +114,7 @@
     busy = true
     shareMsg = shareErr = ''
     try {
-      await AppService.UnpublishProfile(active.name)
+      await PublicProfileService.UnpublishProfile(active.name)
       onProfiles((await AppService.Profiles()) ?? profiles)
       await loadInfo(active.name)
       shareMsg = t('pub.unpublished')
@@ -142,7 +142,7 @@
     busy = true
     shareErr = ''
     try {
-      await AppService.ReportProfile(followed.id, reportReason, reportNote)
+      await PublicProfileService.ReportProfile(followed.id, reportReason, reportNote)
       reporting = false
       reportNote = ''
       shareMsg = t('pub.reported')
@@ -157,7 +157,7 @@
     listErr = ''
     const next = reset ? 0 : page + 1
     try {
-      const got = (await AppService.PublicProfiles(query, tagFilter, next)) ?? []
+      const got = (await PublicProfileService.PublicProfiles(query, tagFilter, next)) ?? []
       list = reset ? got : [...list, ...got]
       page = next
       more = got.length === PAGE
@@ -184,7 +184,7 @@
     busy = true
     listErr = ''
     try {
-      await onChanged(await AppService.FollowProfile(l.id), t('pub.following', l.name))
+      await onChanged(await PublicProfileService.FollowProfile(l.id), t('pub.following', l.name))
       void load(true)
     } catch (e) {
       listErr = String(e)

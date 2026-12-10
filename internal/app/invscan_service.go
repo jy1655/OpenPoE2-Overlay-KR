@@ -194,8 +194,8 @@ func (s *AppService) readInventory(frame *screenRead) InvScanView {
 	}
 
 	readExp, readGold := s.readoutsOn()
-	s.placeLoot()
-	readExp = readExp && s.lootLog.InRest()
+	s.loot.placeLoot()
+	readExp = readExp && s.loot.lootLog.InRest()
 	img, err := s.grabInventory(frame, readExp)
 	if err != nil {
 		log.Printf("inventory scan: screen: %v", err)
@@ -222,7 +222,7 @@ func (s *AppService) readInventory(frame *screenRead) InvScanView {
 	if readGold {
 		read.gold = goldOf(img, invscan.GoldRect(g), client.Dy())
 	}
-	s.recordInventory(&view, read)
+	s.loot.recordInventory(&view, read)
 	return view
 }
 

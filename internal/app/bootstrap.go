@@ -100,19 +100,20 @@ func Run(opt Options) {
 		GameDir:  filter.GetPoE2GameDir(),
 		TestMode: opt.OutPath != "",
 	})
-	svc.initPatch()
+	svc.updates.initPatch()
 	svc.frontendFS = opt.Frontend
+	svc.itemInfo.frontendFS = opt.Frontend
 	notifier := notifications.New()
 	notifier.OnNotificationResponse(func(result notifications.NotificationResult) {
 		if result.Error == nil && result.Response.ID == "game-patch" {
 			application.InvokeAsync(func() { svc.ShowSettings("patchNotes") })
 		}
 	})
-	svc.updater = appupdate.New(appupdate.Options{
+	svc.updates.updater = appupdate.New(appupdate.Options{
 		CurrentVersion: opt.Version,
 		DataDir:        opt.DataDir,
 		Disabled:       opt.OutPath != "" || platform.StoreBuild,
-		OnChange:       svc.appUpdateChanged,
+		OnChange:       svc.updates.appUpdateChanged,
 	})
 	aumid := platform.PackageAUMID()
 	toasts := newToastQueue(func(opt notifications.NotificationOptions) {
@@ -129,7 +130,10 @@ func Run(opt Options) {
 	svc.notify = func(id, title, body string) {
 		toasts.Push(notifications.NotificationOptions{ID: id, Title: title, Body: body})
 	}
-	svc.notifyAppUpdate = func(version string) {
+	svc.profiles.notify = svc.notify
+	svc.liveSearch.notify = svc.notify
+	svc.updates.notify = svc.notify
+	svc.updates.notifyAppUpdate = func(version string) {
 		toasts.Push(notifications.NotificationOptions{
 			ID: "application-update", Title: i18n.T("notify.appUpdateTitle"), Body: i18n.T("notify.appUpdateBody", version),
 		})
@@ -157,9 +161,21 @@ func Run(opt Options) {
 			application.NewService(svc.sales),
 			application.NewService(svc.stashFeature),
 			application.NewService(svc.economy),
+			application.NewService(&svc.links),
+			application.NewService(&svc.feedback),
+			application.NewService(&svc.itemInfo),
+			application.NewService(svc.profiles),
+			application.NewService(svc.liveSearch),
+			application.NewService(&svc.sheets),
+			application.NewService(&svc.history),
+			application.NewService(&svc.loot),
+			application.NewService(&svc.speedrun),
+			application.NewService(svc.home),
+			application.NewService(svc.updates),
+			application.NewService(svc.pob),
 
 			application.NewService(notifier),
-			application.NewService(svc.patch.guides),
+			application.NewService(svc.updates.guides),
 		},
 		Assets: application.AssetOptions{Handler: application.AssetFileServerFS(opt.Frontend), Middleware: sameOriginRuntime},
 		SingleInstance: &application.SingleInstanceOptions{
@@ -301,32 +317,32 @@ func Run(opt Options) {
 		m.Add(i18n.T("tray.settings")).OnClick(func(*application.Context) { svc.ShowSettings("") })
 		m.Add(i18n.T("tray.tracker")).OnClick(func(*application.Context) { svc.sales.ShowTracker() })
 		links := m.AddSubmenu(i18n.T("links.title"))
-		for _, link := range svc.QuickLinks() {
-			links.Add(link.Label).OnClick(func(*application.Context) { _ = svc.OpenQuickLink(link.ID) })
+		for _, link := range svc.links.QuickLinks() {
+			links.Add(link.Label).OnClick(func(*application.Context) { _ = svc.links.OpenQuickLink(link.ID) })
 		}
 		m.Add(i18n.T("tray.update")).OnClick(func(*application.Context) { _ = svc.UpdateNow() })
 		if !platform.StoreBuild {
-			st := svc.updater.State()
+			st := svc.updates.updater.State()
 			if st.Status == "available" || st.Status == "ready" {
 				menu := m.AddSubmenu(i18n.T("patch.newApp", st.LatestVersion))
-				menu.Add(i18n.T("patch.notes")).OnClick(func(*application.Context) { _ = svc.OpenAppUpdatePage() })
+				menu.Add(i18n.T("patch.notes")).OnClick(func(*application.Context) { _ = svc.updates.OpenAppUpdatePage() })
 				if st.CanInstall {
 					menu.Add(i18n.T("patch.install")).OnClick(func(*application.Context) {
 						svc.showPanel()
 						go func() {
-							if svc.updater.State().Status == "available" {
-								if _, err := svc.DownloadAppUpdate(); err != nil {
+							if svc.updates.updater.State().Status == "available" {
+								if _, err := svc.updates.DownloadAppUpdate(); err != nil {
 									return
 								}
 							}
-							_ = svc.InstallAppUpdate()
+							_ = svc.updates.InstallAppUpdate()
 						}()
 					})
 				}
 			}
 			m.Add(i18n.T("tray.appUpdate")).OnClick(func(*application.Context) {
 				svc.showPanel()
-				go func() { _, _ = svc.CheckForAppUpdate() }()
+				go func() { _, _ = svc.updates.CheckForAppUpdate() }()
 			})
 		}
 		m.AddSeparator()
@@ -343,6 +359,8 @@ func Run(opt Options) {
 	svc.relabel = func() { tray.SetMenu(trayMenu()) }
 	tray.AttachWindow(panel).WindowOffset(8).OnClick(svc.togglePanel)
 
+	svc.updates.app = app
+	svc.updates.relabel = svc.relabel
 	svc.app, svc.tray, svc.panel = app, tray, panel
 	svc.overlayWindow, svc.marketWindow, svc.settingsWindow = overlayWindow, marketWindow, settingsWindow
 	svc.craftWindow = craftWindow
@@ -414,6 +432,7 @@ func Run(opt Options) {
 		},
 	})
 
+	svc.profiles.eng = svc.eng
 	go svc.watchGameFocus()
 	err := app.Run()
 	log.Printf("app.Run returned: %v", err)
@@ -460,15 +479,15 @@ func (svc *AppService) hotkeyActions() map[string]func() {
 		"quick_filter":     func() { svc.captureItem("quick") },
 		"hide":             svc.captureHide,
 		"info":             svc.captureInfo,
-		"sheet":            func() { go svc.stepCheatSheet() },
+		"sheet":            func() { go svc.sheets.stepCheatSheet() },
 		"ai":               svc.OpenAIQuestion,
 		"expedition":       svc.captureExpedition,
 		"tracker":          svc.sales.toggleTracker,
-		"expedition_undo":  func() { svc.UndoExpeditionChoice() },
-		"expedition_reset": func() { svc.ResetExpeditionMap() },
+		"expedition_undo":  func() { svc.history.UndoExpeditionChoice() },
+		"expedition_reset": func() { svc.history.ResetExpeditionMap() },
 		"stash":            func() { go svc.stashFeature.scanStash(true) },
 		"ritual":           func() { go svc.captureRitual() },
-		"speedrun":         func() { go svc.ToggleSpeedrunExpanded() },
+		"speedrun":         func() { go svc.speedrun.ToggleSpeedrunExpanded() },
 		"inventory_scan":   func() { go svc.captureInventory() },
 	}
 }
