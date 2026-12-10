@@ -32,6 +32,17 @@ frontend/public/craft/data/*
     Exile (https://www.craftofexile.com). Those weights were measured by
     Krakenbul and the Prohibited Library Discord; the credit is theirs.
 
+    i18n-ko.json there holds the Korean game texts the craft window shows in
+    Korean, built by build/craft/build_ko.py (manifest.json "ko" lists the
+    pages and data it read): modifier texts and affix names from PoE2DB's
+    Korean pages (https://poe2db.tw/kr/, CC BY-NC-SA 3.0 as above); currency,
+    essence, omen and rune names, rune texts and base names checked against
+    the Korean trade site's public data (https://poe.kakaogames.com/api/trade2/data/);
+    and base names and the item card's fixed words from the Exiled Exchange 2
+    tables in internal/overlay/data/locale/ko.json (MIT, see below). The game
+    text itself belongs to Grinding Gear Games and its Korean publisher Kakao
+    Games.
+
 internal/overlay/data/runeshape.json
     Expedition's Runeshape Combinations recipes (each reward, its count and
     the runes that make it), taken from

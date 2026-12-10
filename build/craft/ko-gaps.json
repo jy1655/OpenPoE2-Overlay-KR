@@ -1,0 +1,25 @@
+{
+ "note": "Written by build_ko.py: craft data ids without a Korean text (shown in English).",
+ "mods": [
+  [
+   "Belts",
+   "AlloyRecoverRunicWardOnCharmUse1",
+   "Recover (32—45) Runic Ward when a Charm is used"
+  ]
+ ],
+ "currencies": [
+  "greater-essences",
+  "omen-of-dextral-alchemy",
+  "omen-of-dextral-coronation",
+  "omen-of-greater-annulment",
+  "omen-of-sinistral-alchemy",
+  "omen-of-sinistral-coronation",
+  "perfect-essences"
+ ],
+ "bases": [
+  "Fists of Stone",
+  "[DNT] Cragbreaker Staff",
+  "[DNT] Driftwood Oar",
+  "[DNT] Venerable Defender"
+ ]
+}
