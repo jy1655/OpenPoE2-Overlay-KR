@@ -6,6 +6,37 @@
 import * as trade$0 from "../trade/models.js";
 
 /**
+ * AlertCondition asks that the item's Stat be at least Min.
+ */
+export interface AlertCondition {
+    "stat": string;
+    "min": number;
+}
+
+/**
+ * AlertMatch is a rule an item met, as its card shows it.
+ */
+export interface AlertMatch {
+    "id": string;
+    "name": string;
+    "sound"?: string;
+}
+
+/**
+ * AlertRule is one rule: every condition must hold, on an item of one of
+ * Classes (English item classes as the game copies them; none: any item).
+ * Sound is a game alert sound id ("": silent).
+ */
+export interface AlertRule {
+    "id": string;
+    "name": string;
+    "enabled": boolean;
+    "classes"?: string[] | null;
+    "conditions": AlertCondition[] | null;
+    "sound"?: string;
+}
+
+/**
  * Catalog is the normalized data the two overlay windows consume. The raw
  * endpoint responses remain on disk so new GGG fields are not destroyed.
  */
@@ -29,6 +60,22 @@ export interface Catalog {
 export interface ChatCommand {
     "hotkey": string;
     "text": string;
+}
+
+/**
+ * CheatSheet is one of the player's sheets.
+ */
+export interface CheatSheet {
+    "id": string;
+    "name": string;
+
+    /**
+     * Kind is "text" or "image"; File is the image's file name in the
+     * sheets folder.
+     */
+    "kind": string;
+    "text"?: string;
+    "file"?: string;
 }
 
 export interface CurrencyEntry {
@@ -467,6 +514,25 @@ export interface Settings {
      * the game (tradewhisper.go); it starts off.
      */
     "trade_whispers": TradeWhisperSettings;
+
+    /**
+     * InfoHotkey reads the item under the cursor and shows each modifier's
+     * tier and roll (internal/iteminfo).
+     */
+    "info_hotkey": string;
+
+    /**
+     * SheetHotkey steps through the cheat sheets in SheetIDs over the game
+     * (shown one after another, then hidden). SheetScale is their size in
+     * percent; they sit at SheetCorner, or where the player dragged them
+     * (SheetX/Y as with the earnings overlay).
+     */
+    "sheet_hotkey": string;
+    "sheet_ids": string[] | null;
+    "sheet_scale"?: number;
+    "sheet_corner"?: string;
+    "sheet_x"?: number;
+    "sheet_y"?: number;
 }
 
 /**
@@ -479,9 +545,15 @@ export interface Snapshot {
 
     /**
      * Mode is "hide" when the item was read with the hide shortcut (Alt+H):
-     * the window then offers to hide it instead of pricing it.
+     * the window then offers to hide it instead of pricing it; "info" with
+     * the item info shortcut (Alt+W), for its tiers and rolls.
      */
     "mode"?: string;
+
+    /**
+     * Alerts are the player's item alert rules the item met (alerts.go).
+     */
+    "alerts"?: AlertMatch[] | null;
 }
 
 export interface StatEntry {

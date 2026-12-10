@@ -99,6 +99,7 @@ func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Setting
 		s.speedrunChanged()
 	}
 	s.applyTradeWhisperSettings()
+	s.cheatSheetChanged()
 	return next, nil
 }
 
@@ -727,6 +728,9 @@ func (s *AppService) setOverlaySnapshot(snap overlay.Snapshot) {
 }
 
 func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
+	if snap.Item != nil && (snap.Mode == "" || snap.Mode == "info") {
+		snap.Alerts = s.matchItemAlerts(*snap.Item)
+	}
 	s.setOverlaySnapshot(snap)
 	if s.overlayWindow == nil {
 		return
@@ -738,6 +742,8 @@ func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
 	switch {
 	case snap.Mode == "hide":
 		height = overlayHideHeight
+	case snap.Mode == "info":
+		height = overlayInfoHeight
 	case isExchange(snap):
 		height = overlayExchangeHeight
 	}
@@ -1043,6 +1049,9 @@ const (
 	overlaySearchMaxHeight = 1600
 	overlayExchangeHeight  = 230
 	overlayHideHeight      = 360
+	// overlayInfoHeight is the item info card's first height; the page then
+	// fits the window to it (FitOverlay).
+	overlayInfoHeight = 480
 )
 
 func isExchange(snap overlay.Snapshot) bool {
@@ -1070,7 +1079,7 @@ func (s *AppService) currentOverlayHeight() int {
 // edge unless it would run past the game's bottom.
 func (s *AppService) FitOverlay(height int) {
 	s.overlayMu.Lock()
-	if snap := s.overlaySnapshot; snap.Mode != "hide" && !isExchange(snap) {
+	if snap := s.overlaySnapshot; snap.Mode != "hide" && snap.Mode != "info" && !isExchange(snap) {
 		height = min(max(height, overlayHeight), overlaySearchMaxHeight)
 	} else {
 		height = min(max(height, 120), overlayHeight)

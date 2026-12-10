@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { Call, Events } from '@wailsio/runtime'
   import { AppService } from '../bindings/poe2filter/internal/app'
-  import type { Catalog, CurrencyQuote, Item, ItemEntry, Snapshot } from '../bindings/poe2filter/internal/overlay/models'
+  import type { AlertMatch, Catalog, CurrencyQuote, Item, ItemEntry, Snapshot } from '../bindings/poe2filter/internal/overlay/models'
   import type { Evaluation, SelectedFilter } from '../bindings/poe2filter/internal/trade/models'
   import CurrencyCard from './lib/CurrencyCard.svelte'
   import FilterVerdict from './lib/FilterVerdict.svelte'
@@ -12,6 +12,7 @@
   import QuotaBadge from './lib/QuotaBadge.svelte'
   import PoBComparison from './lib/PoBComparison.svelte'
   import OverlayItemCard from './lib/OverlayItemCard.svelte'
+  import ItemInfoCard from './lib/ItemInfoCard.svelte'
   import ModImpact from './lib/ModImpact.svelte'
   import TradeResults from './lib/TradeResults.svelte'
   import { t } from './lib/i18n.svelte'
@@ -82,8 +83,11 @@
   let explain = $state<FilterExplanation | null>(null)
   // What of the item can go to the Exotic group (base, named modifiers).
   let exoticCandidates = $state<ExoticCandidate[]>([])
-  // "hide" when the item came with the hide shortcut (Alt+H).
+  // "hide" when the item came with the hide shortcut (Alt+H), "info" with
+  // the item info shortcut (Alt+W).
   let mode = $state('')
+  // The player's item alert rules the item met.
+  let alerts = $state<AlertMatch[]>([])
 
   // The item's worth for the filter's "hidden but valuable" warning: the
   // price list's figure for one item, else the median of the cheapest
@@ -209,6 +213,7 @@
     quote = null
     quoteChecked = false
     mode = snap.mode ?? ''
+    alerts = snap.alerts ?? []
     if (!snap.item) {
       item = null
       choices = []
@@ -243,8 +248,9 @@
     useRequiredLevel = snap.item.requiredLevel > 0 && snap.item.requiredLevel < 59 && !isGem(snap.item)
     requiredLevelMin = undefined
     requiredLevelMax = snap.item.requiredLevel || undefined
-    // The hide window only needs the filter's answer, not a trade search.
-    if (!needsUniqueSelection(snap.item) && mode !== 'hide') queueEvaluate(40)
+    // The hide window only needs the filter's answer, and the item info
+    // only the item: neither runs a trade search.
+    if (!needsUniqueSelection(snap.item) && mode !== 'hide' && mode !== 'info') queueEvaluate(40)
   }
 
 
@@ -433,11 +439,20 @@
   }
 </script>
 
+{#snippet alertBadges()}
+  {#if alerts.length}
+    <div class="alert-badges" role="status">
+      <strong>{t('alert.matched')}</strong>
+      {#each alerts as a (a.id)}<span>{a.name || t('alert.unnamed')}</span>{/each}
+    </div>
+  {/if}
+{/snippet}
+
 <main class="overlay-shell">
   <header>
     <img class="mark" src="/emblem.png" alt="" />
     <strong>OpenPoE2</strong>
-    {#if item}<span class="league">{mode === 'hide' ? t('hide.title') : t('ov.priceCheck', item.rarity)}</span>{/if}
+    {#if item}<span class="league">{mode === 'hide' ? t('hide.title') : mode === 'info' ? t('ii.title') : t('ov.priceCheck', item.rarity)}</span>{/if}
     <QuotaBadge />
     {#if item && mode !== 'hide'}
       <button class="ai-button" title={t('links.dbAction')} aria-label={t('links.dbAction')}
@@ -464,6 +479,11 @@
         <div bind:this={compactEl}>
           <HidePanel {item} {quote} {explain} {catalog} />
         </div>
+      {:else if mode === 'info'}
+        <div bind:this={compactEl}>
+          {@render alertBadges()}
+          <ItemInfoCard {item} />
+        </div>
       {:else if needsUniqueSelection(item)}
         <section class="unique-picker">
           <small>Unidentified · {item.baseType}</small>
@@ -482,6 +502,7 @@
           {/if}
         </section>
       {:else}
+        {@render alertBadges()}
         {#if exchangeId}
         <div bind:this={compactEl}>
           {#if quote}
@@ -596,6 +617,9 @@
   .exchange-title strong { font-family:var(--serif); letter-spacing:.04em; color:var(--ui-gold-bright,#d7b76d); font-size:14px; }
   .exchange-title p { margin:8px 0 0; color:var(--muted); }
   .search-button{width:100%;margin:5px 0 2px;padding:7px;border:1px solid var(--ui-line-strong,#8c7b50);background:var(--ui-surface,#171917);color:var(--gold-bright);font-family:var(--serif);font-weight:bold}.search-button:hover{background:var(--ui-hover,#25261f)}.search-button:disabled{opacity:.55}
+  .alert-badges { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 8px; margin-bottom:6px; padding:5px 8px; border:1px solid var(--gold,#b89650); background:linear-gradient(90deg,transparent,rgba(227,193,111,.16),transparent); color:var(--gold-bright); font-size:12px; }
+  .alert-badges strong { font-family:var(--serif); }
+  .alert-badges span { padding:1px 6px; border:1px solid var(--ui-line-strong,#766b4f); border-radius:2px; background:var(--ui-sunk,#111313); }
   .capture-error { box-sizing:border-box; width:calc(100% - 40px); min-width:0; max-width:460px; margin:auto; padding:28px 20px; overflow:hidden; text-align:center; border:1px solid var(--ui-line-strong,#4a4435); background:var(--ui-sunk,#121412); }
   .capture-error>span { display:block; color:var(--gold); font-size:34px; }.capture-error strong{display:block;font-family:var(--serif);color:var(--gold-bright);margin:8px}.capture-error p{margin:8px 0 0;color:var(--muted);overflow-wrap:anywhere}
 </style>

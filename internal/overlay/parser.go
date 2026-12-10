@@ -107,8 +107,11 @@ type Snapshot struct {
 	Item  *Item  `json:"item,omitempty"`
 	Error string `json:"error,omitempty"`
 	// Mode is "hide" when the item was read with the hide shortcut (Alt+H):
-	// the window then offers to hide it instead of pricing it.
+	// the window then offers to hide it instead of pricing it; "info" with
+	// the item info shortcut (Alt+W), for its tiers and rolls.
 	Mode string `json:"mode,omitempty"`
+	// Alerts are the player's item alert rules the item met (alerts.go).
+	Alerts []AlertMatch `json:"alerts,omitempty"`
 }
 
 var (

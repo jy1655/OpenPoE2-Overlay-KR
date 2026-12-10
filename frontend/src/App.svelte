@@ -35,6 +35,8 @@
   import type { State as AppUpdateState } from '../bindings/poe2filter/internal/appupdate/models'
   import PublicStashSettings from './PublicStashSettings.svelte'
   import TradeWhisperSettings from './lib/TradeWhisperSettings.svelte'
+  import ItemAlertSettings from './lib/ItemAlertSettings.svelte'
+  import CheatSheetSettings from './lib/CheatSheetSettings.svelte'
   import PatchNotes from './lib/PatchNotes.svelte'
   import BuildGuide from './lib/BuildGuide.svelte'
   import Notices from './lib/Notices.svelte'
@@ -556,6 +558,7 @@
   type HotkeyField =
     | 'guide_hotkey' | 'seller_hotkey' | 'db_hotkey' | 'links_hotkey' | 'ai_hotkey' | 'hotkey' | 'market_hotkey' | 'craft_hotkey' | 'hide_hotkey' | 'expedition_hotkey'
     | 'expedition_undo_hotkey' | 'expedition_reset_hotkey' | 'tracker_hotkey' | 'speedrun_hotkey' | 'stash_hotkey' | 'inventory_scan_hotkey'
+    | 'info_hotkey' | 'sheet_hotkey'
   const overlayPages: Record<OverlayPage, { points: string[]; images: string[]; open: { label: string; run: () => unknown }[] }> = {
     priceCheck: {
       points: ['ovp.price.1', 'ovp.price.2', 'ovp.price.3', 'ovp.price.4', 'ovp.price.5'],
@@ -2076,6 +2079,7 @@
                         {@render hkRow('links_hotkey', 'links.title', 'links.menuHint')}
                         {@render hkRow('market_hotkey', 'hk.market', 'hk.marketHint')}
                         {@render hkRow('hide_hotkey', 'hk.hide', 'hk.hideHint')}
+                        {@render hkRow('info_hotkey', 'ii.key', 'ii.keyHint')}
                       {:else if section === 'craft'}
                         {@render hkRow('craft_hotkey', 'hk.craftKey', 'hk.craftKeyHint')}
                       {:else if section === 'expedition'}
@@ -2087,8 +2091,14 @@
                       {:else}
                         {@render hkRow('guide_hotkey', 'hk.guide', 'hk.guideHint')}
                         {@render hkRow('speedrun_hotkey', 'hk.speedrunKey', 'speedrun.hotkeyHint')}
+                        {@render hkRow('sheet_hotkey', 'sheet.key', 'sheet.keyHint')}
                       {/if}
                     </section>
+                    {#if section === 'priceCheck'}
+                      <section class="card"><ItemAlertSettings /></section>
+                    {:else if section === 'campaign'}
+                      <section class="card"><CheatSheetSettings bind:settings={overlaySettings} save={queueOverlaySave} /></section>
+                    {/if}
                     {#if section === 'tracker'}
                       <section class="card">
                         <h2>{t('stash.title')}</h2>

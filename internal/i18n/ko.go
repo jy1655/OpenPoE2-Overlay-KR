@@ -250,4 +250,9 @@ var ko = map[string]string{
 	"links.dc":                        "디시 PoE2 갤러리",
 	"links.pob":                       "Path of Building PoE2 릴리스",
 	"hk.noSeller":                     "이동할 즉시 구매 매물이 없어요.",
+	// Item info, alerts, cheat sheets, map export (feat/b4-iteminfo).
+	"sheet.errType": "PNG, JPG, WebP, GIF 이미지만 추가할 수 있어요.",
+	"sheet.errSize": "8MB보다 큰 이미지는 추가할 수 없어요.",
+	"sheet.errMany": "치트시트는 30개까지 저장할 수 있어요.",
+	"loot.csvEmpty": "이 리그에서 기록된 맵이 아직 없어요.",
 }
