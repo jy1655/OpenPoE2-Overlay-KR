@@ -172,23 +172,38 @@ func (s *LiveSearchService) LiveSearches() []trade.LiveState {
 
 // StartLiveSearch opens a live search for a saved search.
 func (s *LiveSearchService) StartLiveSearch(id string) ([]trade.LiveState, error) {
+	s.liveMu.Lock()
+	defer s.liveMu.Unlock()
+	found, err := s.startSavedLocked(id)
+	if err == nil {
+		if found {
+			s.rememberLive(id, true)
+		} else {
+			err = errors.New(i18n.T("live.err.missing"))
+		}
+	}
+	return s.live.States(), err
+}
+
+func (s *LiveSearchService) startSavedLocked(id string) (found bool, err error) {
 	library, err := s.overlaySearches.List()
 	if err != nil {
-		return s.live.States(), err
+		return false, err
 	}
 	for _, saved := range library.Searches {
 		if saved.ID == id {
 			if err := s.live.Start(saved.ID, saved.Name, saved.Query); err != nil {
-				return s.live.States(), errors.New(describeLiveError(err))
+				return true, errors.New(describeLiveError(err))
 			}
-			s.rememberLive(id, true)
-			return s.live.States(), nil
+			return true, nil
 		}
 	}
-	return s.live.States(), errors.New(i18n.T("live.err.missing"))
+	return false, nil
 }
 
 func (s *LiveSearchService) StopLiveSearch(id string) []trade.LiveState {
+	s.liveMu.Lock()
+	defer s.liveMu.Unlock()
 	s.live.Stop(id)
 	s.rememberLive(id, false)
 	return s.live.States()
@@ -213,9 +228,8 @@ func (s *LiveSearchService) rememberedLive() []string {
 	return f.IDs
 }
 
+// The caller holds liveMu across the manager change and this file update.
 func (s *LiveSearchService) rememberLive(id string, on bool) {
-	s.liveMu.Lock()
-	defer s.liveMu.Unlock()
 	ids := slices.DeleteFunc(s.rememberedLive(), func(x string) bool { return x == id })
 	if on {
 		ids = append(ids, id)
@@ -226,39 +240,41 @@ func (s *LiveSearchService) rememberLive(id string, on bool) {
 	}
 }
 
-// restoreLiveSearches starts the remembered searches again. Without a
-// pathofexile.com session it does nothing and keeps the list for later.
+// restoreLiveSearches starts the remembered searches when the active Edition
+// has a linked session. Otherwise the list is kept for later.
 func (s *LiveSearchService) restoreLiveSearches(ctx context.Context) {
-	ids := s.rememberedLive()
-	if len(ids) == 0 {
-		return
-	}
 	select {
 	case <-ctx.Done():
 		return
 	case <-time.After(10 * time.Second): // let the session and catalog load
 	}
+	ids := s.rememberedLive()
+	if len(ids) == 0 {
+		return
+	}
 	if !s.overlayClient.SignedIn() {
 		s.liveLog("restore: not signed in, remembered searches wait")
 		return
 	}
-	library, err := s.overlaySearches.List()
-	if err != nil {
+	for _, id := range ids {
+		if ctx.Err() != nil {
+			return
+		}
+		s.restoreLive(id)
+	}
+}
+
+func (s *LiveSearchService) restoreLive(id string) {
+	s.liveMu.Lock()
+	defer s.liveMu.Unlock()
+	if !slices.Contains(s.rememberedLive(), id) {
 		return
 	}
-	for _, id := range ids {
-		found := false
-		for _, saved := range library.Searches {
-			if saved.ID == id {
-				found = true
-				if err := s.live.Start(saved.ID, saved.Name, saved.Query); err != nil {
-					s.liveLog(fmt.Sprintf("restore %s: %v", saved.Name, err))
-				}
-			}
-		}
-		if !found {
-			s.rememberLive(id, false)
-		}
+	found, err := s.startSavedLocked(id)
+	if err != nil {
+		s.liveLog(fmt.Sprintf("restore %s: %v", id, err))
+	} else if !found {
+		s.rememberLive(id, false)
 	}
 }
 
@@ -282,5 +298,4 @@ func (s *LiveSearchService) SetLiveAlerts(sound string, notify bool) (overlay.Se
 	return next, err
 }
 
-func (s *AppService) rememberLive(id string, on bool) { s.liveSearch.rememberLive(id, on) }
-func (s *AppService) liveLog(msg string)              { s.liveSearch.liveLog(msg) }
+func (s *AppService) liveLog(msg string) { s.liveSearch.liveLog(msg) }

@@ -225,7 +225,7 @@ func newAppService(meta Meta) *AppService {
 	svc.live = newLiveManager(svc.liveSearch)
 	svc.liveSearch.live = svc.live
 	svc.profiles = &PublicProfileService{eventOutput: svc, client: profileclient.New(meta.DataDir),
-		accountName: svc.session.AccountName, switchProfile: svc.SwitchProfile, applyLanguage: svc.applyLanguage, configChanged: svc.configChanged,
+		accountName: svc.publishingAccount, switchProfile: svc.SwitchProfile, applyLanguage: svc.applyLanguage, configChanged: svc.configChanged,
 	}
 	// Testing points the app at a local profile server instead of the real one.
 	if base := os.Getenv("MRW_PROFILE_SERVER"); base != "" {
@@ -592,21 +592,11 @@ func (s *AppService) DefaultConfig() filter.Config {
 // active. A followed profile stops being followed; a published one is taken
 // off the server (its followers keep their last copy).
 func (s *AppService) DeleteProfile(name string) (filter.Config, error) {
-	removed, next, err := s.eng.DeleteProfile(name)
+	s.profiles.linksMu.Lock()
+	next, err := s.eng.DeleteProfile(name, s.profiles.unlinkProfile)
+	s.profiles.linksMu.Unlock()
 	if err != nil {
 		return s.eng.Config(), err
-	}
-	if removed.Follow != nil || removed.PublicID != "" {
-		go func() {
-			ctx, cancel := s.profiles.profileCtx()
-			defer cancel()
-			if removed.Follow != nil {
-				_, _ = s.profiles.client.Follow(ctx, removed.Follow.ID, false)
-			}
-			if removed.PublicID != "" {
-				_ = s.profiles.client.Unpublish(ctx, removed.PublicID)
-			}
-		}()
 	}
 	if next == nil {
 		return s.eng.Config(), nil

@@ -156,23 +156,28 @@ func (e *Engine) SetFollowCounted(id string) error {
 	return e.saveProfiles(st)
 }
 
-// FollowedVersions maps each followed profile's server id to the version
-// held here.
-func (e *Engine) FollowedVersions() map[string]int {
+// FollowedVersion is the last known version and visibility of a follow.
+type FollowedVersion struct {
+	Version int
+	Gone    bool
+}
+
+func (e *Engine) FollowedVersions() map[string]FollowedVersion {
 	e.profileMu.Lock()
 	defer e.profileMu.Unlock()
-	out := map[string]int{}
+	out := map[string]FollowedVersion{}
 	for _, p := range e.loadProfiles().Profiles {
 		if p.Follow != nil {
-			out[p.Follow.ID] = p.Follow.Version
+			out[p.Follow.ID] = FollowedVersion{Version: p.Follow.Version, Gone: p.Follow.Gone}
 		}
 	}
 	return out
 }
 
 // FollowedUpdate is a followed profile's new state from the server; a nil
-// Document means it was removed there.
+// Document updates visibility alone.
 type FollowedUpdate struct {
+	Gone     bool
 	Listing  publicprofile.Listing
 	Document *publicprofile.Document
 }
@@ -197,7 +202,7 @@ func (e *Engine) UpdateFollowed(id string, u FollowedUpdate) (active *filter.Con
 		}
 		name = p.Name
 		if u.Document == nil {
-			p.Follow.Gone = true
+			p.Follow.Gone = u.Gone
 			break
 		}
 		p.Follow.Gone = false

@@ -158,6 +158,7 @@ func (s *AppService) BrowserLinkState() BrowserLinkStatus {
 		st.Error = ""
 		if st.Connected {
 			st.ConnectedAt = s.kakaoSession.SavedAt().UnixMilli()
+			st.AccountName = s.kakaoSession.AccountName()
 		}
 		return st
 	}
@@ -213,8 +214,9 @@ func (s *AppService) CancelBrowserConnect() BrowserLinkStatus {
 
 // DisconnectBrowser forgets the stored session; searches go out anonymous.
 func (s *AppService) DisconnectBrowser() (BrowserLinkStatus, error) {
-	s.overlayClient.SetSession("")
-	s.live.StopAll()
+	if s.overlayClient.SetSession("") && s.overlayClient.Edition().ID() == edition.International().ID() {
+		s.resetLiveSession()
+	}
 	err := s.session.Clear()
 	s.emitBrowserAccount()
 	s.link.mu.Lock()
@@ -353,7 +355,9 @@ func (s *AppService) handleLink(rw http.ResponseWriter, req *http.Request) {
 			http.Error(rw, "invalid session", http.StatusBadRequest)
 			return
 		}
-		s.overlayClient.SetSession(msg.Session)
+		if s.overlayClient.SetSession(msg.Session) && s.overlayClient.Edition().ID() == edition.International().ID() {
+			s.resetLiveSession()
+		}
 		s.clearEvaluationCache()
 		l.state = LinkLinked
 		l.endLocked(current)

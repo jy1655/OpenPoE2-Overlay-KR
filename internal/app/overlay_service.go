@@ -122,8 +122,10 @@ func (s *AppService) SaveOverlaySearch(name, folder string, query trade.Evaluate
 }
 
 func (s *AppService) DeleteOverlaySearch(id string) (overlay.SearchLibrary, error) {
+	s.liveSearch.liveMu.Lock()
+	defer s.liveSearch.liveMu.Unlock()
 	s.live.Forget(id)
-	s.rememberLive(id, false)
+	s.liveSearch.rememberLive(id, false)
 	return s.overlaySearches.Delete(id)
 }
 
@@ -131,6 +133,8 @@ func (s *AppService) DeleteOverlaySearch(id string) (overlay.SearchLibrary, erro
 // from. A live search running for it starts again with the new query; if it
 // cannot, it shows as stopped in the live list and the save still stands.
 func (s *AppService) UpdateOverlaySearch(id, name string, query trade.EvaluateRequest) (overlay.SearchLibrary, error) {
+	s.liveSearch.liveMu.Lock()
+	defer s.liveSearch.liveMu.Unlock()
 	lib, err := s.overlaySearches.Update(id, name, query)
 	if err != nil || !s.live.Running(id) {
 		return lib, err

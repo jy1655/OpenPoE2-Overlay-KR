@@ -15,6 +15,7 @@ import (
 	"poe2filter/internal/feedback"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/overlay"
+	"poe2filter/internal/session"
 	"poe2filter/internal/speedrun"
 )
 
@@ -112,18 +113,18 @@ func (s *AppService) feedbackRedactor() feedback.Redactor {
 	if home, err := os.UserHomeDir(); err == nil {
 		red.Home = home
 	}
-	if s.session != nil {
-		if name := s.session.AccountName(); name != "" {
+	for _, store := range []*session.Store{s.session, s.kakaoSession} {
+		if store == nil {
+			continue
+		}
+		if name := store.AccountName(); name != "" {
 			red.Names = append(red.Names, name)
 			// The account name without its "#1234" tag can show too.
 			if base, _, ok := strings.Cut(name, "#"); ok {
 				red.Names = append(red.Names, base)
 			}
 		}
-		red.Secrets = append(red.Secrets, s.session.Load())
-	}
-	if s.kakaoSession != nil {
-		red.Secrets = append(red.Secrets, s.kakaoSession.Load())
+		red.Secrets = append(red.Secrets, store.Load())
 	}
 	if s.speedrun.store != nil {
 		s.speedrun.store.With(func(b *speedrun.Book) bool {

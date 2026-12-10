@@ -20,10 +20,17 @@ func (s *AppService) applyEditionLocked(observed string) bool {
 }
 
 func (s *AppService) editionChanged() {
+	s.resetLiveSession()
 	s.refreshQuickLinks()
-	s.live.StopAll()
 	s.sales.kickTradeHistory()
 	s.emitBrowserAccount()
+}
+
+func (s *AppService) resetLiveSession() {
+	s.live.StopAll()
+	if s.eventsAvailable() {
+		s.emit("live-reset", nil)
+	}
 }
 
 func (s *AppService) SaveKakaoSession(value string) error {
@@ -38,14 +45,16 @@ func (s *AppService) SaveKakaoSession(value string) error {
 	if err != nil {
 		return errors.New("카카오 거래소에서 세션을 확인할 수 없습니다.")
 	}
+	name := kakaoAccountName(ctx, value)
 	s.kakaoSessionMu.Lock()
 	defer s.kakaoSessionMu.Unlock()
-	if err := s.kakaoSession.Save(value); err != nil {
+	if err := s.kakaoSession.SaveAccount(value, name); err != nil {
 		return err
 	}
-	s.overlayClient.SetKakaoSession(value)
+	if s.overlayClient.SetKakaoSession(value) && s.overlayClient.Edition().ID() == edition.Kakao().ID() {
+		s.resetLiveSession()
+	}
 	s.sales.recordProbedSales(probe.Edition(), probe.League(), sales)
-	s.live.StopAll()
 	s.emitBrowserAccount()
 	return nil
 }
@@ -56,9 +65,8 @@ func (s *AppService) ClearKakaoSession() error {
 	if err := s.kakaoSession.Clear(); err != nil {
 		return err
 	}
-	s.overlayClient.SetKakaoSession("")
-	if s.overlayClient.Edition().ID() == edition.Kakao().ID() {
-		s.live.StopAll()
+	if s.overlayClient.SetKakaoSession("") && s.overlayClient.Edition().ID() == edition.Kakao().ID() {
+		s.resetLiveSession()
 	}
 	s.emitBrowserAccount()
 	return nil

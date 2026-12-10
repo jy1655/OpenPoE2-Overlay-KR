@@ -35,8 +35,13 @@
 
   function isRunning(status: string) { return status === 'connecting' || status === 'live' || status === 'reconnecting' }
 
-  function adopt(list: LiveState[] | null) {
-    states = Object.fromEntries((list ?? []).map((state) => [state.id, state]))
+  let stateRequest = 0
+  async function loadStates() {
+    const request = ++stateRequest
+    const list = await LiveSearchService.LiveSearches()
+    if (request === stateRequest) {
+      states = Object.fromEntries((list ?? []).map((state) => [state.id, state]))
+    }
   }
 
   async function loadResults() {
@@ -47,11 +52,11 @@
   }
 
   onMount(() => {
-    LiveSearchService.LiveSearches().then(adopt)
+    void loadStates()
     AppService.GetOverlaySettings().then((settings) => { sound = settings.live_sound || 'ShExalted'; notify = settings.live_notify })
     AppService.StyleOptions().then((options) => (soundIds = options.sounds ?? []))
     AppService.BrowserLinkState().then((link) => (signedIn = link.connected)).catch(() => {})
-    const offState = Events.On('live-state', (event) => adopt(event.data as LiveState[]))
+    const offState = Events.On('live-state', loadStates)
     const offFound = Events.On('live-found', (event) => {
       if ((event.data as LiveState).id === selected) loadResults()
     })
@@ -67,7 +72,7 @@
     busy = id
     error = ''
     try {
-      adopt(await LiveSearchService.StartLiveSearch(id))
+      await LiveSearchService.StartLiveSearch(id)
       if (!selected) select(id)
     } catch (e) {
       error = String(e).replace(/^RuntimeError:\s*/i, '')
@@ -77,12 +82,12 @@
   }
 
   async function stop(id: string) {
-    adopt(await LiveSearchService.StopLiveSearch(id))
+    await LiveSearchService.StopLiveSearch(id)
   }
 
   async function clear() {
     if (!selected) return
-    adopt(await LiveSearchService.ClearLiveResults(selected))
+    await LiveSearchService.ClearLiveResults(selected)
     results = []
   }
 

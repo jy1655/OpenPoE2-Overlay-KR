@@ -82,7 +82,7 @@ func TestUpdateFollowed(t *testing.T) {
 	if err != nil || active != nil || got != name {
 		t.Fatalf("inactive update: %v %v %q", active, err, got)
 	}
-	if v := e.FollowedVersions()[l.ID]; v != 2 {
+	if v := e.FollowedVersions()[l.ID].Version; v != 2 {
 		t.Fatalf("version not stored: %d", v)
 	}
 
@@ -98,7 +98,7 @@ func TestUpdateFollowed(t *testing.T) {
 	}
 
 	// Removed on the server: marked, last copy kept.
-	if _, _, err := e.UpdateFollowed(l.ID, FollowedUpdate{}); err != nil {
+	if _, _, err := e.UpdateFollowed(l.ID, FollowedUpdate{Gone: true}); err != nil {
 		t.Fatal(err)
 	}
 	for _, p := range e.Profiles() {
@@ -107,9 +107,14 @@ func TestUpdateFollowed(t *testing.T) {
 		}
 	}
 
-	// Deleting returns what the caller needs to stop following.
-	if removed, _, err := e.DeleteProfile(name); err != nil || removed.Follow == nil || removed.Follow.ID != l.ID {
-		t.Fatalf("delete: %+v %v", removed, err)
+	// Deleting unlinks the followed profile before removing it.
+	if _, err := e.DeleteProfile(name, func(p Profile) error {
+		if p.Follow == nil || p.Follow.ID != l.ID {
+			t.Fatalf("unlink: %+v", p.Follow)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
 	}
 	if len(e.FollowedVersions()) != 0 {
 		t.Fatal("deleted profile still followed")
