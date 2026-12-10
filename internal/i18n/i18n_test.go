@@ -67,6 +67,7 @@ func TestResolveAndDetect(t *testing.T) {
 	}{
 		{"tr-TR", TR}, {"tr", TR}, {"zh-TW", ZH}, {"zh-Hant-HK", ZH},
 		{"zh-CN", EN}, {"en-US", EN}, {"de-DE", EN}, {"", EN},
+		{"ko", KO}, {"ko-KR", KO}, {"KO_KR", KO},
 		{"ru-RU", RU}, {"ru", RU}, {"ru_UA", RU}, {"rw-RW", EN},
 	} {
 		if got := fromTag(c.tag); got != c.want {
@@ -82,7 +83,13 @@ func TestResolveAndDetect(t *testing.T) {
 	if got := Resolve("ru"); got != RU {
 		t.Errorf("Resolve(ru) = %q", got)
 	}
-	if !Valid("auto") || !Valid("tr") || !Valid("ru") || Valid("de") {
+	if got := Resolve("ko"); got != KO {
+		t.Errorf("Resolve(ko) = %q", got)
+	}
+	if got := Resolve("auto"); got != detect() {
+		t.Errorf("Resolve(auto) = %q, want OS language", got)
+	}
+	if !Valid("ko") || !Valid("auto") || !Valid("tr") || !Valid("ru") || Valid("de") {
 		t.Error("Valid does not accept exactly auto plus the supported languages")
 	}
 }
@@ -123,8 +130,8 @@ func TestRussianPluralForms(t *testing.T) {
 			t.Errorf("pluralForm(ru, %d) = %q, want %q", c.n, got, c.want)
 		}
 	}
-	if pluralForm(EN, 1) != "one" || pluralForm(EN, 2) != "" || pluralForm(ZH, 1) != "" {
-		t.Error("English and Chinese plural forms changed")
+	if pluralForm(EN, 1) != "one" || pluralForm(EN, 2) != "" || pluralForm(ZH, 1) != "" || pluralForm(KO, 1) != "" {
+		t.Error("English, Chinese or Korean plural forms changed")
 	}
 }
 

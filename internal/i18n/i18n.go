@@ -17,15 +17,16 @@ const (
 	EN Lang = "en"
 	ZH Lang = "zh-Hant"
 	RU Lang = "ru"
+	KO Lang = "ko"
 	// Auto asks for the Windows display language, resolved by Resolve.
 	Auto Lang = "auto"
 )
 
 // Supported lists the languages a user can pick, in menu order.
-var Supported = []Lang{EN, TR, ZH, RU}
+var Supported = []Lang{EN, TR, ZH, RU, KO}
 
 // Names are the language names, each written in its own language.
-var Names = map[Lang]string{EN: "English", TR: "Türkçe", ZH: "繁體中文", RU: "Русский"}
+var Names = map[Lang]string{EN: "English", TR: "Türkçe", ZH: "繁體中文", RU: "Русский", KO: "한국어"}
 
 var (
 	mu      sync.RWMutex
@@ -106,7 +107,7 @@ func In(l Lang, key string, args ...any) string {
 
 // pluralForm is the plural suffix for n in language l: "one", "few", "many" or
 // "" for the bare key. English and Turkish only know "one" (and define no such
-// keys on this side yet); Chinese has no plural forms.
+// keys on this side yet); Chinese and Korean have no plural forms.
 func pluralForm(l Lang, n int64) string {
 	if n < 0 {
 		n = -n
@@ -123,7 +124,7 @@ func pluralForm(l Lang, n int64) string {
 		default:
 			return "many"
 		}
-	case ZH:
+	case ZH, KO:
 		return ""
 	}
 	if n == 1 {
