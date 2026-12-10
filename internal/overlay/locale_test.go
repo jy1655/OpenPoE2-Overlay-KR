@@ -209,3 +209,12 @@ func TestRowCountsInOtherLanguages(t *testing.T) {
 		t.Errorf("compact: %q", got)
 	}
 }
+
+func TestKoreanGemDisplayName(t *testing.T) {
+	ko := LocaleByLang("ko")
+	for en, want := range map[string]string{"Frostbolt": "서리 구체", "Spark": "전기불꽃", "Unknown skill": "Unknown skill"} {
+		if got := ko.GemDisplayName(en); got != want {
+			t.Errorf("%s: got %q, want %q", en, got, want)
+		}
+	}
+}

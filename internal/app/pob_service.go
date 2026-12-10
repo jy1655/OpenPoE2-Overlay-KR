@@ -4,15 +4,27 @@ import (
 	"os"
 	"path/filepath"
 
+	"poe2filter/internal/overlay"
 	"poe2filter/internal/pob"
 )
 
-func (s *AppService) CompareWithBuild(item string) (*pob.Result, error) {
+func (s *AppService) CompareWithBuild(item, buildFile, skill, language string) (*pob.Result, error) {
 	settings := s.GetOverlaySettings()
 	if settings.PoBBuild == "" {
 		return nil, nil
 	}
-	return s.pobClient.Compare(settings.PoBFolder, settings.PoBBuild, item)
+	if settings.PoBBuild != buildFile {
+		skill = ""
+	}
+	result, err := s.pobClient.Compare(settings.PoBFolder, settings.PoBBuild, item, skill)
+	if err == nil && language == "ko" {
+		loc := overlay.LocaleByLang("ko")
+		result.MainSkill = loc.GemDisplayName(result.MainSkill)
+		for i := range result.Skills {
+			result.Skills[i].Name = loc.GemDisplayName(result.Skills[i].Name)
+		}
+	}
+	return result, err
 }
 
 func (s *AppService) PickPoBPath(build bool) (string, error) {

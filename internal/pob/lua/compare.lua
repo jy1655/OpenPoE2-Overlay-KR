@@ -14,24 +14,51 @@ function openBuild(xml, name)
             table.insert(layout.slots, {name=name, weaponSet=slot.weaponSet or 0})
         end
     end
+    layout.skills = {}
+    for groupIndex, group in ipairs(build.skillsTab.socketGroupList) do
+        for index, skill in ipairs(group.displaySkillList or {}) do
+            local effect = skill.activeEffect.grantedEffect
+            local id = table.concat({groupIndex, index, effect.id}, ":")
+            table.insert(layout.skills, {id=id, group=groupIndex, active=index, name=effect.name, label=group.label})
+            if groupIndex == build.mainSocketGroup and index == (group.mainActiveSkill or 1) then
+                layout.defaultSkill = id
+            end
+        end
+    end
     return json.encode(layout)
 end
 
-local function stats(output, dps)
-    local damage = dps ~= "FullDPS" and output.Minion or output
-    local result = { DPS = damage[dps] or 0 }
-    for _, name in ipairs({"Life","EnergyShield","FireResist","ColdResist","LightningResist","ChaosResist"}) do
-        result[name] = output[name] or 0
+-- Each side uses the same weapon set and socket group. FullDPS aggregates
+-- all included groups and therefore cannot represent the selected skill.
+local function stats(override, effectId)
+    local calcs = build.calcsTab.calcs
+    local env = calcs.initEnv(build, "CALCULATOR", override)
+    env.override = override
+    calcs.perform(env)
+    local output = env.player.output
+    local damage = output.Minion or output
+    local result = { DPS = 0 }
+    if env.player.mainSkill.activeEffect.grantedEffect.id == effectId then
+        result.DPS = damage.CombinedDPS or damage.TotalDPS or 0
+    end
+    for _, name in ipairs({"Life","EnergyShield","Mana","Spirit","Armour","Evasion","FireResist","ColdResist","LightningResist","ChaosResist"}) do
+        result[name] = output[name]
+    end
+    if output.EffectiveMovementSpeedMod then
+        result.MovementSpeed = (output.EffectiveMovementSpeedMod - 1) * 100
     end
     return result
 end
 
-function compare(text, candidates)
-    local tab, calcs = build.itemsTab, build.calcsTab
-    local env = calcs.mainEnv
-    local result = {buildName=build.buildName, mainSkill=env.player.mainSkill.activeEffect.grantedEffect.name, slots={}, warnings={}}
+function compare(text, candidates, groupIndex, activeIndex)
+    local tab, env = build.itemsTab, build.calcsTab.mainEnv
+    local group = build.skillsTab.socketGroupList[tonumber(groupIndex)]
+    local skill = group and group.displaySkillList[tonumber(activeIndex)] or env.player.mainSkill
+    local effect = skill.activeEffect.grantedEffect
+    local result = {buildName=build.buildName, mainSkill=effect.name, slots={}, warnings={}}
     local item = new("Item"):Item(text)
     if item.base then
+        result.itemClass = item.type
         for key, lines in pairs(item) do
             if type(key) == "string" and key:match("ModLines$") then
                 for _, line in ipairs(lines) do
@@ -40,28 +67,23 @@ function compare(text, candidates)
             end
         end
         if #result.warnings > 0 then return json.encode(result) end
-        local calculate, base = calcs:GetMiscCalculator()
-        local full = base.FullDPS ~= nil
-        local dps = full and "FullDPS" or "TotalDPS"
-        if not full then
-            local actor = env.minion or env.player
-            local output = base.Minion or base
-            local display = env.minion and build.minionDisplayStats or build.displayStats
-            for _, stat in ipairs(display) do
-                if stat.stat == "CombinedDPS" and output.CombinedDPS and
-                    (not stat.flag or actor.mainSkill.activeEffect.statSet.skillFlags[stat.flag]) and
-                    (not stat.condFunc or stat.condFunc(output.CombinedDPS, output)) then
-                    dps = "CombinedDPS"
-                    break
-                end
-            end
-        end
+        local original = group and group.mainActiveSkill
+        if group then group.mainActiveSkill = tonumber(activeIndex) end
+        local baselines = {}
         for _, name in ipairs(json.decode(candidates)) do
             if tab:IsItemValidForSlot(item, name) then
-                local after = calculate({repSlotName=name, repItem=item}, full)
-                table.insert(result.slots, {name=name, before=stats(base,dps), after=stats(after,dps)})
+                local set = tab.slots[name].weaponSet or build.skillsTab:GetSocketGroupWeaponSet(group)
+                local override = {weaponSet=set, mainSocketGroup=group and tonumber(groupIndex)}
+                local before = baselines[set]
+                if not before then
+                    before = stats(override, effect.id)
+                    baselines[set] = before
+                end
+                override.repSlotName, override.repItem = name, item
+                table.insert(result.slots, {name=name, before=before, after=stats(override, effect.id)})
             end
         end
+        if group then group.mainActiveSkill = original end
     end
     if #result.slots == 0 then table.insert(result.warnings,"unsupported") end
     return json.encode(result)

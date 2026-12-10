@@ -14,9 +14,15 @@ import (
 )
 
 type Request struct {
-	Item string `json:"item"`
+	Item  string `json:"item"`
+	Skill string `json:"skill"`
 }
 type Stats struct {
+	Mana            float64 `json:"Mana"`
+	Spirit          float64 `json:"Spirit"`
+	Armour          float64 `json:"Armour"`
+	Evasion         float64 `json:"Evasion"`
+	MovementSpeed   float64 `json:"MovementSpeed"`
 	DPS             float64 `json:"DPS"`
 	Life            float64 `json:"Life"`
 	EnergyShield    float64 `json:"EnergyShield"`
@@ -26,23 +32,34 @@ type Stats struct {
 	ChaosResist     float64 `json:"ChaosResist"`
 }
 
+type Skill struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Label  string `json:"label"`
+	Group  int    `json:"group"`
+	Active int    `json:"active"`
+}
+
 type Slot struct {
 	Name   string `json:"name"`
 	Before Stats  `json:"before"`
 	After  Stats  `json:"after"`
 }
 type Result struct {
-	BuildName string   `json:"buildName"`
-	MainSkill string   `json:"mainSkill"`
-	Slots     []Slot   `json:"slots"`
-	Warnings  []string `json:"warnings"`
+	ItemClass     string   `json:"itemClass"`
+	Skills        []Skill  `json:"skills"`
+	SelectedSkill string   `json:"selectedSkill"`
+	BuildName     string   `json:"buildName"`
+	MainSkill     string   `json:"mainSkill"`
+	Slots         []Slot   `json:"slots"`
+	Warnings      []string `json:"warnings"`
 }
 type reply struct {
 	Result *Result `json:"result,omitempty"`
 	Error  string  `json:"error,omitempty"`
 }
 
-func serve(in io.Reader, out io.Writer, compare func(string) (*Result, error)) error {
+func serve(in io.Reader, out io.Writer, compare func(Request) (*Result, error)) error {
 	scan := bufio.NewScanner(in)
 	scan.Buffer(make([]byte, 4096), 4<<20)
 	enc := json.NewEncoder(out)
@@ -54,7 +71,7 @@ func serve(in io.Reader, out io.Writer, compare func(string) (*Result, error)) e
 			err = fmt.Errorf("empty item")
 		}
 		if err == nil {
-			res.Result, err = compare(req.Item)
+			res.Result, err = compare(req)
 		}
 		if err != nil {
 			res.Error = err.Error()
@@ -68,44 +85,60 @@ func serve(in io.Reader, out io.Writer, compare func(string) (*Result, error)) e
 
 // slotLayout contains visible, enabled slots from the saved build.
 type slotLayout struct {
-	ActiveSet int
-	Slots     []struct {
+	Skills       []Skill
+	DefaultSkill string
+	ActiveSet    int
+	Slots        []struct {
 		Name      string
 		WeaponSet int
 	}
 }
 
 func (l slotLayout) candidates() []string {
-	names := []string{}
+	var preferred, other []string
 	for _, slot := range l.Slots {
-		if slot.WeaponSet != 0 && slot.WeaponSet != l.ActiveSet {
-			continue
-		}
 		if strings.HasPrefix(slot.Name, "Ring ") && slot.Name != "Ring 1" && slot.Name != "Ring 2" && !strings.Contains(slot.Name, "Socket") {
 			continue
 		}
-		names = append(names, slot.Name)
+		if slot.WeaponSet != 0 && slot.WeaponSet != l.ActiveSet {
+			other = append(other, slot.Name)
+		} else {
+			preferred = append(preferred, slot.Name)
+		}
 	}
-	sort.Strings(names)
-	return names
+	sort.Strings(preferred)
+	sort.Strings(other)
+	return append(preferred, other...)
 }
 
-func loadBuild(h *host, path string) (string, error) {
+func (l slotLayout) selectSkill(id string) Skill {
+	var fallback Skill
+	for _, skill := range l.Skills {
+		if skill.ID == id {
+			return skill
+		}
+		if skill.ID == l.DefaultSkill {
+			fallback = skill
+		}
+	}
+	return fallback
+}
+
+func loadBuild(h *host, path string) (slotLayout, error) {
 	xml, err := os.ReadFile(path)
 	if err != nil {
-		return "", err
+		return slotLayout{}, err
 	}
 	name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 	raw, err := h.invoke("openBuild", string(xml), name)
 	if err != nil {
-		return "", err
+		return slotLayout{}, err
 	}
 	var layout slotLayout
 	if err = json.Unmarshal([]byte(raw), &layout); err != nil {
-		return "", err
+		return slotLayout{}, err
 	}
-	candidates, err := json.Marshal(layout.candidates())
-	return string(candidates), err
+	return layout, nil
 }
 
 func Worker(buildPath string, in io.Reader, out io.Writer) error {
@@ -116,14 +149,19 @@ func Worker(buildPath string, in io.Reader, out io.Writer) error {
 		return json.NewEncoder(out).Encode(reply{Error: err.Error()})
 	}
 	defer h.close()
-	candidates, err := loadBuild(h, buildPath)
+	layout, err := loadBuild(h, buildPath)
 	if err != nil {
 		return json.NewEncoder(out).Encode(reply{Error: err.Error()})
 	}
 	changelog, _ := os.ReadFile("changelog.txt")
 	versionMismatch := !strings.HasPrefix(string(changelog), "VERSION[0.24.0]")
-	return serve(in, out, func(item string) (*Result, error) {
-		raw, err := h.invoke("compare", item, candidates)
+	candidates, err := json.Marshal(layout.candidates())
+	if err != nil {
+		return err
+	}
+	return serve(in, out, func(req Request) (*Result, error) {
+		skill := layout.selectSkill(req.Skill)
+		raw, err := h.invoke("compare", req.Item, string(candidates), fmt.Sprint(skill.Group), fmt.Sprint(skill.Active))
 		if err != nil {
 			return nil, err
 		}
@@ -131,6 +169,7 @@ func Worker(buildPath string, in io.Reader, out io.Writer) error {
 		if err = json.Unmarshal([]byte(raw), &result); err != nil {
 			return nil, err
 		}
+		result.Skills, result.SelectedSkill = layout.Skills, skill.ID
 		if versionMismatch {
 			result.Warnings = append(result.Warnings, "version")
 		}

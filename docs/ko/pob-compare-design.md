@@ -1,6 +1,6 @@
 # PoB 비교 설계 (초안)
 
-목표: 오버레이에서 시세를 조회한 아이템을 저장된 Path of Building(PoE2) 빌드에 대입해, 교체 슬롯별 주력 스킬 DPS·생명력·에너지 보호막·저항의 전후 값을 보여 준다. 첫 검증 장비는 반지(좌·우)다.
+목표: 오버레이에서 시세를 조회한 아이템을 저장된 Path of Building(PoE2) 빌드에 대입해, 교체 슬롯별 주력 스킬 DPS·생명력·에너지 보호막·저항 등 능력치의 변화를 보여 준다.
 
 ## 구성
 
@@ -21,14 +21,15 @@ OverlayApp (Svelte) ── AppService.CompareWithBuild(itemText) ──► inter
 
 1. `loadBuildFromXML(xml)` 후 `runCallback("OnFrame")`.
 2. 아이템: 오버레이 파서가 영어로 옮긴 아이템 텍스트(`Item.Raw`)를 `new("Item"):Item(text)`로 만든다. 해석하지 못한 옵션이 있으면 결과에 표시하고 해당 수치는 보류한다.
-3. 슬롯: 아이템 분류로 후보 슬롯을 정한다(반지 → `Ring 1`, `Ring 2`; 무기 → 활성 무기 세트의 `Weapon 1`/`Weapon 2`).
-4. 비교: `build.calcsTab:GetMiscCalculator()`가 돌려준 함수에 `{ repSlotName = slot, repItem = item }`를 넘겨 출력값을 얻고, 같은 함수가 두 번째 반환값으로 제공하는 기준 출력(`calcBase`)과의 차이를 낸다. PoB의 아이템 툴팁 비교와 같은 경로다.
-5. 반환 필드: 빌드 이름, 주력 스킬 이름, 슬롯별 `{ FullDPS 또는 CombinedDPS, Life, EnergyShield, FireResist, ColdResist, LightningResist, ChaosResist }`의 전후 값, 경고 목록.
+3. 슬롯은 PoB의 장착 가능 판정을 따른다. 반지는 두 슬롯, 무기와 보조 장비는 양쪽 세트의 가능한 슬롯을 카드에 표시한다. 처음에는 활성 세트를 우선한다.
+4. 스킬 목록은 빌드를 연 뒤 PoB 소켓 그룹의 활성 스킬 목록에서 읽는다. 기본값은 빌드의 주력 스킬이다. 한국어 UI에서는 젬 이름표에 있는 스킬 이름을 한국어로 표시한다.
+5. 교체 전후 모두 같은 무기 세트와 소켓 그룹으로 PoB 계산 환경을 만든다. 교체 후에만 대상 슬롯과 아이템을 덮어쓴다. 선택한 스킬의 DPS(소환수 스킬은 소환수 출력), 생명력, 에너지 보호막, 마나, 정신력, 방어도, 회피, 네 저항, 이동 속도의 차이를 표시한다.
 
 ## 설정
 
 - PoB 설치 폴더(기본: `%APPDATA%\Path of Building Community (PoE2)` 와 일반 설치 경로 탐색) 와 빌드 XML 경로(기본: PoB `Builds` 폴더에서 선택).
 - 두 경로는 기존 `overlay.json`의 선택 필드 `pob_folder`, `pob_build`에 저장한다. 이전 설정에서는 비교가 꺼져 있으며 이전 버전에서 다시 저장하면 이 두 경로를 잃을 수 있다.
+- 카드의 마지막 슬롯은 아이템 분류별로, 스킬은 빌드 파일 경로별로 오버레이의 로컬 저장소에 보관한다. 저장된 대상이 사라지면 기본값을 쓴다. 이전 버전은 이 선택을 읽거나 변경하지 않는다.
 - 빌드 파일이 바뀌면(수정 시각) 워커가 다시 읽는다. 원본 XML은 쓰지 않는다.
 
 ## 완료 기준

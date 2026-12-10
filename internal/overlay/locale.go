@@ -58,6 +58,7 @@ type Locale struct {
 	gems     map[string]localName
 	// the names as written, by their lowercase key
 	itemNames, gemNames map[string]string
+	gemByEnglish        map[string]string
 	// item names longest first, to find the base inside a magic item's name
 	itemsByLength []string
 
@@ -99,7 +100,7 @@ func Locales() []*Locale {
 func newLocale(f localeFile) *Locale {
 	l := &Locale{Lang: f.Lang, en: map[string]string{}, local: map[string]string{}, patterns: map[string]*regexp.Regexp{},
 		items: map[string]localName{}, uniques: map[string]localName{}, gems: map[string]localName{},
-		itemNames: map[string]string{}, gemNames: map[string]string{}}
+		itemNames: map[string]string{}, gemNames: map[string]string{}, gemByEnglish: map[string]string{}}
 	for k, v := range f.Texts {
 		l.en[k], l.local[k] = v[0], v[1]
 	}
@@ -138,6 +139,9 @@ func newLocale(f localeFile) *Locale {
 		}
 	}
 	for _, r := range f.Names.Gem {
+		if l.gemByEnglish[r[1]] == "" {
+			l.gemByEnglish[r[1]] = r[0]
+		}
 		if _, ok := l.gems[strings.ToLower(r[0])]; !ok {
 			l.gems[strings.ToLower(r[0])] = localName{r[1], r[2]}
 			l.gemNames[strings.ToLower(r[0])] = r[0]
@@ -209,6 +213,13 @@ func (l *Locale) ScreenWords() ScreenWords {
 		}
 	}
 	return words
+}
+
+func (l *Locale) GemDisplayName(english string) string {
+	if l != nil && l.gemByEnglish[english] != "" {
+		return l.gemByEnglish[english]
+	}
+	return english
 }
 
 // GemNames are the gem names as the game writes them in this language.
