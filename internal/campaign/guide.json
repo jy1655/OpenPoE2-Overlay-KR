@@ -4,7 +4,7 @@
       "id": "act1",
       "en": "Act 1",
       "tr": "Act 1",
-      "ko": "1막",
+      "ko": "1장",
       "areas": [
         {
           "id": "G1_1",
@@ -162,7 +162,7 @@
           "notes": [
             {"kind": "must", "en": "Candlemass: +20 max Life", "tr": "Candlemass: +20 max Life", "ko": "살아있는 의례 양초덩어리: 생명력 최대치 +20"},
             {"kind": "tip", "en": "Each floor has a bridge near the middle: find it first. First floor up-right, then the opposite way of the floor before.", "tr": "Her katta ortaya yakın bir köprü var, önce onu bul. İlk kat sağ yukarı, sonrakiler bir önceki katın tersi.", "ko": "층마다 가운데 근처에 다리가 있으니 먼저 찾기. 첫 층은 오른쪽 위, 이후엔 이전 층과 반대 방향"},
-            {"kind": "next", "en": "Count Geonor, then Act 2.", "tr": "Count Geonor, ardından Act 2.", "ko": "지오너 백작을 처치하면 2막"}
+            {"kind": "next", "en": "Count Geonor, then Act 2.", "tr": "Count Geonor, ardından Act 2.", "ko": "지오너 백작을 처치하면 2장"}
           ]
         }
       ]
@@ -171,7 +171,7 @@
       "id": "act2",
       "en": "Act 2",
       "tr": "Act 2",
-      "ko": "2막",
+      "ko": "2장",
       "areas": [
         {
           "id": "G2_1",
@@ -366,7 +366,7 @@
       "id": "act3",
       "en": "Act 3",
       "tr": "Act 3",
-      "ko": "3막",
+      "ko": "3장",
       "areas": [
         {
           "id": "G3_1",
@@ -556,7 +556,7 @@
       "id": "act4",
       "en": "Act 4",
       "tr": "Act 4",
-      "ko": "4막",
+      "ko": "4장",
       "areas": [
         {
           "id": "G4_town",
@@ -717,7 +717,7 @@
           "ko": "부족의 심장부",
           "notes": [
             {"kind": "tip", "en": "Keep heading north. A checkpoint usually means a wrong turn: go back to the fork.", "tr": "Kuzeye gitmeye devam et. Checkpoint genelde yanlış yol demektir: çatala dön.", "ko": "계속 북쪽으로. 체크포인트가 나오면 보통 길을 잘못 든 것: 갈림길로 돌아가기"},
-            {"kind": "next", "en": "Tavakai ends the act.", "tr": "Tavakai Act'i bitirir.", "ko": "부족장 타바카이를 처치하면 막 종료"}
+            {"kind": "next", "en": "Tavakai ends the act.", "tr": "Tavakai Act'i bitirir.", "ko": "부족장 타바카이를 처치하면 장 종료"}
           ]
         },
         {
@@ -725,7 +725,7 @@
           "name": "Plunder's Point",
           "ko": "약탈의 거점",
           "notes": [
-            {"kind": "optional", "en": "An optional area: do the Expedition, then go on with the act.", "tr": "İsteğe bağlı bölge: Expedition'ı yap, sonra Act'e devam et.", "ko": "선택 지역: 탐험을 하고 다시 막 진행"}
+            {"kind": "optional", "en": "An optional area: do the Expedition, then go on with the act.", "tr": "İsteğe bağlı bölge: Expedition'ı yap, sonra Act'e devam et.", "ko": "선택 지역: 탐험을 하고 다시 장 진행"}
           ]
         }
       ]
