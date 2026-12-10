@@ -6,7 +6,7 @@
 
 | 데이터 | 위치 | 출처 | 다시 만드는 방법 | 비고 |
 | --- | --- | --- | --- | --- |
-| 제작 가중치·옵션 등급 | `frontend/public/craft/data/` | PoE2DB 영어·한국어 페이지 | `build/craft/scrape_poe2db.py`, `build_data.py`, `build_ko.py` (`build/refresh_data.py`) | PoE2DB 구조 변경으로 `currencies2` 파싱이 깨져 있음. 1.0 데이터 갱신 전에 고칠 것 |
+| 제작 가중치·옵션 등급 | `frontend/public/craft/data/` | PoE2DB 영어·한국어 페이지 | `build/craft/scrape_poe2db.py`, `build_data.py`, `build_ko.py` (`build/refresh_data.py`) | 영문 페이지의 `ModsView`가 불러오는 `/js/ModsCurrency.js`에서 `currencies2`를 읽음. 화폐 규칙 또는 일반 옵션 풀이 없으면 해당 URL과 함께 중단. 먼저 `python build/refresh_data.py --work <임시 폴더>`로 비교 보고서를 확인 |
 | **커뮤니티 측정 가중치** | `build/craft/special-weights.json`, `weight-overrides.json` | Craft of Exile(Krakenbul, Prohibited Library 측정) | 원 출처 갱신 여부 확인 후 수동 반영 | **패치마다 바뀔 수 있음.** 최적 경로 계산·방법 비교는 이 값을 그대로 쓰므로, 측정값이 갱신되기 전에는 결과를 "추정"으로 안내 |
 | 경로석·서판·유물·레벨링 정규식 옵션 | `frontend/src/lib/regex/modifiers.json` | PoE2DB | `build/regex/` 스크립트 | 옵션 문구가 바뀌면 검색식이 안 걸림. 한국어 문구는 카카오 클라이언트로 확인 |
 | 아틀라스 맵 정보 | `internal/atlas/` | PoE2DB 맵·보스 페이지 | `build/atlas/build_atlas.py` | 새 맵·보스 추가, 맵 id 변경 |
@@ -39,6 +39,7 @@
 
 | 날짜 | 패치 | 확인한 것 | 결과 |
 | --- | --- | --- | --- |
+| 2026-12-11 | 1.0 출시 전 | 제작 데이터 임시 재생성(영문·한국어 각 51쪽) | 화폐 규칙 62개, 제작 옵션 11,348→11,380개. 파괴 룬 옵션 32개가 추가됐으나 PoE2DB 툴팁 식별자도 대거 바뀌어 내장 데이터는 유지 |
 | 2026-12-10 | 0.5 데이터, 1.0 출시 전 | 목록 작성 | 1.0 출시(2026-12-12) 뒤 첫 점검 필요 |
 
 > 참고(2026-12-11 검토): 데이터 팩의 `pob` 항목은 PoB 헤드리스 Lua 파일을 바꿀 수 있어, 서명된 데이터 팩이 앱 업데이트와 같은 수준의 코드 배포 경로가 됩니다. 앱 업데이트와 같은 서명 키로만 받아들이며, PoB 파일을 바꾸는 팩은 앱 릴리스와 같은 수준으로 검토한 뒤 태그를 붙입니다.

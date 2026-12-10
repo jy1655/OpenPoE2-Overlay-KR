@@ -99,11 +99,11 @@ def row_key(row):
     return (row['pool'], tuple(row['families']), row['required_ilvl'])
 
 
-def mod_texts(pages, us_dir, kr_dir):
+def mod_texts(out_dir, pages, us_dir, kr_dir):
     """source_id -> (text, name) per page, and the rows left English."""
     per_page, gaps, fuzzy = {}, [], []
     for page in pages:
-        built = read(OUT / f'{page}.mods.json')
+        built = read(out_dir / f'{page}.mods.json')
         us, kr = read(us_dir / f'{page}.mods.json')['mods'], read(kr_dir / f'{page}.mods.json')['mods']
         # The ids are no help here (some are language-specific hover hashes,
         # rows without one get a content hash): each pair must have the same
@@ -157,7 +157,7 @@ def mod_texts(pages, us_dir, kr_dir):
     return per_page, gaps, fuzzy
 
 
-def split_shared(per_page):
+def split_shared(out_dir, per_page):
     """Ids that read the same on every page go to mods; the rest by page."""
     seen = collections.defaultdict(set)
     for page, rows in per_page.items():
@@ -165,7 +165,7 @@ def split_shared(per_page):
             seen[sid].add(tuple(value))
     english = collections.defaultdict(set)
     for page in per_page:
-        for row in read(OUT / f'{page}.mods.json')['mods']:
+        for row in read(out_dir / f'{page}.mods.json')['mods']:
             english[row['source_id']].add((row['text'], row['name']))
     shared, by_page = {}, {}
     for page, rows in per_page.items():
@@ -194,10 +194,10 @@ def trade_names(trade_dir):
 TRADE_IDS = {'omen-of-the-putrefaction': 'omen-of-putrefaction'}
 
 
-def currencies(by_id, by_name, special):
+def currencies(out_dir, by_id, by_name, special):
     """Craft currency id -> Korean name: by the trade id when the craft uses
     the trade site's id, otherwise by the English name."""
-    rules = read(OUT / 'currency-rules.source.json')
+    rules = read(out_dir / 'currency-rules.source.json')
     out, gaps = {}, []
     wanted = {**{k: v['name'] for k, v in rules.items()},
               **{k: v['name'] for k, v in special['rules'].items()},
@@ -242,7 +242,7 @@ def page_bases(raw_dir):
     return out
 
 
-def bases(trade_dir, us_dir, kr_dir):
+def bases(out_dir, trade_dir, us_dir, kr_dir):
     """English base name -> Korean, for every base the craft lists: PoE2DB's
     Korean name of the same base page (the English and Korean modifier pages
     list the bases with the same links), else the game string in the locale
@@ -253,7 +253,7 @@ def bases(trade_dir, us_dir, kr_dir):
     korean = page_bases(kr_dir / 'raw')
     table = {en: ko for ko, en, _ in read(LOCALE)['names']['item']}
     official = {e['type'] for g in read(trade_dir / 'trade-items.kr.json')['result'] for e in g['entries']}
-    wanted = sorted({b['name'] for entries in read(OUT / 'bases.json')['pages'].values() for b in entries})
+    wanted = sorted({b['name'] for entries in read(out_dir / 'bases.json')['pages'].values() for b in entries})
     out, gaps, unverified = {}, [], []
     for name in wanted:
         candidates = [korean.get(english.get(name, '')), table.get(name)]
@@ -272,15 +272,19 @@ def main():
     parser.add_argument('--us', type=pathlib.Path, required=True, help='scrape_poe2db.py --lang us output')
     parser.add_argument('--kr', type=pathlib.Path, required=True, help='scrape_poe2db.py --lang kr output')
     parser.add_argument('--trade', type=pathlib.Path, required=True, help='scrape_poe2db.py --trade-data output')
+    parser.add_argument('--out', type=pathlib.Path, default=OUT, help='built craft data directory to localize')
+    parser.add_argument('--gaps', type=pathlib.Path,
+                        help='untranslated ids output (beside a custom --out)')
     args = parser.parse_args()
-    manifest = read(OUT / 'manifest.json')
+    out_dir = args.out
+    manifest = read(out_dir / 'manifest.json')
     pages = manifest['scope']
-    per_page, mod_gaps, fuzzy = mod_texts(pages, args.us, args.kr)
-    shared, by_page = split_shared(per_page)
+    per_page, mod_gaps, fuzzy = mod_texts(out_dir, pages, args.us, args.kr)
+    shared, by_page = split_shared(out_dir, per_page)
     by_id, by_name = trade_names(args.trade)
-    special = read(OUT / 'special-currencies.json')
-    names, currency_gaps = currencies(by_id, by_name, special)
-    base_names, base_gaps, base_unverified = bases(args.trade, args.us, args.kr)
+    special = read(out_dir / 'special-currencies.json')
+    names, currency_gaps = currencies(out_dir, by_id, by_name, special)
+    base_names, base_gaps, base_unverified = bases(out_dir, args.trade, args.us, args.kr)
     stats = stat_texts(args.trade)
     locale = read(LOCALE)['texts']
     word = lambda key: locale[key][1].strip().rstrip(':').strip()
@@ -297,7 +301,7 @@ def main():
                 entry['label'] = re.sub(r'\s*속성 부여 가능$', '', text)
             runes[key] = entry
     classes, variants = {}, {}
-    for cls in read(OUT / 'classes.json')['classes']:
+    for cls in read(out_dir / 'classes.json')['classes']:
         page = cls['variants'][0]['page']
         if cls['id'] == 'jewel':
             # The trade site's item category label ("주얼").
@@ -337,7 +341,7 @@ def main():
     kr_manifest = read(args.kr / 'manifest.json')
     us_manifest = read(args.us / 'manifest.json')
     trade_manifest = read(args.trade / 'manifest.json')
-    write(OUT / 'i18n-ko.json', {
+    write(out_dir / 'i18n-ko.json', {
         'lang': 'ko', 'generated_at': now,
         'source': 'PoE2DB Korean pages (https://poe2db.tw/kr/, CC BY-NC-SA 3.0), poe.kakaogames.com trade data, '
                   'Exiled Exchange 2 game strings (MIT); see manifest.json "ko"',
@@ -352,22 +356,22 @@ def main():
         'note': 'Korean modifier texts come from the Korean pages; the English pages fetched with them only '
                 'pair each Korean row with the English row of the craft data.',
         'sources': [s for m in (kr_manifest, us_manifest, trade_manifest) for s in m['sources']
-                    if 'ModsView' not in s['url']],
+                    if 'ModsView' not in s['url'] and 'ModsCurrency' not in s['url']],
         'base_names': 'the Korean pages\' base lists, else ' + f'{LOCALE.relative_to(ROOT).as_posix()} (Exiled Exchange 2, MIT); '
                       'the name https://poe.kakaogames.com/api/trade2/data/items lists is preferred',
         'gaps': {'mods': len({g[1] for g in mod_gaps}), 'currencies': len(currency_gaps), 'bases': len(base_gaps)},
     }
-    write_manifest(manifest)
+    write_manifest(out_dir, manifest)
     # The known gaps, for the test that every id has a Korean text or is listed.
-    gaps_file = pathlib.Path(__file__).resolve().parent / 'ko-gaps.json'
     gaps_text = json.dumps({
         'note': 'Written by build_ko.py: craft data ids without a Korean text (shown in English).',
         'mods': sorted({(page, sid, text) for page, sid, text, _ in mod_gaps}),
         'currencies': sorted(key for key, _ in currency_gaps),
         'bases': sorted(name for name, _ in base_gaps),
     }, ensure_ascii=False, indent=1)
-    gaps_file.write_bytes((gaps_text + '\n').encode('utf-8'))
-    total = len({r['source_id'] for p in pages for r in read(OUT / f'{p}.mods.json')['mods']})
+    gaps_dir = pathlib.Path(__file__).parent if out_dir.resolve() == OUT else out_dir.parent
+    (args.gaps or gaps_dir / 'ko-gaps.json').write_bytes((gaps_text + '\n').encode('utf-8'))
+    total = len({r['source_id'] for p in pages for r in read(out_dir / f'{p}.mods.json')['mods']})
     done = len(set(shared) | {sid for rows in by_page.values() for sid in rows})
     print(json.dumps({
         'mods': f'{done}/{total} ids ({len(fuzzy)} matched by numbers only)', 'mod_gaps': len({g[1] for g in mod_gaps}),
@@ -379,10 +383,10 @@ def main():
         print(f'gap {page} {sid[:16]} {text!r}: {why}')
 
 
-def write_manifest(manifest):
+def write_manifest(out_dir, manifest):
     # manifest.json is written compact, as build_data.py does.
     text = json.dumps(manifest, ensure_ascii=False, separators=(',', ':'))
-    (OUT / 'manifest.json').write_bytes((text + '\n').encode('utf-8'))
+    (out_dir / 'manifest.json').write_bytes((text + '\n').encode('utf-8'))
 
 
 if __name__ == '__main__':
