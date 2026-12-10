@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Call } from '@wailsio/runtime'
+  import { Service as Guides } from '../../bindings/poe2filter/internal/guides'
   import { t } from './i18n.svelte'
 
   let { url, caption }: { url: string; caption: string } = $props()
@@ -12,7 +12,7 @@
     notice = ''
     text = ''
     try {
-      text = await Call.ByName('poe2filter/internal/guides.Service.ReadPatchImage', url)
+      text = await Guides.ReadPatchImage(url)
       if (!text.trim()) notice = 'pn.imageEmpty'
     } catch (err) {
       notice = String(err).includes('english-ocr-unavailable') ? 'pn.imageLanguage' : 'pn.imageError'

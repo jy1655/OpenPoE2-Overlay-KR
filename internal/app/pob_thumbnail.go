@@ -61,20 +61,76 @@ func (s *PoBService) ItemThumbnail(ctx context.Context, raw string) string {
 type itemThumbnailCache struct {
 	mu      sync.Mutex
 	entries []struct{ url, data string }
+	pending map[string]*thumbnailFetch
+}
+
+type thumbnailFetch struct {
+	done    chan struct{}
+	cancel  context.CancelFunc
+	waiters int
+	data    string
 }
 
 func (c *itemThumbnailCache) get(ctx context.Context, client *http.Client, raw string) string {
 	u := itemArtURL(raw)
-	if u == "" {
+	if u == "" || ctx.Err() != nil {
 		return ""
 	}
 	c.mu.Lock()
-	defer c.mu.Unlock()
 	for _, entry := range c.entries {
 		if entry.url == u {
+			c.mu.Unlock()
 			return entry.data
 		}
 	}
+	fetch := c.pending[u]
+	if fetch == nil {
+		if c.pending == nil {
+			c.pending = make(map[string]*thumbnailFetch)
+		}
+		// Each tooltip can leave independently. Cancel the download when its last waiter leaves.
+		fetchCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
+		fetch = &thumbnailFetch{done: make(chan struct{}), cancel: cancel}
+		c.pending[u] = fetch
+		go c.fetch(fetchCtx, client, u, fetch)
+	}
+	fetch.waiters++
+	c.mu.Unlock()
+
+	select {
+	case <-fetch.done:
+		return fetch.data
+	case <-ctx.Done():
+		c.mu.Lock()
+		fetch.waiters--
+		if fetch.waiters == 0 && c.pending[u] == fetch {
+			delete(c.pending, u)
+			fetch.cancel()
+		}
+		c.mu.Unlock()
+		return ""
+	}
+}
+
+func (c *itemThumbnailCache) fetch(ctx context.Context, client *http.Client, u string, fetch *thumbnailFetch) {
+	defer fetch.cancel()
+	data := downloadThumbnail(ctx, client, u)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.pending[u] == fetch {
+		delete(c.pending, u)
+		if data != "" {
+			if len(c.entries) == thumbnailCount {
+				c.entries = c.entries[1:]
+			}
+			c.entries = append(c.entries, struct{ url, data string }{u, data})
+		}
+	}
+	fetch.data = data
+	close(fetch.done)
+}
+
+func downloadThumbnail(ctx context.Context, client *http.Client, u string) string {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
 		return ""
@@ -92,14 +148,7 @@ func (c *itemThumbnailCache) get(ctx context.Context, client *http.Client, raw s
 	if err != nil || len(rawImage) > thumbnailBytes {
 		return ""
 	}
-	data := makeItemThumbnail(rawImage)
-	if data != "" {
-		if len(c.entries) == thumbnailCount {
-			c.entries = c.entries[1:]
-		}
-		c.entries = append(c.entries, struct{ url, data string }{u, data})
-	}
-	return data
+	return makeItemThumbnail(rawImage)
 }
 
 func makeItemThumbnail(data []byte) string {
