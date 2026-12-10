@@ -9,13 +9,4 @@ export default {
   'ai.opened': "터미널을 열었습니다.",
   'ai.failed': "질문을 전달하지 못했습니다. CLI 설치 상태를 확인하거나 클립보드에 복사하세요.",
   'ai.matches': "검색된 매물 {0}개",
-  'ai.voiceInput': "한국어 음성 입력",
-  'ai.voiceHint': "AI 질문 창에서 마이크를 켜고 끌 수 있습니다. 이 PC에서 인식한 문장을 확인하고 보내세요.",
-  'ai.voiceStart': "음성 입력",
-  'ai.voiceStarting': "마이크 준비 중…",
-  'ai.voiceStop': "받아쓰기 마치기",
-  'ai.voiceFinishing': "인식 중…",
-  'ai.voiceLanguage': "Windows 설정 → 시간 및 언어 → 음성에서 한국어 음성 팩을 추가한 뒤 다시 시도하세요. 한국어 로컬 받아쓰기를 지원하는 인식기가 필요합니다.",
-  'ai.voiceEmpty': "인식된 말이 없습니다. 다시 말해 주세요.",
-  'ai.voiceUnavailable': "음성 입력을 시작하지 못했습니다. 기본 마이크와 Windows 마이크 권한, 한국어 로컬 받아쓰기 지원 여부를 확인하세요.",
 }

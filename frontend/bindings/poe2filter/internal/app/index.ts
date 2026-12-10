@@ -99,6 +99,5 @@ export type {
     TradeHistoryView,
     TradeSale,
     TradeWhisperCard,
-    VoiceResult,
     WellLabel
 } from "./models.js";

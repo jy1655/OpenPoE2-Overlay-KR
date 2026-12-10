@@ -56,11 +56,10 @@ type Settings struct {
 	// game's chat. Like the overlay it sends keys to the game, so it starts
 	// off. The keys are taken only while the game is the active window, so
 	// they keep working everywhere else (F5 still reloads a browser page).
-	ChatEnabled  bool          `json:"chat_enabled"`
-	Commands     []ChatCommand `json:"chat_commands"`
-	AIHotkey     string        `json:"ai_hotkey"`
-	AIVoiceInput bool          `json:"ai_voice_input"`
-	AIDelivery   string        `json:"ai_delivery"`
+	ChatEnabled bool          `json:"chat_enabled"`
+	Commands    []ChatCommand `json:"chat_commands"`
+	AIHotkey    string        `json:"ai_hotkey"`
+	AIDelivery  string        `json:"ai_delivery"`
 	// PanelHotkey opens the main panel, as a click on the tray icon does.
 	// Like the commands it is taken only while the game is the active window.
 	PanelHotkey string `json:"panel_hotkey"`

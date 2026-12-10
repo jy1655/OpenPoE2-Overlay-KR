@@ -9,13 +9,4 @@ export default {
   'ai.opened': "Terminal opened.",
   'ai.failed': "Could not deliver the question. Check the CLI installation or copy to clipboard.",
   'ai.matches': "{0} matching listings",
-  'ai.voiceInput': "Korece ses girişi",
-  'ai.voiceHint': "YZ soru kutusunda mikrofonu açıp kapatın. Bu bilgisayarda tanınan metni göndermeden önce kontrol edin.",
-  'ai.voiceStart': "Korece dikte et",
-  'ai.voiceStarting': "Mikrofon başlatılıyor…",
-  'ai.voiceStop': "Dikteyi bitir",
-  'ai.voiceFinishing': "Tanınıyor…",
-  'ai.voiceLanguage': "Windows Ayarlar → Zaman ve dil → Konuşma bölümünden Korece konuşma paketini ekleyip yeniden deneyin. Yerel Korece dikte motoru gerekir.",
-  'ai.voiceEmpty': "Konuşma algılanmadı. Tekrar deneyin.",
-  'ai.voiceUnavailable': "Varsayılan mikrofonu, Windows mikrofon izinlerini ve yerel Korece dikte desteğini kontrol edin.",
 }

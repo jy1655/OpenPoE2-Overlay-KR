@@ -37,7 +37,6 @@
     }
   ],
   "ai_hotkey": "Alt+V",
-  "ai_voice_input": false,
   "ai_delivery": "clipboard",
   "panel_hotkey": "F9",
   "auto_scale": true,

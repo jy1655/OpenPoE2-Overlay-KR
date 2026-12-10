@@ -369,7 +369,6 @@ export interface Settings {
     "chat_enabled": boolean;
     "chat_commands": ChatCommand[] | null;
     "ai_hotkey": string;
-    "ai_voice_input": boolean;
     "ai_delivery": string;
 
     /**

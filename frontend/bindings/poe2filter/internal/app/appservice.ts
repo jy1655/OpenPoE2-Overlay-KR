@@ -253,10 +253,6 @@ export function FetchOverlayListings(searchID: string, ids: string[] | null): $C
     return $Call.ByID(3150189984, searchID, ids);
 }
 
-export function FinishVoiceInput(id: string): $CancellablePromise<void> {
-    return $Call.ByID(2371243656, id);
-}
-
 /**
  * FitOverlay sets the compact overlay's height to the page's content (in page
  * pixels). A worth card or the hide panel fits within the normal height; a
@@ -604,10 +600,6 @@ export function Quit(): $CancellablePromise<void> {
  */
 export function QuoteCurrency(name: string): $CancellablePromise<overlay$0.CurrencyQuote> {
     return $Call.ByID(978223596, name);
-}
-
-export function RecognizeVoiceInput(id: string): $CancellablePromise<$models.VoiceResult> {
-    return $Call.ByID(1642224637, id);
 }
 
 export function RefreshTradeCatalog(): $CancellablePromise<overlay$0.Catalog> {

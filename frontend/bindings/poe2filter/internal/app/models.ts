@@ -1135,11 +1135,6 @@ export interface TradeWhisperCard {
     "sample": boolean;
 }
 
-export interface VoiceResult {
-    "status": string;
-    "text"?: string;
-}
-
 /**
  * WellLabel is the label of one modifier the Well of Souls offers (see
  * wellofsouls.Option), with the modifier's box on the screen and the height

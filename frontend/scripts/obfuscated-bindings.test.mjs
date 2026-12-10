@@ -4,8 +4,6 @@ import test from 'node:test'
 
 // Obfuscated builds cannot resolve reflected Go method names from the webview.
 for (const [component, qualifiedName] of [
-  ['OverlayApp.svelte', 'poe2filter/internal/app.AppService.RecognizeVoiceInput'],
-  ['OverlayApp.svelte', 'poe2filter/internal/app.AppService.FinishVoiceInput'],
   ['lib/PatchImage.svelte', 'poe2filter/internal/guides.Service.ReadPatchImage'],
 ]) {
   test(`${component} avoids reflected lookup of ${qualifiedName}`, () => {

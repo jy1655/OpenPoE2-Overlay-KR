@@ -674,7 +674,6 @@ func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
 	if snap.Item != nil && (snap.Mode == "" || snap.Mode == "info") {
 		snap.Alerts = s.matchItemAlerts(*snap.Item)
 	}
-	s.voice.abort()
 	s.setOverlaySnapshot(snap)
 	if s.overlayWindow == nil {
 		return
@@ -1101,14 +1100,6 @@ func hasWeightGroup(in trade.EvaluateRequest) bool {
 
 func (s *AppService) subscribeWindows(store settingsAccess) {
 	store.Subscribe(func(old, next overlay.Settings) {
-		if old.AIVoiceInput != next.AIVoiceInput {
-			if !next.AIVoiceInput {
-				s.voice.abort()
-			}
-			if s.overlayWindow != nil {
-				s.overlayWindow.EmitEvent("ai-voice-enabled", next.AIVoiceInput)
-			}
-		}
 		if old.MainScale != next.MainScale {
 			s.applyMainScale(next.MainScale)
 		}

@@ -76,7 +76,6 @@ type AppService struct {
 	screen        screenReads
 	updates       *UpdateService
 	filterEditMu  sync.Mutex
-	voice         voiceInput
 	mcpState      mcpState
 	uiThemes      *uitheme.Store
 	uiThemeMu     sync.Mutex // serializes persisted changes and window broadcasts
@@ -299,7 +298,6 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 
 // ServiceShutdown stops background work.
 func (s *AppService) ServiceShutdown() error {
-	s.voice.abort()
 	s.stopMCP()
 	s.stashFeature.CancelStashRecord()
 	s.pob.pobClient.Close()
