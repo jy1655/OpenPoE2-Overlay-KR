@@ -1,0 +1,287 @@
+{
+ "data": [
+  {
+   "author": {
+    "name": "staff",
+    "staff": true
+   },
+   "identityTheme": "staff",
+   "commentStatus": "open",
+   "commentCount": 0,
+   "content": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "id": null,
+       "level": 1,
+       "textAlign": null
+      },
+      "content": [
+       {
+        "text": "Content Update 1.0.0 — Path of Exile 2: Full Release",
+        "type": "text",
+        "marks": [
+         {
+          "type": "bold"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "attrs": {
+       "textAlign": null
+      },
+      "content": [
+       {
+        "text": "With the launch of Full Release, character creation for the Early Access Leagues has closed. All of your characters and items obtained in Early Access can still be accessed, but we highly encourage you to take part in the new Conquerors of Wraeclast or Standard Leagues.",
+        "type": "text"
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "id": null,
+       "level": 3,
+       "textAlign": null
+      },
+      "content": [
+       {
+        "text": "Bow Skill Changes",
+        "type": "text",
+        "marks": [
+         {
+          "type": "bold"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "Detonating Arrow: Base Mana cost has been reduced by 20%.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "Electrocuting Arrow: Now has \"Hits against Targets with Attached Rods gain 20% of Damage as Extra Lightning Damage\" by default.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "Escape Shot: Now has 0.4 seconds Added Attack Time (previously 0.4 seconds Total Attack Time). Travel distance reduced by 15%. Now has a minimum use time of 0.5 seconds. Ice Fragments now deal 60-245% damage (previously 60-187%).",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "Gas Arrow: Gas Cloud now applies a Necrotic Poison. The Explosion now deals 307-876% Attack Damage at gem levels 7-20 (previously 147-281%), and the Gas Cloud now deals 273–779% Attack Damage (previously 115-218%).",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "Ice Shot: Now offered as a Tier 5 Skill Gem. The Shards Projectile count is no longer able to be modified. Shards now fire 7 Projectiles at all levels (previously 8-11 at gem levels 9-20).",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "Ice Tipped Arrows: Now offered as a Tier 9 Skill Gem. Ice Fragments can now only trigger once per enemy per skill use.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "Lightning Arrow: Attack speed is now 100% of base (previously 90%).",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "Poisonburst Arrow: Poison duration is 4 seconds (previously 3).",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "id": null,
+       "level": 3,
+       "textAlign": null
+      },
+      "content": [
+       {
+        "text": "Bug Fixes — Character",
+        "type": "text"
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "Fixed a bug that caused the slows from the Temporal Bubble, Quicksand, Paralysing Touch and Drowning debuffs to not be affected by Slow Potency modifiers.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "Fixed an issue where the visual for running out of ward would flash too frequently.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "id": 683,
+   "locale": "en_US",
+   "title": "Content Update 1.0.0 — Path of Exile 2: Full Release",
+   "type": "patch_notes",
+   "createTime": "2026-12-08T01:14:23+00:00",
+   "pinned": false,
+   "slug": null,
+   "votable": false,
+   "tags": [
+    {
+     "drillDownTags": [],
+     "id": "patch-notes",
+     "title": "Patch Notes",
+     "description": "Patch notes for Path of Exile 2 updates",
+     "colour": null
+    }
+   ],
+   "relatedLanguages": [],
+   "voteCount": 0
+  }
+ ],
+ "meta": {
+  "pagination": {
+   "count": 1,
+   "total": 1
+  }
+ }
+}

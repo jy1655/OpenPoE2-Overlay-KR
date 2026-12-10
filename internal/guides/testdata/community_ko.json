@@ -1,0 +1,292 @@
+{
+ "data": [
+  {
+   "author": {
+    "name": "staff",
+    "staff": true
+   },
+   "identityTheme": "support",
+   "commentStatus": "open",
+   "commentCount": 0,
+   "content": {
+    "type": "doc",
+    "content": [
+     {
+      "type": "heading",
+      "attrs": {
+       "id": "docs-internal-guid-f3e9ec87-7fff-8cfe-0a61-56537025d820",
+       "level": 1,
+       "textAlign": null
+      },
+      "content": [
+       {
+        "text": "콘텐츠 업데이트 1.0.0 — 패스 오브 엑자일 2: 정식 출시",
+        "type": "text",
+        "marks": [
+         {
+          "type": "bold"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "attrs": {
+       "textAlign": null
+      },
+      "content": [
+       {
+        "text": "패스 오브 엑자일 2 정식 출시와 함께 얼리 액세스 리그에서 캐릭터를 생성할 수 없게 되었습니다. 얼리 액세스에서 생성한 모든 캐릭터와 획득한 아이템은 계속 이용할 수 있지만, 신규 레이클라스트의 정복자들 리그 또는 스탠다드 리그에 참여하시기를 권장합니다.",
+        "type": "text"
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "id": null,
+       "level": 3,
+       "textAlign": null
+      },
+      "content": [
+       {
+        "text": "활 스킬 변경 사항",
+        "type": "text",
+        "marks": [
+         {
+          "type": "bold"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "폭발 화살: 기본 마나 소모가 20% 감소했습니다.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "전기 처형의 화살: 이제 기본적으로 '막대가 부착된 대상 명중 시 피해의 20%를 추가 번개 피해로 획득' 효과를 부여합니다.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "탈출 사격: 이제 추가 공격 시간이 0.4초입니다(변경 전: 총 공격 시간 0.4초). 이동 거리가 15% 감소했습니다. 이제 최소 사용 시간은 0.5초입니다. 얼음 파편이 이제 60-245%의 피해를 줍니다(변경 전: 60-187%).",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "가스 화살: 이제 가스 구름이 괴사성 중독을 유발합니다. 폭파가 젬 레벨 7-20에서 307-876%(변경 전: 147-281%)의 공격 피해를 주고, 가스 구름이 273-779%(변경 전: 115-218%)의 공격 피해를 줍니다.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "얼음 화살: 이제 5등급 스킬 젬으로 제공됩니다. 파편의 투사체 개수를 변경할 수 없습니다. 이제 모든 레벨에서 파편이 투사체를 7개 발사합니다(변경 전: 젬 레벨 9-20에서 8-11개).",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "얼음촉 화살: 이제 9등급 스킬 젬으로 제공됩니다. 얼음 파편은 이제 스킬을 한 번 사용할 때 적 하나당 한 번만 발동합니다.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "번개 화살: 이제 공격 속도가 기본 수치의 100%입니다(변경 전: 90%).",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "독 폭발 화살: 이제 중독 지속시간이 4초입니다(변경 전: 3초).",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "heading",
+      "attrs": {
+       "id": null,
+       "level": 3,
+       "textAlign": null
+      },
+      "content": [
+       {
+        "text": "버그 수정 — 캐릭터",
+        "type": "text",
+        "marks": [
+         {
+          "type": "bold"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "시간의 거품, 유사, 마비시키는 손길 및 질식 디버프가 유발하는 감속에 감속 효력 속성이 적용되지 않던 버그를 수정했습니다.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "attrs": {
+           "textAlign": null
+          },
+          "content": [
+           {
+            "text": "수호가 소진될 때의 시각 효과가 지나치게 자주 깜빡이던 문제를 수정했습니다.",
+            "type": "text"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "id": 1278,
+   "locale": "ko_KR",
+   "title": "콘텐츠 업데이트 1.0.0 — 패스 오브 엑자일 2: 정식 출시",
+   "type": "patch_notes",
+   "createTime": "2026-12-10T04:37:08+00:00",
+   "pinned": false,
+   "slug": null,
+   "votable": false,
+   "tags": [
+    {
+     "drillDownTags": [],
+     "id": "patch-notes",
+     "title": "패치 노트",
+     "description": "패스 오브 엑자일 2 업데이트의 패치 노트",
+     "colour": null
+    }
+   ],
+   "relatedLanguages": [],
+   "voteCount": 0
+  }
+ ],
+ "meta": {
+  "pagination": {
+   "count": 1,
+   "total": 1
+  }
+ }
+}

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2>
+	<Build ascendClassName="Witchhunter" characterLevelAutoMode="true" className="Mercenary" level="90" mainSocketGroup="1" targetVersion="0_1" viewMode="IMPORT"/>
+	<Notes>
+		Fixture build for the guide tab tests.
+	</Notes>
+	<Skills activeSkillSet="2" defaultGemLevel="characterLevel">
+		<SkillSet id="1" title="Lv 1-12">
+			<Skill enabled="true" label="" slot="Weapon 1">
+				<Gem enabled="true" gemId="Metadata/Items/Gem/SkillGemPermafrostBolts" level="5" nameSpec="Permafrost Bolts" quality="0" skillId="PermafrostBoltsAmmoPlayer"/>
+				<Gem enabled="true" gemId="Metadata/Items/Gems/SupportGemIceBite" level="1" nameSpec="Ice Bite I" quality="0" skillId="SupportIceBitePlayer"/>
+			</Skill>
+		</SkillSet>
+		<SkillSet id="2" title="레벨 30">
+			<Skill enabled="true" label="Clear">
+				<Gem enabled="true" gemId="Metadata/Items/Gem/SkillGemFragmentationRounds" level="12" nameSpec="Fragmentation Rounds" quality="10" skillId="FragmentationRoundsAmmoPlayer"/>
+				<Gem enabled="false" gemId="Metadata/Items/Gems/SupportGemConcentratedEffect" level="1" nameSpec="" quality="0" skillId="SupportConcentratedAreaPlayer"/>
+			</Skill>
+		</SkillSet>
+		<SkillSet id="3" title="Act 4-6">
+			<Skill enabled="true" label="">
+				<Gem enabled="true" gemId="Metadata/Items/Gem/SkillGemPermafrostBolts" level="16" nameSpec="Permafrost Bolts" quality="20" skillId="PermafrostBoltsAmmoPlayer"/>
+			</Skill>
+		</SkillSet>
+		<SkillSet id="4" title="Endgame">
+			<Skill enabled="true" label="">
+				<Gem enabled="true" gemId="Metadata/Items/Gem/SkillGemFragmentationRounds" level="20" nameSpec="Fragmentation Rounds" quality="20" skillId="FragmentationRoundsAmmoPlayer"/>
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Items activeItemSet="1" useSecondWeaponSet="false">
+		<Item id="1">
+			Rarity: RARE
+Chimeric Core
+Blackfire Crossbow
+Unique ID: 0000
+Item Level: 47
+Quality: 20
+Sockets: S S
+Rune: Iron Rune
+LevelReq: 45
+Implicits: 1
+{enchant}{rune}32% increased Physical Damage
+118% increased Physical Damage
+Adds 1 to 82 Lightning Damage
+Corrupted
+			<ModRange id="1" range="0.5"/>
+		</Item>
+		<Item id="2">
+			Rarity: MAGIC
+Analyst&apos;s Stone Charm of the Practitioner
+Unique ID: 0001
+Item Level: 38
+LevelReq: 8
+Implicits: 1
+Used when you become Stunned
+23% increased Duration
+		</Item>
+		<Item id="3">
+			Rarity: UNIQUE
+The Sunken Vessel
+Knight Armour
+Item Level: 80
+Implicits: 0
++100 to maximum Life
+		</Item>
+		<Item id="4">
+			Rarity: NORMAL
+Wooden Club
+Item Level: 2
+Implicits: 0
+		</Item>
+		<ItemSet id="1" title="Endgame">
+			<Slot itemId="2" name="Charm 1"/>
+			<Slot itemId="3" name="Body Armour"/>
+			<Slot itemId="1" name="Weapon 1"/>
+			<Slot itemId="0" name="Helmet"/>
+		</ItemSet>
+		<ItemSet id="2" title="Lv 1-12">
+			<Slot itemId="4" name="Weapon 1"/>
+		</ItemSet>
+		<ItemSet id="3" title="레벨 30">
+			<Slot itemId="1" name="Weapon 1"/>
+		</ItemSet>
+	</Items>
+	<Tree activeSpec="1">
+		<Spec title="Lv 1-12" nodes=""/>
+		<Spec title="Endgame" nodes=""/>
+	</Tree>
+</PathOfBuilding2>
