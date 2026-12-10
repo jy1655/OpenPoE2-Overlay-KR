@@ -4,8 +4,8 @@ package i18n
 
 import (
 	"strings"
-	"syscall"
-	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 // detect reads the Windows display language. Turkish, Traditional Chinese,
@@ -31,12 +31,9 @@ func fromTag(tag string) Lang {
 }
 
 func userLocale() string {
-	// GetUserDefaultLocaleName writes a BCP-47 tag such as "tr-TR".
-	proc := syscall.NewLazyDLL("kernel32.dll").NewProc("GetUserDefaultLocaleName")
-	buf := make([]uint16, 85) // LOCALE_NAME_MAX_LENGTH
-	n, _, _ := proc.Call(uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
-	if n <= 1 {
-		return ""
+	langs, err := windows.GetUserPreferredUILanguages(windows.MUI_LANGUAGE_NAME)
+	if err == nil && len(langs) > 0 {
+		return langs[0]
 	}
-	return syscall.UTF16ToString(buf[:n-1])
+	return ""
 }

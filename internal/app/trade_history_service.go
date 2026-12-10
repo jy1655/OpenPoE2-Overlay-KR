@@ -43,12 +43,13 @@ const (
 )
 
 type tradeHistoryState struct {
-	mu       sync.Mutex
-	store    *tradehistory.Store
-	appStart time.Time
-	status   string
-	err      string
-	fetching bool
+	mu         sync.Mutex
+	store      *tradehistory.Store
+	kakaoStore *tradehistory.Store
+	appStart   time.Time
+	status     string
+	err        string
+	fetching   bool
 	// lastTry is when a request last went out; lastAnge when a merchant
 	// line last led to one.
 	lastTry  time.Time
@@ -89,6 +90,13 @@ type TradeHistoryView struct {
 	Placing bool `json:"placing"`
 }
 
+func (h *tradeHistoryState) storeFor(host string) *tradehistory.Store {
+	if host == trade.KakaoHost {
+		return h.kakaoStore
+	}
+	return h.store
+}
+
 func (s *AppService) tradeHistoryOn() (history, overlayOn bool, corner string) {
 	s.overlayMu.RLock()
 	defer s.overlayMu.RUnlock()
@@ -124,7 +132,8 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 	} else if !v.SignedIn {
 		v.Status = HistorySignedOut
 	}
-	if at := h.store.Fetched(league); !at.IsZero() {
+	store := h.storeFor(s.overlayClient.Host())
+	if at := store.Fetched(league); !at.IsZero() {
 		v.FetchedAt = at.UnixMilli()
 	}
 	v.NextInSec = int((s.overlayClient.HistoryNextIn() + time.Second - 1) / time.Second)
@@ -139,7 +148,7 @@ func (s *AppService) GetTradeHistory() TradeHistoryView {
 	if snap != nil {
 		v.DivineEx = snap.Rates.DivineEx
 	}
-	sales := h.store.Sales(league)
+	sales := store.Sales(league)
 	v.Sales = make([]TradeSale, len(sales))
 	for i, sale := range sales {
 		v.Sales[i].HistorySale = sale
@@ -162,7 +171,7 @@ func (s *AppService) RefreshTradeHistory() TradeHistoryView {
 
 // ClearTradeHistory forgets the kept sales of every league.
 func (s *AppService) ClearTradeHistory() (TradeHistoryView, error) {
-	err := s.history.store.Clear()
+	err := s.history.storeFor(s.overlayClient.Host()).Clear()
 	view := s.GetTradeHistory()
 	s.emitTradeHistory(view)
 	return view, err
@@ -185,7 +194,8 @@ func (s *AppService) fetchTradeHistory() {
 
 	league := s.overlayClient.League()
 	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
-	sales, err := s.overlayClient.TradeHistory(ctx, league)
+	host := s.overlayClient.Host()
+	sales, err := s.overlayClient.TradeHistoryForHost(ctx, league, host)
 	var waited *trade.HistoryWaitError
 	if !errors.As(err, &waited) && !errors.Is(err, trade.ErrSignedOut) {
 		h.mu.Lock()
@@ -204,7 +214,7 @@ func (s *AppService) fetchTradeHistory() {
 		status, errText = HistoryError, err.Error()
 		log.Printf("trade history: %v", err)
 	default:
-		if _, mergeErr := h.store.Merge(league, sales, time.Now()); mergeErr != nil {
+		if _, mergeErr := h.storeFor(host).Merge(league, sales, time.Now()); mergeErr != nil {
 			status, errText = HistoryError, mergeErr.Error()
 			log.Printf("trade history: save: %v", mergeErr)
 		}

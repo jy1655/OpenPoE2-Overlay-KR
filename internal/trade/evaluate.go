@@ -65,11 +65,11 @@ var (
 )
 
 // fetchBase is the API a language's listings are fetched from.
-func fetchBase(lang string) string {
-	if host := FetchHosts[lang]; host != "" {
+func (c *Client) fetchBase(lang string) string {
+	if host := FetchHosts[lang]; host != "" && c.Host() != KakaoHost {
 		return "https://" + host + "/api/trade2"
 	}
-	return apiBase
+	return c.apiBase()
 }
 
 type EvaluatedProperty struct {
@@ -295,7 +295,7 @@ func (c *Client) search(ctx context.Context, in EvaluateRequest) (evaluateSearch
 	if err != nil {
 		return evaluateSearchResponse{}, "", err
 	}
-	searchURL := fmt.Sprintf("%s/search/poe2/%s", apiBase, url.PathEscape(league))
+	searchURL := fmt.Sprintf("%s/search/poe2/%s", c.apiBase(), url.PathEscape(league))
 	req, err := http.NewRequest(http.MethodPost, searchURL, bytes.NewReader(body))
 	if err != nil {
 		return evaluateSearchResponse{}, "", err
@@ -317,7 +317,7 @@ func (c *Client) Evaluate(ctx context.Context, in EvaluateRequest) (Evaluation, 
 	}
 	out := Evaluation{
 		SearchID:  search.ID,
-		TradeURL:  fmt.Sprintf("https://www.pathofexile.com/trade2/search/poe2/%s/%s", url.PathEscape(league), search.ID),
+		TradeURL:  fmt.Sprintf("https://"+c.Host()+"/trade2/search/poe2/%s/%s", url.PathEscape(league), search.ID),
 		Total:     search.Total,
 		ResultIDs: search.Result,
 		Listings:  []EvaluatedListing{},
@@ -362,7 +362,7 @@ func (c *Client) FetchEvaluatedIn(ctx context.Context, lang, searchID string, id
 			return nil, fmt.Errorf("invalid listing id %q", id)
 		}
 	}
-	fetchURL := fmt.Sprintf("%s/fetch/%s?query=%s&realm=poe2", fetchBase(lang), strings.Join(ids, ","), url.QueryEscape(searchID))
+	fetchURL := fmt.Sprintf("%s/fetch/%s?query=%s&realm=poe2", c.fetchBase(lang), strings.Join(ids, ","), url.QueryEscape(searchID))
 	fetchReq, err := http.NewRequest(http.MethodGet, fetchURL, nil)
 	if err != nil {
 		return nil, err
@@ -370,6 +370,9 @@ func (c *Client) FetchEvaluatedIn(ctx context.Context, lang, searchID string, id
 	var fetched evaluatedFetchResponse
 	if err := c.do(ctx, c.Fetch, fetchReq, &fetched); err != nil {
 		return nil, err
+	}
+	if fetchReq.URL.Host == KakaoHost {
+		lang = "ko"
 	}
 	return evaluatedListings(fetched, lang), nil
 }
@@ -381,7 +384,7 @@ func (c *Client) FetchLiveToken(ctx context.Context, token string) ([]EvaluatedL
 	if len(token) < 8 || len(token) > 8192 || !liveTokenRE.MatchString(token) {
 		return nil, fmt.Errorf("invalid live search token")
 	}
-	req, err := http.NewRequest(http.MethodGet, apiBase+"/fetch/"+token, nil)
+	req, err := http.NewRequest(http.MethodGet, c.apiBase()+"/fetch/"+token, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -389,7 +392,11 @@ func (c *Client) FetchLiveToken(ctx context.Context, token string) ([]EvaluatedL
 	if err := c.do(ctx, c.Fetch, req, &fetched); err != nil {
 		return nil, err
 	}
-	return evaluatedListings(fetched, ""), nil
+	lang := ""
+	if req.URL.Host == KakaoHost {
+		lang = "ko"
+	}
+	return evaluatedListings(fetched, lang), nil
 }
 
 func evaluatedListings(fetched evaluatedFetchResponse, lang string) []EvaluatedListing {

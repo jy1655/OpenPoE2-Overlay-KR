@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Events } from '@wailsio/runtime'
   import { onMount } from 'svelte'
   import { AppService } from '../../bindings/poe2filter/internal/app'
   import type { BrowserLinkStatus, ChromiumBrowser } from '../../bindings/poe2filter/internal/app/models'
@@ -8,6 +9,8 @@
   // two steps: install the extension if it does not answer, then sign in on
   // pathofexile.com if it answers without a session.
   let status = $state<BrowserLinkStatus | null>(null)
+  let cookie = $state('')
+  let saving = $state(false)
   let browsers = $state<ChromiumBrowser[]>([])
   let folder = $state('')
   let copied = $state(false)
@@ -22,7 +25,8 @@
     refresh()
     AppService.ChromiumBrowsers().then((list) => (browsers = list ?? [])).catch(() => {})
     const poll = setInterval(() => { if (busy) refresh() }, 1000)
-    return () => clearInterval(poll)
+    const off = Events.On("browser-account", ev => {status = ev.data as BrowserLinkStatus; cookie = ""})
+    return () => {off(); clearInterval(poll)}
   })
 
   async function refresh() {
@@ -68,6 +72,19 @@
 </script>
 
 <section class="card overlay-settings-card account">
+  {#if !status || status.kakao}
+    <h2>{t('edition.kakao')}</h2>
+    <p class="desc">{t('edition.risk')}</p>
+    <p>{status?.connected ? t('account.connected') : t('account.notConnected')}</p>
+    <label>POESESSID <input type="password" bind:value={cookie} autocomplete="off" spellcheck="false" /></label>
+    <button disabled={!status || saving || !cookie} onclick={async () => {
+      saving = true
+      const value = cookie.trim()
+      cookie = ''
+      try {await run(() => AppService.SaveKakaoSession(value))} finally {saving = false}
+    }}>{t('edition.save')}</button>
+    <button disabled={saving || !status?.connected} onclick={() => run(() => AppService.ClearKakaoSession())}>{t('account.disconnect')}</button>
+  {:else}
   <h2>{t('account.title')}</h2>
   <p class="desc">{t('account.desc')}</p>
 
@@ -130,6 +147,7 @@
     <p class="desc hint">{t('account.copyHint')}</p>
   {/if}
   {#if status?.extensionOutdated}<p class="desc hint">{t('account.outdated')}</p>{/if}
+  {/if}
   {#if error}<p class="state bad">{error}</p>{/if}
 </section>
 

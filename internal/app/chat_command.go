@@ -60,6 +60,20 @@ func (s *AppService) syncChatShortcuts() {
 // is followed for the player who whispered last ({last}).
 func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 	if active {
+		edition, admin := overlay.GameEdition(hwnd)
+		s.overlayMu.Lock()
+		if edition != "" {
+			s.observedEdition = edition
+		}
+		changed := s.applyEditionLocked()
+		s.overlayMu.Unlock()
+		if changed {
+			s.editionChanged()
+		}
+		if pid := overlay.WindowPID(hwnd); admin && pid != s.adminWarnedPID && s.notify != nil {
+			s.adminWarnedPID = pid
+			s.notify("game-integrity", "OpenPoE2", "게임 단축키와 아이템 복사를 사용하려면 OpenPoE2를 관리자 권한으로 실행하세요.")
+		}
 		path := overlay.GameLogPath(hwnd)
 		if path != "" {
 			// Kept for the filter explanation's area level (LastArea).

@@ -16,10 +16,11 @@ import (
 
 // Settings are stored in overlay.json next to config.json.
 type Settings struct {
-	PoBFolder string `json:"pob_folder,omitempty"`
-	PoBBuild  string `json:"pob_build,omitempty"`
-	Enabled   bool   `json:"enabled"`
-	Hotkey    string `json:"hotkey"`
+	GameEdition string `json:"game_edition"`
+	PoBFolder   string `json:"pob_folder,omitempty"`
+	PoBBuild    string `json:"pob_build,omitempty"`
+	Enabled     bool   `json:"enabled"`
+	Hotkey      string `json:"hotkey"`
 	// MarketHotkey opens the full market window with a fresh search.
 	MarketHotkey string `json:"market_hotkey"`
 	CraftHotkey  string `json:"craft_hotkey"`
@@ -188,7 +189,7 @@ const DefaultExpeditionCorner = "top-left"
 // DefaultSettings leaves the overlay off: it registers a global shortcut and
 // sends keys to the game, so players opt in from Settings.
 func DefaultSettings() Settings {
-	return Settings{Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", SpeedrunHotkey: "Alt+T"}
+	return Settings{GameEdition: "auto", Enabled: false, Hotkey: "Alt+E", MarketHotkey: "Alt+M", CraftHotkey: "Alt+F", HideHotkey: "Alt+H", ExpeditionHotkey: "Alt+Q", Commands: DefaultChatCommands(), PanelHotkey: "F9", AutoScale: true, UIScale: 100, LiveSound: DefaultLiveSound, LiveNotify: true, EarningsCorner: DefaultEarningsCorner, TrackerHotkey: "Alt+K", ExpeditionUndoHotkey: "Alt+Shift+Q", InventoryScan: ScanOff, InventoryScanHotkey: "Alt+I", SpeedrunHotkey: "Alt+T"}
 }
 
 // DefaultLiveSound is a short chime distinct from the loot filter's drops.
@@ -268,6 +269,9 @@ func (s Settings) ChatCommands() []ChatCommand {
 }
 
 func (s *Settings) Normalize() {
+	if s.GameEdition != "kakao" && s.GameEdition != "international" {
+		s.GameEdition = "auto"
+	}
 	s.Hotkey = strings.TrimSpace(s.Hotkey)
 	if s.Hotkey == "" {
 		s.Hotkey = "Alt+E"

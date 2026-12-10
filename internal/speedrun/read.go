@@ -8,12 +8,9 @@ import (
 	"time"
 )
 
-// Read reads what the log at path added since the book last read it. The
-// first read goes through the whole log (it may be hundreds of MB): first
-// for the names of the other players, then for the runs. A log read before
-// up to a point that is no longer there (cleared, or another file) is read
-// again from its start, leaving out what the book already has. It tells
-// whether anything was read.
+const tailLimit = 8 << 20
+
+// Read resumes at the saved offset within the last 8 MiB.
 func (b *Book) Read(path string) (bool, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -25,11 +22,22 @@ func (b *Book) Read(path string) (bool, error) {
 		return false, err
 	}
 	size := info.Size()
-	if b.Pos.Path != path || b.Pos.Offset > size {
+	if b.Pos.Path != path || b.Pos.Offset > size || size-b.Pos.Offset > tailLimit {
 		if !b.Pos.Last.IsZero() {
 			b.Skip = b.Pos.Last
 		}
-		b.Pos = Pos{Path: path, Last: b.Pos.Last}
+		start := max(0, size-tailLimit)
+		if start > 0 {
+			r := bufio.NewReader(io.NewSectionReader(f, start, size-start))
+			for {
+				part, err := r.ReadSlice('\n')
+				start += int64(len(part))
+				if err != bufio.ErrBufferFull {
+					break
+				}
+			}
+		}
+		b.Pos = Pos{Path: path, Offset: start, Last: b.Pos.Last}
 		b.Slice = Slice{}
 		if err := b.readOthers(f, size); err != nil {
 			return false, err
@@ -91,11 +99,11 @@ func (b *Book) Read(path string) (bool, error) {
 	return read, nil
 }
 
-// readOthers takes the names of the other players from the whole log, so
+// readOthers takes the names of the other players from the retained log tail, so
 // that a level of a party member is not taken for the player's even before
 // the log shows them joining.
 func (b *Book) readOthers(f *os.File, size int64) error {
-	r := bufio.NewReaderSize(io.NewSectionReader(f, 0, size), 256<<10)
+	r := bufio.NewReaderSize(io.NewSectionReader(f, b.Pos.Offset, size-b.Pos.Offset), 256<<10)
 	mark := []byte(" the area.")
 	for {
 		raw, err := r.ReadSlice('\n')
@@ -108,7 +116,7 @@ func (b *Book) readOthers(f *os.File, size int64) error {
 			}
 			return err
 		}
-		if bytes.Contains(raw, mark) {
+		if bytes.Contains(raw, mark) || bytes.Contains(raw, []byte("님이 지역")) {
 			if l, ok := parseLine(string(bytes.TrimRight(raw, "\r\n"))); ok && l.kind == lineOther {
 				b.addOther(l.name)
 			}

@@ -15,7 +15,7 @@ import (
 func serveLeagues(t *testing.T, e *Engine, list ...string) {
 	t.Helper()
 	prev := fetchLeagues
-	fetchLeagues = func(context.Context, *http.Client) ([]string, error) { return list, nil }
+	fetchLeagues = func(context.Context, *http.Client, string) ([]string, error) { return list, nil }
 	t.Cleanup(func() { fetchLeagues = prev })
 	e.leagueMu.Lock()
 	e.leaguesAt, e.leaguesTried = time.Time{}, time.Time{}

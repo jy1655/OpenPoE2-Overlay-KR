@@ -22,7 +22,7 @@ import (
 // most 20 per account at a time.
 
 const (
-	liveBase = "wss://www.pathofexile.com/api/trade2/live/poe2/"
+
 	// MaxLiveSearches is GGG's limit of live searches open at once.
 	MaxLiveSearches = 20
 	// liveKeep is how many of the newest listings a live search keeps.
@@ -76,10 +76,9 @@ type LiveOptions struct {
 	Describe func(error) string
 	Log      func(string)
 
-	// For tests: the socket dialer, the websocket base URL and the waits
+	// For tests: the socket dialer and the waits
 	// between reconnects.
 	Dial    func(ctx context.Context, url string, header http.Header) (LiveSocket, error)
-	Base    string
 	Backoff []time.Duration
 }
 
@@ -102,9 +101,7 @@ func NewLiveManager(opts LiveOptions) *LiveManager {
 	if opts.Dial == nil {
 		opts.Dial = dialLiveSocket
 	}
-	if opts.Base == "" {
-		opts.Base = liveBase
-	}
+
 	if len(opts.Backoff) == 0 {
 		opts.Backoff = []time.Duration{5 * time.Second, 15 * time.Second, 30 * time.Second, 60 * time.Second}
 	}
@@ -322,6 +319,8 @@ func (m *LiveManager) wait(ctx context.Context, failures int) bool {
 }
 
 func (m *LiveManager) loop(ctx context.Context, run *liveRun, in EvaluateRequest) {
+	host := m.opts.Client.Host()
+	base := "wss://" + host + "/api/trade2/live/poe2/"
 	var searchID, league string
 	failures := 0
 	closes := 0 // sockets in a row that closed soon after opening
@@ -349,18 +348,18 @@ func (m *LiveManager) loop(ctx context.Context, run *liveRun, in EvaluateRequest
 			searchID, league = search.ID, got
 			m.update(ctx, run, func(s *LiveState) {
 				s.SearchID = searchID
-				s.TradeURL = fmt.Sprintf("https://www.pathofexile.com/trade2/search/poe2/%s/%s/live", url.PathEscape(league), searchID)
+				s.TradeURL = fmt.Sprintf("https://"+host+"/trade2/search/poe2/%s/%s/live", url.PathEscape(league), searchID)
 			})
 		}
 
 		header := http.Header{}
-		header.Set("Origin", "https://www.pathofexile.com")
+		header.Set("Origin", "https://"+host)
 		header.Set("User-Agent", useragent.Value())
-		if session := m.opts.Client.sessionValue(); session != "" {
+		if session := m.opts.Client.cookieFor(host); session != "" {
 			header.Set("Cookie", "POESESSID="+session)
 		}
 		dialCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
-		sock, err := m.opts.Dial(dialCtx, m.opts.Base+url.PathEscape(league)+"/"+searchID, header)
+		sock, err := m.opts.Dial(dialCtx, base+url.PathEscape(league)+"/"+searchID, header)
 		cancel()
 		if ctx.Err() != nil {
 			if sock != nil {
@@ -550,7 +549,7 @@ func (s websocketSocket) Read(ctx context.Context) ([]byte, error) {
 func (s websocketSocket) Close() error { return s.conn.Close(websocket.StatusNormalClosure, "") }
 
 func dialLiveSocket(ctx context.Context, u string, header http.Header) (LiveSocket, error) {
-	conn, resp, err := websocket.Dial(ctx, u, &websocket.DialOptions{HTTPHeader: header})
+	conn, resp, err := websocket.Dial(ctx, u, &websocket.DialOptions{HTTPHeader: header, HTTPClient: &http.Client{CheckRedirect: tradeRedirect}})
 	if err != nil {
 		if resp != nil && resp.StatusCode != http.StatusSwitchingProtocols {
 			return nil, &APIError{Status: resp.StatusCode, Body: "live search handshake refused"}

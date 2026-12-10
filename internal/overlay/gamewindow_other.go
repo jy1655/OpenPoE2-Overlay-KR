@@ -19,3 +19,5 @@ func ShowOver(uintptr, image.Rectangle)          {}
 func MoveTo(uintptr, image.Rectangle)            {}
 func KeepSeeThrough(uintptr) bool                { return false }
 func Popup(uintptr)                              {}
+
+func GameEdition(uintptr) (string, bool) { return "", false }

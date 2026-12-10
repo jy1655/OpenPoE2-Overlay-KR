@@ -1219,3 +1219,11 @@ export function UpdateOverlaySearch(id: string, name: string, query: trade$0.Eva
 export function UserGroupTemplate(): $CancellablePromise<filter$0.StyleGroup> {
     return $Call.ByID(1561983083);
 }
+
+export function SaveKakaoSession(value: string): $CancellablePromise<void> {
+    return $Call.ByID(878155511, value);
+}
+
+export function ClearKakaoSession(): $CancellablePromise<void> {
+    return $Call.ByID(3952964713);
+}

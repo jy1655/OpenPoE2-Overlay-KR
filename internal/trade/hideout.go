@@ -37,14 +37,14 @@ func (c *Client) TravelToHideout(ctx context.Context, token string) error {
 		if err != nil {
 			return false, err
 		}
-		req, err := http.NewRequest(http.MethodPost, apiBase+"/whisper", bytes.NewReader(raw))
+		req, err := http.NewRequest(http.MethodPost, c.apiBase()+"/whisper", bytes.NewReader(raw))
 		if err != nil {
 			return false, err
 		}
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("X-Requested-With", "XMLHttpRequest")
-		req.Header.Set("Origin", "https://www.pathofexile.com")
-		req.Header.Set("Referer", "https://www.pathofexile.com/trade2")
+		req.Header.Set("Origin", "https://"+req.URL.Host)
+		req.Header.Set("Referer", "https://"+req.URL.Host+"/trade2")
 		var out struct {
 			Success bool `json:"success"`
 		}

@@ -242,7 +242,7 @@ func (s *AppService) readExpedition() (view ExpeditionView, client image.Rectang
 			}
 		}
 	}
-	loc := screenLocale()
+	loc := s.screenLocale()
 	if loc != nil {
 		// Local names, and the English ones the game shows while Alt is held.
 		names = append(loc.NamesFor(names), names...)

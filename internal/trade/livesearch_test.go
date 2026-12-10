@@ -96,7 +96,6 @@ func newLiveHarness(t *testing.T, signedIn bool) *liveHarness {
 	}
 	h.manager = NewLiveManager(LiveOptions{
 		Client:  client,
-		Base:    "wss://live.test/",
 		Backoff: []time.Duration{10 * time.Millisecond},
 		OnFound: func(_ LiveState, listings []EvaluatedListing) { h.found <- listings },
 		Dial: func(_ context.Context, u string, header http.Header) (LiveSocket, error) {
@@ -160,7 +159,7 @@ func TestLiveSearchReportsNewListingsOnce(t *testing.T) {
 	h.mu.Lock()
 	url, header := h.url, h.header
 	h.mu.Unlock()
-	if url != "wss://live.test/Forbidden%20Rites/Srch01" || header.Get("Cookie") != "POESESSID=sess" || header.Get("Origin") != "https://www.pathofexile.com" {
+	if url != "wss://www.pathofexile.com/api/trade2/live/poe2/Forbidden%20Rites/Srch01" || header.Get("Cookie") != "POESESSID=sess" || header.Get("Origin") != "https://www.pathofexile.com" {
 		t.Fatalf("dial %s %v", url, header)
 	}
 	sock.frames <- []byte(`{"auth":true}`)
@@ -291,7 +290,6 @@ func TestLiveSearchBacksOffWhenGGGSaysTryAgainLater(t *testing.T) {
 	client.SetSession("sess")
 	m := NewLiveManager(LiveOptions{
 		Client:  client,
-		Base:    "wss://live.test/",
 		Backoff: []time.Duration{time.Millisecond},
 		Describe: func(err error) string {
 			mu.Lock()
@@ -321,5 +319,21 @@ func TestLiveSearchBacksOffWhenGGGSaysTryAgainLater(t *testing.T) {
 	var retry *LiveRetry
 	if !errors.As(lastErr, &retry) || !retry.Busy || retry.Wait <= 0 {
 		t.Errorf("shown error = %#v, want a busy LiveRetry with a wait", lastErr)
+	}
+}
+
+func TestKakaoLiveEndpoint(t *testing.T) {
+	h := newLiveHarness(t, true)
+	c := h.manager.opts.Client
+	c.SetKakao(true)
+	c.SetKakaoSession("kakao-test")
+	if err := h.manager.Start("test", "Kakao", EvaluateRequest{BaseType: "Utility Belt"}); err != nil {
+		t.Fatal(err)
+	}
+	h.socket(t)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.url != "wss://poe.kakaogames.com/api/trade2/live/poe2/Forbidden%20Rites/Srch01" || h.header.Get("Origin") != "https://poe.kakaogames.com" || h.header.Get("Cookie") != "POESESSID=kakao-test" {
+		t.Fatal("Kakao live endpoint or session mismatch")
 	}
 }

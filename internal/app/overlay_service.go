@@ -64,7 +64,11 @@ func (s *AppService) SaveOverlaySettings(next overlay.Settings) (overlay.Setting
 		return old, err
 	}
 	s.overlaySettings = next
+	changedEdition := s.applyEditionLocked()
 	s.overlayMu.Unlock()
+	if changedEdition {
+		s.editionChanged()
+	}
 	if old.PoBBuild != next.PoBBuild || old.PoBFolder != next.PoBFolder {
 		s.pobClient.Close()
 	}
@@ -235,7 +239,7 @@ func (s *AppService) EvaluateOverlay(in trade.EvaluateRequest, refresh bool) (tr
 	if err != nil {
 		return trade.Evaluation{}, err
 	}
-	key := string(encoded)
+	key := s.overlayClient.Host() + string(encoded)
 	now := time.Now()
 
 	s.overlayEvalMu.Lock()
@@ -497,7 +501,7 @@ func (s *AppService) OpenTradePage(rawURL string) error {
 		return errors.New("invalid Path of Exile trade URL")
 	}
 	// Korean players read the same search on the Korean trade site.
-	return s.app.Browser.OpenURL(trade.SiteURL(rawURL, preferKoreanTrade(string(i18n.Current()), gameLanguage())))
+	return s.app.Browser.OpenURL(trade.SiteURL(rawURL, s.overlayClient.Host() == trade.KakaoHost))
 }
 
 func (s *AppService) captureOverlay() { s.captureItem("") }
@@ -545,7 +549,7 @@ func (s *AppService) captureItem(mode string) {
 		// Expedition reward; its text is read off the screen instead, only then.
 		text, ok := "", false
 		if err == nil {
-			text, shown, ok = itemFromScreen(catalog)
+			text, shown, ok = s.itemFromScreen(catalog)
 		}
 		if !ok {
 			s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
@@ -579,7 +583,7 @@ func (s *AppService) captureItem(mode string) {
 // recognizer, a gem tooltip or an Expedition reward row, and returns it as
 // copied item text, with the name as the game showed it when that was
 // not English.
-func itemFromScreen(catalog overlay.Catalog) (text, shown string, ok bool) {
+func (s *AppService) itemFromScreen(catalog overlay.Catalog) (text, shown string, ok bool) {
 	var gems, currencies []string
 	for _, group := range catalog.Items {
 		for _, entry := range group.Entries {
@@ -594,7 +598,7 @@ func itemFromScreen(catalog overlay.Catalog) (text, shown string, ok bool) {
 	if len(gems) == 0 && len(currencies) == 0 {
 		return "", "", false
 	}
-	loc := screenLocale()
+	loc := s.screenLocale()
 	lines, x, y, err := overlay.ReadGameText()
 	if err != nil {
 		log.Printf("overlay: screen text: %v", err)
@@ -1033,10 +1037,4 @@ func hasWeightGroup(in trade.EvaluateRequest) bool {
 		}
 	}
 	return false
-}
-
-// preferKoreanTrade reports whether trade pages open on kr.pathofexile.com:
-// when the app or the game runs in Korean.
-func preferKoreanTrade(uiLang, gameLang string) bool {
-	return uiLang == "ko" || gameLang == "ko"
 }
