@@ -214,7 +214,7 @@ func normalizePresets(in []EconomyPreset) ([]EconomyPreset, error) {
 		if math.IsNaN(p.MinTraded) || math.IsInf(p.MinTraded, 0) || p.MinTraded < 0 {
 			p.MinTraded = 0
 		}
-		if !slices.Contains([]string{"value", "strength", "change", "price", "name"}, p.Sort) {
+		if !slices.Contains([]string{"value", "strength", "change", "price", "name", "day", "three"}, p.Sort) {
 			p.Sort = "value"
 		}
 		if !slices.Contains([]string{"divine", "exalted", "median"}, p.Base) {
