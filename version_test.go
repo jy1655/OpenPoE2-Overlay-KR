@@ -66,6 +66,14 @@ func TestVersionIsConsistent(t *testing.T) {
 			t.Errorf("info.json %s = %q, want %q", key, got, version)
 		}
 	}
+	// The assembly manifest embedded in the exe names the version as well.
+	manifest, err := os.ReadFile("build/windows/wails.exe.manifest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := regexp.MustCompile(`<assemblyIdentity type="win32" name="[^"]+" version="([^"]+)"`).FindSubmatch(manifest); m == nil || string(m[1]) != version {
+		t.Errorf("wails.exe.manifest names version %q, want %q", m, version)
+	}
 	for _, key := range []string{"ProductName", "CompanyName", "FileDescription"} {
 		if v := strings.TrimSpace(strs[key]); v == "" || strings.Contains(v, "My ") {
 			t.Errorf("info.json %s = %q: still the Wails template placeholder", key, strs[key])

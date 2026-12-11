@@ -11,8 +11,8 @@
   import { t } from './i18n.svelte'
 
   // English item classes as the game copies them; labels come from the locale.
-  const classes = ['Boots', 'Gloves', 'Helmets', 'Body Armours', 'Shields', 'Bucklers', 'Foci', 'Quivers', 'Belts', 'Rings', 'Amulets',
-    'Bows', 'Crossbows', 'Wands', 'Staves', 'Sceptres', 'Quarterstaves', 'One Hand Maces', 'Two Hand Maces', 'Spears', 'Talismans', 'Jewels']
+  const classes = ['Boots', 'Gloves', 'Helmets', 'Body Armours', 'Tower Shields', 'Targes', 'Crest Shields', 'Bucklers', 'Foci', 'Quivers', 'Belts', 'Rings', 'Amulets',
+    'Bows', 'Crossbows', 'Wands', 'Staves', 'Sceptres', 'Quarterstaves', 'One Hand Maces', 'Two Hand Maces', 'One Hand Swords', 'Two Hand Swords', 'Daggers', 'Spears', 'Traps', 'Talismans', 'Jewels']
   const maxConditions = 6
 
   let rules = $state<AlertRule[]>([])

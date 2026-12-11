@@ -94,7 +94,7 @@ const categories: Record<string, string> = {
   'Two Hand Axes': 'weapon.twoaxe', 'Two Hand Maces': 'weapon.twomace', Quarterstaves: 'weapon.warstaff', Talismans: 'weapon.talisman',
   Bows: 'weapon.bow', Crossbows: 'weapon.crossbow', Wands: 'weapon.wand', Sceptres: 'weapon.sceptre', Staves: 'weapon.staff',
   Helmets: 'armour.helmet', 'Body Armours': 'armour.chest', Gloves: 'armour.gloves', Boots: 'armour.boots', Quivers: 'armour.quiver',
-  Shields: 'armour.shield', Foci: 'armour.focus', Bucklers: 'armour.buckler', Amulets: 'accessory.amulet', Belts: 'accessory.belt',
+  'Tower Shields': 'armour.shield', Targes: 'armour.shield', 'Crest Shields': 'armour.shield', Traps: 'weapon.trap', Foci: 'armour.focus', Bucklers: 'armour.buckler', Amulets: 'accessory.amulet', Belts: 'accessory.belt',
   Rings: 'accessory.ring', Jewels: 'jewel', Charms: 'flask.charm', 'Life Flasks': 'flask.life', 'Mana Flasks': 'flask.mana',
   Relics: 'sanctum.relic', Waystones: 'map.waystone', Tablets: 'map.tablet',
 }
@@ -112,7 +112,8 @@ export function categoryFor(itemClass: string): string {
 // classForCategory is the item class a trade category searches ("armour.chest"
 // is Body Armours); '' for categories that span several classes.
 export function classForCategory(category: string): string {
-  return Object.entries(categories).find(([, id]) => id === category)?.[0] ?? ''
+  const classes = Object.entries(categories).filter(([, id]) => id === category)
+  return classes.length === 1 ? classes[0][0] : ''
 }
 
 // modValue is the number the trade site compares for a modifier. "Adds X to Y

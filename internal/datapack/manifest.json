@@ -3,8 +3,8 @@
   "sets": [
     {
       "id": "craft",
-      "built": "2026-10-08",
-      "game": "0.5.0",
+      "built": "2026-12-11",
+      "game": "1.0.0",
       "files": [
         "frontend/public/craft/data/*.json",
         "frontend/public/craft/data/LICENSE.txt",
@@ -30,16 +30,16 @@
     },
     {
       "id": "atlas",
-      "built": "2026-12-10",
-      "game": "0.5.0",
+      "built": "2026-12-11",
+      "game": "1.0.0",
       "files": [
         "internal/atlas/maps.json"
       ]
     },
     {
       "id": "passives",
-      "built": "2026-12-10",
-      "game": "0.5.0",
+      "built": "2026-12-11",
+      "game": "1.0.0",
       "files": [
         "internal/guides/atlas_nodes.json",
         "internal/guides/passive_names.json"
@@ -47,23 +47,23 @@
     },
     {
       "id": "glossary",
-      "built": "2026-12-10",
-      "game": "0.5.0",
+      "built": "2026-12-11",
+      "game": "1.0.0",
       "files": [
         "docs/ko/glossary.json"
       ]
     },
     {
       "id": "locale",
-      "built": "2026-10-08",
-      "game": "0.5.0",
+      "built": "2026-12-11",
+      "game": "1.0.0",
       "files": [
         "internal/overlay/data/locale/*.json"
       ]
     },
     {
       "id": "layouts",
-      "built": "2026-12-10",
+      "built": "2026-12-11",
       "game": "0.5.0",
       "files": [
         "frontend/public/layouts/LICENSE.txt",
@@ -74,8 +74,8 @@
     },
     {
       "id": "campaign",
-      "built": "2026-12-10",
-      "game": "0.5.0",
+      "built": "2026-12-11",
+      "game": "1.0.0",
       "files": [
         "internal/campaign/guide.json",
         "internal/campaign/LICENSE.path-of-levelling-2"
@@ -83,16 +83,16 @@
     },
     {
       "id": "pob",
-      "built": "2026-12-10",
-      "game": "0.5.0",
+      "built": "2026-12-11",
+      "game": "1.0.0",
       "files": [
         "internal/pob/lua/*.lua"
       ]
     },
     {
       "id": "expedition",
-      "built": "2026-10-08",
-      "game": "0.5.0",
+      "built": "2026-12-11",
+      "game": "1.0.0",
       "files": [
         "internal/overlay/data/runeshape.json"
       ]

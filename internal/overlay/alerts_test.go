@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -104,5 +105,27 @@ func TestAlertRulesNormalizeAndSave(t *testing.T) {
 	again, err := LoadAlertRules(path)
 	if err != nil || len(again) != 3 || again[0].ID != saved[0].ID {
 		t.Fatalf("reload = %+v, %v", again, err)
+	}
+}
+
+// 1.0 split Shields into three classes: a rule saved for Shields goes on
+// matching every shield, and the Korean base table names the new classes.
+func TestAlertRuleForShieldsCoversTheSplitClasses(t *testing.T) {
+	rules := NormalizeAlertRules([]AlertRule{{ID: "a", Enabled: true, Classes: []string{"Boots", "Shields", "Targes"}}})
+	if got := strings.Join(rules[0].Classes, ", "); got != "Boots, Tower Shields, Targes, Crest Shields" {
+		t.Fatalf("classes: %s", got)
+	}
+	ko := LocaleByLang("ko")
+	classes := map[string]bool{}
+	for _, item := range ko.items {
+		classes[categoryClasses[item.category]] = true
+	}
+	for _, class := range []string{"Tower Shields", "Targes", "Crest Shields"} {
+		if !classes[class] {
+			t.Errorf("no Korean base is of class %s", class)
+		}
+	}
+	if classes["Shields"] {
+		t.Error("a Korean base still resolves to the retired class Shields")
 	}
 }

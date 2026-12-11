@@ -264,7 +264,11 @@ func (s *CatalogStore) FetchAgainFor(key string) {
 	s.mu.Unlock()
 }
 
-func (s *CatalogStore) keyPath() string { return filepath.Join(s.dir, "trade_catalog.for") }
+// keyPath is the store's own note of the key its lists were fetched for; a
+// language edition keeps one beside the English store's.
+func (s *CatalogStore) keyPath() string {
+	return filepath.Join(s.dir, "trade_catalog"+s.suffix+".for")
+}
 
 // Refresh fetches the endpoint files again and returns the new catalog; a
 // file that cannot be fetched keeps its stored copy.
@@ -295,6 +299,7 @@ func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
 		if err := json.Unmarshal(statsRaw, &stats); err != nil {
 			return Catalog{}, fmt.Errorf("decode trade stats: %w", err)
 		}
+		s.settleKey(key, statsAt)
 		return Catalog{Stats: stats.Result, UpdatedAtMs: statsAt.UnixMilli()}, nil
 	}
 	itemsRaw, itemsAt, err := s.readOrFetch(ctx, "items", "trade_items.json", maxAge)
@@ -325,14 +330,7 @@ func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
 	if filtersAt.Before(updated) {
 		updated = filtersAt
 	}
-	if key != "" && time.Since(updated) < 2*catalogRefreshAge {
-		// Every list is a fetched one: the key is settled.
-		if os.WriteFile(s.keyPath(), []byte(key), 0o644) == nil {
-			s.mu.Lock()
-			s.forKey = ""
-			s.mu.Unlock()
-		}
-	}
+	s.settleKey(key, updated)
 	// Currency icons are a nicety: without them prices fall back to names.
 	currencies := []CurrencyEntry{}
 	if staticRaw, _, err := s.readOrFetch(ctx, "static", "trade_static.json", maxAge); err == nil {
@@ -342,6 +340,19 @@ func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
 		}
 	}
 	return Catalog{Stats: stats.Result, Items: withGameBases(items.Result), Filters: filters.Result, Currencies: currencies, UpdatedAtMs: updated.UnixMilli()}, nil
+}
+
+// settleKey writes the key down once every list of the load is a fetched one
+// (the oldest is from just now), so the next start does not fetch again.
+func (s *CatalogStore) settleKey(key string, oldest time.Time) {
+	if key == "" || time.Since(oldest) >= 2*catalogRefreshAge {
+		return
+	}
+	if os.WriteFile(s.keyPath(), []byte(key), 0o644) == nil {
+		s.mu.Lock()
+		s.forKey = ""
+		s.mu.Unlock()
+	}
 }
 
 // withGameBases adds, as a group of their own, the bases of the game's base

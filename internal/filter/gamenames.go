@@ -110,6 +110,12 @@ func (g *GameNames) DropGone(bases map[string]string) int {
 	return n
 }
 
+// Renamed is the name a base has now, for one the game renamed.
+func (g *GameNames) Renamed(base string) (string, bool) {
+	now := g.baseRenames[strings.ToLower(strings.TrimSpace(base))]
+	return now, now != ""
+}
+
 // AdaptResult says what AdaptBase changed.
 type AdaptResult struct {
 	Changed []string // the old names it replaced or removed ("Class Shields"), sorted
@@ -134,7 +140,10 @@ func (g *GameNames) AdaptBase(text string) (string, AdaptResult) {
 		return text, res
 	}
 	changed := map[string]bool{}
-	lines := strings.Split(text, "\n")
+	// A byte order mark is not part of the first line's rule.
+	body := strings.TrimPrefix(text, "\uFEFF")
+	mark := text[:len(text)-len(body)]
+	lines := strings.Split(body, "\n")
 	drop := map[int]bool{} // index of a line to leave out
 	var emptied []int      // active conditions that kept no value
 	for i, line := range lines {
@@ -143,7 +152,10 @@ func (g *GameNames) AdaptBase(text string) (string, AdaptResult) {
 			continue
 		}
 		prefix, kind, op := m[1], m[2], m[3]
-		spans := quotedValue.FindAllStringSubmatchIndex(line, -1)
+		// The values end where a trailing comment starts: a name quoted in
+		// the comment is not one of them.
+		end := commentStart(line, len(prefix))
+		spans := quotedValue.FindAllStringSubmatchIndex(line[:end], -1)
 		if len(spans) == 0 {
 			continue
 		}
@@ -199,9 +211,17 @@ func (g *GameNames) AdaptBase(text string) (string, AdaptResult) {
 		if start < 0 || drop[start] {
 			continue
 		}
+		// The rule runs to the next one, blank lines included; the blank
+		// lines and comments just above the next rule are that rule's.
 		end := start + 1
-		for end < len(lines) && strings.TrimSpace(lines[end]) != "" && !ruleStart.MatchString(lines[end]) {
+		for end < len(lines) && !ruleStart.MatchString(lines[end]) {
 			end++
+		}
+		for end > i+1 {
+			if s := strings.TrimSpace(lines[end-1]); s != "" && !strings.HasPrefix(s, "#") {
+				break
+			}
+			end--
 		}
 		for j := start; j < end; j++ {
 			drop[j] = true
@@ -224,5 +244,22 @@ func (g *GameNames) AdaptBase(text string) (string, AdaptResult) {
 		}
 		lines = kept
 	}
-	return strings.Join(lines, "\n"), res
+	return mark + strings.Join(lines, "\n"), res
+}
+
+// commentStart is where a line's trailing comment starts, looking from
+// index from on: the first # outside a quoted value, or the line's end.
+func commentStart(line string, from int) int {
+	quoted := false
+	for i := from; i < len(line); i++ {
+		switch line[i] {
+		case '"':
+			quoted = !quoted
+		case '#':
+			if !quoted {
+				return i
+			}
+		}
+	}
+	return len(line)
 }

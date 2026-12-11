@@ -1031,7 +1031,7 @@ func resolveList(list []string, uniqueToBase map[string]string, canon func(strin
 			l.unique = append(l.unique, base)
 		} else if class, ok := itemClass(item); ok {
 			l.classes = append(l.classes, class)
-		} else if name, ok := canon(item); ok {
+		} else if name, ok := canonNow(item, canon); ok {
 			switch scope {
 			case ScopeUnique:
 				l.unique = append(l.unique, name)
@@ -1045,6 +1045,18 @@ func resolveList(list []string, uniqueToBase map[string]string, canon func(strin
 		}
 	}
 	return l
+}
+
+// canonNow is canon for a list entry written before a game patch as well: a
+// base the game has renamed since is found under its new name.
+func canonNow(item string, canon func(string) (string, bool)) (string, bool) {
+	if name, ok := canon(item); ok {
+		return name, true
+	}
+	if now, ok := BuiltInGameNames().Renamed(item); ok {
+		return canon(now)
+	}
+	return "", false
 }
 
 // UniqueOnlySuffix marks a list entry that applies to the unique items of a

@@ -189,8 +189,12 @@ func NormalizeAlertRules(rules []AlertRule) []AlertRule {
 		seen[r.ID] = true
 		var classes []string
 		for _, c := range r.Classes {
-			if c = strings.TrimSpace(c); c != "" && !slices.Contains(classes, c) {
-				classes = append(classes, c)
+			// 1.0 split Shields into three classes: a rule saved before
+			// keeps matching every shield.
+			for _, c := range retiredClass(strings.TrimSpace(c)) {
+				if c != "" && !slices.Contains(classes, c) {
+					classes = append(classes, c)
+				}
 			}
 		}
 		r.Classes = classes
@@ -251,4 +255,13 @@ func SaveAlertRules(path string, rules []AlertRule) ([]AlertRule, error) {
 		return nil, err
 	}
 	return rules, prices.WriteFileAtomic(path, raw)
+}
+
+// retiredClass is the classes an item class of an earlier game version is
+// now; any other class is itself.
+func retiredClass(class string) []string {
+	if strings.EqualFold(class, "Shields") {
+		return []string{"Tower Shields", "Targes", "Crest Shields"}
+	}
+	return []string{class}
 }

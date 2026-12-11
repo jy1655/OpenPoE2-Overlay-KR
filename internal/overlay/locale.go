@@ -442,7 +442,7 @@ var flagKeys = []string{"CORRUPTED", "DOUBLE_CORRUPTED", "MIRRORED", "SANCTIFIED
 // categoryClasses turns the item category of the name tables into the copied
 // text's "Item Class" (the names the filter and the reader use).
 var categoryClasses = map[string]string{
-	"Body Armour": "Body Armours", "Helmet": "Helmets", "Gloves": "Gloves", "Boots": "Boots", "Shield": "Shields",
+	"Body Armour": "Body Armours", "Helmet": "Helmets", "Gloves": "Gloves", "Boots": "Boots", "Shield": "Tower Shields",
 	"TowerShield": "Tower Shields", "Targe": "Targes", "CrestShield": "Crest Shields",
 	"TrapTool": "Traps", "Trap": "Traps",
 	"Buckler": "Bucklers", "Focus": "Foci", "One Hand Mace": "One Hand Maces", "Two Hand Mace": "Two Hand Maces",

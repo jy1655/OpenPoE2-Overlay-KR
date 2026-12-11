@@ -201,3 +201,53 @@ func TestCatalogIsFetchedAgainForANewAppVersion(t *testing.T) {
 		t.Fatalf("new version, later start: %v, %d requests", err, hits)
 	}
 }
+
+// A language edition's modifier list is fetched again for a new app version
+// as well, on its own note: the English store settling its key does not
+// count for it, and once fetched it is not fetched on every start.
+func TestLocaleCatalogIsFetchedAgainForANewAppVersion(t *testing.T) {
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		_, _ = io.WriteString(w, `{"result":[]}`)
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	start := func(app string, locale bool) {
+		t.Helper()
+		s := NewCatalogStore(dir)
+		if locale {
+			s = NewLocaleCatalogStore(dir, "ko")
+		}
+		s.base = srv.URL
+		s.FetchAgainFor(app)
+		if _, err := s.Load(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	age := func() {
+		old := time.Now().Add(-3 * time.Hour)
+		files, _ := filepath.Glob(filepath.Join(dir, "data", "*.json"))
+		for _, f := range files {
+			if err := os.Chtimes(f, old, old); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	start("1.0.0", true)
+	start("1.0.0", false)
+	if hits != 5 {
+		t.Fatalf("first starts: %d requests, want 1 for the language and 4 for the English lists", hits)
+	}
+	age()
+	start("1.0.0", true)
+	if hits != 5 {
+		t.Fatalf("same version: %d requests, the language's list was fetched again", hits)
+	}
+	// The new version: the English store goes first and settles its key.
+	start("1.1.0", false)
+	start("1.1.0", true)
+	if hits != 10 {
+		t.Fatalf("new version: %d requests, want 4 and 1 more", hits)
+	}
+}

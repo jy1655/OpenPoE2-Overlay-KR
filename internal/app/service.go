@@ -217,6 +217,9 @@ func newAppService(meta Meta) *AppService {
 	svc.overlayClient.KakaoSearchName = overlay.KakaoSearchName
 	svc.overlayClient.SetSession(sessions.Load())
 	svc.overlayClient.SetKakaoSession(svc.kakaoSession.Load())
+	// Before the first load (the language warm-up below starts one): a new
+	// version of the app fetches the trade lists again.
+	svc.overlayCatalog.FetchAgainFor(meta.Version)
 	svc.setupGameLanguages()
 	svc.overlayTiers = overlay.NewTierStore(meta.DataDir, svc.overlayCatalog.Load)
 	svc.liveSearch = &LiveSearchService{eventOutput: svc, dir: meta.DataDir, settings: &svc.settings,

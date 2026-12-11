@@ -173,3 +173,44 @@ func TestSelfCheckKeepsAClassOnlyTheGameLists(t *testing.T) {
 		t.Errorf("unknown %v", res.Unknown)
 	}
 }
+
+// A player's own filter is the base here, not only NeverSink's: a quoted name
+// in a trailing comment is not a value, a byte order mark does not hide the
+// first rule, and a rule goes on past a blank line.
+func TestAdaptBaseReadsAnyFilter(t *testing.T) {
+	g := testNames(t)
+
+	out, res := g.AdaptBase("Hide\n    BaseType == \"Armoured Cap\" # was \"Iron Hat\"\n")
+	if want := "Hide\n    BaseType == \"Plumed Cap\" # was \"Iron Hat\"\n"; out != want {
+		t.Errorf("trailing comment:\n%s\nwant:\n%s", out, want)
+	}
+	out, res = g.AdaptBase("Hide\n    BaseType == \"Kinetic Bash\" # replaced by \"Iron Hat\"\n\nShow\n    Class == \"Boots\"\n")
+	if strings.Contains(out, "BaseType") || !strings.Contains(out, "Class == \"Boots\"") || res.Dropped != 1 {
+		t.Errorf("a comment's name became a value (dropped %d):\n%s", res.Dropped, out)
+	}
+
+	out, res = g.AdaptBase("\uFEFFHide\n    BaseType == \"Kinetic Bash\"\n\nShow\n    Class == \"Boots\"\n")
+	if strings.Contains(out, "Kinetic Bash") || res.Dropped != 1 || !strings.HasPrefix(out, "\uFEFF") {
+		t.Errorf("byte order mark (dropped %d):\n%q", res.Dropped, out)
+	}
+
+	out, res = g.AdaptBase("Hide\n    BaseType == \"Kinetic Bash\"\n\n    ItemLevel >= 70\n    SetFontSize 18\n\n# Boots\nShow\n    Class == \"Boots\"\n")
+	if want := "\n# Boots\nShow\n    Class == \"Boots\"\n"; out != want || res.Dropped != 1 {
+		t.Errorf("blank line inside a rule (dropped %d):\n%q\nwant:\n%q", res.Dropped, out, want)
+	}
+}
+
+// A base in a player's own list, written before the patch that renamed it,
+// is found under its new name.
+func TestListEntryOfARenamedBase(t *testing.T) {
+	canon := func(name string) (string, bool) {
+		if strings.EqualFold(name, "Plumed Cap") {
+			return "Plumed Cap", true
+		}
+		return "", false
+	}
+	l := resolveList([]string{"Armoured Cap", "Plumed Cap|unique", "No Such Base"}, nil, canon)
+	if strings.Join(l.all, ",") != "Plumed Cap" || strings.Join(l.unique, ",") != "Plumed Cap" || strings.Join(l.unknown, ",") != "No Such Base" {
+		t.Fatalf("%+v", l)
+	}
+}

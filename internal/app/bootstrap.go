@@ -109,7 +109,6 @@ func Run(opt Options) {
 	svc.updates.initPatch()
 	svc.frontendFS = opt.Frontend
 	svc.itemInfo.frontendFS = opt.Frontend
-	svc.overlayCatalog.FetchAgainFor(opt.Version)
 	// MrW's game-data release is not followed here: its campaign guide and
 	// tables are not the Korean ones, and this fork's data arrives as signed
 	// data packs (internal/datapack). The store stays for --gamedata.

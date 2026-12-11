@@ -473,7 +473,7 @@
             <Toggle checked={!!settings?.campaign_layout} label={t('campaign.layoutSetting')} hint={t('campaign.layoutSettingHint')} onchange={(v) => setCampaignLayout(v)} />
             <label class="opacity" title={t('campaign.opacityHint')}>
               <span>{t('campaign.opacity')}</span>
-              <input type="range" min="10" max="100" step="5" value={settings?.campaign_opacity ?? 62}
+              <input type="range" min="10" max="100" step="1" value={settings?.campaign_opacity ?? 62}
                 oninput={(e) => setCampaignOpacity(Number(e.currentTarget.value))} />
               <b class="num">{settings?.campaign_opacity ?? 62}%</b>
             </label>

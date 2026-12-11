@@ -40,6 +40,7 @@ func (s *AppService) setupGameLanguages() {
 		store := stores[lang]
 		if store == nil {
 			store = overlay.NewLocaleCatalogStore(s.meta.DataDir, lang)
+			store.FetchAgainFor(s.meta.Version)
 			stores[lang] = store
 		}
 		mu.Unlock()

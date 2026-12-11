@@ -14,8 +14,8 @@
 
   // Item classes whose explicit modifiers the filter can look at.
   const classes = [
-    'Amulets', 'Rings', 'Belts', 'Body Armours', 'Boots', 'Gloves', 'Helmets', 'Shields', 'Bucklers', 'Foci', 'Quivers',
-    'Bows', 'Crossbows', 'One Hand Maces', 'Two Hand Maces', 'Quarterstaves', 'Spears', 'Sceptres', 'Staves', 'Talismans', 'Wands', 'Jewels',
+    'Amulets', 'Rings', 'Belts', 'Body Armours', 'Boots', 'Gloves', 'Helmets', 'Tower Shields', 'Targes', 'Crest Shields', 'Bucklers', 'Foci', 'Quivers',
+    'Bows', 'Crossbows', 'One Hand Maces', 'Two Hand Maces', 'One Hand Swords', 'Two Hand Swords', 'Daggers', 'Quarterstaves', 'Spears', 'Sceptres', 'Staves', 'Talismans', 'Traps', 'Wands', 'Jewels',
   ]
 
   type Row = ExoticEntry & { off: boolean; changed: boolean }
