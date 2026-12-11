@@ -330,15 +330,19 @@ func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
 	if filtersAt.Before(updated) {
 		updated = filtersAt
 	}
-	s.settleKey(key, updated)
 	// Currency icons are a nicety: without them prices fall back to names.
 	currencies := []CurrencyEntry{}
-	if staticRaw, _, err := s.readOrFetch(ctx, "static", "trade_static.json", maxAge); err == nil {
+	oldest := updated
+	if staticRaw, staticAt, err := s.readOrFetch(ctx, "static", "trade_static.json", maxAge); err == nil {
 		var static response[staticGroup]
 		if json.Unmarshal(staticRaw, &static) == nil {
 			currencies = currenciesFrom(static.Result)
 		}
+		if staticAt.Before(oldest) {
+			oldest = staticAt
+		}
 	}
+	s.settleKey(key, oldest)
 	return Catalog{Stats: stats.Result, Items: withGameBases(items.Result), Filters: filters.Result, Currencies: currencies, UpdatedAtMs: updated.UnixMilli()}, nil
 }
 

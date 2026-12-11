@@ -47,9 +47,9 @@ type SelfCheckResult struct {
 func SelfCheck(block string, classes map[string]bool, bases map[string]string, loose []string) (string, SelfCheckResult) {
 	checkClasses := len(classes) >= selfCheckMinClasses
 	checkBases := len(bases) >= selfCheckMinBases
-	if !checkClasses && !checkBases {
-		return block, SelfCheckResult{}
-	}
+	// The names the game's last patch took away are unknown whatever the
+	// lists hold, also when they are too short to check anything else by.
+	gone := BuiltInGameNames()
 	var classList, baseList []string
 	for c := range classes {
 		classList = append(classList, c)
@@ -61,6 +61,9 @@ func SelfCheck(block string, classes map[string]bool, bases map[string]string, l
 	known := func(kind, op, value string) bool {
 		v := strings.ToLower(value)
 		switch {
+		case op == "==" && kind == "Class" && gone.classChanges[v] != nil,
+			op == "==" && kind == "BaseType" && (gone.baseRenames[v] != "" || gone.basesRemoved[v]):
+			return false
 		case kind == "Class" && !checkClasses, kind == "BaseType" && !checkBases:
 			return true
 		case kind == "Class" && op == "==":

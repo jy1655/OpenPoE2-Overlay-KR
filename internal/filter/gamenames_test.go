@@ -233,3 +233,17 @@ func TestAdaptBaseReadsValuesWithoutQuotes(t *testing.T) {
 		t.Errorf("nothing old named, text changed:\n%q", out)
 	}
 }
+
+// A name the patch took away is left out of the written rules even when the
+// known lists are too short for the self check to judge other names by.
+func TestSelfCheckDropsRetiredNamesWithShortLists(t *testing.T) {
+	block := "Hide\n    BaseType == \"Armoured Cap\"\nShow\n    BaseType == \"Some Base\"\n    Class == \"Shields\" \"Boots\"\n"
+	out, res := SelfCheck(block, map[string]bool{"boots": true}, map[string]string{"iron cap": "Iron Cap"}, nil)
+	if want := "Show\n    BaseType == \"Some Base\"\n    Class == \"Boots\"\n"; out != want || res.Dropped != 1 {
+		t.Errorf("dropped %d, unknown %v:\n%q\nwant:\n%q", res.Dropped, res.Unknown, out, want)
+	}
+	plain := "Show\n    BaseType == \"Some Base\"\n"
+	if out, res = SelfCheck(plain, nil, nil, nil); out != plain || len(res.Unknown) != 0 {
+		t.Errorf("nothing retired, text changed: %q %v", out, res.Unknown)
+	}
+}
