@@ -471,3 +471,14 @@ func TestMinAppIsComparedWithTheMergedUpstream(t *testing.T) {
 		t.Error("a pack for a newer upstream than the merged one is read")
 	}
 }
+
+// The manifest's Korean entry is the app's alone: a pack's own never gets
+// through, with or without one in the app's manifest.
+func TestAPacksKoreanManifestEntryIsDropped(t *testing.T) {
+	if got := withOwnEntry([]byte(`{"a":1,"ko":{"file":"theirs.json"}}`), []byte(`{"b":2}`)); string(got) != `{"a":1}` {
+		t.Errorf("without an entry of the app's: %s", got)
+	}
+	if got := withOwnEntry([]byte(`{"a":1,"ko":{"file":"theirs.json"}}`), []byte(`{"ko":{"file":"i18n-ko.json"}}`)); string(got) != `{"a":1,"ko":{"file":"i18n-ko.json"}}` {
+		t.Errorf("with the app's entry: %s", got)
+	}
+}

@@ -91,6 +91,11 @@ func UseLocaleFiles(files [][]byte) ([]string, error) {
 			bad = append(bad, err.Error())
 			continue
 		}
+		if f.Lang == "ko" {
+			// The Korean table is the fork's own: the glossary and the names
+			// sent to the Kakao trade site are checked against it.
+			continue
+		}
 		if old, ok := builtIn[f.Lang]; ok && !builtTime(raw).After(parseBuilt(old.Built)) {
 			continue
 		}

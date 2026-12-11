@@ -248,6 +248,29 @@ def main(refresh):
             row["ko"] = differences[category, en][1]
         if "ranges" in row:
             row["ranges"].sort(reverse=True)
+    # An id is made from the English wording, and saved selections (favourites,
+    # danger warnings) go by it. When a patch rewords the English of a modifier
+    # ("Map contains ..." became "Area contains ..." in 1.0) and its Korean
+    # wording in the same category stays, the row keeps the id it had in the
+    # table this run replaces.
+    previous = json.loads(OUT.read_text("utf8")) if OUT.exists() else []
+    known = {row["id"] for row in previous}
+    by_korean = {}
+    for row in previous:
+        for wording in {row["ko"], row.get("koDB", row["ko"])}:
+            by_korean.setdefault((row["category"], wording), []).append(row["id"])
+    current = {row["id"] for row in entries.values()}
+    kept = {}
+    for row in entries.values():
+        if row["id"] in known:
+            continue
+        ids = {i for wording in {row["ko"], row.get("koDB", row["ko"])} for i in by_korean.get((row["category"], wording), [])}
+        if len(ids) == 1 and not (ids & current):
+            kept.setdefault(next(iter(ids)), []).append(row)
+    for old, rows in kept.items():
+        if len(rows) == 1:  # two new rows with one old wording: neither is known to be it
+            rows[0]["id"] = old
+    print(f"{sum(len(r) == 1 for r in kept.values())} reworded rows keep their id")
     for lang in ("ko", "en"):
         corpus = {template(line).lower() for en, stat in stats.items()
                   for line in (en if lang == "en" else stat["ko"]).splitlines()}

@@ -2716,7 +2716,7 @@
         35.0
       ]
     ],
-    "id": "tablet-836c46e576bb",
+    "id": "tablet-8480245d8adf",
     "koDB": "지도에서 발견하는 골드 #% 증가",
     "enPattern": "d found in this area$"
   },
@@ -2746,7 +2746,7 @@
         18.0
       ]
     ],
-    "id": "tablet-85038f857587",
+    "id": "tablet-aeae206c08f8",
     "koPattern": "내 경",
     "enPattern": "e gain$"
   },
@@ -2775,7 +2775,7 @@
         3.0
       ]
     ],
-    "id": "tablet-20647745e997",
+    "id": "tablet-879e4f6b0aa3",
     "koPattern": "에 희귀 상",
     "enPattern": "l rare chests"
   },
@@ -2835,7 +2835,7 @@
         100.0
       ]
     ],
-    "id": "tablet-153c3fd61c89",
+    "id": "tablet-95a4aae1e83a",
     "koPattern": "도에 성소가"
   },
   {
@@ -2885,7 +2885,7 @@
         100.0
       ]
     ],
-    "id": "tablet-908f38412a94",
+    "id": "tablet-563a466418b1",
     "koPattern": "도에 금고가"
   },
   {
@@ -2935,7 +2935,7 @@
         100.0
       ]
     ],
-    "id": "tablet-40d8e16bb49f",
+    "id": "tablet-03988dfa0010",
     "koPattern": "도에 에센스가"
   },
   {
@@ -2985,7 +2985,7 @@
         100.0
       ]
     ],
-    "id": "tablet-4d64f6adf6fa",
+    "id": "tablet-88e5505e8306",
     "koPattern": "백이"
   },
   {
@@ -3035,7 +3035,7 @@
         100.0
       ]
     ],
-    "id": "tablet-f5d7dc01801c",
+    "id": "tablet-c11a0c076b17",
     "koPattern": "배자가"
   },
   {
@@ -3057,7 +3057,7 @@
         "level": 1
       }
     ],
-    "id": "tablet-391d660d9025",
+    "id": "tablet-631f9bfae848",
     "koPattern": "명이",
     "enPattern": "l rogue exiles"
   },
@@ -3111,7 +3111,7 @@
         100.0
       ]
     ],
-    "id": "tablet-111a4add7a7e",
+    "id": "tablet-587f49523b6d",
     "koPattern": "의 원이"
   },
   {
@@ -3335,7 +3335,7 @@
         15.0
       ]
     ],
-    "id": "tablet-01671ec8434d",
+    "id": "tablet-40fe7a5572fb",
     "koPattern": "균열의",
     "enPattern": "dens"
   },
@@ -3395,7 +3395,7 @@
         25.0
       ]
     ],
-    "id": "tablet-00345ec0aa2a",
+    "id": "tablet-f40e8b46b911",
     "koPattern": "일지의",
     "enPattern": "nic monsters$"
   },
@@ -3425,7 +3425,7 @@
         25.0
       ]
     ],
-    "id": "tablet-c48356e4fdd6",
+    "id": "tablet-fb8829a10833",
     "koPattern": "에 룬"
   },
   {
@@ -3603,7 +3603,7 @@
         30.0
       ]
     ],
-    "id": "tablet-a7561bb4fc61",
+    "id": "tablet-7176f0adb663",
     "koPattern": "는 복",
     "enPattern": "rs found in a"
   },
@@ -3633,7 +3633,7 @@
         12.0
       ]
     ],
-    "id": "tablet-b2832755e103",
+    "id": "tablet-291b2c9d0d03",
     "koPattern": "초 추",
     "enPattern": "a la"
   },
@@ -3662,7 +3662,7 @@
         30.0
       ]
     ],
-    "id": "tablet-cd12c6437e9b",
+    "id": "tablet-1fb0a0e0280a",
     "koPattern": "느리",
     "enPattern": "slowe"
   },
@@ -3692,7 +3692,7 @@
         30.0
       ]
     ],
-    "id": "tablet-969c4ad79ca7",
+    "id": "tablet-f5e9288c53c7",
     "koPattern": "적용하",
     "enPattern": "ea ap"
   },
@@ -3722,7 +3722,7 @@
         30.0
       ]
     ],
-    "id": "tablet-36cefdcba355",
+    "id": "tablet-635ddbd6423e",
     "koPattern": "터의 무",
     "enPattern": "m monsters in a"
   },
@@ -3752,7 +3752,7 @@
         30.0
       ]
     ],
-    "id": "tablet-db7e2993875f",
+    "id": "tablet-b289d39d7b9d",
     "koPattern": "분열의",
     "enPattern": "a spawns"
   },
@@ -3781,7 +3781,7 @@
         5.0
       ]
     ],
-    "id": "tablet-2f78b75d698d",
+    "id": "tablet-3afc7213e405",
     "koPattern": "시 환"
   },
   {
@@ -3810,7 +3810,7 @@
         30.0
       ]
     ],
-    "id": "tablet-351e2a42a574",
+    "id": "tablet-aeb8607ffa3e",
     "koPattern": "운터의",
     "enPattern": "ters in area a"
   },
@@ -3870,7 +3870,7 @@
         30.0
       ]
     ],
-    "id": "tablet-071c2f0877f4",
+    "id": "tablet-1026b95229df",
     "koPattern": "생되",
     "enPattern": "ea g"
   },
@@ -3899,7 +3899,7 @@
         30.0
       ]
     ],
-    "id": "tablet-468f006bb331"
+    "id": "tablet-5869e832e3c1"
   },
   {
     "category": "tablet",
@@ -3926,7 +3926,7 @@
         30.0
       ]
     ],
-    "id": "tablet-37f54a4bdf06"
+    "id": "tablet-831b61eeb1b4"
   },
   {
     "category": "tablet",
@@ -3954,7 +3954,7 @@
         40.0
       ]
     ],
-    "id": "tablet-c268a0582150",
+    "id": "tablet-35b1b42331ab",
     "koPattern": "류한",
     "enPattern": "ea r"
   },
@@ -3983,7 +3983,7 @@
         3.0
       ]
     ],
-    "id": "tablet-b3bc82291cd6",
+    "id": "tablet-aba2ce86c170",
     "koPattern": "단이",
     "enPattern": "l times"
   },
@@ -4013,7 +4013,7 @@
         6.0
       ]
     ],
-    "id": "tablet-71f07b6aefa0",
+    "id": "tablet-cc13e8d14ea4",
     "koPattern": "경된",
     "enPattern": "led at ritual altars in a"
   },
@@ -4043,7 +4043,7 @@
         70.0
       ]
     ],
-    "id": "tablet-565434f31710",
+    "id": "tablet-2bfdf995ef35",
     "koPattern": "터가 마"
   },
   {
@@ -4072,7 +4072,7 @@
         40.0
       ]
     ],
-    "id": "tablet-ec58c50651b3",
+    "id": "tablet-dde87d53093b",
     "koPattern": "터가 희귀 등"
   },
   {
@@ -4101,7 +4101,7 @@
         70.0
       ]
     ],
-    "id": "tablet-ea6600911877",
+    "id": "tablet-ee21913695ac",
     "koPattern": "조일",
     "enPattern": "urs in a"
   },
@@ -4359,7 +4359,7 @@
         30.0
       ]
     ],
-    "id": "tablet-4b8e3168bc5f",
+    "id": "tablet-3fc167758555",
     "koPattern": "내 심연에서 생",
     "enPattern": "ses s"
   },
@@ -4389,7 +4389,7 @@
         3.0
       ]
     ],
-    "id": "tablet-17dc2564982d",
+    "id": "tablet-b567d796112c",
     "koPattern": "내 심연에 추",
     "enPattern": "m abysses$"
   },
@@ -4447,7 +4447,7 @@
         20.0
       ]
     ],
-    "id": "tablet-8355f1708109",
+    "id": "tablet-fd781c56cd1b",
     "koPattern": "어질",
     "enPattern": "ses in a"
   },
@@ -4471,7 +4471,7 @@
       }
     ],
     "stat": "explicit.stat_3490187949",
-    "id": "tablet-7503bcee605d"
+    "id": "tablet-3b76eba342a0"
   },
   {
     "category": "tablet",
@@ -4493,7 +4493,7 @@
       }
     ],
     "stat": "explicit.stat_4256531808",
-    "id": "tablet-c3696440007e",
+    "id": "tablet-ca7e9bff92df",
     "enPattern": "a are t"
   },
   {
@@ -4522,7 +4522,7 @@
         40.0
       ]
     ],
-    "id": "tablet-a026f0523065"
+    "id": "tablet-5973ac06e0ff"
   },
   {
     "category": "tablet",
@@ -4634,7 +4634,7 @@
       }
     ],
     "stat": "explicit.stat_3294218801",
-    "id": "tablet-6a199ce612f2",
+    "id": "tablet-44a6b070da83",
     "koPattern": "^지도 내 바알 등대 주위에",
     "enPattern": "pack o"
   },

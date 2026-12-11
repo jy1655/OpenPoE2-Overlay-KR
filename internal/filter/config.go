@@ -326,7 +326,6 @@ func LoadConfig(path string) Config {
 
 // Normalize clamps values into their valid ranges.
 func (c *Config) Normalize() {
-	c.followGameNames()
 	c.HiddenItems = normalizeHidden(c.HiddenItems)
 	normalizeExotic(&c.Exotic)
 	c.LegacyMinExalt, c.LegacyMinDivine, c.LegacyPreset, c.LegacyIntervalMn = 0, 0, "", 0
@@ -652,52 +651,38 @@ func (c *Config) migrateTierMeaning() {
 	c.ConfigVersion = configVersion
 }
 
-// followGameNames gives the bases saved in the player's lists the names the
-// game has for them now: a patch renames bases (GameNames), and a list written
-// before it would name items that no longer exist. It runs on every read, so
-// the lists, the rules made from them and the windows that edit them all use
-// one name; an entry that becomes a copy of another one is dropped.
-func (c *Config) followGameNames() {
+// RenamedBases lists, as [old, new] pairs in the order met, the bases in the
+// player's lists (whitelist, chance bases, groups, quick rules, hidden items)
+// that the game has renamed. The lists are left as they are: their entries
+// are the keys the editing windows, undo and the prices go by. The rules
+// leave such an entry out, and the generator says so.
+func (c *Config) RenamedBases() [][2]string {
 	g := BuiltInGameNames()
-	if len(g.baseRenames) == 0 {
-		return
-	}
-	now := func(base string) string {
-		if n := g.baseRenames[strings.ToLower(strings.TrimSpace(base))]; n != "" {
-			return n
+	var out [][2]string
+	seen := map[string]bool{}
+	add := func(name string) {
+		k := strings.ToLower(strings.TrimSpace(name))
+		if now := g.baseRenames[k]; now != "" && !seen[k] {
+			seen[k] = true
+			out = append(out, [2]string{strings.TrimSpace(name), now})
 		}
-		return base
 	}
-	// A list entry is a name with an optional suffix ("|unique", a stack).
-	entries := func(list []string) []string {
-		if len(list) == 0 {
-			return list
-		}
-		out := make([]string, 0, len(list))
-		seen := map[string]bool{}
+	entries := func(list []string) {
 		for _, raw := range list {
-			if name, _, _ := ParseListEntry(raw); name != "" && now(name) != name {
-				raw = strings.Replace(raw, name, now(name), 1)
-			}
-			if k := strings.ToLower(strings.TrimSpace(raw)); !seen[k] {
-				seen[k] = true
-				out = append(out, raw)
-			}
-		}
-		return out
-	}
-	quick := func(rules []QuickRule) {
-		for i := range rules {
-			rules[i].Base = now(rules[i].Base)
+			name, _, _ := ParseListEntry(raw)
+			add(name)
 		}
 	}
-	c.Whitelist, c.ChanceBases = entries(c.Whitelist), entries(c.ChanceBases)
-	for i := range c.ItemGroups {
-		c.ItemGroups[i].Items = entries(c.ItemGroups[i].Items)
-		quick(c.ItemGroups[i].QuickRules)
-		quick(c.ItemGroups[i].PreviousQuick)
+	entries(c.Whitelist)
+	entries(c.ChanceBases)
+	for _, g := range c.ItemGroups {
+		entries(g.Items)
+		for _, r := range g.QuickRules {
+			add(r.Base)
+		}
 	}
-	for i := range c.HiddenItems {
-		c.HiddenItems[i].Base = now(c.HiddenItems[i].Base)
+	for _, h := range c.HiddenItems {
+		add(h.Base)
 	}
+	return out
 }

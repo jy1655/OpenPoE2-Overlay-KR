@@ -3,6 +3,8 @@ package filter
 import (
 	"strings"
 	"testing"
+
+	"poe2filter/internal/prices"
 )
 
 func testNames(t *testing.T) *GameNames {
@@ -248,35 +250,37 @@ func TestSelfCheckDropsRetiredNamesWithShortLists(t *testing.T) {
 	}
 }
 
-// Lists saved before a patch renamed a base name it by its new name once the
-// config is read: the list, the rules and the editors then agree on it.
-func TestSavedListsFollowRenamedBases(t *testing.T) {
+// A list saved before a patch renamed a base keeps its entry (the editors,
+// undo and the prices go by it); the generator says which name to use now.
+func TestSavedListsWithRenamedBasesAreReported(t *testing.T) {
 	c := DefaultConfig()
-	c.Whitelist = []string{"Armoured Cap", "Plumed Cap", "Iron Cap"}
+	c.Whitelist = []string{"Armoured Cap", "Iron Cap"}
 	c.ChanceBases = []string{" armoured cap "}
-	c.ItemGroups = []ItemGroup{{ID: "g", Name: "g", Items: []string{"Armoured Cap|unique", "Steeltoe Boots|x5", "Boots"},
+	c.ItemGroups = []ItemGroup{{ID: "g", Name: "g", Items: []string{"Steeltoe Boots|x5", "Boots"},
 		QuickRules: []QuickRule{{Base: "Armoured Vest", Scope: "all", Action: "hide"}}}}
-	c.HiddenItems = []HiddenItem{{Base: "Armoured Cap"}, {Base: "Plumed Cap"}}
+	c.HiddenItems = []HiddenItem{{Base: "Armoured Cap"}}
 	c.Normalize()
-	if got := strings.Join(c.Whitelist, ","); got != "Plumed Cap,Iron Cap" {
-		t.Errorf("whitelist %s", got)
+	if got := strings.Join(c.Whitelist, ","); !strings.Contains(got, "Armoured Cap") && len(c.HiddenItems) == 1 && c.HiddenItems[0].Base != "Armoured Cap" {
+		t.Errorf("the saved names changed: %s %+v", got, c.HiddenItems)
 	}
-	if got := strings.Join(c.ChanceBases, ","); strings.TrimSpace(got) != "Plumed Cap" {
-		t.Errorf("chance bases %q", got)
+	got := c.RenamedBases()
+	want := [][2]string{{"Armoured Cap", "Plumed Cap"}, {"Steeltoe Boots", "Studded Boots"}, {"Armoured Vest", "Adorned Coat"}}
+	if len(got) != len(want) {
+		t.Fatalf("%v", got)
 	}
-	var g ItemGroup
-	for _, x := range c.ItemGroups {
-		if x.ID == "g" {
-			g = x
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("%d: %v, want %v", i, got[i], want[i])
 		}
 	}
-	if got := strings.Join(g.Items, ","); got != "Plumed Cap|unique,Studded Boots|x5,Boots" {
-		t.Errorf("group items %s", got)
+	_, st := GenerateDynamicFilterBlock(c, &prices.Snapshot{}, map[string]string{}, nil)
+	n := 0
+	for _, w := range st.Warnings {
+		if strings.Contains(w, "Plumed Cap") || strings.Contains(w, "Studded Boots") || strings.Contains(w, "Adorned Coat") {
+			n++
+		}
 	}
-	if len(g.QuickRules) != 1 || g.QuickRules[0].Base != "Adorned Coat" {
-		t.Errorf("quick rules %+v", g.QuickRules)
-	}
-	if len(c.HiddenItems) != 1 || c.HiddenItems[0].Base != "Plumed Cap" {
-		t.Errorf("hidden items %+v", c.HiddenItems)
+	if n != 3 {
+		t.Errorf("%d rename warnings in %q", n, st.Warnings)
 	}
 }

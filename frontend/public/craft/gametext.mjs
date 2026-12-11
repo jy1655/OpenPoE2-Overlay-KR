@@ -31,7 +31,8 @@ function sameNumbers(en, local) {
     const tokens = text => (text.match(token) || []).sort();
     const ranges = text => tokens(text).filter(t => t.includes('('));
     const left = tokens(local).filter(t => !t.includes('('));
-    ok = ranges(shown).join() === ranges(local).join() &&
+    // A row that lost or gained a line is another row, whatever its numbers.
+    ok = shown.split('\n').length === local.split('\n').length && ranges(shown).join() === ranges(local).join() &&
       tokens(shown).filter(t => !t.includes('(')).every(t => { const i = left.indexOf(t); if (i < 0) return false; left.splice(i, 1); return true; });
     checked.set(key, ok);
   }

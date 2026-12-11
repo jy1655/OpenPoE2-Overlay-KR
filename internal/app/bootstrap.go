@@ -109,17 +109,18 @@ func Run(opt Options) {
 	svc.updates.initPatch()
 	svc.frontendFS = opt.Frontend
 	svc.itemInfo.frontendFS = opt.Frontend
-	// MrW's game-data release is followed as upstream follows it (the stored
-	// pack now, the release every hour), with the fork's limits kept in
-	// internal/gamedata: its campaign guide is never used, and the craft
-	// window keeps the fork's Korean texts over the pack's tables.
+	// MrW's game-data release is not followed: this fork's tables and their
+	// Korean texts are built together and arrive as signed data packs
+	// (internal/datapack). A review of following it (2026-12-12) found an
+	// open craft window mixing two packs' tables, Korean texts that only
+	// their numbers tie to a changed row, and no limit on a pack's unpacked
+	// size. The store reads a --gamedata folder, with the fork's limits kept
+	// in internal/gamedata (no campaign guide, no Korean table from a pack).
 	svc.gamedata = newGameDataStore(opt.DataDir, opt.Frontend)
 	if opt.GameDataDir != "" {
 		if err := svc.gamedata.UseDir(opt.GameDataDir); err != nil {
 			log.Printf("gamedata: %s: %v", opt.GameDataDir, err)
 		}
-	} else {
-		svc.gamedata.Open()
 	}
 	notifier := notifications.New()
 	notifier.OnNotificationResponse(func(result notifications.NotificationResult) {
@@ -450,9 +451,6 @@ func Run(opt Options) {
 	svc.overlayClient.SetLeague(svc.eng.Config().LeagueName)
 	svc.profiles.eng = svc.eng
 	go svc.watchGameFocus()
-	if opt.GameDataDir == "" {
-		go svc.gamedata.Run(context.Background())
-	}
 	err := app.Run()
 	log.Printf("app.Run returned: %v", err)
 	if err != nil {

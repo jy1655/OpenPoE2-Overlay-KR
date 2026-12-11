@@ -78,6 +78,7 @@ var ko = map[string]string{
 	"warn.blacklistSkipped": "숨김 목록: %q 항목을 건너뛰었어요. 같은 기본 유형(%s)에 고가 아이템 %s도 있어요",
 	"warn.hideHidesUnique":  "%s: %s 기본 유형은 고가 아이템 %s까지 모든 희귀도에서 숨겨져요. 일반·마법·희귀 아이템만 숨기려면 \"비고유\"를 선택하세요",
 	"warn.blacklistUnknown": "숨김 목록: %q 항목을 인식할 수 없어요",
+	"warn.renamedBase":      "목록에 있는 %q은(는) 게임에서 %q(으)로 이름이 바뀌었어요. 새 이름으로 다시 넣기 전에는 그 항목이 적용되지 않아요.",
 	"warn.filterUnknown":    "필터: 게임에서 %s 항목이 사라졌어요. 필터를 계속 불러올 수 있도록 관련 규칙 %d개를 제외했어요.",
 	"warn.valueTierBelow":   "가격 그룹 %q 제외: 엑잘티드 오브 %.1f개가 기준 가격 %.1f개를 넘지 않아요",
 

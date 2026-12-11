@@ -94,3 +94,17 @@ func TestPackRuneshapeMustBeNewerThanTheSignedDataPacks(t *testing.T) {
 		t.Error("a pack table newer than the signed data pack's was not used")
 	}
 }
+
+// The Korean table stays the fork's own, however new a pack's is.
+func TestAPacksKoreanTableIsNotUsed(t *testing.T) {
+	t.Cleanup(func() { UseLocaleFiles(nil) })
+	before := LocaleByLang("ko").ItemDisplayName("Iron Ring")
+	raw := []byte(`{"lang":"ko","built":"2099-01-01","texts":{"RARITY":["Rarity","x"]},"names":{"item":[["다른 이름","Iron Ring","Ring"]]}}`)
+	used, err := UseLocaleFiles([][]byte{raw})
+	if err != nil || len(used) != 0 {
+		t.Fatalf("used %v, %v", used, err)
+	}
+	if got := LocaleByLang("ko").ItemDisplayName("Iron Ring"); got != before || got == "다른 이름" {
+		t.Errorf("Iron Ring is %q, was %q", got, before)
+	}
+}

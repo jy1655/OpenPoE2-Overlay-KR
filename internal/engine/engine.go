@@ -657,7 +657,7 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 
 	e.setStep(0.3, i18n.T("step.prices"))
 	e.scanMu.Lock()
-	scanner := e.scanner
+	scanner, scanLeague := e.scanner, e.scanLeague
 	e.scanMu.Unlock()
 
 	// The scan servers' prices, when they cover the league, replace the own
@@ -755,7 +755,7 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	e.snapMu.Unlock()
 
 	if scanner != nil {
-		scanner.SetMarket(scanMarket(snap, cfg.LeagueName))
+		scanner.SetMarket(scanMarket(snap, scanLeague))
 		scanner.SetHotThreshold(cfg.ThresholdEx(snap.Rates) / 2)
 		if len(tradeBases) > 0 {
 			scanner.SetCandidates(trade.BuildCandidates(tradeBases, ex))
@@ -981,7 +981,7 @@ func keptExceptional(all []prices.ExceptionalPrice, candidates map[string]bool, 
 	kept := make([]prices.ExceptionalPrice, 0, len(all))
 	for _, p := range all {
 		if !candidates[p.Base] {
-			if !trade.Scannable(p.Base, ex) || names.Gone(p.Base) {
+			if _, known := trade.BaseLevel(p.Base); !known || !trade.Scannable(p.Base, ex) || names.Gone(p.Base) {
 				continue
 			}
 			if _, ok := bases[strings.ToLower(p.Base)]; !ok {
@@ -998,8 +998,8 @@ func keptExceptional(all []prices.ExceptionalPrice, candidates map[string]bool, 
 // prices standing in there are none yet; the scan then waits (nil) rather
 // than store values converted with those.
 func scanMarket(snap *prices.Snapshot, league string) *prices.Snapshot {
-	if snap == nil || (snap.League != "" && !strings.EqualFold(strings.TrimSpace(snap.League), strings.TrimSpace(league))) {
-		return nil
+	if snap == nil || strings.TrimSpace(snap.League) == "" || !strings.EqualFold(strings.TrimSpace(snap.League), strings.TrimSpace(league)) {
+		return nil // also a snapshot that does not say whose prices it holds
 	}
 	return snap
 }

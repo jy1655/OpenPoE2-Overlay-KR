@@ -21,7 +21,9 @@ func TestKeptExceptionalPrices(t *testing.T) {
 		{Base: "Armoured Cap"}, // renamed by 1.0
 		{Base: "No Such Base"}, // from a scan of another game version
 	}
-	kept := keptExceptional(all, map[string]bool{"Plumed Cap": true}, trade.Exceptions{}, names, bases)
+	// A name NeverSink lists as valuable that the game's table lacks is no base to keep either.
+	all = append(all, prices.ExceptionalPrice{Base: "Listed Elsewhere"})
+	kept := keptExceptional(all, map[string]bool{"Plumed Cap": true}, trade.Exceptions{Valuable: map[string]bool{"Listed Elsewhere": true}}, names, bases)
 	if len(kept) != 2 || kept[0].Base != "Plumed Cap" || kept[1].Base != "Heavy Trap" {
 		t.Fatalf("kept %+v", kept)
 	}
@@ -34,11 +36,11 @@ func TestKeptExceptionalPrices(t *testing.T) {
 func TestScanMarketIsTheScannedLeagues(t *testing.T) {
 	own := &prices.Snapshot{League: "Conquerors of Wraeclast"}
 	standIn := &prices.Snapshot{League: "Standard"}
-	old := &prices.Snapshot{} // written before snapshots named their league
-	if scanMarket(own, " conquerors of wraeclast") != own || scanMarket(old, "Standard") != old {
+	unnamed := &prices.Snapshot{} // does not say whose prices it holds
+	if scanMarket(own, " conquerors of wraeclast") != own {
 		t.Error("the league's own rates were not used")
 	}
-	if scanMarket(standIn, "Conquerors of Wraeclast") != nil || scanMarket(nil, "Standard") != nil {
-		t.Error("another league's rates would price the scan")
+	if scanMarket(standIn, "Conquerors of Wraeclast") != nil || scanMarket(unnamed, "Standard") != nil || scanMarket(nil, "Standard") != nil {
+		t.Error("rates of another or an unknown league would price the scan")
 	}
 }

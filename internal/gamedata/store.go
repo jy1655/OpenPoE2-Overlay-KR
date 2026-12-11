@@ -307,15 +307,16 @@ const ownKey = "ko"
 // withOwnEntry is a pack's manifest.json with the app's own "ko" entry put
 // in; the pack's manifest as it is when either one does not read.
 func withOwnEntry(pack, own []byte) []byte {
-	var o map[string]json.RawMessage
-	if json.Unmarshal(own, &o) != nil || o[ownKey] == nil {
-		return pack
-	}
 	var m map[string]json.RawMessage
 	if json.Unmarshal(pack, &m) != nil || m == nil {
 		return pack
 	}
-	m[ownKey] = o[ownKey]
+	// The entry is the app's alone: a pack's own one never gets through.
+	delete(m, ownKey)
+	var o map[string]json.RawMessage
+	if json.Unmarshal(own, &o) == nil && o[ownKey] != nil {
+		m[ownKey] = o[ownKey]
+	}
 	out, err := json.Marshal(m)
 	if err != nil {
 		return pack

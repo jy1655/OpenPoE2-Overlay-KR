@@ -204,6 +204,10 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 		return c, ok
 	}
 	b := &builder{}
+	// An entry saved before a patch renamed its base matches nothing now.
+	for _, r := range cfg.RenamedBases() {
+		st.Warnings = append(st.Warnings, fmt.Sprintf(i18n.T("warn.renamedBase"), r[0], r[1]))
+	}
 
 	// ---- classify prices ------------------------------------------------
 	type cur struct {
