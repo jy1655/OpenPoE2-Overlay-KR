@@ -89,6 +89,12 @@ func BuildCandidates(bases []string, ex Exceptions) []Candidate {
 	return out
 }
 
+// Scannable tells whether a base of the game's table is one the exceptional
+// scan prices (BuildCandidates' rule), whether or not a list names it.
+func Scannable(base string, ex Exceptions) bool {
+	return len(BuildCandidates([]string{base}, ex)) == 1
+}
+
 // LowLevelBases returns, sorted, the bases below MinScanLevel that are not
 // exceptions: the ones whose exceptional drops the filter hides unless the
 // player asks for them.

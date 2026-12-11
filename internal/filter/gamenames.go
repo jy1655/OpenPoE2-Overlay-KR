@@ -110,6 +110,12 @@ func (g *GameNames) DropGone(bases map[string]string) int {
 	return n
 }
 
+// Gone tells whether the game no longer has a base of this name.
+func (g *GameNames) Gone(base string) bool {
+	k := strings.ToLower(strings.TrimSpace(base))
+	return g.baseRenames[k] != "" || g.basesRemoved[k]
+}
+
 // AdaptResult says what AdaptBase changed.
 type AdaptResult struct {
 	Changed []string // the old names it replaced or removed ("Class Shields"), sorted

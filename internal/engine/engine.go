@@ -745,14 +745,8 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 		for _, c := range trade.BuildCandidates(tradeBases, ex) {
 			keep[c.Base] = true
 		}
-		kept := make([]prices.ExceptionalPrice, 0, len(snap.Exceptional))
-		for _, p := range snap.Exceptional {
-			if keep[p.Base] {
-				kept = append(kept, p)
-			}
-		}
 		cp := *snap
-		cp.Exceptional = kept
+		cp.Exceptional = keptExceptional(snap.Exceptional, keep, ex, names, validBases)
 		snap = &cp
 	}
 
@@ -761,7 +755,7 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	e.snapMu.Unlock()
 
 	if scanner != nil {
-		scanner.SetMarket(snap)
+		scanner.SetMarket(scanMarket(snap, cfg.LeagueName))
 		scanner.SetHotThreshold(cfg.ThresholdEx(snap.Rates) / 2)
 		if len(tradeBases) > 0 {
 			scanner.SetCandidates(trade.BuildCandidates(tradeBases, ex))
@@ -975,6 +969,39 @@ func (e *Engine) outputPath(cfg filter.Config, source string) (string, error) {
 		return filter.OutputPath(e.opt.GameDir, cfg.FilterName, source)
 	}
 	return filter.FilterPath(cfg.FilterName, source)
+}
+
+// keptExceptional drops the prices of bases no longer scanned: one from a
+// scan server not yet updated, or an older local scan, would go stale unseen.
+// The trade site's list, which the candidates come from, leaves out some
+// bases the game has (1.0's Traps, the higher Swords and Daggers); a price
+// for one of those comes from a scan that knew the base, and stays. Only such
+// a base joins the known ones (bases), never the game's whole table.
+func keptExceptional(all []prices.ExceptionalPrice, candidates map[string]bool, ex trade.Exceptions, names *filter.GameNames, bases map[string]string) []prices.ExceptionalPrice {
+	kept := make([]prices.ExceptionalPrice, 0, len(all))
+	for _, p := range all {
+		if !candidates[p.Base] {
+			if !trade.Scannable(p.Base, ex) || names.Gone(p.Base) {
+				continue
+			}
+			if _, ok := bases[strings.ToLower(p.Base)]; !ok {
+				bases[strings.ToLower(p.Base)] = p.Base
+			}
+		}
+		kept = append(kept, p)
+	}
+	return kept
+}
+
+// scanMarket is the rates the own-PC scan converts listing prices with: the
+// snapshot's, when they are the scanned league's. With another league's
+// prices standing in there are none yet; the scan then waits (nil) rather
+// than store values converted with those.
+func scanMarket(snap *prices.Snapshot, league string) *prices.Snapshot {
+	if snap == nil || (snap.League != "" && !strings.EqualFold(strings.TrimSpace(snap.League), strings.TrimSpace(league))) {
+		return nil
+	}
+	return snap
 }
 
 // standInLeague is the league whose prices stand in while a league has none

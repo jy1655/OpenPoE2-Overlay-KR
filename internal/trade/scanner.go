@@ -585,6 +585,11 @@ func (s *Scanner) scan(ctx context.Context, t *target) error {
 		}
 	}
 	s.mu.Unlock()
+	if market == nil {
+		// The rates were taken away while the search ran (SetMarket(nil)):
+		// its listings cannot be valued, and the base is searched again later.
+		return nil
+	}
 	price.Class = class
 
 	// A socket probe on a class that normally has 2 sockets found ordinary
