@@ -22,8 +22,8 @@
     },
     {
       "id": "regex",
-      "built": "2026-12-10",
-      "game": "0.5.0",
+      "built": "2026-12-11",
+      "game": "1.0.0",
       "files": [
         "frontend/src/lib/regex/modifiers.json"
       ]

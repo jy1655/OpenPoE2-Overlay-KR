@@ -1,43 +1,43 @@
 {
   "license": "CC BY-NC-SA 3.0",
   "sources": {
-    "https://www.pathofexile.com/api/trade2/data/stats": "403230e6a91e7ef1b17e5b56fa3e7d2fe4a1537f687d182699f5e671ed599a80",
-    "https://poe2db.tw/us/Waystones_low_tier": "a789a91206f5be6523b6556a0123ea4ee6ac849c9191c8d76ed745a99538acbe",
-    "https://poe2db.tw/kr/Waystones_low_tier": "24cec8bfb1a91f1d390922de9e7986fc37b353097da9c1aa2699737b46fea227",
-    "https://poe2db.tw/us/Waystones_mid_tier": "1a19fd8532431309c3031b208c4b304f8bdc8b0c72dbbe7650e93990b3d77a16",
-    "https://poe2db.tw/kr/Waystones_mid_tier": "9d2b78775d339f0637d7ebc22462c9a82bcc4450c91d7dfd5c5af445303f871f",
-    "https://poe2db.tw/us/Waystones_top_tier": "0eeee736d9590fbc954a73d7e1575d4896b594893fec542c08c552d2e27fa0e6",
-    "https://poe2db.tw/kr/Waystones_top_tier": "9a6a999f8509fc3a4f866b9fe78d999449b4067cb7b8d19e765b61198c9f9020",
-    "https://poe2db.tw/us/Breach_Tablet": "771b0c82943e20b7e3e60d8088274221932bb2f26bfd1cf2ba3386acbecc270b",
-    "https://poe2db.tw/kr/Breach_Tablet": "af767a921c8ab9116b7d77e03cdce80ddbeae39cd425613fdc075de837d5144a",
-    "https://poe2db.tw/us/Expedition_Tablet": "4d292af1aa48bb24aa20022932a0bbcb10861fd3396dfdec45e4fcac9b3f6bd1",
-    "https://poe2db.tw/kr/Expedition_Tablet": "e7e08fa20b1cab4182b1f78f7a0100d375d80f437a10dd679c417a46e8d022c3",
-    "https://poe2db.tw/us/Delirium_Tablet": "65fca055c4c976a811dd860dcbb86c1782349cb462b1a7eb78698dd96c583500",
-    "https://poe2db.tw/kr/Delirium_Tablet": "9746c72cee19dfe5e63a7f524a6587ea52ed7e6d40279297b8ac13e03326eb4c",
-    "https://poe2db.tw/us/Ritual_Tablet": "9af0d56e34e4390c019e77a76c097c532192bf77d063e052bff555c8690b3291",
-    "https://poe2db.tw/kr/Ritual_Tablet": "99385b5e21293d4512ee3576118d486555772403debb7f5d3e521eaee446d262",
-    "https://poe2db.tw/us/Irradiated_Tablet": "f8073da4ce8a8b3c185820f20336c18aee060191086344732e54680261a79e47",
-    "https://poe2db.tw/kr/Irradiated_Tablet": "77c8d7cfcf6b414352e6dc73da80615d6536d497952cad3adb69a0b6102399e9",
-    "https://poe2db.tw/us/Overseer_Tablet": "c5fb2e358ab27ceded292d0b9f75c7023a8ac239f29d44c2abe21cf182c3e1dc",
-    "https://poe2db.tw/kr/Overseer_Tablet": "badb59259cce1a133d2f5b4f9c66261e7f6f7e20a469387ac19c0ee3be3f052b",
-    "https://poe2db.tw/us/Abyss_Tablet": "74cbed319f8700b3210ef4743a5054a1363d93bcde89f4923aa2b5e3ae038da9",
-    "https://poe2db.tw/kr/Abyss_Tablet": "e3da3ec2ebc176c3a0d09e32949032788330c379badd97727decb9b9444a8ddf",
-    "https://poe2db.tw/us/Temple_Tablet": "3eb72da8be3b0b9b78ec8f99edefa0bf350df90ca53676390d68d14b1f8e7aa9",
-    "https://poe2db.tw/kr/Temple_Tablet": "f246695488a5b0cea1722e49687f439534e671c2f337824343f1e4dfcf0b0596",
-    "https://poe2db.tw/us/Urn_Relic": "5f2e11cd6bb518f0e0304d847e2d2e549af93b764316122039ad8a0ec5929807",
-    "https://poe2db.tw/kr/Urn_Relic": "90d8c890748051c62732ce31eacae474d8bbcca1f10d4df3fe324c4046d3d28a",
-    "https://poe2db.tw/us/Amphora_Relic": "6a75ac04ef90ea75ed1fcf38a00ac0590af89efdc9d5bbdee6fafaf8dc3e7737",
-    "https://poe2db.tw/kr/Amphora_Relic": "9b5f34b45d5e159f77790230768d87efa5c5c86d585e957a25e0d8e79515cb1e",
-    "https://poe2db.tw/us/Vase_Relic": "598e12358b4c757def4819876d246976226dde99d4f7dd617a0368946dcad74c",
-    "https://poe2db.tw/kr/Vase_Relic": "d50d27775c9faf9001ba450622e49735eb6e806e59df8a71e319e1b19ccba062",
-    "https://poe2db.tw/us/Seal_Relic": "22c6f9ff9f70b03cf61aca9032caedbd5351a758a21673417459ec93efdedc38",
-    "https://poe2db.tw/kr/Seal_Relic": "68d4db15dc408c4b47e5efb91faffe9d4d3ddb72377b94fbcaf6300ea5668be6",
-    "https://poe2db.tw/us/Coffer_Relic": "6a5e9f92fe65f54a23f23213e58017962de8b6824d6d94e240d1f1f89bb00987",
-    "https://poe2db.tw/kr/Coffer_Relic": "bf78ae71405272676e9c21837c49b8873844da90d2970aade483b6dd728d382b",
-    "https://poe2db.tw/us/Tapestry_Relic": "8a99e473b90b2918104dc75664f0aabbf76a4ecae9ca1b5c8b3b2f272ae11fdc",
-    "https://poe2db.tw/kr/Tapestry_Relic": "a7af1a2e2929d6f04ad88e6149bcfe0b788d4acc514b7e8846812124ea254d1a",
-    "https://poe2db.tw/us/Incense_Relic": "5cef48db49b672fbb88007bae6c8aad465e3068297e0ee85e1ca76bf1f1444ca",
-    "https://poe2db.tw/kr/Incense_Relic": "d380eb9eb88d4a710fb75ba804a3a3ebd798bc1e3838ab728b0ec597f2a4dd8e"
+    "https://www.pathofexile.com/api/trade2/data/stats": "48710854f438da47b1309063b1bae76ae52657e7c6267a28ca405f5298d4d3d1",
+    "https://poe2db.tw/us/Waystones_low_tier": "e1947fc45b968f19051e0de63bf95430ac767ff240227efaf1891adacc298012",
+    "https://poe2db.tw/kr/Waystones_low_tier": "7e533b5346fb90b6a85a0c081cbac6936d45636208d3763c7444589faf723d0b",
+    "https://poe2db.tw/us/Waystones_mid_tier": "dec4bb546cb10451a8452e21123f2d193d9fe5fa587517d9bb50accac8aea66c",
+    "https://poe2db.tw/kr/Waystones_mid_tier": "028cb0e8b3e4e19f6f7a2f08a68ff4d9f9f2a40383f1410b1362dbfc82345786",
+    "https://poe2db.tw/us/Waystones_top_tier": "7ffd107f1a8b2b553c0abf86ea507a17a899a3e53be1ee2111971676b73d997f",
+    "https://poe2db.tw/kr/Waystones_top_tier": "1111ddff7ee6c21d82a54f2a03888c332c7461672cf1ab57117480f71393964e",
+    "https://poe2db.tw/us/Breach_Tablet": "480e0b56e7653c2d9c4f00e863742e8a560898aefb28cdddfccc4e18fabbd610",
+    "https://poe2db.tw/kr/Breach_Tablet": "e49b608b71e49d348320a141fa74f38157e305bf713162b9fd192f297a32a7cc",
+    "https://poe2db.tw/us/Expedition_Tablet": "3bf652bd99410920fc5bb286cd725c9502855affb09ec1e077f24e4ffba8cea1",
+    "https://poe2db.tw/kr/Expedition_Tablet": "6c4d7647cf0979d6005772469f980eef50d4f23d3f42a120725dc4fa70c8bb6e",
+    "https://poe2db.tw/us/Delirium_Tablet": "cbce9e6ab2f9f062ee1261e804a1b67e2d6ef4d164ef623b32948984b5981fe7",
+    "https://poe2db.tw/kr/Delirium_Tablet": "63e01e9f0ae5e03eb47b75a8b3decd28fa16cd90330f97b60708ca676e9492cf",
+    "https://poe2db.tw/us/Ritual_Tablet": "39a194cc5ca987e632519903994e3b318b97ce10e11bc6d567cbdc5ff57808f3",
+    "https://poe2db.tw/kr/Ritual_Tablet": "deeae8a8b4677b4d501deec210d4a969f725b4473179e22d9c768fb7417d2b57",
+    "https://poe2db.tw/us/Irradiated_Tablet": "dcb3626089e12de3c4b36b8722e370667a35437ac08dd7719bf190329e9891a6",
+    "https://poe2db.tw/kr/Irradiated_Tablet": "ad87d82543d561432c7a3c97b0ab691c9100cdf4794f8d8645cd98f3c4f382b1",
+    "https://poe2db.tw/us/Overseer_Tablet": "8aeac9b3f220469c783ef665063367da10f885244dc19229192f30772df078ef",
+    "https://poe2db.tw/kr/Overseer_Tablet": "4e7e02ae6abfb2d563c4ead85fb0086d32c6948c1a947aff63ec6d681de98389",
+    "https://poe2db.tw/us/Abyss_Tablet": "5fedefa66235f096da60562872400195f03bb028c6bd7e22c06e077ab48a28f2",
+    "https://poe2db.tw/kr/Abyss_Tablet": "bc889107bd5bf594c7939ff44196bb36241f606fde53bdd42dfdad4b1a8eba34",
+    "https://poe2db.tw/us/Temple_Tablet": "56ffabd6e1b9dd42e85b0f7d2a60880aaecc2618008acf9838a5e6670279822f",
+    "https://poe2db.tw/kr/Temple_Tablet": "488668838bbad37254a4727a1f291e4ed9d49e5ae17530663dff415f600c1e83",
+    "https://poe2db.tw/us/Urn_Relic": "fff32cfe0213d70ac621b793fa9a37e3ce5d7a2fec5061263847cadb19f28182",
+    "https://poe2db.tw/kr/Urn_Relic": "2591eb708e46dbcb4f530f5a77e5e55c63297d74195472a3355f221527cff2a6",
+    "https://poe2db.tw/us/Amphora_Relic": "7c50b28403bfb97aae9e077fbe2ad48e4b12f858523ce526567b303f3c9aef36",
+    "https://poe2db.tw/kr/Amphora_Relic": "c38087dc3cfebf2fb6b9cb70afa8d4156a56a118c08c8b52ece13002caea6816",
+    "https://poe2db.tw/us/Vase_Relic": "ca68b57688ec914e46efbe47e9a994eadec3a2cd12ddf39a9d2e79a0fe73362e",
+    "https://poe2db.tw/kr/Vase_Relic": "242bf6db003e1bdf007e7e9f67c4cde6402be48273aae8034548311789327c3d",
+    "https://poe2db.tw/us/Seal_Relic": "a1a038c8891c1ef2d711a46a9eb0d752232427f84cb04ac072cabed0665d0715",
+    "https://poe2db.tw/kr/Seal_Relic": "4984056ffc71deb82e5b56ae36b0426d133da38a17c2975c38f8a89909b0445e",
+    "https://poe2db.tw/us/Coffer_Relic": "db680d6eb2c6d76647e7e4bbdaf83471f79649f716c49923978f2786ad3caec0",
+    "https://poe2db.tw/kr/Coffer_Relic": "6f459a3b06b8673991906945bc98ab9430a555181d0dc4e56317f6ba8ec87b5e",
+    "https://poe2db.tw/us/Tapestry_Relic": "23edfa21fba5d39227b3dd2ed393616d75f46014b4f3fead6011a52cb4e4dae7",
+    "https://poe2db.tw/kr/Tapestry_Relic": "32fdfa4b05754a2dca7df56ab3d9e30c907f1641c6f9e5ec4dade3d732ccd9da",
+    "https://poe2db.tw/us/Incense_Relic": "2355f5d3eedde7979dad0d8e4b47c19579808de0c15ca8088f4c2c3ed69a52aa",
+    "https://poe2db.tw/kr/Incense_Relic": "56fd07c0c6a72713c01e9714d54283e23b4122cc7580d90a69c1c9cec85acc4e"
   },
   "glossary": "docs/ko/glossary.json",
   "wordingDifferencesPoE2DBThenGlossary": {
@@ -57,6 +57,10 @@
       "닫은 구덩이의 수에 따라 심연 몬스터의 난이도와 보상 증가",
       "닫은 구덩이의 수에 따라 지도 내 심연 몬스터의 난이도와 보상 증가"
     ],
+    "#% increased Gold found in this Area": [
+      "지도에서 발견하는 골드 #% 증가",
+      "이 지역에서 발견하는 골드 #% 증가"
+    ],
     "+#% to Honour Resistance": [
       "명예 저항 +#%",
       "명예 저항 #%"
@@ -65,5 +69,450 @@
       "최대 명예 저항 +#%",
       "최대 명예 저항 #%"
     ]
-  }
+  },
+  "wordingFilledWherePoE2DBShowsOnlyTheStatName": [
+    {
+      "en": "Monsters have (10—15)% increased Effectiveness",
+      "ko": "몬스터의 효율 (10—15)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map monster potency +% [10,15]"
+      ],
+      "pages": [
+        "Breach_Tablet",
+        "Expedition_Tablet",
+        "Delirium_Tablet",
+        "Ritual_Tablet",
+        "Irradiated_Tablet",
+        "Overseer_Tablet",
+        "Abyss_Tablet",
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "(8—12)% increased Rarity of Items found in Map",
+      "ko": "지도에서 발견하는 아이템 희귀도 (8—12)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map item drop rarity +% [8,12]"
+      ],
+      "pages": [
+        "Breach_Tablet",
+        "Expedition_Tablet",
+        "Delirium_Tablet",
+        "Ritual_Tablet",
+        "Irradiated_Tablet",
+        "Overseer_Tablet",
+        "Abyss_Tablet",
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "(5—7)% increased Pack Size in Map",
+      "ko": "지도 내 무리 규모 (5—7)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map pack size +% [5,7]"
+      ],
+      "pages": [
+        "Breach_Tablet",
+        "Expedition_Tablet",
+        "Delirium_Tablet",
+        "Ritual_Tablet",
+        "Irradiated_Tablet",
+        "Overseer_Tablet",
+        "Abyss_Tablet",
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "Map has (30—40)% increased Magic Monsters",
+      "ko": "지도에 마법 몬스터 (30—40)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map number of magic packs +% [30,40]"
+      ],
+      "pages": [
+        "Breach_Tablet",
+        "Expedition_Tablet",
+        "Delirium_Tablet",
+        "Ritual_Tablet",
+        "Irradiated_Tablet",
+        "Overseer_Tablet",
+        "Abyss_Tablet",
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "Map has (25—35)% increased number of Rare Monsters",
+      "ko": "지도에 희귀 몬스터 수 (25—35)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map number of rare packs +% [25,35]"
+      ],
+      "pages": [
+        "Breach_Tablet",
+        "Expedition_Tablet",
+        "Delirium_Tablet",
+        "Ritual_Tablet",
+        "Irradiated_Tablet",
+        "Overseer_Tablet",
+        "Abyss_Tablet",
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "Map has (15—20)% increased Monster Rarity",
+      "ko": "지도의 몬스터 희귀도 (15—20)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map number of magic and rare packs +% and rare monster modifiers chance % [15,20]"
+      ],
+      "pages": [
+        "Breach_Tablet",
+        "Expedition_Tablet",
+        "Delirium_Tablet",
+        "Ritual_Tablet",
+        "Irradiated_Tablet",
+        "Overseer_Tablet",
+        "Abyss_Tablet",
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "(30—40)% increased Quantity of Waystones found in Map",
+      "ko": "지도에서 발견하는 경로석 수량 (30—40)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map map item drop chance +% [30,40]"
+      ],
+      "pages": [
+        "Breach_Tablet",
+        "Expedition_Tablet",
+        "Delirium_Tablet",
+        "Ritual_Tablet",
+        "Irradiated_Tablet",
+        "Overseer_Tablet",
+        "Abyss_Tablet",
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "(30—60)% increased Quantity of Hiveblood found in Map",
+      "ko": "지도에서 발견하는 벌레집 피 수량 (30—60)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map breach hiveblood quantity +% [30,60]"
+      ],
+      "pages": [
+        "Breach_Tablet"
+      ]
+    },
+    {
+      "en": "(30—60)% increased Quantity of Wombgifts found in Map",
+      "ko": "지도에서 발견하는 생명의 결실 수량 (30—60)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map breach wombgift quantity +% [30,60]"
+      ],
+      "pages": [
+        "Breach_Tablet"
+      ]
+    },
+    {
+      "en": "Wombgifts have (10—30)% chance to drop one Level higher in Map",
+      "ko": "지도에서 생명의 결실이 (10—30)% 확률로 1레벨 높게 떨어짐",
+      "source": "glossary",
+      "internal": [
+        "map breach wombgift additional item level chance % [10,30]"
+      ],
+      "pages": [
+        "Breach_Tablet"
+      ]
+    },
+    {
+      "en": "Unstable Breaches in Map have (20—50)% increased chance to contain Vruun, Marshal of Xesht",
+      "ko": "지도 내 균열에 제쉬트의 총사령관 브룬이 등장할 확률 (20—50)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map chance for breaches to contain boss +% [20,50]"
+      ],
+      "pages": [
+        "Breach_Tablet"
+      ]
+    },
+    {
+      "en": "(5—20)% increased Effectiveness of Rare Breach Monsters in Map",
+      "ko": "지도 내 희귀 균열 몬스터의 효율 (5—20)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map breach rare monster potency +% [5,20]"
+      ],
+      "pages": [
+        "Breach_Tablet"
+      ]
+    },
+    {
+      "en": "(5—10)% increased Expedition Explosive Area of Effect in Map",
+      "ko": "지도 내 탐험 폭발물 효과 범위 (5—10)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map expedition explosion area of effect +% [5,10]"
+      ],
+      "pages": [
+        "Expedition_Tablet"
+      ]
+    },
+    {
+      "en": "(15—25)% increased Expedition Monster Rarity in Map",
+      "ko": "지도 내 탐험 몬스터 희귀도 (15—25)% 증가",
+      "source": "glossary",
+      "internal": [
+        "expedition elite pack size +% [20]",
+        "map expedition number of magic and rare packs +% and rare monster modifiers chance % [15,25]"
+      ],
+      "pages": [
+        "Expedition_Tablet"
+      ]
+    },
+    {
+      "en": "Expeditions have +(30—40)% Surpassing chance to contain an additional Verisium Remnant",
+      "ko": "탐험에 +(30—40)% 초과 확률로 베리시움 유적 1개 추가 등장",
+      "source": "glossary",
+      "internal": [
+        "map expedition remnants surpassing chance % [30,40]"
+      ],
+      "pages": [
+        "Expedition_Tablet"
+      ]
+    },
+    {
+      "en": "Expeditions have +(30—40)% Surpassing chance to Duplicate Runic Monsters in Map",
+      "ko": "탐험이 +(30—40)% 초과 확률로 지도 내 룬 몬스터 복제",
+      "source": "glossary",
+      "internal": [
+        "map expedition twinned elites surpassing chance % [30,40]"
+      ],
+      "pages": [
+        "Expedition_Tablet"
+      ]
+    },
+    {
+      "en": "Verisium Remnants have +(25—35)% chance to add an additional Runic Modifier in Map",
+      "ko": "지도 내 베리시움 유적이 추가 룬 속성을 추가할 확률 +(25—35)%",
+      "source": "glossary",
+      "internal": [
+        "map expedition remnants pass 2 runic modifiers chance % [25,35]"
+      ],
+      "pages": [
+        "Expedition_Tablet"
+      ]
+    },
+    {
+      "en": "Delirium Fog in Map spawns (12—26)% increased Mirror Shards",
+      "ko": "지도 내 환영 안개에서 생성되는 거울 파편 (12—26)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map delirium special event all chance +% [12,26]"
+      ],
+      "pages": [
+        "Delirium_Tablet"
+      ]
+    },
+    {
+      "en": "(18—30)% increased Quantity of Waystones dropped by Map Bosses",
+      "ko": "지도 보스가 떨어뜨리는 경로석의 수량 (18—30)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map map boss bonus map drop chance +% [18,30]"
+      ],
+      "pages": [
+        "Overseer_Tablet"
+      ]
+    },
+    {
+      "en": "Abyssal Monsters have (8—12)% increased Effectiveness for each closed Pit, up to 100%",
+      "ko": "닫은 구덩이 하나당 심연 몬스터의 효율 (8—12)%씩, 최대 100%까지 증가",
+      "source": "glossary",
+      "internal": [
+        "map abyss monster potency +% per chasm closed [8,12]"
+      ],
+      "pages": [
+        "Abyss_Tablet"
+      ]
+    },
+    {
+      "en": "(20—30)% increased chance for Abyssal monsters in Map to have Abyssal Modifiers",
+      "ko": "지도 내 심연 몬스터가 심연 속성을 보유할 확률 (20—30)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map abyss monster abyssal modifier chance +% [20,30]"
+      ],
+      "pages": [
+        "Abyss_Tablet"
+      ]
+    },
+    {
+      "en": "(20—30)% increased chance for Desecrated Currency from Abysses in Map",
+      "ko": "지도 내 심연에서 훼손된 화폐가 등장할 확률 (20—30)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map abyss ticket chance +% [20,30]"
+      ],
+      "pages": [
+        "Abyss_Tablet"
+      ]
+    },
+    {
+      "en": "(10—30)% increased Pack Size for Monsters around Vaal Beacons in Map",
+      "ko": "지도 내 바알 등대 주위의 몬스터 무리 규모 (10—30)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map incursion vaal beacon pack size +% [10,30]"
+      ],
+      "pages": [
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "1 extra pack of Monsters around Vaal Beacons in Map",
+      "ko": "지도 내 바알 등대 주위에 몬스터 무리 1개 추가 등장",
+      "source": "glossary",
+      "internal": [
+        "map incursion vaal beacon extra packs + [1]"
+      ],
+      "pages": [
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "(30—60)% chance for an extra packs of Monsters around Vaal Beacons in Map",
+      "ko": "(30—60)% 확률로 지도 내 바알 등대 주위에 몬스터 무리 추가 등장",
+      "source": "glossary",
+      "internal": [
+        "map incursion vaal beacon extra packs chance % [30,60]"
+      ],
+      "pages": [
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "(25—50)% increased chance Vaal Beacons summon additional Monsters in Map",
+      "ko": "지도 내 바알 등대가 추가 몬스터를 소환할 확률 (25—50)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map incursion vaal beacon secondary encounter chance +% [25,50]"
+      ],
+      "pages": [
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "(5—10)% chance to gain an additional Crystal from Vaal Beacons in Map",
+      "ko": "지도 내 바알 등대에서 (5—10)% 확률로 수정 1개 추가 획득",
+      "source": "glossary",
+      "internal": [
+        "map incursion token chance +% [5,10]"
+      ],
+      "pages": [
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "(10—25)% chance to add a Vaal Beacon Unique Monster to the Map",
+      "ko": "(10—25)% 확률로 지도에 바알 등대 고유 몬스터 추가",
+      "source": "glossary",
+      "internal": [
+        "map incursion vaal beacon boss added to area chance % [10,25]"
+      ],
+      "pages": [
+        "Temple_Tablet"
+      ]
+    },
+    {
+      "en": "(30—60)% increased chance Vaal Beacon Chests are Rare in Map",
+      "ko": "지도 내 바알 등대 상자가 희귀 등급일 확률 (30—60)% 증가",
+      "source": "glossary",
+      "internal": [
+        "map incursion vaal beacon chest rare chance +% [30,60]"
+      ],
+      "pages": [
+        "Temple_Tablet"
+      ]
+    }
+  ],
+  "rowsSkippedWithoutWordingInBothLanguages": [
+    {
+      "page": "Breach_Tablet",
+      "pool": "normal",
+      "name": "of the Invasion",
+      "level": 1,
+      "missing": "en",
+      "known": "지도 내 불안정한 균열이 안정화되면 희귀 몬스터 (1—2)마리를 추가로 생성함",
+      "internal": [
+        "map unstable breach enrage x additional rare monsters [1,2]"
+      ],
+      "reason": "trade text has a fixed number where this row rolls"
+    },
+    {
+      "page": "Expedition_Tablet",
+      "pool": "normal",
+      "name": "of Ancient Evil",
+      "level": 1,
+      "missing": "en",
+      "known": "지도 내 처음으로 발굴되는 룬 몬스터 (1—2)마리가 희귀 몬스터",
+      "internal": [
+        "map expedition first X unearthed runic monsters are rare [1,2]"
+      ],
+      "reason": "no match"
+    },
+    {
+      "page": "Expedition_Tablet",
+      "pool": "normal",
+      "name": "of Sentinels",
+      "level": 1,
+      "missing": "en",
+      "known": "지도 내 탐험에 베리시움 보초 (1—2)마리 추가 등장",
+      "internal": [
+        "map expedition num sentinels + [1,2]"
+      ],
+      "reason": "trade text has a fixed number where this row rolls"
+    },
+    {
+      "page": "Expedition_Tablet",
+      "pool": "normal",
+      "name": "of Preservation",
+      "level": 1,
+      "missing": "en",
+      "known": "지도 내 탐험에 얼음에 뒤덮인 보스 (1—2)마리 추가 등장",
+      "internal": [
+        "map expedition num frozen bosses + [1,2]"
+      ],
+      "reason": "trade text has a fixed number where this row rolls"
+    },
+    {
+      "page": "Expedition_Tablet",
+      "pool": "normal",
+      "name": "of Treasure",
+      "level": 1,
+      "missing": "en",
+      "known": "지도 내 탐험에 묻힌 금고 (1—2)개 등장",
+      "internal": [
+        "map expedition num buried strongboxes + [1,2]"
+      ],
+      "reason": "trade text has a fixed number where this row rolls"
+    },
+    {
+      "page": "Expedition_Tablet",
+      "pool": "normal",
+      "name": "of the Past",
+      "level": 1,
+      "missing": "en",
+      "known": "지도 내 탐험에 바알 유물 (1—2)개 추가 등장",
+      "internal": [
+        "map expedition num vaal relics + [1,2]"
+      ],
+      "reason": "trade text has a fixed number where this row rolls"
+    }
+  ]
 }

@@ -21,7 +21,10 @@ for (const lang of ['en','ko']) {
     for (const row of data) {
       const regex = new RegExp(fragment(row,lang),'i')
       for (const [j,variants] of lines.entries()) {
-        for (const line of variants) assert.equal(regex.test(line), row.en === data[j].en && row.ko === data[j].ko, [lang,row.en,regex,line].join(' / '))
+        // In 1.0 some modifiers print the same line in one language: waystones and
+        // tablets share English Abyss lines, and Korean words two tablet stats alike.
+        const same = row.en === data[j].en && row.ko === data[j].ko || row[lang] === data[j][lang]
+        for (const line of variants) assert.equal(regex.test(line), same, [lang,row.en,regex,line].join(' / '))
       }
     }
   })

@@ -4,6 +4,7 @@ import hashlib
 import html
 import json
 import re
+import sys
 import tempfile
 import time
 import urllib.request
@@ -23,7 +24,7 @@ PAGES = {
 def fetch(url, filename, sources, refresh):
     path = CACHE / filename
     if refresh or not path.exists():
-        time.sleep(1)
+        time.sleep(3)
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=40) as response:
             data = response.read()
@@ -109,12 +110,69 @@ def save(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n")
 
 
+def internal_names(row):
+    """PoE2DB shows the game's internal stat name when it has no wording."""
+    return [html.unescape(re.sub("<[^>]+>", "", line)).strip()
+            for line in re.split(r"<br\s*/?>", row["str"]) if 'class="secondary"' in line]
+
+
+def fill(known, other):
+    """Put the known line's single roll or value into the other language's template."""
+    if other.count("#") != 1:
+        return None
+    rolls = ROLL.findall(known)
+    if rolls:
+        match = ROLL.search(known)
+        if len(rolls) != 1 or match[0].startswith("(-"):
+            return None
+        return other.replace("#", match[0])
+    values = re.findall(NUMBER, known)
+    return other.replace("#", values[0]) if len(values) == 1 else None
+
+
+def resolve(known, lang, stats, complete):
+    """Wording for the language PoE2DB left out of a row.
+
+    First the trade API pairing in the glossary (both sites name the same
+    stat id), then another row of this build that shows both languages.
+    Returns (line, source) or (None, reason); never makes wording up."""
+    key = template(known)
+    if lang == "ko":
+        glossary = {en for en, stat in stats.items() if stat["ko"] == key}
+    else:
+        glossary = {stats[key]["ko"]} if key in stats else set()
+    pages = complete.get((lang, key), set())
+    if len(glossary) == 1:
+        candidates, source = glossary, "glossary"
+    elif glossary and len(glossary & pages) == 1:
+        candidates, source = glossary & pages, "glossary+page"
+    elif not glossary and len(pages) == 1:
+        candidates, source = pages, "page"
+    elif glossary or pages:
+        return None, "ambiguous"
+    else:
+        # The trade text may print a fixed count ("1 Additional Boss") where
+        # the row rolls a range; the wording for other counts is not known.
+        loose = re.sub(NUMBER, "#", key)
+        fixed = any(re.sub(NUMBER, "#", stat["ko"] if lang == "ko" else en) == loose for en, stat in stats.items())
+        return None, "trade text has a fixed number where this row rolls" if fixed else "no match"
+    line = fill(known, next(iter(candidates)))
+    if line is None:
+        return None, "values do not fit the template"
+    a, b = bilingual_templates(*((line, known) if lang == "ko" else (known, line)))
+    if (b if lang == "ko" else a) != key:
+        return None, "values do not fit the template"
+    return line, source
+
+
 def main(refresh):
     CACHE.mkdir(exist_ok=True)
     glossary = json.loads((ROOT / "docs/ko/glossary.json").read_text("utf8"))
     stats = glossary["stats"]
     sources, entries, differences = {}, {}, {}
+    filled, skipped = {}, []
     trade = trade_stats(sources, refresh)
+    rows_seen, complete = [], {}
     for category, pages in PAGES.items():
         for page in pages:
             pools = [pools_for(page, lang, sources, refresh) for lang in ("us", "kr")]
@@ -125,31 +183,53 @@ def main(refresh):
                     if any(en[k] != ko[k] for k in ("ModFamilyList", "Level", "ModGenerationTypeID")):
                         raise ValueError(f"Bilingual row mismatch: {page}")
                     en_lines, ko_lines = map(lines, (en, ko))
-                    english = next(iter(en_lines), "")
-                    korean = next(iter(ko_lines), "")
-                    if not english and not korean:
-                        continue
-                    if not english or not korean:
-                        raise ValueError(page)
-                    a, b = bilingual_templates(english, korean)
-                    stat = stats.get(a) or stats.get(a.lstrip("+"))
-                    entry = entries.setdefault((category, a), dict(category=category, en=a, ko=b))
-                    variant = dict(en=en_lines, ko=ko_lines, name=[en["Name"], ko["Name"]], level=int(en["Level"]))
-                    if variant not in entry.setdefault("variants", []):
-                        entry["variants"].append(variant)
-                    if entry["ko"] != b:
-                        raise ValueError((entry, b))
-                    group = trade["sanctum" if category == "relic" else "explicit"]
-                    trade_id = group.get(a) or group.get(a.lstrip("+"))
-                    if trade_id:
-                        entry["stat"] = trade_id
-                    if stat and b.lstrip("+") != stat["ko"].lstrip("+"):
-                        differences[a] = [b, stat["ko"]]
-                    match = ROLL.search(english)
-                    if match:
-                        span = sorted(abs(float(x)) for x in match.groups())
-                        if span not in entry.setdefault("ranges", []):
-                            entry["ranges"].append(span)
+                    rows_seen.append((category, page, pool, en, ko, en_lines, ko_lines))
+                    if en_lines and ko_lines:
+                        a, b = bilingual_templates(en_lines[0], ko_lines[0])
+                        complete.setdefault(("ko", b), set()).add(a)
+                        complete.setdefault(("en", a), set()).add(b)
+    for category, page, pool, en, ko, en_lines, ko_lines in rows_seen:
+        english = next(iter(en_lines), "")
+        korean = next(iter(ko_lines), "")
+        if not english and not korean:
+            continue
+        if not english or not korean:
+            lang, known = ("ko", korean) if korean else ("en", english)
+            line, source = resolve(known, lang, stats, complete)
+            internal = internal_names(en if lang == "ko" else ko)
+            if line is None:
+                skipped.append(dict(page=page, pool=pool, name=en["Name"], level=int(en["Level"]),
+                                    missing="en" if lang == "ko" else "ko", known=known,
+                                    internal=internal, reason=source))
+                continue
+            if lang == "ko":
+                english, en_lines = line, [line] + en_lines
+            else:
+                korean, ko_lines = line, [line] + ko_lines
+            record = filled.setdefault((english, korean), dict(en=english, ko=korean, source=source,
+                                                               internal=internal, pages=[]))
+            if page not in record["pages"]:
+                record["pages"].append(page)
+        a, b = bilingual_templates(english, korean)
+        stat = stats.get(a) or stats.get(a.lstrip("+"))
+        entry = entries.setdefault((category, a), dict(category=category, en=a, ko=b))
+        variant = dict(en=en_lines, ko=ko_lines, name=[en["Name"], ko["Name"]], level=int(en["Level"]))
+        if variant not in entry.setdefault("variants", []):
+            entry["variants"].append(variant)
+        if entry["ko"] != b:
+            raise ValueError((entry, b))
+        group = trade["sanctum" if category == "relic" else "explicit"]
+        trade_id = group.get(a) or group.get(a.lstrip("+"))
+        if trade_id:
+            entry["stat"] = trade_id
+        if stat and b.lstrip("+") != stat["ko"].lstrip("+"):
+            # Waystones and tablets can share English wording but not Korean.
+            differences[category, a] = [b, stat["ko"]]
+        match = ROLL.search(english)
+        if match:
+            span = sorted(abs(float(x)) for x in match.groups())
+            if span not in entry.setdefault("ranges", []):
+                entry["ranges"].append(span)
     for en, stat in stats.items():
         if (stat["group"] == "explicit" or en == "#% increased Movement Speed") and "|" not in stat["id"] and re.fullmatch(r"#% increased Movement Speed|\+?#% to (?:Fire|Cold|Lightning|Chaos|all Elemental) Resistances?|\+?# to (?:maximum Life|Spirit|Level of all (?:\w+ ){0,2}Skills)", en):
             key = en.lstrip("+")
@@ -163,9 +243,9 @@ def main(refresh):
     entries["waystone", template(tier)] = dict(category="waystone", en=template(tier), ko=template(items[tier]["ko"]))
     for (category, en), row in entries.items():
         row["id"] = category + "-" + hashlib.sha256(en.encode()).hexdigest()[:12]
-        if row["en"] in differences and not any(other is not row and other["ko"] == differences[en][1] for other in entries.values()):
+        if (category, en) in differences and not any(other is not row and other["ko"] == differences[category, en][1] for other in entries.values()):
             row["koDB"] = row["ko"]
-            row["ko"] = differences[row["en"]][1]
+            row["ko"] = differences[category, en][1]
         if "ranges" in row:
             row["ranges"].sort(reverse=True)
     for lang in ("ko", "en"):
@@ -186,7 +266,14 @@ def main(refresh):
                 row[lang + "Pattern"] = pattern
     save(OUT, list(entries.values()))
     save(Path(__file__).with_name("manifest.json"), dict(license="CC BY-NC-SA 3.0", sources=sources,
-         glossary="docs/ko/glossary.json", wordingDifferencesPoE2DBThenGlossary=differences))
+         glossary="docs/ko/glossary.json", wordingDifferencesPoE2DBThenGlossary={en: pair for (_, en), pair in differences.items()},
+         wordingFilledWherePoE2DBShowsOnlyTheStatName=list(filled.values()),
+         rowsSkippedWithoutWordingInBothLanguages=skipped))
+    sys.stdout.reconfigure(errors="backslashreplace")
+    print(f"{len(entries)} entries; {len(filled)} wordings filled in; {len(skipped)} rows skipped")
+    for row in skipped:
+        print(f"skipped {row['page']}/{row['pool']} ({row['missing']} missing, {row['reason']}): "
+              f"{row['known']} [{'; '.join(row['internal'])}]")
 
 
 if __name__ == "__main__":
