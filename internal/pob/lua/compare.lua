@@ -13,9 +13,13 @@ function openBuild(xml, name)
     assert(build.targetVersion and build.buildName == name, "Build needs conversion in PoB")
     local tab = build.itemsTab
     tab:UpdateSockets()
-    local layout = {activeSet=build.calcsTab.mainEnv.weaponSet or (tab.activeItemSet.useSecondWeaponSet and 2 or 1), slots={}}
+    -- PoB 0.25 keeps the active set as a number and has a third weapon set,
+    -- usable only with "Gain an additional Weapon Set"; 0.24 has two sets.
+    local itemSet = tab.activeItemSet
+    local layout = {activeSet=build.calcsTab.mainEnv.weaponSet or itemSet.weaponSet or (itemSet.useSecondWeaponSet and 2 or 1), slots={}}
+    local setCount = tab.GetWeaponSetCount and tab:GetWeaponSetCount() or 2
     for name, slot in pairs(tab.slots) do
-        if not slot.inactive and (slot.weaponSet or slot.shown()) then
+        if not slot.inactive and (slot.weaponSet or slot.shown()) and (slot.weaponSet or 0) <= setCount then
             table.insert(layout.slots, {name=name, weaponSet=slot.weaponSet or 0})
         end
     end

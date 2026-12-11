@@ -25,7 +25,7 @@ export default {
   'pob.noChange': "능력치 변화 없음",
   'pob.unparsed': "해석할 수 없는 속성: {0}",
   'pob.unsupported': "장착 가능한 슬롯이 없습니다",
-  'pob.version': "PoB 버전이 0.24.0과 다릅니다",
+  'pob.version': "PoB 버전이 0.25.0과 다릅니다",
   'pob.arm': "팔 {0}",
   'pob.leg': "다리 {0}",
   'pob.jewelSocket': "{0} 주얼 슬롯 {1}",

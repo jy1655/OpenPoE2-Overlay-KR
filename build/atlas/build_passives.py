@@ -1,4 +1,4 @@
-"""Build the guides' PoE2DB 0.5 atlas effects and named passive references.
+"""Build the guides' PoE2DB 1.0 atlas effects and named passive references.
 
 Run from any directory with Python 3. See NOTICE for attribution and license.
 """
@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "internal/guides"
-VERSION = "0.5"
+VERSION = "1.0"
 UA = "OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)"
 
 
@@ -37,7 +37,13 @@ def main():
             if key == "root":
                 continue
             local = ko[key]
-            if node.get("name") and local.get("name"):
+            # A node PoE2DB has no Korean text for yet ("[DNT] ???", fewer
+            # lines) keeps its English text.
+            translated = not local.get("name", "").startswith("[DNT]") and len(local.get("stats", [])) == len(node.get("stats", []))
+            if not translated:
+                print(f"{tree} {key}: no Korean text, kept in English: {node.get('name')}")
+                local = node
+            if node.get("name") and local.get("name") and translated:
                 names[local["name"]] = node["name"]
             if tree != "atlas":
                 continue

@@ -47,8 +47,8 @@
   function slotLabel(name: string): string {
     const socket = /^(.+) Jewel Socket (\d+)$/.exec(name)
     if (socket) return t('pob.jewelSocket', slotLabel(socket[1]), socket[2])
-    const weapon = /^Weapon ([12])( Swap)?$/.exec(name)
-    if (weapon) return t(weapon[1] === '1' ? 'pob.mainHand' : 'pob.offHand', weapon[2] ? 2 : 1)
+    const weapon = /^Weapon ([12])( Swap| Set 3)?$/.exec(name)
+    if (weapon) return t(weapon[1] === '1' ? 'pob.mainHand' : 'pob.offHand', weapon[2] === ' Set 3' ? 3 : weapon[2] ? 2 : 1)
     const numbered = /^(Ring|Flask|Charm|Jewel|Arm|Leg) (\d+)$/.exec(name)
     if (numbered) return t('pob.' + numbered[1].toLowerCase(), numbered[2])
     return ['Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Belt'].includes(name) ? t('pob.' + name) : name

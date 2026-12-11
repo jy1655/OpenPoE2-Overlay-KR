@@ -433,7 +433,7 @@ func gemNameFromID(skillID, gemID string) string {
 
 // slotOrder is the order items are shown and searched in: the pieces that
 // define a build first, charms and jewels last.
-var slotOrder = []string{"Weapon 1", "Weapon 2", "Body Armour", "Helmet", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Ring 3", "Belt", "Weapon 1 Swap", "Weapon 2 Swap"}
+var slotOrder = []string{"Weapon 1", "Weapon 2", "Body Armour", "Helmet", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Ring 3", "Belt", "Weapon 1 Swap", "Weapon 2 Swap", "Weapon 1 Set 3", "Weapon 2 Set 3"}
 
 func slotRank(slot string) int {
 	for i, s := range slotOrder {

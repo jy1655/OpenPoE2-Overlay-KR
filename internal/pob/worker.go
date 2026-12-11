@@ -103,6 +103,10 @@ func serve(in io.Reader, out io.Writer, compare func(Request) (*Result, error)) 
 	return scan.Err()
 }
 
+// TestedVersion is the Path of Building release the headless files were
+// checked against; another one gets a warning beside the comparison.
+const TestedVersion = "0.25.0"
+
 // slotLayout contains visible, enabled slots from the saved build.
 type slotLayout struct {
 	Skills       []Skill
@@ -174,7 +178,7 @@ func Worker(buildPath string, in io.Reader, out io.Writer) error {
 		return json.NewEncoder(out).Encode(reply{Error: err.Error()})
 	}
 	changelog, _ := os.ReadFile("changelog.txt")
-	versionMismatch := !strings.HasPrefix(string(changelog), "VERSION[0.24.0]")
+	versionMismatch := !strings.HasPrefix(string(changelog), "VERSION["+TestedVersion+"]")
 	candidates, err := json.Marshal(layout.candidates())
 	if err != nil {
 		return err

@@ -25,7 +25,7 @@ export default {
   'pob.noChange': "No stat changes",
   'pob.unparsed': "Unrecognized modifier: {0}",
   'pob.unsupported': "No compatible equipment slot",
-  'pob.version': "PoB version differs from 0.24.0",
+  'pob.version': "PoB version differs from 0.25.0",
   'pob.arm': "Arm {0}",
   'pob.leg': "Leg {0}",
   'pob.jewelSocket': "{0} jewel socket {1}",
