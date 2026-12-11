@@ -199,13 +199,9 @@ func GenerateDynamicFilterBlock(cfg Config, snap *prices.Snapshot, validBases ma
 	// the value groups go by price (thr is then 0).
 	off := cfg.ThresholdOff
 	divEx := snap.Rates.DivineEx
-	// A base named in a saved list before a patch renamed it is found under
-	// its new name (canonNow).
 	canon := func(name string) (string, bool) {
-		return canonNow(name, func(name string) (string, bool) {
-			c, ok := validBases[strings.ToLower(strings.TrimSpace(name))]
-			return c, ok
-		})
+		c, ok := validBases[strings.ToLower(strings.TrimSpace(name))]
+		return c, ok
 	}
 	b := &builder{}
 
@@ -1049,18 +1045,6 @@ func resolveList(list []string, uniqueToBase map[string]string, canon func(strin
 		}
 	}
 	return l
-}
-
-// canonNow is canon for a name saved before a game patch as well: a base the
-// game has renamed since is found under its new name.
-func canonNow(item string, canon func(string) (string, bool)) (string, bool) {
-	if name, ok := canon(item); ok {
-		return name, true
-	}
-	if now, ok := BuiltInGameNames().Renamed(item); ok {
-		return canon(now)
-	}
-	return "", false
 }
 
 // UniqueOnlySuffix marks a list entry that applies to the unique items of a

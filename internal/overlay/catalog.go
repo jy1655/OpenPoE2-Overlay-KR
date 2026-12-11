@@ -409,7 +409,9 @@ func (s *CatalogStore) readOrFetch(ctx context.Context, endpoint, filename strin
 					if writeErr := prices.WriteFileAtomic(path, raw); writeErr == nil {
 						return raw, time.Now(), nil
 					}
-					return raw, time.Now(), nil
+					// Used for this run, but not stored: old enough that a
+					// version key waiting on it stays open (settleKey).
+					return raw, time.Now().Add(-catalogRefreshAge), nil
 				}
 			}
 		}

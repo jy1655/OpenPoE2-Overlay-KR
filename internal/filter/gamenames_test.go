@@ -200,23 +200,6 @@ func TestAdaptBaseReadsAnyFilter(t *testing.T) {
 	}
 }
 
-// A base in a player's own list, written before the patch that renamed it,
-// is found under its new name (the generator's canon goes through canonNow).
-func TestListEntryOfARenamedBase(t *testing.T) {
-	canon := func(name string) (string, bool) {
-		return canonNow(name, func(name string) (string, bool) {
-			if strings.EqualFold(name, "Plumed Cap") {
-				return "Plumed Cap", true
-			}
-			return "", false
-		})
-	}
-	l := resolveList([]string{"Armoured Cap", "Plumed Cap|unique", "No Such Base"}, nil, canon)
-	if strings.Join(l.all, ",") != "Plumed Cap" || strings.Join(l.unique, ",") != "Plumed Cap" || strings.Join(l.unknown, ",") != "No Such Base" {
-		t.Fatalf("%+v", l)
-	}
-}
-
 // The end of a removed rule: an indented rule header and an Import line start
 // something else, and values need no quotes.
 func TestAdaptBaseKeepsWhatFollowsARemovedRule(t *testing.T) {

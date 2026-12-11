@@ -123,8 +123,6 @@ func (b *builder) hiddenRules(cfg Config, whileCheap bool, canon func(string) (s
 		base := h.Base
 		if c, ok := canon(base); ok {
 			base = c
-		} else if now, ok := BuiltInGameNames().Renamed(base); ok {
-			base = now // hidden before a patch renamed the base
 		}
 		if exotic[strings.ToLower(base)] {
 			st.Warnings = append(st.Warnings, fmt.Sprintf(i18n.T("warn.hiddenExotic"), base))

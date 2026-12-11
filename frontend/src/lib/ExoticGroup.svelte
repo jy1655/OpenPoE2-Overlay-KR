@@ -51,6 +51,11 @@
   // A row saved for a class the game no longer has (Shields before 1.0) keeps
   // its class in the list, so the row can be opened and removed.
   const classes = $derived([...gameClasses, ...new Set(rows.filter((r) => r.kind === 'mod').flatMap((r) => r.classes ?? []).filter((c) => !gameClasses.includes(c)))])
+  const retired = $derived(pick !== 'bases' && !gameClasses.includes(pick))
+  // Its last row removed, a retired class's tab is gone: back to the bases.
+  $effect(() => {
+    if (pick !== 'bases' && !classes.includes(pick)) pick = 'bases'
+  })
   const baseRows = $derived(rows.filter((r) => r.kind === 'base'))
   const modRows = $derived(rows.filter((r) => r.kind === 'mod' && (r.classes ?? []).includes(pick)))
   function modCount(cls: string): number {
@@ -142,7 +147,7 @@
   }
 
   function addMod() {
-    if (!chosen || !kept.length) return
+    if (!chosen || !kept.length || retired) return
     const x = settings()
     x.added = [...x.added!, {
       key: '', kind: 'mod', classes: [pick], names: kept.map((k) => k.name), stat: chosen.stat,
@@ -229,6 +234,7 @@
         {:else}
           <p class="desc hint">{t('exotic.noMods', pick)}</p>
         {/each}
+        {#if !retired}
         <div class="add-mod">
           <input bind:value={query} placeholder={t('exotic.modSearch')} oninput={() => (chosen = null)} />
           {#if !chosen && matches.length}
@@ -264,6 +270,7 @@
             </div>
           {/if}
         </div>
+        {/if}
       {/if}
     </div>
   </div>

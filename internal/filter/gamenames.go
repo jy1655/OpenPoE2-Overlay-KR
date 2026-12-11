@@ -110,12 +110,6 @@ func (g *GameNames) DropGone(bases map[string]string) int {
 	return n
 }
 
-// Renamed is the name a base has now, for one the game renamed.
-func (g *GameNames) Renamed(base string) (string, bool) {
-	now := g.baseRenames[strings.ToLower(strings.TrimSpace(base))]
-	return now, now != ""
-}
-
 // AdaptResult says what AdaptBase changed.
 type AdaptResult struct {
 	Changed []string // the old names it replaced or removed ("Class Shields"), sorted

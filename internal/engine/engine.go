@@ -727,21 +727,6 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	if berr != nil {
 		e.logf("%s", i18n.T("log.basesFailed", berr))
 	}
-	if len(tradeBases) > 0 {
-		// The site's list leaves out some bases its search knows (the overlay
-		// catalog adds them as well): without them a price for one would be
-		// dropped below and the base never scanned.
-		listed := map[string]bool{}
-		for _, b := range tradeBases {
-			listed[strings.ToLower(b)] = true
-		}
-		for _, b := range trade.BaseNames() {
-			if !listed[strings.ToLower(b)] {
-				tradeBases = append(tradeBases[:len(tradeBases):len(tradeBases)], b)
-				listed[strings.ToLower(b)] = true
-			}
-		}
-	}
 	for _, b := range tradeBases {
 		if _, ok := validBases[strings.ToLower(b)]; !ok {
 			validBases[strings.ToLower(b)] = b

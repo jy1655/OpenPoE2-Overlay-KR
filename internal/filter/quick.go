@@ -95,16 +95,11 @@ func (b *builder) quickRules(cfg Config) {
 			case "currency":
 				cond = []string{`Class == "Stackable Currency"`}
 			}
-			// A rule made before a patch renamed its base follows the base.
-			base := r.Base
-			if now, ok := BuiltInGameNames().Renamed(base); ok {
-				base = now
-			}
 			switch r.Action {
 			case "show":
-				b.rule("Show", cond, "BaseType", []string{base}, styleMid)
+				b.rule("Show", cond, "BaseType", []string{r.Base}, styleMid)
 			case "hide":
-				b.rule("Hide", cond, "BaseType", []string{base}, nil)
+				b.rule("Hide", cond, "BaseType", []string{r.Base}, nil)
 			}
 		}
 	}
@@ -124,5 +119,14 @@ func (b *builder) buildRules(m *BuildMatch) {
 		return
 	}
 	b.rule("Show", nil, "BaseType", m.Bases, styleMid)
-	b.rule("Hide", []string{"Rarity Normal", "Sockets 0", "Quality 0"}, "Class", m.Hide, nil)
+	// A match saved before 1.0 names Shields, three classes since.
+	var hide []string
+	for _, class := range m.Hide {
+		if strings.EqualFold(class, "Shields") {
+			hide = append(hide, "Tower Shields", "Targes", "Crest Shields")
+		} else {
+			hide = append(hide, class)
+		}
+	}
+	b.rule("Hide", []string{"Rarity Normal", "Sockets 0", "Quality 0"}, "Class", hide, nil)
 }
