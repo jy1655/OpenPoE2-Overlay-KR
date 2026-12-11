@@ -55,6 +55,16 @@ test('a pack row with another plain number shows its English text', () => {
   } finally { setGameText(null); }
 });
 
+test('a pack row that lost a line without a number shows its English text', () => {
+  const row = { source_id: 'z', text: '(10—20)% increased Damage\nCannot be Frozen', ranges: [{ min: 10, max: 20 }] };
+  setGameText({ mods: { z: ['피해 (10—20)% 증가\n동결되지 않음', '이름'] } });
+  try {
+    assert.equal(modText(row, 'P'), '피해 (10—20)% 증가\n동결되지 않음');
+    const shorter = { ...row, text: '(10—20)% increased Damage' };
+    assert.equal(modText(shorter, 'P'), shorter.text);
+  } finally { setGameText(null); }
+});
+
 test('Korean may write numbers English puts in words, and internal stat lines are left out', () => {
   const row = { source_id: 'y', text: 'Gain an additional Charge\nlocal jewel effect base radius [150]', ranges: [] };
   setGameText({ mods: { y: ['충전 1회 추가 획득', '이름'] } });

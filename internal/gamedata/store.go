@@ -342,9 +342,8 @@ func (s *Store) CraftFS(base fs.FS, dir string) fs.FS {
 	for name, data := range s.pack.files {
 		if rest, ok := strings.CutPrefix(name, craftDir); ok && !forkOnly[rest] {
 			if rest == "manifest.json" {
-				if mine, err := own(rest); err == nil {
-					data = withOwnEntry(data, mine)
-				}
+				mine, _ := own(rest) // unreadable: the pack's entry still goes
+				data = withOwnEntry(data, mine)
 			}
 			m[path.Join(dir, rest)] = &fstest.MapFile{Data: data, Mode: 0o444}
 		}
@@ -376,10 +375,12 @@ func (s *Store) Middleware(next http.Handler) http.Handler {
 			http.NotFound(rw, req)
 			return
 		}
-		if name == "manifest.json" && s.Own != nil {
-			if mine, err := s.Own(name); err == nil {
-				data = withOwnEntry(data, mine)
+		if name == "manifest.json" {
+			var mine []byte
+			if s.Own != nil {
+				mine, _ = s.Own(name) // unreadable: the pack's entry still goes
 			}
+			data = withOwnEntry(data, mine)
 		}
 		ctype := "application/json"
 		if strings.HasSuffix(name, ".txt") {

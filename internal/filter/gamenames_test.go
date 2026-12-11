@@ -260,8 +260,19 @@ func TestSavedListsWithRenamedBasesAreReported(t *testing.T) {
 		QuickRules: []QuickRule{{Base: "Armoured Vest", Scope: "all", Action: "hide"}}}}
 	c.HiddenItems = []HiddenItem{{Base: "Armoured Cap"}}
 	c.Normalize()
-	if got := strings.Join(c.Whitelist, ","); !strings.Contains(got, "Armoured Cap") && len(c.HiddenItems) == 1 && c.HiddenItems[0].Base != "Armoured Cap" {
-		t.Errorf("the saved names changed: %s %+v", got, c.HiddenItems)
+	if got := strings.Join(c.Whitelist, ","); got != "Armoured Cap,Iron Cap" {
+		t.Errorf("whitelist changed: %s", got)
+	}
+	if got := strings.TrimSpace(strings.Join(c.ChanceBases, ",")); got != "armoured cap" {
+		t.Errorf("chance bases changed: %q", got)
+	}
+	if len(c.HiddenItems) != 1 || c.HiddenItems[0].Base != "Armoured Cap" {
+		t.Errorf("hidden items changed: %+v", c.HiddenItems)
+	}
+	for _, g := range c.ItemGroups {
+		if g.ID == "g" && (strings.Join(g.Items, ",") != "Steeltoe Boots|x5,Boots" || len(g.QuickRules) != 1 || g.QuickRules[0].Base != "Armoured Vest") {
+			t.Errorf("group changed: %+v", g)
+		}
 	}
 	got := c.RenamedBases()
 	want := [][2]string{{"Armoured Cap", "Plumed Cap"}, {"Steeltoe Boots", "Studded Boots"}, {"Armoured Vest", "Adorned Coat"}}

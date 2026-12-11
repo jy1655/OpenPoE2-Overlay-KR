@@ -481,4 +481,8 @@ func TestAPacksKoreanManifestEntryIsDropped(t *testing.T) {
 	if got := withOwnEntry([]byte(`{"a":1,"ko":{"file":"theirs.json"}}`), []byte(`{"ko":{"file":"i18n-ko.json"}}`)); string(got) != `{"a":1,"ko":{"file":"i18n-ko.json"}}` {
 		t.Errorf("with the app's entry: %s", got)
 	}
+	// The app's manifest could not be read: the pack's entry goes all the same.
+	if got := withOwnEntry([]byte(`{"a":1,"ko":{"file":"theirs.json"}}`), nil); string(got) != `{"a":1}` {
+		t.Errorf("without the app's manifest: %s", got)
+	}
 }

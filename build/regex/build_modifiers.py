@@ -11,6 +11,10 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# Rows whose English and Korean wording both changed but which are the same
+# modifier (same printed Korean line, affix name and level): they keep the id
+# saved selections know. 1.0: "Map contains # additional Summoning Circles".
+RENAMED_IDS = {("tablet", "Area contains a Summoning Circle"): "tablet-780fae298865"}
 CACHE = Path(tempfile.gettempdir()) / "openpoe2-overlay-kr-poe2db-regex"
 OUT = ROOT / "frontend/src/lib/regex/modifiers.json"
 UA = "OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)"
@@ -254,7 +258,12 @@ def main(refresh):
     # wording in the same category stays, the row keeps the id it had in the
     # table this run replaces.
     previous = json.loads(OUT.read_text("utf8")) if OUT.exists() else []
-    known = {row["id"] for row in previous}
+    # Same English wording as before: the id it has, whatever it was made from
+    # (so a later correction of the Korean wording does not move it either).
+    stored = {(row["category"], row["en"]): row["id"] for row in previous}
+    for (category, en), row in entries.items():
+        row["id"] = RENAMED_IDS.get((category, en), stored.get((category, en), row["id"]))
+    known = {row["id"] for row in previous} | set(RENAMED_IDS.values())
     by_korean = {}
     for row in previous:
         for wording in {row["ko"], row.get("koDB", row["ko"])}:
