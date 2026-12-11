@@ -83,27 +83,19 @@ type LootService struct {
 	boxPlacement
 	eventOutput
 	priceData
-	lootLog         *lootlog.Store
-	farmFollow      sync.Mutex
-	settings        settingsAccess
-	autoScan        *autoScanState
-	league          func() string
-	logPath         func() string
-	trackerVisible  func() bool
-	invScanMode     func() (string, bool)
-	closeAfterIfDue func(bool)
-	saveToFile      func(string, string, string, []byte) (string, error)
+	lootLog        *lootlog.Store
+	farmFollow     sync.Mutex
+	settings       settingsAccess
+	league         func() string
+	logPath        func() string
+	trackerVisible func() bool
+	invScanMode    func() (string, bool)
+	saveToFile     func(string, string, string, []byte) (string, error)
 }
 
 func (s *LootService) lootAreaEntered(a overlay.Area) {
 	if mode, _ := s.invScanMode(); mode == overlay.ScanOff {
 		return
-	}
-	if !a.Rest() {
-		// Reads still being gathered back from the last map count before
-		// the next one begins.
-		s.closeAfterIfDue(true)
-		s.autoScan.expTries.Store(0)
 	}
 	if err := s.lootLog.Entered(s.league(), lootArea(a), time.Now()); err != nil {
 		log.Printf("loot log: %v", err)

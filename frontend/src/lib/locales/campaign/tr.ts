@@ -6,8 +6,6 @@ export default {
   'campaign.here': 'buradasın',
   'campaign.credit': 'Notlar Jared Andre Rabie\'nin Path of Levelling 2 projesine dayanır (MIT lisansı)',
   'campaign.boxHintAtlas': 'Bulunduğun kampanya bölgesinin notlarını bölge değiştikçe kendiliğinden gösterir; endgame haritalarında haritanın biyomlarını, boss\'unu ve getirmen gereken dirençleri. Saklanaklarda gizlenir.',
-  'campaign.hideOnPanels': 'Envanter açıkken kutuyu gizle',
-  'campaign.hideOnPanelsHint': 'Envanter, depo ve satıcı panellerine yer açar; envanterin açık olduğu ekrandan okunur.',
   'cp.tab': "İlerlemem",
   'cp.character': "Karakter",
   'cp.followLog': "Oyunu izle (henüz karakter yok)",
@@ -26,10 +24,6 @@ export default {
   'cp.boxHint': "{0} ilerlemesi",
 
   // Area layouts and more panels the guide gives way to (feat/g7-screen)
-  'campaign.hideCharacter': "Character panel (C)",
-  'campaign.hideSkills': "Skills panel (G)",
-  'campaign.hidePassives': "Passive skill tree (P)",
-  'campaign.hidePanelsNote': "These panels are recognised by fixed marks of their frames, measured on other players' screenshots (patches 0.3-0.4) and not yet on the Korean client. When unsure, the guide stays shown; tell us if it hides wrongly or not at all.",
   'campaign.layoutSetting': "Show area layouts",
   'campaign.layoutSettingHint': "For campaign areas with layout pictures, the guide shows one under its title; step through them with ◀ ▶ on the guide's handle. For other areas and maps the Layout button opens the area's PoE2DB page.",
   'campaign.layoutCredit': "Area layout pictures: the act-decoder of Exile-UI by Lailloken (MIT licence); area links to PoE2DB and poe2wiki.",

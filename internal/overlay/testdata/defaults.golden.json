@@ -58,7 +58,6 @@
   "stash_minutes": 0,
   "stash_screen_only": false,
   "stash_hotkey": "Alt+T",
-  "stash_auto": false,
   "stash_threshold": 0,
   "loot_exp": false,
   "loot_gold": false,

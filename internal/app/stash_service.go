@@ -104,6 +104,10 @@ type stashState struct {
 	cell                         int
 	history                      map[stashKey]stashRecord
 	view                         StashView
+	// cellCard is the whisper card whose sale cell the last read showed,
+	// until cellExpires.
+	cellCard    int
+	cellExpires time.Time
 }
 
 func (s *StashService) GetStashView() StashView {
@@ -116,8 +120,10 @@ func (s *StashService) GetStashView() StashView {
 	return s.stash.view
 }
 
-const stashInterval = 3 * time.Second
-
+// stashLoop keeps the stash card and the sale cell from outstaying their
+// read. It never reads the screen: GGG's third-party policy allows one read
+// of the screen per manual key press, so the stash is read only by
+// scanStash, on the stash shortcut.
 func (s *StashService) stashLoop(ctx context.Context) {
 	tick := time.NewTicker(time.Second)
 	defer tick.Stop()
@@ -127,7 +133,30 @@ func (s *StashService) stashLoop(ctx context.Context) {
 			return
 		case <-tick.C:
 			s.stashSchedule(time.Now())
-			s.scanStash(false)
+			s.hideStaleStash(time.Now())
+		}
+	}
+}
+
+// hideStaleStash hides the stash card once its time is over, and the sale
+// cell once its whisper card is gone or its time is over, or either when
+// the game leaves the front or the feature is turned off.
+func (s *StashService) hideStaleStash(now time.Time) {
+	display := s.stashDisplay
+	if !display.mu.TryLock() {
+		return
+	}
+	defer display.mu.Unlock()
+	settings := s.settings.Get()
+	away := s.captureSource().foregroundGame() == 0
+	if w := s.box("stash"); w != nil && w.IsVisible() && !display.reserved(now) &&
+		(away || !settings.Enabled || !now.Before(s.stash.expires)) {
+		w.Hide()
+	}
+	if c := s.box("sale-cell"); c != nil && c.IsVisible() {
+		card := s.highlight.current()
+		if away || !settings.TradeWhispers.Enabled || card.ID == 0 || card.ID != s.stash.cellCard || !now.Before(s.stash.cellExpires) {
+			c.Hide()
 		}
 	}
 }
@@ -142,21 +171,16 @@ func stashAtHome(hwnd uintptr) bool {
 	return ok && area.Rest()
 }
 
-func (s *StashService) scanStash(manual bool) {
+// scanStash reads the stash panel once, on the stash shortcut: the card
+// with the tab's worth, and the cell of the selected trade whisper's item.
+func (s *StashService) scanStash() {
 	st, w := &s.stash, s.box("stash")
 	if w == nil {
 		return
 	}
 	display := s.stashDisplay
-	if manual {
-		display.mu.Lock()
-	} else if !display.mu.TryLock() {
-		return
-	}
+	display.mu.Lock()
 	defer display.mu.Unlock()
-	if !manual && display.reserved(time.Now()) {
-		return
-	}
 	settings := s.settings.Get()
 	now := time.Now()
 	src := s.captureSource()
@@ -165,24 +189,6 @@ func (s *StashService) scanStash(manual bool) {
 	cellWindow := s.box("sale-cell")
 	highlight := settings.TradeWhispers.Enabled && card.ID != 0 && cellWindow != nil
 	if (!settings.Enabled && !highlight) || hwnd == 0 {
-		if s.box("sale-cell") != nil && s.box("sale-cell").IsVisible() {
-			s.box("sale-cell").Hide()
-		}
-		if w.IsVisible() {
-			w.Hide()
-		}
-		return
-	}
-	if !settings.Enabled && w.IsVisible() {
-		w.Hide()
-	}
-	checkVisible := !manual && !settings.StashAuto
-	validateValue := checkVisible && w.IsVisible() && st.view.Grid.Cols != 0 && now.Before(st.expires)
-	if checkVisible && w.IsVisible() && !now.Before(st.expires) {
-		w.Hide()
-	}
-	valueDue := settings.Enabled && !checkVisible && s.reader.due(now, stashInterval, manual)
-	if !validateValue && !valueDue && !highlight {
 		return
 	}
 	shownCell := false
@@ -195,9 +201,6 @@ func (s *StashService) scanStash(manual bool) {
 	}
 	frame, err := s.beginRead(&s.reader, readOptions{foreground: true})
 	if err != nil {
-		if w.IsVisible() {
-			w.Hide()
-		}
 		return
 	}
 	defer frame.close()
@@ -217,10 +220,8 @@ func (s *StashService) scanStash(manual bool) {
 	}
 	atHome := src.atHome(hwnd)
 	if !atHome && !highlight {
-		if manual && settings.Enabled {
+		if settings.Enabled {
 			publish(StashView{Message: "home"})
-		} else if w.IsVisible() {
-			w.Hide()
 		}
 		return
 	}
@@ -231,10 +232,8 @@ func (s *StashService) scanStash(manual bool) {
 	}
 	img, err := frame.picture(area, nil)
 	if err != nil {
-		if manual && settings.Enabled {
+		if settings.Enabled {
 			publish(StashView{Message: "error"})
-		} else {
-			w.Hide()
 		}
 		return
 	}
@@ -254,47 +253,31 @@ func (s *StashService) scanStash(manual bool) {
 		if rect, valid := saleCell(grid, side, target.X, target.Y); valid && s.matchesBoundTab(settings, grid, invscan.StashTabHash(pic, height), target.Tab) && src.foregroundGame() == hwnd {
 			cellWindow.show(rect.Add(client.Min))
 			shownCell = s.highlight.current().ID == card.ID
+			st.cellCard, st.cellExpires = card.ID, now.Add(invScanShowFor)
 		}
+	}
+	if !settings.Enabled {
+		return
 	}
 	if !atHome {
-		if manual && settings.Enabled {
-			publish(StashView{Message: "home"})
-		} else if w.IsVisible() {
-			w.Hide()
-		}
-		return
-	}
-	if !validateValue && !valueDue {
-		return
-	}
-	if checkVisible {
-		if !ok || g.Cols != st.view.Grid.Cols || st.tabHash != invscan.StashTabHash(pic, height) || src.foregroundGame() != hwnd {
-			w.Hide()
-		} else if !w.IsVisible() {
-			w.show(client)
-		}
+		publish(StashView{Message: "home"})
 		return
 	}
 	if !ok {
-		known := !manual && s.stashHeaderVisible(pic, img, height)
-		if manual || known {
-			// A special tab (currency, essences, ...) has fixed slots, no grid.
-			if v, found, loading := s.captureSpecialTab(frame); found {
-				publish(v)
-				return
-			} else if loading {
-				publish(StashView{Message: "loading"})
-				return
-			}
-			publish(StashView{Message: "unsupported"})
-		} else if w.IsVisible() {
-			w.Hide()
+		// A special tab (currency, essences, ...) has fixed slots, no grid.
+		if v, found, loading := s.captureSpecialTab(frame); found {
+			publish(v)
+			return
+		} else if loading {
+			publish(StashView{Message: "loading"})
+			return
 		}
+		publish(StashView{Message: "unsupported"})
 		return
 	}
 	st.heading, st.headingKnown, st.headingChecked = invscan.StashHeadingHash(pic, height), true, true
 	st.tabHash = invscan.StashTabHash(pic, height)
-	if v, ok := s.publicStashView(settings, g, st.tabHash, manual); ok {
+	if v, ok := s.publicStashView(settings, g, st.tabHash, true); ok {
 		publish(v)
 		return
 	}

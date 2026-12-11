@@ -43,8 +43,8 @@ func (gameScreen) capture(r image.Rectangle) (*image.RGBA, error) {
 }
 
 type screenReads struct {
-	source                                          captureSource
-	inventory, auto, gold, ritual, panels, feedback screenReader
+	source                      captureSource
+	inventory, ritual, feedback screenReader
 }
 
 func (s *screenReads) captureSource() captureSource {

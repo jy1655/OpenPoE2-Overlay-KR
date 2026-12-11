@@ -159,6 +159,21 @@ func TestStashShortcutMigration(t *testing.T) {
 	}
 }
 
+// The automatic scan modes read the screen without a key press, which GGG's
+// third-party policy forbids; a file that chose one keeps scanning, on the
+// shortcut only.
+func TestInventoryScanAutoModesBecomeManual(t *testing.T) {
+	for _, mode := range []string{"auto", "area"} {
+		path := filepath.Join(t.TempDir(), "overlay.json")
+		if err := os.WriteFile(path, []byte(`{"enabled":true,"inventory_scan":"`+mode+`","stash_auto":true,"campaign_over_panels":false}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if s := LoadSettings(path); s.InventoryScan != ScanManual {
+			t.Fatalf("%s: %q", mode, s.InventoryScan)
+		}
+	}
+}
+
 func TestInventoryScanDefaults(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "overlay.json")

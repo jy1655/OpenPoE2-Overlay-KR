@@ -124,7 +124,6 @@ type Settings struct {
 	StashMinutes        int     `json:"stash_minutes"`
 	StashScreenOnly     bool    `json:"stash_screen_only"`
 	StashHotkey         string  `json:"stash_hotkey"`
-	StashAuto           bool    `json:"stash_auto"`
 	StashThreshold      float64 `json:"stash_threshold"`
 	// LootExp and LootGold also keep what each map brought in experience
 	// (read off the experience bar's tooltip, moving the pointer onto it for
@@ -149,16 +148,6 @@ type Settings struct {
 	CampaignCorner string  `json:"campaign_corner,omitempty"`
 	CampaignX      float64 `json:"campaign_x,omitempty"`
 	CampaignY      float64 `json:"campaign_y,omitempty"`
-	// CampaignOverPanels keeps the campaign box shown while the inventory
-	// (and with it the stash or a vendor) is open; by default it gives way.
-	CampaignOverPanels bool `json:"campaign_over_panels,omitempty"`
-	// CampaignOverCharacter, CampaignOverSkills and CampaignOverPassives
-	// keep the box shown while the character panel, the skills panel or the
-	// passive tree is open (each read off the screen); by default, and only
-	// while CampaignOverPanels is off, the box gives way to each.
-	CampaignOverCharacter bool `json:"campaign_over_character,omitempty"`
-	CampaignOverSkills    bool `json:"campaign_over_skills,omitempty"`
-	CampaignOverPassives  bool `json:"campaign_over_passives,omitempty"`
 	// CampaignLayout shows the area's layout pictures in the campaign box,
 	// for areas that have them; it starts off.
 	CampaignLayout bool `json:"campaign_layout,omitempty"`
@@ -204,17 +193,16 @@ var LootBoxFieldKeys = []string{
 // DefaultLootBoxFields are the box's lines until the player picks theirs.
 var DefaultLootBoxFields = []string{"status", "inventory", "lastGain", "lastTime", "sessionTime", "perMap"}
 
-// Inventory scan modes: off; manual, read only when the shortcut is
-// pressed; auto, also read whenever the inventory opens in a hideout or
-// town; area, the stash tabs the player marked.
+// Inventory scan modes: off, or manual: read only when the shortcut is
+// pressed. GGG's third-party policy allows one read of the screen per
+// manual key press, so there is no mode that reads on its own; the
+// automatic modes of earlier versions ("auto", "area") become manual.
 const (
 	ScanOff    = "off"
 	ScanManual = "manual"
-	ScanAuto   = "auto"
-	ScanArea   = "area"
 )
 
-var InventoryScanModes = []string{ScanOff, ScanManual, ScanAuto, ScanArea}
+var InventoryScanModes = []string{ScanOff, ScanManual}
 
 // Where the earnings overlay sits on the game's screen; "custom" is where
 // the player dragged it.
@@ -347,7 +335,10 @@ func (s *Settings) Normalize() {
 	}
 	s.normalizeHotkeys()
 	s.LiveSound = strings.TrimSpace(s.LiveSound)
-	if !slices.Contains(InventoryScanModes, s.InventoryScan) {
+	switch {
+	case s.InventoryScan == "auto" || s.InventoryScan == "area":
+		s.InventoryScan = ScanManual
+	case !slices.Contains(InventoryScanModes, s.InventoryScan):
 		s.InventoryScan = ScanOff
 	}
 	if s.StashAmount <= 0 {

@@ -482,7 +482,7 @@ func (svc *AppService) hotkeyActions() map[string]func() {
 		"tracker":          svc.sales.toggleTracker,
 		"expedition_undo":  func() { svc.history.UndoExpeditionChoice() },
 		"expedition_reset": func() { svc.history.ResetExpeditionMap() },
-		"stash":            func() { go svc.stashFeature.scanStash(true) },
+		"stash":            func() { go svc.stashFeature.scanStash() },
 		"ritual":           func() { go svc.captureRitual() },
 		"speedrun":         func() { go svc.speedrun.ToggleSpeedrunExpanded() },
 		"inventory_scan":   func() { go svc.captureInventory() },

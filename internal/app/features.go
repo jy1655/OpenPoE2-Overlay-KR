@@ -53,11 +53,11 @@ func (s *AppService) initFeatures() {
 		store: expeditionhistory.New(dir), expedition: &s.expedition,
 		league: s.overlayClient.League, sessionStart: s.sales.sessionStart,
 	}
-	s.loot = LootService{boxPlacement: s, eventOutput: s, priceData: s, lootLog: lootlog.New(dir), settings: &s.settings, autoScan: &s.autoScan, league: func() string { return s.overlayClient.League() }, logPath: s.logPath, trackerVisible: s.sales.trackerVisible, invScanMode: s.invScanMode, closeAfterIfDue: s.closeAfterIfDue, saveToFile: s.saveToFile}
+	s.loot = LootService{boxPlacement: s, eventOutput: s, priceData: s, lootLog: lootlog.New(dir), settings: &s.settings, league: func() string { return s.overlayClient.League() }, logPath: s.logPath, trackerVisible: s.sales.trackerVisible, invScanMode: s.invScanMode, saveToFile: s.saveToFile}
 	s.speedrun = SpeedrunService{store: speedrun.NewStore(dir), settings: &s.settings, eventOutput: s, boxPlacement: s, logPath: s.logPath, trackerVisible: func() bool { return s.sales.trackerVisible() }}
 	s.campaignGuide = newCampaignService(dir, campaignDependencies{
 		boxPlacement: s, eventOutput: s, campaignWorld: s, openPage: s.openPage,
-	}, &s.settings, screenPanels{s}, s.speedrun.store)
+	}, &s.settings, s.speedrun.store)
 	s.economy = newEconomyService(dir, s.prices)
 }
 

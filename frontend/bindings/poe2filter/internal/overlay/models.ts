@@ -470,7 +470,6 @@ export interface Settings {
     "stash_minutes": number;
     "stash_screen_only": boolean;
     "stash_hotkey": string;
-    "stash_auto": boolean;
     "stash_threshold": number;
 
     /**
@@ -507,22 +506,6 @@ export interface Settings {
     "campaign_corner"?: string;
     "campaign_x"?: number;
     "campaign_y"?: number;
-
-    /**
-     * CampaignOverPanels keeps the campaign box shown while the inventory
-     * (and with it the stash or a vendor) is open; by default it gives way.
-     */
-    "campaign_over_panels"?: boolean;
-
-    /**
-     * CampaignOverCharacter, CampaignOverSkills and CampaignOverPassives
-     * keep the box shown while the character panel, the skills panel or the
-     * passive tree is open (each read off the screen); by default, and only
-     * while CampaignOverPanels is off, the box gives way to each.
-     */
-    "campaign_over_character"?: boolean;
-    "campaign_over_skills"?: boolean;
-    "campaign_over_passives"?: boolean;
 
     /**
      * CampaignLayout shows the area's layout pictures in the campaign box,

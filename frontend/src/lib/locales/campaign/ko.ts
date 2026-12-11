@@ -6,8 +6,6 @@ export default {
   'campaign.here': "현재 위치",
   'campaign.credit': "Jared Andre Rabie의 Path of Levelling 2를 바탕으로 작성했어요 (MIT 라이선스).",
   'campaign.boxHintAtlas': '지역을 옮기면 해당 지역 안내가 자동으로 표시돼요. 엔드게임 지도에서는 바이옴, 보스, 챙길 저항을 보여 줘요. 은신처에서는 숨겨져요.',
-  'campaign.hideOnPanels': '게임 창을 열면 안내 창 숨기기',
-  'campaign.hideOnPanelsHint': '인벤토리(보관함·상인 포함)와 아래에서 고른 창이 열려 있는 동안 숨겨요. 창이 열렸는지는 화면을 읽어 확인해요.',
   'cp.tab': "진행 기록",
   'cp.character': "캐릭터",
   'cp.followLog': "게임 따라가기 (아직 캐릭터 없음)",
@@ -26,10 +24,6 @@ export default {
   'cp.boxHint': "{0}의 진행률",
 
   // Area layouts and more panels the guide gives way to (feat/g7-screen)
-  'campaign.hideCharacter': "캐릭터 창(C)",
-  'campaign.hideSkills': "스킬 창(G)",
-  'campaign.hidePassives': "패시브 스킬 트리(P)",
-  'campaign.hidePanelsNote': "이 창들은 테두리의 고정된 무늬로 알아봐요. 다른 플레이어의 스크린샷(0.3~0.4 패치)으로 맞췄고 한국어 클라이언트에서는 아직 확인하지 못했어요. 확실하지 않으면 안내 창을 그대로 둬요. 잘못 숨거나 숨지 않으면 알려 주세요.",
   'campaign.layoutSetting': "지역 지형도 표시",
   'campaign.layoutSettingHint': "지형도 그림이 있는 캠페인 지역에서는 안내 창 제목 아래에 그림을 보여 줘요. 안내 창 손잡이의 ◀ ▶로 넘겨 보세요. 그림이 없는 지역과 엔드게임 지도에서는 지형 버튼이 PoE2DB 페이지를 열어요.",
   'campaign.layoutCredit': "지역 지형도 그림: Lailloken의 Exile-UI act-decoder (MIT 라이선스). 지역 링크: PoE2DB, poe2wiki.",

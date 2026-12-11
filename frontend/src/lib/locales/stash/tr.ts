@@ -1,7 +1,6 @@
 export default {
   'stash.title': "Zula değeri",
   'stash.hint': "Kasabada veya sığınakta açık normal ya da dörtlü sekmeyi tara.",
-  'stash.auto': "Zula açıkken otomatik hesapla",
   'stash.threshold': "Hücre vurgulama eşiği (filtre birimi, 0 kapatır)",
   'stash.unknown': "Tanınmayan veya fiyatsız hücre: {0}",
   'stash.delta': "Son taramadan beri: {0}",

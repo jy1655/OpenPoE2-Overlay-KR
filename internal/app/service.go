@@ -187,8 +187,6 @@ type AppService struct {
 	// handles, by box name.
 	boxDrag boxDragState
 	boxes   map[string]*gameBox
-	// autoScan is the automatic inventory scan's state (autoScanLoop).
-	autoScan autoScanState
 }
 
 func newAppService(meta Meta) *AppService {
@@ -274,11 +272,9 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		}()
 		go s.refreshBrowserExtension()
 		s.loadInvScanIcons()
-		go s.autoScanLoop(ctx)
 		go s.stashFeature.stashLoop(ctx)
 		go s.loot.farmLoop(ctx)
 		go s.speedrun.speedrunLoop(ctx)
-		go s.campaignGuide.campaignPanelLoop(ctx)
 		s.whispers.SetOnMerchant(s.sales.merchantSpoke)
 		s.whispers.SetOnLoaded(s.loadingScreenOver)
 		s.whispers.SetOnWhisper(s.sales.tradeWhisperArrived)

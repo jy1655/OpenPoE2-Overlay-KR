@@ -1,7 +1,6 @@
 export default {
   'stash.title': "Stash valuation",
   'stash.hint': "Scan the open normal or quad tab in town or hideout.",
-  'stash.auto': "Value the stash automatically while open",
   'stash.threshold': "Minimum cell value to highlight (filter unit, 0 disables)",
   'stash.unknown': "Unrecognized or unpriced cells: {0}",
   'stash.delta': "Since last scan: {0}",

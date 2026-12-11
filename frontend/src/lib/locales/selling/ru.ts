@@ -2,7 +2,7 @@ export default {
   'selling.locate': "Show cell",
   'selling.grid': "Stash grid size",
   'selling.detect': "Auto",
-  'selling.auto': "Highlight the item when a trade whisper arrives",
+  'selling.auto': "Select the item when a trade whisper arrives (open the stash and press the stash shortcut to highlight it)",
   'selling.report': "Sales report",
   'selling.from': "From",
   'selling.to': "Through",

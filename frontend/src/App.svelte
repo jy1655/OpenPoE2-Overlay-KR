@@ -180,11 +180,6 @@
   let appUpdate = $state<AppUpdateState | null>(null)
   let hotkeys = $state<HotkeySpec[]>([])
   let overlaySettings = $state<OverlaySettings | null>(null)
-  // The Automatic inventory scan is turned on only after its warning is
-  // accepted: scanAutoAsk shows the question, and scanModeAsked draws the
-  // mode buttons anew so the one pressed does not stay lit meanwhile.
-  let scanAutoAsk = $state(false)
-  let scanModeAsked = $state(0)
   // Community buttons that have an address (Go owns the URLs).
   let community = $state<string[]>([])
   let overlaySaveState = $state<'idle' | 'saving' | 'saved' | 'error'>('idle')
@@ -2136,38 +2131,26 @@
                           {@render hkRow(row)}
                         {/each}
                         <p class="desc">{t('stash.specialHint')}</p>
-                        <Toggle bind:checked={overlaySettings.stash_auto} label={t('stash.auto')} onchange={queueOverlaySave} />
                         <label class="field"><span>{t('stash.threshold')}</span><input type="number" min="0" step="any" bind:value={overlaySettings.stash_threshold} onchange={queueOverlaySave} /></label>
                       </section>
                       <section class="card">
                         <h2>{t('invscan.mode')}</h2>
                         <div class="field stack">
-                          {#key scanModeAsked}
-                            <Segmented
-                              small
-                              value={overlaySettings.inventory_scan || 'off'}
-                              onchange={(v) => {
-                                if (!overlaySettings) return
-                                // Automatic reads the screen without a key press:
-                                // it is turned on only after its warning is accepted.
-                                if (v === 'auto' && overlaySettings.inventory_scan !== 'auto') {
-                                  scanAutoAsk = true
-                                  scanModeAsked++
-                                  return
-                                }
-                                overlaySettings.inventory_scan = v
-                                queueOverlaySave()
-                              }}
-                              options={[
-                                { value: 'off', label: t('invscan.mode.off') },
-                                { value: 'manual', label: t('invscan.mode.manual') },
-                                { value: 'auto', label: t('invscan.mode.auto') },
-                              ]}
-                            />
-                          {/key}
+                          <Segmented
+                            small
+                            value={overlaySettings.inventory_scan || 'off'}
+                            onchange={(v) => {
+                              if (!overlaySettings) return
+                              overlaySettings.inventory_scan = v
+                              queueOverlaySave()
+                            }}
+                            options={[
+                              { value: 'off', label: t('invscan.mode.off') },
+                              { value: 'manual', label: t('invscan.mode.manual') },
+                            ]}
+                          />
                         </div>
                         <p class="desc hint">{t('invscan.modeHint')}</p>
-                        {#if overlaySettings.inventory_scan === 'auto'}<p class="desc hint">{t('invscan.autoHint')}</p><p class="desc warn">{t('invscan.autoWarn')}</p>{/if}
                         {#if overlaySettings.inventory_scan && overlaySettings.inventory_scan !== 'off'}
                           {#each hotkeys.filter(row => row.group === 'inventory') as row (row.id)}
                             {@render hkRow(row)}
@@ -2505,22 +2488,6 @@
       </div>
     {/if}
   </main>
-  {#if scanAutoAsk}
-    <ConfirmDialog
-      warn
-      title={t('invscan.autoConfirm')}
-      message={t('invscan.autoWarn')}
-      confirmLabel={t('overlayOff.enable')}
-      cancelLabel={t('account.cancel')}
-      onconfirm={() => {
-        scanAutoAsk = false
-        if (!overlaySettings) return
-        overlaySettings.inventory_scan = 'auto'
-        queueOverlaySave()
-      }}
-      oncancel={() => (scanAutoAsk = false)}
-    />
-  {/if}
 {/if}
 
 <style>

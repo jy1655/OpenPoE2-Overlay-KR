@@ -35,8 +35,6 @@ export default {
   'loot.gold': 'Gold {0}',
   'loot.before': 'önce',
   'loot.after': 'sonra',
-  'loot.introAuto': 'Otomatik\'te envanter hideout\'ta açık olduğu sürece okunur: map\'ten önceki son okuma başlangıçtır, dönünce envanterin açıldığı ilk saniyeler map\'in getirdiğini söyler. Map\'in kazancı envanterdeki artıştır, loot filtresinin fiyatlarıyla. Yalnız fiyat listesindeki currency sayılır; stash\'e koyduğun ya da kullandığın hiçbir şey kazancı düşürmez.',
-  'loot.waitingAuto': '{0} map\'inden döndün: stash\'e bir şey koymadan önce envanteri aç.',
   'loot.note': 'Yalnız bu bilgisayarda tutulur. Portalla çıkıp aynı map\'e dönmek aynı map\'e sayılır.',
   'loot.sessionN': 'Oturum {0}',
   'loot.sessionNow': 'sürüyor',

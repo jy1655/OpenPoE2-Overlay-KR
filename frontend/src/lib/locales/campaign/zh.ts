@@ -6,8 +6,6 @@ export default {
   'campaign.here': '目前位置',
   'campaign.credit': '筆記基於 Jared Andre Rabie 的 Path of Levelling 2（MIT 授權）',
   'campaign.boxHintAtlas': '切換區域時自動顯示目前戰役區域的筆記；在終局地圖中顯示地圖的生態、首領及需要的抗性。在藏身處隱藏。',
-  'campaign.hideOnPanels': '開啟背包時隱藏指南框',
-  'campaign.hideOnPanelsHint': '背包、倉庫與商人面板開啟時讓位；背包是否開啟由畫面判讀。',
   'cp.tab': "我的進度",
   'cp.character': "角色",
   'cp.followLog': "跟隨遊戲（尚無角色）",
@@ -26,10 +24,6 @@ export default {
   'cp.boxHint': "{0} 的進度",
 
   // Area layouts and more panels the guide gives way to (feat/g7-screen)
-  'campaign.hideCharacter': "Character panel (C)",
-  'campaign.hideSkills': "Skills panel (G)",
-  'campaign.hidePassives': "Passive skill tree (P)",
-  'campaign.hidePanelsNote': "These panels are recognised by fixed marks of their frames, measured on other players' screenshots (patches 0.3-0.4) and not yet on the Korean client. When unsure, the guide stays shown; tell us if it hides wrongly or not at all.",
   'campaign.layoutSetting': "Show area layouts",
   'campaign.layoutSettingHint': "For campaign areas with layout pictures, the guide shows one under its title; step through them with ◀ ▶ on the guide's handle. For other areas and maps the Layout button opens the area's PoE2DB page.",
   'campaign.layoutCredit': "Area layout pictures: the act-decoder of Exile-UI by Lailloken (MIT licence); area links to PoE2DB and poe2wiki.",

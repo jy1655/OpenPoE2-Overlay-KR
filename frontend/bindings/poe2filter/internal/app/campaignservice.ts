@@ -103,23 +103,6 @@ export function SetCampaignMemo(character: string, area: string, memo: string): 
 }
 
 /**
- * SetCampaignOverPanel keeps the campaign box shown over one of the other
- * panels ("character", "skills", "passives") (on), or lets it give way to it
- * (off, the default).
- */
-export function SetCampaignOverPanel(panel: string, on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2178453144, panel, on);
-}
-
-/**
- * SetCampaignOverPanels keeps the campaign box shown over the inventory and
- * stash panels (on), or lets it give way to them (off, the default).
- */
-export function SetCampaignOverPanels(on: boolean): $CancellablePromise<void> {
-    return $Call.ByID(1391000561, on);
-}
-
-/**
  * SetCampaignRewardDone marks a reward done (or not) for a character.
  */
 export function SetCampaignRewardDone(character: string, key: string, done: boolean): $CancellablePromise<void> {

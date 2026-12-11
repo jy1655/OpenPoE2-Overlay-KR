@@ -28,16 +28,14 @@ type campaignDependencies struct {
 type CampaignService struct {
 	campaignDependencies
 	settings         settingsAccess
-	detector         panelDetector
 	speedrun         runBook
 	progress         *campaign.ProgressStore
 	campaignArea     atomic.Value
 	campaignLayoutAt atomic.Int32
-	campaignPanels   panelHider
 }
 
-func newCampaignService(dir string, deps campaignDependencies, settings settingsAccess, detector panelDetector, runs runBook) *CampaignService {
-	s := &CampaignService{campaignDependencies: deps, settings: settings, detector: detector, speedrun: runs, progress: campaign.NewProgressStore(dir)}
+func newCampaignService(dir string, deps campaignDependencies, settings settingsAccess, runs runBook) *CampaignService {
+	s := &CampaignService{campaignDependencies: deps, settings: settings, speedrun: runs, progress: campaign.NewProgressStore(dir)}
 	s.subscribeCampaign(settings)
 	return s
 }
@@ -165,7 +163,7 @@ func (s *CampaignService) campaignChanged() {
 func (s *CampaignService) syncCampaignBox() {
 	s.syncBox("campaign", func() bool {
 		id, _ := s.campaignArea.Load().(string)
-		return campaignKnown(id) && s.campaignBoxOn() && !s.campaignPanels.Hidden()
+		return campaignKnown(id) && s.campaignBoxOn()
 	}, s.campaignBoxRect)
 }
 

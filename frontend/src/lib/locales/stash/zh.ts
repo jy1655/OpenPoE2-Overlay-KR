@@ -1,7 +1,6 @@
 export default {
   'stash.title': "倉庫估價",
   'stash.hint': "在城鎮或藏身處掃描開啟的一般或四倍倉庫頁。",
-  'stash.auto': "開啟倉庫時自動估價",
   'stash.threshold': "標記格子的最低價值（篩選器單位，0 關閉）",
   'stash.unknown': "未辨識或無價格的格子：{0}",
   'stash.delta': "與上次掃描相比：{0}",

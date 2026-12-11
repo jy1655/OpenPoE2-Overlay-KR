@@ -1,7 +1,6 @@
 export default {
   'stash.title': "창고 가치 환산",
   'stash.hint': "마을이나 은신처에서 열린 일반·쿼드 탭을 읽습니다.",
-  'stash.auto': "창고를 열면 자동 환산",
   'stash.threshold': "칸 강조 최소 가치 (필터 단위, 0이면 끔)",
   'stash.unknown': "미인식·시세 없음 {0}칸",
   'stash.delta': "지난 스캔 대비 {0}",

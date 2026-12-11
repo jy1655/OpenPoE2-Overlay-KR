@@ -179,7 +179,6 @@ func enabledFeatures(st overlay.Settings) []string {
 	add(st.TradeHistory, "trade_history")
 	add(st.EarningsOverlay, "earnings_overlay")
 	add(st.InventoryScan != "" && st.InventoryScan != overlay.ScanOff, "inventory_scan:"+st.InventoryScan)
-	add(st.StashAuto, "stash_auto")
 	add(st.CampaignBox, "campaign_box")
 	add(st.SpeedrunBox, "speedrun_box")
 	add(st.TradeWhispers.Enabled, "trade_whispers")

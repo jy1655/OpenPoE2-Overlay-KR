@@ -3,7 +3,6 @@ package app
 import (
 	"image"
 	"slices"
-	"time"
 
 	"poe2filter/internal/lootlog"
 	"poe2filter/internal/overlay"
@@ -96,9 +95,6 @@ func (s *LootService) GetLootStatus() LootStatusView {
 	case !st.Known:
 	case st.InRest && st.Back:
 		v.Phase, v.Map = LootBack, mapName(st.TripArea)
-		if until := s.autoScan.readingUntil.Load(); until > time.Now().UnixMilli() {
-			v.Phase, v.ReadingUntil = LootReading, until
-		}
 	case st.InRest && st.Last == nil:
 		v.Phase = LootNoBase
 	case st.InRest:

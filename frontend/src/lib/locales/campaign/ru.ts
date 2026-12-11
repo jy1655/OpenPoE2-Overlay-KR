@@ -6,8 +6,6 @@ export default {
   'campaign.here': 'вы здесь',
   'campaign.credit': 'Заметки основаны на Path of Levelling 2 от Jared Andre Rabie (лицензия MIT)',
   'campaign.boxHintAtlas': 'Показывает заметки текущей области кампании при смене области; в картах эндгейма — биомы карты, босса и нужные сопротивления. Скрыт в убежищах.',
-  'campaign.hideOnPanels': 'Скрывать окно, пока открыт инвентарь',
-  'campaign.hideOnPanelsHint': 'Уступает место инвентарю, тайнику и торговцу; открыт ли инвентарь, определяется по экрану.',
   'cp.tab': "Мой прогресс",
   'cp.character': "Персонаж",
   'cp.followLog': "Следовать за игрой (персонажа пока нет)",
@@ -26,10 +24,6 @@ export default {
   'cp.boxHint': "Прогресс: {0}",
 
   // Area layouts and more panels the guide gives way to (feat/g7-screen)
-  'campaign.hideCharacter': "Character panel (C)",
-  'campaign.hideSkills': "Skills panel (G)",
-  'campaign.hidePassives': "Passive skill tree (P)",
-  'campaign.hidePanelsNote': "These panels are recognised by fixed marks of their frames, measured on other players' screenshots (patches 0.3-0.4) and not yet on the Korean client. When unsure, the guide stays shown; tell us if it hides wrongly or not at all.",
   'campaign.layoutSetting': "Show area layouts",
   'campaign.layoutSettingHint': "For campaign areas with layout pictures, the guide shows one under its title; step through them with ◀ ▶ on the guide's handle. For other areas and maps the Layout button opens the area's PoE2DB page.",
   'campaign.layoutCredit': "Area layout pictures: the act-decoder of Exile-UI by Lailloken (MIT licence); area links to PoE2DB and poe2wiki.",

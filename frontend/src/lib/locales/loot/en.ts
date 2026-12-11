@@ -38,8 +38,6 @@ export default {
   'loot.gold': 'Gold {0}',
   'loot.before': 'before',
   'loot.after': 'after',
-  'loot.introAuto': 'In Automatic, the inventory is read whenever it is open in your hideout: the last read before a map is where the map starts, and the first seconds the inventory is open when you are back tell what it brought. The map\'s loot is what the inventory gained, priced at the loot filter\'s prices. Only currency from the price list counts; what you put in the stash or use counts for nothing.',
-  'loot.waitingAuto': 'Back from {0}: open the inventory before putting anything in the stash.',
   'loot.note': 'Kept on this PC only. A trip through a portal and back counts towards the same map.',
   'loot.sessionN': 'Session {0}',
   'loot.sessionNow': 'now',

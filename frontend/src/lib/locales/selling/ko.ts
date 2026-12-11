@@ -2,7 +2,7 @@ export default {
   'selling.locate': "위치 표시",
   'selling.grid': "보관함 격자 크기",
   'selling.detect': "자동",
-  'selling.auto': "거래 귓속말을 받으면 보관함에 아이템 위치 표시",
+  'selling.auto': "거래 귓속말을 받으면 판매할 아이템 선택 (보관함을 열고 보관함 단축키를 누르면 위치 표시)",
   'selling.report': "판매 통계",
   'selling.from': "시작일",
   'selling.to': "종료일",

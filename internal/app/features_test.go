@@ -75,7 +75,7 @@ func (*campaignWindows) syncBox(string, func() bool, func(image.Rectangle) image
 func TestCampaignServiceReactsToSettings(t *testing.T) {
 	store := testSettings(t)
 	w := &campaignWindows{}
-	s := newCampaignService(t.TempDir(), campaignDependencies{boxPlacement: w, eventOutput: w, campaignWorld: w}, store, &fakePanels{}, nil)
+	s := newCampaignService(t.TempDir(), campaignDependencies{boxPlacement: w, eventOutput: w, campaignWorld: w}, store, nil)
 	if _, err := store.Update(func(v *overlay.Settings) { v.Enabled = true; v.CampaignBox = true }); err != nil {
 		t.Fatal(err)
 	}

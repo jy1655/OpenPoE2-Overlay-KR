@@ -13,7 +13,6 @@ import (
 	"poe2filter/internal/engine"
 	"poe2filter/internal/invscan"
 	"poe2filter/internal/lootlog"
-	"poe2filter/internal/overlay"
 	"poe2filter/internal/testfixture"
 )
 
@@ -106,20 +105,20 @@ func TestScreenReadAdmission(t *testing.T) {
 	s.screen.source = src
 	o := readOptions{foreground: true, atHome: func() bool { return src.home }, interval: time.Hour}
 	src.hwnd = 0
-	if _, err := s.beginRead(&s.screen.auto, o); err != errReadSkipped {
+	if _, err := s.beginRead(&s.screen.inventory, o); err != errReadSkipped {
 		t.Fatal(err)
 	}
 	src.hwnd = 1
 	src.home = false
-	if _, err := s.beginRead(&s.screen.auto, o); err != errReadSkipped {
+	if _, err := s.beginRead(&s.screen.inventory, o); err != errReadSkipped {
 		t.Fatal(err)
 	}
 	src.home = true
-	f, err := s.beginRead(&s.screen.auto, o)
+	f, err := s.beginRead(&s.screen.inventory, o)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.beginRead(&s.screen.auto, readOptions{}); err != errReadSkipped {
+	if _, err := s.beginRead(&s.screen.inventory, readOptions{}); err != errReadSkipped {
 		t.Fatal("busy reader admitted")
 	}
 	other, err := s.beginRead(&s.screen.feedback, o)
@@ -128,7 +127,7 @@ func TestScreenReadAdmission(t *testing.T) {
 	}
 	other.close()
 	f.close()
-	if _, err := s.beginRead(&s.screen.auto, o); err != errReadSkipped {
+	if _, err := s.beginRead(&s.screen.inventory, o); err != errReadSkipped {
 		t.Fatal("interval ignored")
 	}
 }
@@ -137,7 +136,7 @@ func TestScreenInventoryRegions(t *testing.T) {
 		src := syntheticClient(size.X, size.Y)
 		s := AppService{}
 		s.screen.source = src
-		f, err := s.beginRead(&s.screen.auto, readOptions{})
+		f, err := s.beginRead(&s.screen.inventory, readOptions{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -179,7 +178,7 @@ func TestScreenStash(t *testing.T) {
 	s, src := featureScreen(t)
 	g := invscan.StashGuess(1080, 24)
 	testfixture.Grid(src.pixels, g.Cols, g.Rows, g.Rect)
-	s.stashFeature.scanStash(true)
+	s.stashFeature.scanStash()
 	if v := s.stashFeature.GetStashView(); v.Grid.Cols != 24 || src.calls != 1 {
 		t.Fatalf("view %+v captures %d", v, src.calls)
 	}
@@ -207,7 +206,7 @@ func TestScreenSpecialStash(t *testing.T) {
 		}
 		break
 	}
-	s.stashFeature.scanStash(true)
+	s.stashFeature.scanStash()
 	v := s.stashFeature.GetStashView()
 	if v.Kind != "orbs" || src.calls != 2 {
 		t.Fatalf("view %+v captures %d", v, src.calls)
@@ -248,29 +247,6 @@ func TestScreenManualInventory(t *testing.T) {
 	v := s.readInventory(f)
 	if v.Message != "" || !v.Base || src.calls != 1 {
 		t.Fatal(v, src.calls)
-	}
-}
-func TestScreenAutoInventoryAndLootBox(t *testing.T) {
-	s, src := featureScreen(t)
-	s.settings.value.InventoryScan = overlay.ScanAuto
-	g := invscan.InventoryGuess(1920, 1080)
-	testfixture.Grid(src.pixels, g.Cols, g.Rows, g.Rect)
-	for range 3 {
-		if wait := s.autoScanTick(); wait != autoPollOpen {
-			t.Fatal(wait)
-		}
-	}
-	if v := s.loot.GetLootStatus(); v.Phase != LootBased || v.BaseAt == 0 || src.calls != 3 {
-		t.Fatal(v, src.calls)
-	}
-}
-func TestScreenCampaign(t *testing.T) {
-	s, src := featureScreen(t)
-	g := invscan.InventoryGuess(1920, 1080)
-	testfixture.Grid(src.pixels, g.Cols, g.Rows, g.Rect)
-	r, ok := (screenPanels{s}).panelsOpen(panelKinds{})
-	if !ok || !r.inventory {
-		t.Fatal(r, ok)
 	}
 }
 func TestScreenFeedback(t *testing.T) {
