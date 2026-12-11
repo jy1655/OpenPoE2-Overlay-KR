@@ -95,11 +95,16 @@ func (b *builder) quickRules(cfg Config) {
 			case "currency":
 				cond = []string{`Class == "Stackable Currency"`}
 			}
+			// A rule made before a patch renamed its base follows the base.
+			base := r.Base
+			if now, ok := BuiltInGameNames().Renamed(base); ok {
+				base = now
+			}
 			switch r.Action {
 			case "show":
-				b.rule("Show", cond, "BaseType", []string{r.Base}, styleMid)
+				b.rule("Show", cond, "BaseType", []string{base}, styleMid)
 			case "hide":
-				b.rule("Hide", cond, "BaseType", []string{r.Base}, nil)
+				b.rule("Hide", cond, "BaseType", []string{base}, nil)
 			}
 		}
 	}

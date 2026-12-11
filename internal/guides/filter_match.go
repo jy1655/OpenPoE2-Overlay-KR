@@ -52,7 +52,7 @@ func FilterMatch(data []byte) (*filter.BuildMatch, error) {
 				ranged = true
 			case "Wands", "Staves", "Sceptres", "Quarterstaves", "One Hand Maces", "Two Hand Maces", "Daggers", "Spears", "Flails", "Talismans", "Claws", "One Hand Axes", "Two Hand Axes", "One Hand Swords", "Two Hand Swords":
 				meleeOrCaster = true
-			case "Quivers", "Shields", "Bucklers", "Foci":
+			case "Quivers", "Tower Shields", "Targes", "Crest Shields", "Bucklers", "Foci":
 			default:
 				unknown = true
 			}
@@ -74,7 +74,7 @@ func FilterMatch(data []byte) (*filter.BuildMatch, error) {
 		return nil, errors.New("no known equipped bases")
 	}
 	if ranged && !unknown && !meleeOrCaster {
-		for _, c := range []string{"One Hand Maces", "Two Hand Maces", "Quarterstaves", "Shields", "Bucklers", "Foci"} {
+		for _, c := range []string{"One Hand Maces", "Two Hand Maces", "Quarterstaves", "Tower Shields", "Targes", "Crest Shields", "Bucklers", "Foci"} {
 			if !slices.Contains(m.Classes, c) {
 				m.Hide = append(m.Hide, c)
 			}

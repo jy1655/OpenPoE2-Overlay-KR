@@ -13,7 +13,7 @@
   let { cfg, onchange }: { cfg: Config; onchange: () => void } = $props()
 
   // Item classes whose explicit modifiers the filter can look at.
-  const classes = [
+  const gameClasses = [
     'Amulets', 'Rings', 'Belts', 'Body Armours', 'Boots', 'Gloves', 'Helmets', 'Tower Shields', 'Targes', 'Crest Shields', 'Bucklers', 'Foci', 'Quivers',
     'Bows', 'Crossbows', 'One Hand Maces', 'Two Hand Maces', 'One Hand Swords', 'Two Hand Swords', 'Daggers', 'Quarterstaves', 'Spears', 'Sceptres', 'Staves', 'Talismans', 'Traps', 'Wands', 'Jewels',
   ]
@@ -48,6 +48,9 @@
       return { ...e, level: moved ? lv! : e.level, off: off.has(e.key), changed: moved && e.source === 'neversink' }
     })
   })
+  // A row saved for a class the game no longer has (Shields before 1.0) keeps
+  // its class in the list, so the row can be opened and removed.
+  const classes = $derived([...gameClasses, ...new Set(rows.filter((r) => r.kind === 'mod').flatMap((r) => r.classes ?? []).filter((c) => !gameClasses.includes(c)))])
   const baseRows = $derived(rows.filter((r) => r.kind === 'base'))
   const modRows = $derived(rows.filter((r) => r.kind === 'mod' && (r.classes ?? []).includes(pick)))
   function modCount(cls: string): number {

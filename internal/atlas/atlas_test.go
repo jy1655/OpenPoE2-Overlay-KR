@@ -93,3 +93,17 @@ func TestResists(t *testing.T) {
 		t.Errorf("no damage: %v", got)
 	}
 }
+
+// A run saved before 1.0 names its map by the id the 0.5 table had.
+func TestEarlierMapIDsKeepTheirMap(t *testing.T) {
+	for old, now := range earlierIDs {
+		a, okOld := Find(old)
+		b, okNow := Find(now)
+		if !okOld || !okNow || a.ID != b.ID || a.Name == "" {
+			t.Errorf("%s: %+v, want the map of %s", old, a, now)
+		}
+	}
+	if m, ok := Find("MapBastille_NoBoss"); !ok || m.Name != "Bastille" {
+		t.Errorf("MapBastille_NoBoss: %+v", m)
+	}
+}

@@ -342,10 +342,12 @@ func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
 	return Catalog{Stats: stats.Result, Items: withGameBases(items.Result), Filters: filters.Result, Currencies: currencies, UpdatedAtMs: updated.UnixMilli()}, nil
 }
 
-// settleKey writes the key down once every list of the load is a fetched one
-// (the oldest is from just now), so the next start does not fetch again.
+// settleKey writes the key down once every list of the load is a fetched one,
+// so the next start does not fetch again. A list older than the age a forced
+// load accepts was a stored copy standing in for a failed fetch: the key
+// stays open and the next start tries again.
 func (s *CatalogStore) settleKey(key string, oldest time.Time) {
-	if key == "" || time.Since(oldest) >= 2*catalogRefreshAge {
+	if key == "" || time.Since(oldest) >= catalogRefreshAge {
 		return
 	}
 	if os.WriteFile(s.keyPath(), []byte(key), 0o644) == nil {

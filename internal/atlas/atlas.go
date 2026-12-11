@@ -75,6 +75,13 @@ var loaded = sync.OnceValues(func() (*Table, map[string]int) {
 	for i, m := range t.Maps {
 		byID[strings.ToLower(m.ID)] = i
 	}
+	for old, now := range earlierIDs {
+		if i, ok := byID[now]; ok {
+			if _, taken := byID[old]; !taken {
+				byID[old] = i
+			}
+		}
+	}
 	return t, byID
 })
 
@@ -106,4 +113,12 @@ func Find(id string) (Map, bool) {
 		l = l[:cut]
 	}
 	return Map{}, false
+}
+
+// earlierIDs are the ids eight maps had in the table built for 0.5; the 1.0
+// table lists the same maps (same names) under other ids. Runs saved before
+// keep their map's name.
+var earlierIDs = map[string]string{
+	"mapbastille": "mapdomicile", "mapbloomingfield": "mapghetto", "mapdecay": "mapplaza", "mapepitaph": "mapseptic",
+	"maphiddengrotto": "mapcloister", "mapport": "mapwharf", "mapseepage": "mapcabaret", "mapsteamingsprings": "mapmausoleum",
 }

@@ -126,6 +126,15 @@ type AdaptResult struct {
 // keeps its switched-off rules as comments, and the app reads those too).
 var baseNameCond = regexp.MustCompile(`^(\s*#?\s*)(Class|BaseType)\b\s*(==|!=|!|=)?`)
 
+// In any filter, not only NeverSink's: a rule's header may be indented, an
+// Import line belongs to no rule, and a value needs quotes only when it has
+// a space in it.
+var (
+	anyRuleStart = regexp.MustCompile(`^\s*(Show|Hide|Minimal)\b`)
+	blockEnd     = regexp.MustCompile(`^\s*(Show|Hide|Minimal|Import)\b`)
+	condValue    = regexp.MustCompile(`"([^"]*)"|[^\s"]+`)
+)
+
 // AdaptBase returns the base filter with the names the game no longer has
 // brought up to date: a class that was split becomes the classes it was split
 // into, a renamed base takes its new name, a removed base is left out of its
@@ -154,22 +163,29 @@ func (g *GameNames) AdaptBase(text string) (string, AdaptResult) {
 		prefix, kind, op := m[1], m[2], m[3]
 		// The values end where a trailing comment starts: a name quoted in
 		// the comment is not one of them.
-		end := commentStart(line, len(prefix))
-		spans := quotedValue.FindAllStringSubmatchIndex(line[:end], -1)
+		from := len(m[0])
+		end := commentStart(line, from)
+		spans := condValue.FindAllStringSubmatchIndex(line[from:end], -1)
 		if len(spans) == 0 {
 			continue
 		}
 		var values []string
 		seen := map[string]bool{}
-		add := func(v string) {
+		// written is how a value stands in the line: a kept one as it was.
+		addAs := func(v, written string) {
 			if k := strings.ToLower(v); !seen[k] {
 				seen[k] = true
-				values = append(values, `"`+v+`"`)
+				values = append(values, written)
 			}
 		}
+		add := func(v string) { addAs(v, `"`+v+`"`) }
 		hit := false
 		for _, s := range spans {
-			v := line[s[2]:s[3]]
+			written := line[from+s[0] : from+s[1]]
+			v := written
+			if s[2] >= 0 {
+				v = line[from+s[2] : from+s[3]]
+			}
 			k := strings.ToLower(v)
 			switch {
 			case kind == "Class" && g.classChanges[k] != nil:
@@ -180,7 +196,7 @@ func (g *GameNames) AdaptBase(text string) (string, AdaptResult) {
 				add(g.baseRenames[k])
 			case kind == "BaseType" && g.basesRemoved[k]:
 			default:
-				add(v)
+				addAs(v, written)
 				continue
 			}
 			hit = true
@@ -200,12 +216,12 @@ func (g *GameNames) AdaptBase(text string) (string, AdaptResult) {
 			}
 			continue
 		}
-		first, last := spans[0][0], spans[len(spans)-1][1]
+		first, last := from+spans[0][0], from+spans[len(spans)-1][1]
 		lines[i] = line[:first] + strings.Join(values, " ") + line[last:]
 	}
 	for _, i := range emptied {
 		start := i
-		for start >= 0 && !ruleStart.MatchString(lines[start]) {
+		for start >= 0 && !anyRuleStart.MatchString(lines[start]) {
 			start--
 		}
 		if start < 0 || drop[start] {
@@ -214,7 +230,7 @@ func (g *GameNames) AdaptBase(text string) (string, AdaptResult) {
 		// The rule runs to the next one, blank lines included; the blank
 		// lines and comments just above the next rule are that rule's.
 		end := start + 1
-		for end < len(lines) && !ruleStart.MatchString(lines[end]) {
+		for end < len(lines) && !blockEnd.MatchString(lines[end]) {
 			end++
 		}
 		for end > i+1 {

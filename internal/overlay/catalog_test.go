@@ -251,3 +251,49 @@ func TestLocaleCatalogIsFetchedAgainForANewAppVersion(t *testing.T) {
 		t.Fatalf("new version: %d requests, want 4 and 1 more", hits)
 	}
 }
+
+// A stored copy that stands in for a failed fetch does not settle the new
+// version: the next start asks the site again.
+func TestFailedRefreshKeepsTheVersionOpen(t *testing.T) {
+	down, hits := true, 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if down {
+			http.Error(w, "down", http.StatusServiceUnavailable)
+			return
+		}
+		hits++
+		_, _ = io.WriteString(w, `{"result":[]}`)
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	stored := filepath.Join(dir, "data", "trade_stats.ko.kakao.json")
+	if err := os.MkdirAll(filepath.Dir(stored), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(stored, []byte(`{"result":[]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	set := func(age time.Duration) {
+		at := time.Now().Add(-age)
+		if err := os.Chtimes(stored, at, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	start := func() {
+		t.Helper()
+		s := NewLocaleCatalogStore(dir, "ko")
+		s.base = srv.URL
+		s.FetchAgainFor("2.0.0")
+		if _, err := s.Load(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	set(90 * time.Second) // fetched by the version before, just before the update
+	start()
+	down = false
+	set(3 * time.Hour)
+	start()
+	if hits != 1 {
+		t.Fatalf("%d requests after the site came back, want 1", hits)
+	}
+}

@@ -201,16 +201,52 @@ func TestAdaptBaseReadsAnyFilter(t *testing.T) {
 }
 
 // A base in a player's own list, written before the patch that renamed it,
-// is found under its new name.
+// is found under its new name (the generator's canon goes through canonNow).
 func TestListEntryOfARenamedBase(t *testing.T) {
 	canon := func(name string) (string, bool) {
-		if strings.EqualFold(name, "Plumed Cap") {
-			return "Plumed Cap", true
-		}
-		return "", false
+		return canonNow(name, func(name string) (string, bool) {
+			if strings.EqualFold(name, "Plumed Cap") {
+				return "Plumed Cap", true
+			}
+			return "", false
+		})
 	}
 	l := resolveList([]string{"Armoured Cap", "Plumed Cap|unique", "No Such Base"}, nil, canon)
 	if strings.Join(l.all, ",") != "Plumed Cap" || strings.Join(l.unique, ",") != "Plumed Cap" || strings.Join(l.unknown, ",") != "No Such Base" {
 		t.Fatalf("%+v", l)
+	}
+}
+
+// The end of a removed rule: an indented rule header and an Import line start
+// something else, and values need no quotes.
+func TestAdaptBaseKeepsWhatFollowsARemovedRule(t *testing.T) {
+	g := testNames(t)
+	out, res := g.AdaptBase("Hide\n    BaseType == \"Kinetic Bash\"\n\n    Show\n        Class == \"Boots\"\n")
+	if want := "\n    Show\n        Class == \"Boots\"\n"; out != want || res.Dropped != 1 {
+		t.Errorf("indented rule (dropped %d):\n%q\nwant:\n%q", res.Dropped, out, want)
+	}
+	out, res = g.AdaptBase("Hide\n    BaseType == \"Kinetic Bash\"\n\nImport \"League.filter\"\n")
+	if want := "\nImport \"League.filter\"\n"; out != want || res.Dropped != 1 {
+		t.Errorf("import (dropped %d):\n%q\nwant:\n%q", res.Dropped, out, want)
+	}
+	out, res = g.AdaptBase("    Hide\n        BaseType == \"Kinetic Bash\"\nShow\n    Class == \"Boots\"\n")
+	if want := "Show\n    Class == \"Boots\"\n"; out != want || res.Dropped != 1 {
+		t.Errorf("indented rule removed (dropped %d):\n%q\nwant:\n%q", res.Dropped, out, want)
+	}
+}
+
+func TestAdaptBaseReadsValuesWithoutQuotes(t *testing.T) {
+	g := testNames(t)
+	out, res := g.AdaptBase("Show\n    Class == Shields Boots\n")
+	if want := "Show\n    Class == \"Tower Shields\" \"Targes\" \"Crest Shields\" Boots\n"; out != want {
+		t.Errorf("bare class:\n%q\nwant:\n%q", out, want)
+	}
+	out, res = g.AdaptBase("Hide\n    BaseType == \"Kinetic Bash\" Emerald # gems\n")
+	if want := "Hide\n    BaseType == Emerald # gems\n"; out != want || res.Dropped != 0 {
+		t.Errorf("a bare value kept the rule (dropped %d):\n%q\nwant:\n%q", res.Dropped, out, want)
+	}
+	in := "Show\n    Class == Boots Daggers\n    BaseType Emerald \"Iron Cap\"\n"
+	if out, res = g.AdaptBase(in); out != in || len(res.Changed) != 0 {
+		t.Errorf("nothing old named, text changed:\n%q", out)
 	}
 }
