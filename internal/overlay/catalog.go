@@ -13,10 +13,22 @@ import (
 	"time"
 
 	"poe2filter/internal/prices"
+	"poe2filter/internal/trade"
 	"poe2filter/internal/useragent"
 )
 
 const catalogBaseURL = "https://www.pathofexile.com/api/trade2/data"
+
+// The endpoint files are fetched again after a day; a refresh asked for by
+// hand fetches every file older than a minute.
+const (
+	catalogMaxAge     = 24 * time.Hour
+	catalogRefreshAge = time.Minute
+)
+
+// GameBasesGroup is the item group of the bases the trade site's list
+// leaves out (withGameBases).
+const GameBasesGroup = "game"
 
 type StatEntry struct {
 	ID   string `json:"id"`
@@ -139,6 +151,11 @@ type CatalogStore struct {
 	value   Catalog
 	loaded  bool
 	loading chan struct{}
+	// force makes the next load fetch the files again though they are not a
+	// day old yet (Refresh). forKey is written down once that fetch has
+	// brought every list (FetchAgainFor).
+	force  bool
+	forKey string
 }
 
 func NewCatalogStore(dataDir string) *CatalogStore {
@@ -216,9 +233,30 @@ func (s *CatalogStore) Load(ctx context.Context) (Catalog, error) {
 	return value, err
 }
 
+// FetchAgainFor makes the first load fetch the lists again unless they were
+// already fetched for this key, the app's version: a new version of the app
+// often follows a new version of the game, whose lists the stored copies of
+// the day may not hold yet. A start without the site tries again next time.
+func (s *CatalogStore) FetchAgainFor(key string) {
+	if key == "" {
+		return
+	}
+	if old, err := os.ReadFile(s.keyPath()); err == nil && string(old) == key {
+		return
+	}
+	s.mu.Lock()
+	s.force, s.forKey = true, key
+	s.mu.Unlock()
+}
+
+func (s *CatalogStore) keyPath() string { return filepath.Join(s.dir, "trade_catalog.for") }
+
+// Refresh fetches the endpoint files again and returns the new catalog; a
+// file that cannot be fetched keeps its stored copy.
 func (s *CatalogStore) Refresh(ctx context.Context) (Catalog, error) {
 	s.mu.Lock()
 	s.loaded = false
+	s.force = true
 	s.mu.Unlock()
 	return s.Load(ctx)
 }
@@ -227,7 +265,13 @@ func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
 	if err := os.MkdirAll(s.dir, 0o755); err != nil {
 		return Catalog{}, err
 	}
-	statsRaw, statsAt, err := s.readOrFetch(ctx, "stats", "trade_stats.json")
+	s.mu.Lock()
+	maxAge, key := catalogMaxAge, ""
+	if s.force {
+		maxAge, key, s.force = catalogRefreshAge, s.forKey, false
+	}
+	s.mu.Unlock()
+	statsRaw, statsAt, err := s.readOrFetch(ctx, "stats", "trade_stats.json", maxAge)
 	if err != nil {
 		return Catalog{}, err
 	}
@@ -238,11 +282,11 @@ func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
 		}
 		return Catalog{Stats: stats.Result, UpdatedAtMs: statsAt.UnixMilli()}, nil
 	}
-	itemsRaw, itemsAt, err := s.readOrFetch(ctx, "items", "trade_items.json")
+	itemsRaw, itemsAt, err := s.readOrFetch(ctx, "items", "trade_items.json", maxAge)
 	if err != nil {
 		return Catalog{}, err
 	}
-	filtersRaw, filtersAt, err := s.readOrFetch(ctx, "filters", "trade_filters.json")
+	filtersRaw, filtersAt, err := s.readOrFetch(ctx, "filters", "trade_filters.json", maxAge)
 	if err != nil {
 		return Catalog{}, err
 	}
@@ -266,18 +310,51 @@ func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
 	if filtersAt.Before(updated) {
 		updated = filtersAt
 	}
+	if key != "" && time.Since(updated) < 2*catalogRefreshAge {
+		// Every list is a fetched one: the key is settled.
+		if os.WriteFile(s.keyPath(), []byte(key), 0o644) == nil {
+			s.mu.Lock()
+			s.forKey = ""
+			s.mu.Unlock()
+		}
+	}
 	// Currency icons are a nicety: without them prices fall back to names.
 	currencies := []CurrencyEntry{}
-	if staticRaw, _, err := s.readOrFetch(ctx, "static", "trade_static.json"); err == nil {
+	if staticRaw, _, err := s.readOrFetch(ctx, "static", "trade_static.json", maxAge); err == nil {
 		var static response[staticGroup]
 		if json.Unmarshal(staticRaw, &static) == nil {
 			currencies = currenciesFrom(static.Result)
 		}
 	}
-	return Catalog{Stats: stats.Result, Items: items.Result, Filters: filters.Result, Currencies: currencies, UpdatedAtMs: updated.UnixMilli()}, nil
+	return Catalog{Stats: stats.Result, Items: withGameBases(items.Result), Filters: filters.Result, Currencies: currencies, UpdatedAtMs: updated.UnixMilli()}, nil
 }
 
-func (s *CatalogStore) readOrFetch(ctx context.Context, endpoint, filename string) ([]byte, time.Time, error) {
+// withGameBases adds, as a group of their own, the bases of the game's base
+// table that the trade site's item list leaves out. The site's search knows
+// them all the same, so they can be picked and searched like the listed
+// ones; a base the site lists later is no longer added.
+func withGameBases(groups []ItemGroup) []ItemGroup {
+	listed := map[string]bool{}
+	for _, group := range groups {
+		for _, e := range group.Entries {
+			if e.Name == "" {
+				listed[strings.ToLower(e.Type)] = true
+			}
+		}
+	}
+	var missing []ItemEntry
+	for _, base := range trade.BaseNames() {
+		if !listed[strings.ToLower(base)] {
+			missing = append(missing, ItemEntry{Type: base, Text: base})
+		}
+	}
+	if len(missing) == 0 {
+		return groups
+	}
+	return append(groups[:len(groups):len(groups)], ItemGroup{ID: GameBasesGroup, Label: "Bases", Entries: missing})
+}
+
+func (s *CatalogStore) readOrFetch(ctx context.Context, endpoint, filename string, maxAge time.Duration) ([]byte, time.Time, error) {
 	if s.suffix != "" {
 		filename = strings.TrimSuffix(filename, ".json") + s.suffix + ".json"
 	}
@@ -287,7 +364,7 @@ func (s *CatalogStore) readOrFetch(ctx context.Context, endpoint, filename strin
 	if fi, err := os.Stat(path); err == nil {
 		cachedAt = fi.ModTime()
 		cached, _ = os.ReadFile(path)
-		if len(cached) > 0 && time.Since(cachedAt) < 24*time.Hour {
+		if len(cached) > 0 && time.Since(cachedAt) < maxAge {
 			return cached, cachedAt, nil
 		}
 	}

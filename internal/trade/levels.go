@@ -36,6 +36,20 @@ func BaseLevel(base string) (level int, ok bool) {
 	return level, ok
 }
 
+var baseNames = sync.OnceValue(func() []string {
+	names := make([]string, 0, len(baseLevels()))
+	for name := range baseLevels() {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
+})
+
+// BaseNames lists the bases of the table, the game's own list: the trade
+// site's item list leaves some of them out. The slice is shared; do not
+// change it.
+func BaseNames() []string { return baseNames() }
+
 // Exceptions are the low-level bases scanned and shown anyway: NeverSink's
 // valuable exceptional bases (a caster weapon's implicit can carry it), its
 // Orb of Chance targets, and the low bases known to sell as exceptional

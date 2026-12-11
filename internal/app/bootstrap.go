@@ -99,6 +99,7 @@ func Run(opt Options) {
 		TestMode: opt.OutPath != "",
 	})
 	svc.frontendFS = opt.Frontend
+	svc.overlayCatalog.FetchAgainFor(opt.Version)
 	svc.gamedata = gamedata.New(filepath.Join(opt.DataDir, "gamedata"), opt.Version, builtInCraftTime(opt.Frontend))
 	svc.gamedata.OnChange = useGameDataTables
 	if opt.GameDataDir != "" {
