@@ -1,5 +1,5 @@
 {
- "built_at_utc": "2026-12-10T11:18:52+00:00",
+ "built_at_utc": "2026-12-11T20:08:37+00:00",
  "currency": {
   "Adaptive Alloy": {
    "group": "Verisium",
@@ -15,16 +15,6 @@
    "group": "Runes",
    "id": "adept-rune",
    "ko": "숙달 룬"
-  },
-  "Ahn's Citadel": {
-   "group": "LineageSupportGems",
-   "id": "ahns-citadel",
-   "ko": "안의 성채"
-  },
-  "Ailith's Chimes": {
-   "group": "LineageSupportGems",
-   "id": "ailiths-chimes",
-   "ko": "아일리트의 종"
   },
   "Aldur's Legacy": {
    "group": "Runes",
@@ -45,11 +35,6 @@
    "group": "Abyss",
    "id": "amanamus-gaze",
    "ko": "아마나무의 응시"
-  },
-  "Amanamu's Tithe": {
-   "group": "LineageSupportGems",
-   "id": "amanamus-tithe",
-   "ko": "아마나무의 십일조"
   },
   "An Audience with the King": {
    "group": "Ritual",
@@ -151,6 +136,11 @@
    "id": "ancient-rune-of-animosity",
    "ko": "적대감의 고대 룬"
   },
+  "Ancient Rune of Blades": {
+   "group": "Runes",
+   "id": "ancient-rune-of-blades",
+   "ko": "칼날의 고대 룬"
+  },
   "Ancient Rune of Control": {
    "group": "Runes",
    "id": "ancient-rune-of-control",
@@ -175,6 +165,16 @@
    "group": "Runes",
    "id": "ancient-rune-of-dueling",
    "ko": "결투의 고대 룬"
+  },
+  "Ancient Rune of Extraction": {
+   "group": "Runes",
+   "id": "ancient-rune-of-extraction",
+   "ko": "추출의 고대 룬"
+  },
+  "Ancient Rune of Mechanism": {
+   "group": "Runes",
+   "id": "ancient-rune-of-mechanism",
+   "ko": "기계 장치의 고대 룬"
   },
   "Ancient Rune of Prowess": {
    "group": "Runes",
@@ -211,21 +211,6 @@
    "id": "ancient-rune-of-the-titan",
    "ko": "거신의 고대 룬"
   },
-  "Arakaali's Lust": {
-   "group": "LineageSupportGems",
-   "id": "arakaalis-lust",
-   "ko": "아라칼리의 욕망"
-  },
-  "Arbiter's Ignition": {
-   "group": "LineageSupportGems",
-   "id": "arbiters-ignition",
-   "ko": "중재자의 점화"
-  },
-  "Arbiter's Reach": {
-   "group": "LineageSupportGems",
-   "id": "arbiters-reach",
-   "ko": "중재자의 역량"
-  },
   "Arcanist's Etcher": {
    "group": "Currency",
    "id": "etcher",
@@ -235,11 +220,6 @@
    "group": "Vaal",
    "id": "architects-orb",
    "ko": "건축가의 오브"
-  },
-  "Arjun's Medal": {
-   "group": "LineageSupportGems",
-   "id": "arjuns-medal",
-   "ko": "아르준의 메달"
   },
   "Armourer's Scrap": {
    "group": "Currency",
@@ -261,30 +241,10 @@
    "id": "astrids-creativity",
    "ko": "아스트리드의 창의성"
   },
-  "Atalui's Bloodletting": {
-   "group": "LineageSupportGems",
-   "id": "ataluis-bloodletting",
-   "ko": "아탈루이의 사혈"
-  },
   "Atmohua's Soul Core of Retreat": {
    "group": "Vaal",
    "id": "atmohuas-soul-core-of-retreat",
    "ko": "앗모후아의 후퇴의 영혼 핵"
-  },
-  "Atziri's Allure": {
-   "group": "LineageSupportGems",
-   "id": "atziris-allure",
-   "ko": "앗지리의 매혹"
-  },
-  "Atziri's Communion": {
-   "group": "LineageSupportGems",
-   "id": "atziris-communion",
-   "ko": "앗지리의 성찬식"
-  },
-  "Atziri's Impatience": {
-   "group": "LineageSupportGems",
-   "id": "atziris-impatience",
-   "ko": "앗지리의 조바심"
   },
   "Atziri's Soul Core of Alacrity": {
    "group": "Vaal",
@@ -311,6 +271,11 @@
    "id": "sep",
    "ko": "미가공 스킬 젬"
   },
+  "Auric Gold": {
+   "group": "Forgemarks",
+   "id": "auric-gold",
+   "ko": "금빛 골드"
+  },
   "Azmeri Reliquary Key": {
    "group": "Fragments",
    "id": "azmeri-reliquary-key",
@@ -331,11 +296,6 @@
    "id": "betrayal-of-aldur",
    "ko": "알두르의 배신"
   },
-  "Bhatair's Vengeance": {
-   "group": "LineageSupportGems",
-   "id": "bhatairs-vengeance",
-   "ko": "바타이르의 복수"
-  },
   "Blacksmith's Whetstone": {
    "group": "Currency",
    "id": "whetstone",
@@ -345,6 +305,31 @@
    "group": "Expedition",
    "id": "blazing-flux",
    "ko": "맹렬한 유동체"
+  },
+  "Bloodstone of Sevira": {
+   "group": "Forgemarks",
+   "id": "bloodstone-of-sevira",
+   "ko": "세비라의 혈석"
+  },
+  "Bloodvial of Eldra": {
+   "group": "Forgemarks",
+   "id": "bloodvial-of-eldra",
+   "ko": "엘드라의 피 약병"
+  },
+  "Bloodvial of Komaki": {
+   "group": "Forgemarks",
+   "id": "bloodvial-of-komaki",
+   "ko": "코마키의 피 약병"
+  },
+  "Bloodvial of Rithva": {
+   "group": "Forgemarks",
+   "id": "bloodvial-of-rithva",
+   "ko": "리트바의 피 약병"
+  },
+  "Bloodvial of Sevira": {
+   "group": "Forgemarks",
+   "id": "bloodvial-of-sevira",
+   "ko": "세비라의 피 약병"
   },
   "Boar Idol": {
    "group": "Ritual",
@@ -366,16 +351,6 @@
    "id": "breachlord-sac",
    "ko": "균열 군주 낭"
   },
-  "Breachlord's Amalgam": {
-   "group": "LineageSupportGems",
-   "id": "breachlords-amalgam",
-   "ko": "균열 군주의 융합체"
-  },
-  "Breachlord's Rift": {
-   "group": "LineageSupportGems",
-   "id": "breachlords-rift",
-   "ko": "균열 군주의 틈새"
-  },
   "Breachstone": {
    "group": "Breach",
    "id": "breachstone",
@@ -385,11 +360,6 @@
    "group": "Runes",
    "id": "breath-of-aldur",
    "ko": "알두르의 숨결"
-  },
-  "Brutus' Brain": {
-   "group": "LineageSupportGems",
-   "id": "brutus-brain",
-   "ko": "브루투스의 두뇌"
   },
   "Cadigan's Epiphany": {
    "group": "Runes",
@@ -436,11 +406,6 @@
    "id": "sep",
    "ko": "미가공 스킬 젬"
   },
-  "Catha's Brilliance": {
-   "group": "LineageSupportGems",
-   "id": "cathas-brilliance",
-   "ko": "캐사의 광채"
-  },
   "Celestial Alloy": {
    "group": "Verisium",
    "id": "celestial-alloy",
@@ -476,11 +441,6 @@
    "id": "cholotls-soul-core-of-war",
    "ko": "촐로틀의 전쟁의 영혼 핵"
   },
-  "Cirel's Cultivation": {
-   "group": "LineageSupportGems",
-   "id": "cirels-cultivation",
-   "ko": "키렐의 함양"
-  },
   "Citaqualotl's Soul Core of Foulness": {
    "group": "Vaal",
    "id": "citaqualotls-soul-core-of-foulness",
@@ -510,11 +470,6 @@
    "group": "Vaal",
    "id": "core-destabiliser",
    "ko": "핵 불안정화기"
-  },
-  "Corrupted Verisium": {
-   "group": "Verisium",
-   "id": "corrupted-verisium",
-   "ko": "타락한 베리시움"
   },
   "Countess Seske's Rune of Archery": {
    "group": "Runes",
@@ -546,6 +501,26 @@
    "id": "craiceanns-rune-of-warding",
    "ko": "크라칸의 수호의 룬"
   },
+  "Crimson Copper": {
+   "group": "Forgemarks",
+   "id": "crimson-copper",
+   "ko": "진홍 구리"
+  },
+  "Crimson Iron": {
+   "group": "Forgemarks",
+   "id": "crimson-iron",
+   "ko": "진홍철"
+  },
+  "Crimson Leather": {
+   "group": "Forgemarks",
+   "id": "crimson-leather",
+   "ko": "진홍 가죽"
+  },
+  "Crimson Silver": {
+   "group": "Forgemarks",
+   "id": "crimson-silver",
+   "ko": "진홍 은"
+  },
   "Cryptic Key": {
    "group": "Currency",
    "id": "cryptic-key",
@@ -561,11 +536,6 @@
    "id": "cyclonic-alloy",
    "ko": "회오리바람 합금"
   },
-  "Daresso's Passion": {
-   "group": "LineageSupportGems",
-   "id": "daressos-passion",
-   "ko": "다레소의 열정"
-  },
   "Deadly Fate": {
    "group": "Fragments",
    "id": "deadly-fate",
@@ -575,11 +545,6 @@
    "group": "Runes",
    "id": "desert-rune",
    "ko": "사막 룬"
-  },
-  "Dialla's Desire": {
-   "group": "LineageSupportGems",
-   "id": "diallas-desire",
-   "ko": "디알라의 갈망"
   },
   "Diluted Liquid Greed": {
    "group": "Delirium",
@@ -600,21 +565,6 @@
    "group": "Currency",
    "id": "divine",
    "ko": "신성한 오브"
-  },
-  "Doedre's Undoing": {
-   "group": "LineageSupportGems",
-   "id": "doedres-undoing",
-   "ko": "도이드리의 파멸"
-  },
-  "Dominus' Grasp": {
-   "group": "LineageSupportGems",
-   "id": "dominus-grasp",
-   "ko": "도미누스의 장악"
-  },
-  "Einhar's Beastrite": {
-   "group": "LineageSupportGems",
-   "id": "einhars-beastrite",
-   "ko": "아인하르의 야수의식"
   },
   "Emergent Instinct": {
    "group": "Expedition",
@@ -640,16 +590,6 @@
    "group": "Breach",
    "id": "eshs-catalyst",
    "ko": "에쉬의 기폭제"
-  },
-  "Esh's Prowess": {
-   "group": "LineageSupportGems",
-   "id": "eshs-prowess",
-   "ko": "에쉬의 기량"
-  },
-  "Esh's Radiance": {
-   "group": "LineageSupportGems",
-   "id": "eshs-radiance",
-   "ko": "에쉬의 광휘"
   },
   "Essence of Abrasion": {
    "group": "Essences",
@@ -781,6 +721,11 @@
    "id": "estazuntis-soul-core-of-convalescence",
    "ko": "에스타준티의 요양의 영혼 핵"
   },
+  "Eternal Gold": {
+   "group": "Forgemarks",
+   "id": "eternal-gold",
+   "ko": "영원의 골드"
+  },
   "Exalted Orb": {
    "group": "Currency",
    "id": "exalted",
@@ -846,11 +791,6 @@
    "id": "sep",
    "ko": "미가공 스킬 젬"
   },
-  "Founders Verisium": {
-   "group": "Verisium",
-   "id": "founders-verisium",
-   "ko": "시조의 베리시움"
-  },
   "Fox Idol": {
    "group": "Ritual",
    "id": "fox-idol",
@@ -860,11 +800,6 @@
    "group": "Currency",
    "id": "fracturing-orb",
    "ko": "분열의 오브"
-  },
-  "Garukhan's Resolve": {
-   "group": "LineageSupportGems",
-   "id": "garukhans-resolve",
-   "ko": "가루칸의 투지"
   },
   "Gemcutter's Prism": {
    "group": "Currency",
@@ -1116,11 +1051,6 @@
    "id": "greater-ward-rune",
    "ko": "상위 수호 룬"
   },
-  "Guatelitzi's Ablation": {
-   "group": "LineageSupportGems",
-   "id": "guatelitzis-ablation",
-   "ko": "과텔리치의 삭마"
-  },
   "Guatelitzi's Soul Core of Endurance": {
    "group": "Vaal",
    "id": "guatelitzis-soul-core-of-endurance",
@@ -1130,11 +1060,6 @@
    "group": "Vaal",
    "id": "guatelitzis-thesis",
    "ko": "과텔리치의 명제"
-  },
-  "Hayoxi's Fulmination": {
-   "group": "LineageSupportGems",
-   "id": "hayoxis-fulmination",
-   "ko": "하욕시의 뇌전"
   },
   "Hayoxi's Soul Core of Heatproofing": {
    "group": "Vaal",
@@ -1150,11 +1075,6 @@
    "group": "Runes",
    "id": "hedgewitch-assandras-rune-of-wisdom",
    "ko": "산울마녀 아산드라의 지혜의 룬"
-  },
-  "Her Declaration": {
-   "group": "LineageSupportGems",
-   "id": "her-declaration",
-   "ko": "그녀의 선언"
   },
   "Hinekora's Lock": {
    "group": "Currency",
@@ -1256,6 +1176,11 @@
    "id": "sep",
    "ko": "미가공 스킬 젬"
   },
+  "Incurable Hide": {
+   "group": "Forgemarks",
+   "id": "incurable-hide",
+   "ko": "보존 불가능한 가죽"
+  },
   "Inspiration Rune": {
    "group": "Runes",
    "id": "inspiration-rune",
@@ -1270,11 +1195,6 @@
    "group": "Runes",
    "id": "iron-rune",
    "ko": "철 룬"
-  },
-  "Ixchel's Torment": {
-   "group": "LineageSupportGems",
-   "id": "ixchels-torment",
-   "ko": "익스첼의 고통"
   },
   "Jiquani's Soul Core of Abundance": {
    "group": "Vaal",
@@ -1346,30 +1266,15 @@
    "id": "jiquanis-thesis",
    "ko": "지콰니의 명제"
   },
-  "Kalisa's Crescendo": {
-   "group": "LineageSupportGems",
-   "id": "kalisas-crescendo",
-   "ko": "칼리사의 크레센도"
-  },
   "Kamasa's Orb of Sacrifice": {
    "group": "Vaal",
    "id": "kamasas-orb-of-sacrifice",
    "ko": "카마사의 희생의 오브"
   },
-  "Kaom's Madness": {
-   "group": "LineageSupportGems",
-   "id": "kaoms-madness",
-   "ko": "카옴의 광기"
-  },
   "Katla's Gloom": {
    "group": "Runes",
    "id": "katlas-gloom",
    "ko": "카틀라의 순흑"
-  },
-  "Khatal's Rejuvenation": {
-   "group": "LineageSupportGems",
-   "id": "khatals-rejuvenation",
-   "ko": "카탈의 회춘"
   },
   "Kolr's Hunt": {
    "group": "Runes",
@@ -1381,11 +1286,6 @@
    "id": "kopecs-orb-of-sacrifice",
    "ko": "코펙의 희생의 오브"
   },
-  "Kulemak's Dominion": {
-   "group": "LineageSupportGems",
-   "id": "kulemaks-dominion",
-   "ko": "쿨레막의 지배"
-  },
   "Kulemak's Invitation": {
    "group": "Fragments",
    "id": "kulemaks-invitation",
@@ -1396,11 +1296,6 @@
    "id": "kurgals-gaze",
    "ko": "쿠르갈의 응시"
   },
-  "Kurgal's Leash": {
-   "group": "LineageSupportGems",
-   "id": "kurgals-leash",
-   "ko": "쿠르갈의 가죽끈"
-  },
   "Lady Hestra's Rune of Winter": {
    "group": "Runes",
    "id": "lady-hestras-rune-of-winter",
@@ -1410,321 +1305,6 @@
    "group": "Breach",
    "id": "lavish-wombgift",
    "ko": "화려한 생명의 결실"
-  },
-  "Legacy of A Worthy Foe": {
-   "group": "Runes",
-   "id": "legacy-of-a-worthy-foe",
-   "ko": "호적수의 유산"
-  },
-  "Legacy of Adonia's Ego": {
-   "group": "Runes",
-   "id": "legacy-of-adonias-ego",
-   "ko": "아도니아의 자아의 유산"
-  },
-  "Legacy of Alkem Eira": {
-   "group": "Runes",
-   "id": "legacy-of-alkem-eira",
-   "ko": "알켐 에이라의 유산"
-  },
-  "Legacy of Amor Mandragora": {
-   "group": "Runes",
-   "id": "legacy-of-amor-mandragora",
-   "ko": "아모르 만드라고라의 유산"
-  },
-  "Legacy of Ashrend": {
-   "group": "Runes",
-   "id": "legacy-of-ashrend",
-   "ko": "부서진 잿더미의 유산"
-  },
-  "Legacy of Blackbraid": {
-   "group": "Runes",
-   "id": "legacy-of-blackbraid",
-   "ko": "검은끈의 유산"
-  },
-  "Legacy of Brain Rattler": {
-   "group": "Runes",
-   "id": "legacy-of-brain-rattler",
-   "ko": "요동치는 두뇌의 유산"
-  },
-  "Legacy of Bramblejack": {
-   "group": "Runes",
-   "id": "legacy-of-bramblejack",
-   "ko": "가시나무 갑옷의 유산"
-  },
-  "Legacy of Briarpatch": {
-   "group": "Runes",
-   "id": "legacy-of-briarpatch",
-   "ko": "가시밭의 유산"
-  },
-  "Legacy of Briskwrap": {
-   "group": "Runes",
-   "id": "legacy-of-briskwrap",
-   "ko": "활력의 겉옷의 유산"
-  },
-  "Legacy of Bristleboar": {
-   "group": "Runes",
-   "id": "legacy-of-bristleboar",
-   "ko": "가시털멧돼지의 유산"
-  },
-  "Legacy of Brynhand's Mark": {
-   "group": "Runes",
-   "id": "legacy-of-brynhands-mark",
-   "ko": "브린핸드의 징표의 유산"
-  },
-  "Legacy of Bushwhack": {
-   "group": "Runes",
-   "id": "legacy-of-bushwhack",
-   "ko": "덤불 매복의 유산"
-  },
-  "Legacy of Candlemaker": {
-   "group": "Runes",
-   "id": "legacy-of-candlemaker",
-   "ko": "양초 제작자의 유산"
-  },
-  "Legacy of Chernobog's Pillar": {
-   "group": "Runes",
-   "id": "legacy-of-chernobogs-pillar",
-   "ko": "체르노보그의 기둥의 유산"
-  },
-  "Legacy of Crown of Thorns": {
-   "group": "Runes",
-   "id": "legacy-of-crown-of-thorns",
-   "ko": "가시 왕관의 유산"
-  },
-  "Legacy of Cursecarver": {
-   "group": "Runes",
-   "id": "legacy-of-cursecarver",
-   "ko": "저주난자의 유산"
-  },
-  "Legacy of Deathblow": {
-   "group": "Runes",
-   "id": "legacy-of-deathblow",
-   "ko": "죽음의 일격의 유산"
-  },
-  "Legacy of Deidbell": {
-   "group": "Runes",
-   "id": "legacy-of-deidbell",
-   "ko": "죽음의 종의 유산"
-  },
-  "Legacy of Dionadair": {
-   "group": "Runes",
-   "id": "legacy-of-dionadair",
-   "ko": "다이오나데어의 유산"
-  },
-  "Legacy of Duality": {
-   "group": "Runes",
-   "id": "legacy-of-duality",
-   "ko": "이중성의 유산"
-  },
-  "Legacy of Dunkelhalt": {
-   "group": "Runes",
-   "id": "legacy-of-dunkelhalt",
-   "ko": "둥켈할트의 유산"
-  },
-  "Legacy of Dusk Vigil": {
-   "group": "Runes",
-   "id": "legacy-of-dusk-vigil",
-   "ko": "황혼의 불침번의 유산"
-  },
-  "Legacy of Edyrn's Tusks": {
-   "group": "Runes",
-   "id": "legacy-of-edyrns-tusks",
-   "ko": "에디른의 엄니의 유산"
-  },
-  "Legacy of Elevore": {
-   "group": "Runes",
-   "id": "legacy-of-elevore",
-   "ko": "원소포식의 유산"
-  },
-  "Legacy of Erian's Cobble": {
-   "group": "Runes",
-   "id": "legacy-of-erians-cobble",
-   "ko": "에리안의 수선의 유산"
-  },
-  "Legacy of Ezomyte Peak": {
-   "group": "Runes",
-   "id": "legacy-of-ezomyte-peak",
-   "ko": "에조미어의 면갑의 유산"
-  },
-  "Legacy of Facebreaker": {
-   "group": "Runes",
-   "id": "legacy-of-facebreaker",
-   "ko": "페이스브레이커의 유산"
-  },
-  "Legacy of Foxshade": {
-   "group": "Runes",
-   "id": "legacy-of-foxshade",
-   "ko": "여우 그림자의 유산"
-  },
-  "Legacy of Greymake": {
-   "group": "Runes",
-   "id": "legacy-of-greymake",
-   "ko": "회색작품의 유산"
-  },
-  "Legacy of Hoghunt": {
-   "group": "Runes",
-   "id": "legacy-of-hoghunt",
-   "ko": "돼지사냥의 유산"
-  },
-  "Legacy of Horns of Bynden": {
-   "group": "Runes",
-   "id": "legacy-of-horns-of-bynden",
-   "ko": "빈덴의 뿔의 유산"
-  },
-  "Legacy of Hrimnor's Hymn": {
-   "group": "Runes",
-   "id": "legacy-of-hrimnors-hymn",
-   "ko": "흐림노르의 찬가의 유산"
-  },
-  "Legacy of Ironbound": {
-   "group": "Runes",
-   "id": "legacy-of-ironbound",
-   "ko": "철결속의 유산"
-  },
-  "Legacy of Keeper of the Arc": {
-   "group": "Runes",
-   "id": "legacy-of-keeper-of-the-arc",
-   "ko": "전호의 보관자의 유산"
-  },
-  "Legacy of Kingsguard": {
-   "group": "Runes",
-   "id": "legacy-of-kingsguard",
-   "ko": "왕의 보호구의 유산"
-  },
-  "Legacy of Legionstride": {
-   "group": "Runes",
-   "id": "legacy-of-legionstride",
-   "ko": "군단의 보조의 유산"
-  },
-  "Legacy of Lifesprig": {
-   "group": "Runes",
-   "id": "legacy-of-lifesprig",
-   "ko": "생명의 가지의 유산"
-  },
-  "Legacy of Mjölner": {
-   "group": "Runes",
-   "id": "legacy-of-mjölner",
-   "ko": "묠니르의 유산"
-  },
-  "Legacy of Northpaw": {
-   "group": "Runes",
-   "id": "legacy-of-northpaw",
-   "ko": "북방발의 유산"
-  },
-  "Legacy of Oaksworn": {
-   "group": "Runes",
-   "id": "legacy-of-oaksworn",
-   "ko": "참나무맹세의 유산"
-  },
-  "Legacy of Obern's Bastion": {
-   "group": "Runes",
-   "id": "legacy-of-oberns-bastion",
-   "ko": "오베른의 보루의 유산"
-  },
-  "Legacy of Olrovasara": {
-   "group": "Runes",
-   "id": "legacy-of-olrovasara",
-   "ko": "올로바사라의 유산"
-  },
-  "Legacy of Quill Rain": {
-   "group": "Runes",
-   "id": "legacy-of-quill-rain",
-   "ko": "화살 비의 유산"
-  },
-  "Legacy of Rondel de Ezo": {
-   "group": "Runes",
-   "id": "legacy-of-rondel-de-ezo",
-   "ko": "론델 데 에소의 유산"
-  },
-  "Legacy of Runeseeker's Call": {
-   "group": "Runes",
-   "id": "legacy-of-runeseekers-call",
-   "ko": "룬 탐구자의 소명의 유산"
-  },
-  "Legacy of Serle's Grit": {
-   "group": "Runes",
-   "id": "legacy-of-serles-grit",
-   "ko": "세를의 근성의 유산"
-  },
-  "Legacy of Spiteful Floret": {
-   "group": "Runes",
-   "id": "legacy-of-spiteful-floret",
-   "ko": "악의에 찬 소화의 유산"
-  },
-  "Legacy of Starkonja's Head": {
-   "group": "Runes",
-   "id": "legacy-of-starkonjas-head",
-   "ko": "스타콘자의 머리의 유산"
-  },
-  "Legacy of Svalinn": {
-   "group": "Runes",
-   "id": "legacy-of-svalinn",
-   "ko": "스발린의 유산"
-  },
-  "Legacy of The Blood Thorn": {
-   "group": "Runes",
-   "id": "legacy-of-the-blood-thorn",
-   "ko": "피의 가시의 유산"
-  },
-  "Legacy of The Knight-errant": {
-   "group": "Runes",
-   "id": "legacy-of-the-knight-errant",
-   "ko": "무사 수행 기사의 유산"
-  },
-  "Legacy of The Sentry": {
-   "group": "Runes",
-   "id": "legacy-of-the-sentry",
-   "ko": "보초의 유산"
-  },
-  "Legacy of The Smiling Knight": {
-   "group": "Runes",
-   "id": "legacy-of-the-smiling-knight",
-   "ko": "미소 짓는 기사의 유산"
-  },
-  "Legacy of The Unleashed": {
-   "group": "Runes",
-   "id": "legacy-of-the-unleashed",
-   "ko": "해방된 자의 유산"
-  },
-  "Legacy of The Vile Knight": {
-   "group": "Runes",
-   "id": "legacy-of-the-vile-knight",
-   "ko": "끔찍한 기사의 유산"
-  },
-  "Legacy of Trampletoe": {
-   "group": "Runes",
-   "id": "legacy-of-trampletoe",
-   "ko": "짓발가락의 유산"
-  },
-  "Legacy of Trenchtimbre": {
-   "group": "Runes",
-   "id": "legacy-of-trenchtimbre",
-   "ko": "참호목의 유산"
-  },
-  "Legacy of Twisted Empyrean": {
-   "group": "Runes",
-   "id": "legacy-of-twisted-empyrean",
-   "ko": "뒤틀린 천공인의 유산"
-  },
-  "Legacy of Tyranny's Grip": {
-   "group": "Runes",
-   "id": "legacy-of-tyrannys-grip",
-   "ko": "폭정의 손아귀의 유산"
-  },
-  "Legacy of Wanderlust": {
-   "group": "Runes",
-   "id": "legacy-of-wanderlust",
-   "ko": "방랑벽의 유산"
-  },
-  "Legacy of Wings of Caelyn": {
-   "group": "Runes",
-   "id": "legacy-of-wings-of-caelyn",
-   "ko": "카일린의 날개의 유산"
-  },
-  "Legacy of Wulfsbane": {
-   "group": "Runes",
-   "id": "legacy-of-wulfsbane",
-   "ko": "늑대의 천적의 유산"
   },
   "Lesser Adept Rune": {
    "group": "Runes",
@@ -1941,11 +1521,6 @@
    "id": "medveds-crest-of-the-circle",
    "ko": "메드베드의 원 문양"
   },
-  "Medved's Felling": {
-   "group": "LineageSupportGems",
-   "id": "medveds-felling",
-   "ko": "메드베드의 살상"
-  },
   "Medved's Saga": {
    "group": "Expedition",
    "id": "medveds-saga",
@@ -1966,25 +1541,10 @@
    "id": "mirror",
    "ko": "칼란드라의 거울"
   },
-  "Morgana's Tempest": {
-   "group": "LineageSupportGems",
-   "id": "morganas-tempest",
-   "ko": "모르가나의 폭풍"
-  },
-  "Mutated Verisium": {
-   "group": "Verisium",
-   "id": "mutated-verisium",
-   "ko": "변종 베리시움"
-  },
   "Mystic Alloy": {
    "group": "Verisium",
    "id": "mystic-alloy",
    "ko": "신비한 합금"
-  },
-  "Mórrigan's Insight": {
-   "group": "LineageSupportGems",
-   "id": "mórrigans-insight",
-   "ko": "모리건의 통찰"
   },
   "Necrotic Catalyst": {
    "group": "Breach",
@@ -1996,25 +1556,10 @@
    "id": "neural-catalyst",
    "ko": "신경 기폭제"
   },
-  "Oisín's Oath": {
-   "group": "LineageSupportGems",
-   "id": "oisins-oath",
-   "ko": "오이신의 서약"
-  },
-  "Olroth's Conviction": {
-   "group": "LineageSupportGems",
-   "id": "olroths-conviction",
-   "ko": "올로스의 신념"
-  },
   "Olroth's Crest of the Sun": {
    "group": "Verisium",
    "id": "olroths-crest-of-the-sun",
    "ko": "올로스의 태양 문양"
-  },
-  "Olroth's Hubris": {
-   "group": "LineageSupportGems",
-   "id": "olroths-hubris",
-   "ko": "올로스의 오만"
   },
   "Olroth's Reliquary Key": {
    "group": "Fragments",
@@ -2290,11 +1835,6 @@
    "group": "Ritual",
    "id": "ox-idol",
    "ko": "소 우상"
-  },
-  "Paquate's Pact": {
-   "group": "LineageSupportGems",
-   "id": "paquates-pact",
-   "ko": "파콰테의 맹약"
   },
   "Passion of Aldur": {
    "group": "Runes",
@@ -2576,11 +2116,6 @@
    "id": "protective-alloy",
    "ko": "보호의 합금"
   },
-  "Prototype Seventeen": {
-   "group": "LineageSupportGems",
-   "id": "prototype-seventeen",
-   "ko": "프로토타입 17호"
-  },
   "Quipolatl's Soul Core of Flow": {
    "group": "Vaal",
    "id": "quipolatls-soul-core-of-flow",
@@ -2596,20 +2131,15 @@
    "id": "rabbit-idol",
    "ko": "토끼 우상"
   },
-  "Rakiata's Flow": {
-   "group": "LineageSupportGems",
-   "id": "rakiatas-flow",
-   "ko": "라키아타의 흐름"
-  },
-  "Ratha's Assault": {
-   "group": "LineageSupportGems",
-   "id": "rathas-assault",
-   "ko": "라타의 공격"
-  },
   "Raven-Touched Shard": {
    "group": "Ritual",
    "id": "raven-touched-shard",
    "ko": "큰까마귀의 손길에 닿은 파편"
+  },
+  "Raw Bloodstone": {
+   "group": "Forgemarks",
+   "id": "raw-bloodstone",
+   "ko": "미가공 혈석"
   },
   "Reaver Catalyst": {
    "group": "Breach",
@@ -2716,11 +2246,6 @@
    "id": "revered-starlit-ore",
    "ko": "존경받는 별빛 광석"
   },
-  "Rigwald's Ferocity": {
-   "group": "LineageSupportGems",
-   "id": "rigwalds-ferocity",
-   "ko": "리그월드의 흉포함"
-  },
   "Ritualistic Reliquary Key": {
    "group": "Fragments",
    "id": "ritualistic-reliquary-key",
@@ -2731,20 +2256,10 @@
    "id": "robust-rune",
    "ko": "왕성한 룬"
   },
-  "Romira's Requital": {
-   "group": "LineageSupportGems",
-   "id": "romiras-requital",
-   "ko": "로미라의 보답"
-  },
   "Rune of Accumulation": {
    "group": "Runes",
    "id": "rune-of-accumulation",
    "ko": "축적의 룬"
-  },
-  "Rune of Acrobatics": {
-   "group": "Runes",
-   "id": "rune-of-acrobatics",
-   "ko": "곡예의 룬"
   },
   "Rune of Confrontation": {
    "group": "Runes",
@@ -2765,6 +2280,11 @@
    "group": "Runes",
    "id": "rune-of-foundations",
    "ko": "기초의 룬"
+  },
+  "Rune of Liberation": {
+   "group": "Runes",
+   "id": "rune-of-acrobatics",
+   "ko": "해방의 룬"
   },
   "Rune of Reach": {
    "group": "Runes",
@@ -2816,6 +2336,11 @@
    "id": "sacred-bloom",
    "ko": "신성한 꽃"
   },
+  "Sanguine Iron": {
+   "group": "Forgemarks",
+   "id": "sanguine-iron",
+   "ko": "핏빛철"
+  },
   "Saqawal's Rune of Erosion": {
    "group": "Runes",
    "id": "saqawals-rune-of-erosion",
@@ -2831,6 +2356,11 @@
    "id": "saqawals-rune-of-the-sky",
    "ko": "사카왈의 하늘의 룬"
   },
+  "Scarlet Hide": {
+   "group": "Forgemarks",
+   "id": "scarlet-hide",
+   "ko": "다홍색 가죽"
+  },
   "Scroll of Wisdom": {
    "group": "Currency",
    "id": "wisdom",
@@ -2841,15 +2371,25 @@
    "id": "secondary-calamity-fragment",
    "ko": "2차 대재난 조각"
   },
-  "Seraph's Heart": {
-   "group": "LineageSupportGems",
-   "id": "seraphs-heart",
-   "ko": "고위 천사의 심장"
-  },
   "Serle's Triumph": {
    "group": "Runes",
    "id": "serles-triumph",
    "ko": "세를의 승리"
+  },
+  "Sevira's First Signet": {
+   "group": "Fragments",
+   "id": "seviras-first-signet",
+   "ko": "세비라의 첫 번째 인장"
+  },
+  "Sevira's Second Signet": {
+   "group": "Fragments",
+   "id": "seviras-second-signet",
+   "ko": "세비라의 두 번째 인장"
+  },
+  "Sevira's Third Signet": {
+   "group": "Fragments",
+   "id": "seviras-third-signet",
+   "ko": "세비라의 세 번째 인장"
   },
   "Sibilant Catalyst": {
    "group": "Breach",
@@ -2870,11 +2410,6 @@
    "group": "Delirium",
    "id": "simulacrum-splinter",
    "ko": "복제된 영토 파편"
-  },
-  "Sione's Temper": {
-   "group": "LineageSupportGems",
-   "id": "siones-temper",
-   "ko": "시온의 성미"
   },
   "Skittering Catalyst": {
    "group": "Breach",
@@ -2971,6 +2506,11 @@
    "id": "sovereign-alloy",
    "ko": "군왕의 합금"
   },
+  "Sovereign Iron": {
+   "group": "Forgemarks",
+   "id": "sovereign-iron",
+   "ko": "군왕철"
+  },
   "Stag Idol": {
    "group": "Ritual",
    "id": "stag-idol",
@@ -2991,30 +2531,10 @@
    "id": "storm-rune",
    "ko": "폭풍 룬"
   },
-  "Styrn's Anthem": {
-   "group": "LineageSupportGems",
-   "id": "styrns-anthem",
-   "ko": "스티른의 찬가"
-  },
-  "Styrn's Ferocity": {
-   "group": "LineageSupportGems",
-   "id": "styrns-ferocity",
-   "ko": "스티른의 흉포함"
-  },
-  "Styrn's Mountain": {
-   "group": "LineageSupportGems",
-   "id": "styrns-mountain",
-   "ko": "스티른의 산"
-  },
   "Swift Alloy": {
    "group": "Verisium",
    "id": "swift-alloy",
    "ko": "재빠른 합금"
-  },
-  "Tacati's Ire": {
-   "group": "LineageSupportGems",
-   "id": "tacatis-ire",
-   "ko": "타카티의 진노"
   },
   "Tacati's Soul Core of Affliction": {
    "group": "Vaal",
@@ -3026,30 +2546,10 @@
    "id": "tangmazus-reliquary-key",
    "ko": "탕마주의 성유물 보관실 열쇠"
   },
-  "Tangmazu's Thurible": {
-   "group": "LineageSupportGems",
-   "id": "tangmazus-thurible",
-   "ko": "탕마주의 향로"
-  },
-  "Tasalio's Rhythm": {
-   "group": "LineageSupportGems",
-   "id": "tasalios-rhythm",
-   "ko": "타살리오의 리듬"
-  },
-  "Tawhoa's Tending": {
-   "group": "LineageSupportGems",
-   "id": "tawhoas-tending",
-   "ko": "타호아의 보살핌"
-  },
   "Tecrod's Gaze": {
    "group": "Abyss",
    "id": "tecrods-gaze",
    "ko": "테크로드의 응시"
-  },
-  "Tecrod's Revenge": {
-   "group": "LineageSupportGems",
-   "id": "tecrods-revenge",
-   "ko": "테크로드의 복수"
   },
   "Tertiary Calamity Fragment": {
    "group": "Fragments",
@@ -3126,40 +2626,10 @@
    "id": "thaumaturgic-flux-19",
    "ko": "마석학 유동체 (19레벨)"
   },
-  "Thaumaturgic Flux (Level 2)": {
-   "group": "Expedition",
-   "id": "thaumaturgic-flux-2",
-   "ko": "마석학 유동체 (2레벨)"
-  },
   "Thaumaturgic Flux (Level 20)": {
    "group": "Expedition",
    "id": "thaumaturgic-flux-20",
    "ko": "마석학 유동체 (20레벨)"
-  },
-  "Thaumaturgic Flux (Level 3)": {
-   "group": "Expedition",
-   "id": "thaumaturgic-flux-3",
-   "ko": "마석학 유동체 (3레벨)"
-  },
-  "Thaumaturgic Flux (Level 4)": {
-   "group": "Expedition",
-   "id": "thaumaturgic-flux-4",
-   "ko": "마석학 유동체 (4레벨)"
-  },
-  "Thaumaturgic Flux (Level 5)": {
-   "group": "Expedition",
-   "id": "thaumaturgic-flux-5",
-   "ko": "마석학 유동체 (5레벨)"
-  },
-  "Thaumaturgic Flux (Level 6)": {
-   "group": "Expedition",
-   "id": "thaumaturgic-flux-6",
-   "ko": "마석학 유동체 (6레벨)"
-  },
-  "Thaumaturgic Flux (Level 7)": {
-   "group": "Expedition",
-   "id": "thaumaturgic-flux-7",
-   "ko": "마석학 유동체 (7레벨)"
   },
   "Thaumaturgic Flux (Level 8)": {
    "group": "Expedition",
@@ -3221,25 +2691,10 @@
    "id": "transmutation-shard",
    "ko": "진화의 파편"
   },
-  "Trickster's Shard": {
-   "group": "LineageSupportGems",
-   "id": "tricksters-shard",
-   "ko": "협잡꾼의 파편"
-  },
-  "Tul's Avalanche": {
-   "group": "LineageSupportGems",
-   "id": "tuls-avalanche",
-   "ko": "툴의 산사태"
-  },
   "Tul's Catalyst": {
    "group": "Breach",
    "id": "tuls-catalyst",
    "ko": "툴의 기폭제"
-  },
-  "Tul's Stillness": {
-   "group": "LineageSupportGems",
-   "id": "tuls-stillness",
-   "ko": "툴의 고요"
   },
   "Twilight Reliquary Key": {
    "group": "Fragments",
@@ -3251,35 +2706,10 @@
    "id": "tzamotos-soul-core-of-ferocity",
    "ko": "자모토의 흉포함의 영혼 핵"
   },
-  "Uhtred's Augury": {
-   "group": "LineageSupportGems",
-   "id": "uhtreds-augury",
-   "ko": "우트레드의 점술"
-  },
-  "Uhtred's Constellation": {
-   "group": "LineageSupportGems",
-   "id": "uhtreds-constellation",
-   "ko": "우트레드의 별자리"
-  },
   "Uhtred's Crest of the Chalice": {
    "group": "Verisium",
    "id": "uhtreds-crest-of-the-chalice",
    "ko": "우트레드의 성배 문양"
-  },
-  "Uhtred's Exodus": {
-   "group": "LineageSupportGems",
-   "id": "uhtreds-exodus",
-   "ko": "우트레드의 탈출"
-  },
-  "Uhtred's Omen": {
-   "group": "LineageSupportGems",
-   "id": "uhtreds-omen",
-   "ko": "우트레드의 징조"
-  },
-  "Uhtred's Rite": {
-   "group": "LineageSupportGems",
-   "id": "uhtreds-rite",
-   "ko": "우트레드의 의례"
   },
   "Uhtred's Saga": {
    "group": "Expedition",
@@ -3526,25 +2956,20 @@
    "id": "sep",
    "ko": "미가공 스킬 젬"
   },
+  "Undying Hide": {
+   "group": "Forgemarks",
+   "id": "undying-hide",
+   "ko": "죽지 않는 가죽"
+  },
   "Uromoti's Soul Core of Attenuation": {
    "group": "Vaal",
    "id": "uromotis-soul-core-of-attenuation",
    "ko": "우로모티의 감쇠의 영혼 핵"
   },
-  "Uruk's Smelting": {
-   "group": "LineageSupportGems",
-   "id": "uruks-smelting",
-   "ko": "우루크의 제련"
-  },
   "Uul-Netol's Catalyst": {
    "group": "Breach",
    "id": "uul-netols-catalyst",
    "ko": "울네톨의 기폭제"
-  },
-  "Uul-Netol's Embrace": {
-   "group": "LineageSupportGems",
-   "id": "uul-netols-embrace",
-   "ko": "울네톨의 포옹"
   },
   "Vaal Arcanist's Infuser": {
    "group": "Vaal",
@@ -3581,11 +3006,6 @@
    "id": "vaal-siphoner",
    "ko": "바알 착취기"
   },
-  "Varashta's Blessing": {
-   "group": "LineageSupportGems",
-   "id": "varashtas-blessing",
-   "ko": "바라시타의 축복"
-  },
   "Venerable Starlit Ore": {
    "group": "Verisium",
    "id": "venerable-starlit-ore",
@@ -3601,15 +3021,15 @@
    "id": "verisium",
    "ko": "베리시움"
   },
+  "Vermilion Gold": {
+   "group": "Forgemarks",
+   "id": "vermilion-gold",
+   "ko": "주홍빛 골드"
+  },
   "Victorious Fate": {
    "group": "Fragments",
    "id": "victorious-fate",
    "ko": "승리의 운명"
-  },
-  "Vilenta's Propulsion": {
-   "group": "LineageSupportGems",
-   "id": "vilentas-propulsion",
-   "ko": "바일렌타의 추진"
   },
   "Vision Rune": {
    "group": "Runes",
@@ -3635,21 +3055,6 @@
    "group": "Expedition",
    "id": "voranas-saga",
    "ko": "보라나의 영웅담"
-  },
-  "Vorana's Siege": {
-   "group": "LineageSupportGems",
-   "id": "voranas-siege",
-   "ko": "보라나의 공성"
-  },
-  "Vruun's Aftermath": {
-   "group": "LineageSupportGems",
-   "id": "vruuns-aftermath",
-   "ko": "브룬의 여파"
-  },
-  "Vruun's Inevitability": {
-   "group": "LineageSupportGems",
-   "id": "vruuns-inevitability",
-   "ko": "브룬의 필연"
   },
   "Ward Rune": {
    "group": "Runes",
@@ -3841,11 +3246,6 @@
    "id": "xeshts-reliquary-key",
    "ko": "제쉬트의 성유물 보관실 열쇠"
   },
-  "Xibaqua's Rending": {
-   "group": "LineageSupportGems",
-   "id": "xibaquas-rending",
-   "ko": "지바콰의 분리"
-  },
   "Xipocado's Soul Core of Dominion": {
    "group": "Vaal",
    "id": "xipocados-soul-core-of-dominion",
@@ -3861,11 +3261,6 @@
    "id": "xophs-catalyst",
    "ko": "조프의 기폭제"
   },
-  "Xoph's Pyre": {
-   "group": "LineageSupportGems",
-   "id": "xophs-pyre",
-   "ko": "조프의 장작"
-  },
   "Yaomac's Orb of Sacrifice": {
    "group": "Vaal",
    "id": "yaomacs-orb-of-sacrifice",
@@ -3880,11 +3275,6 @@
    "group": "Vaal",
    "id": "zalatls-soul-core-of-insulation",
    "ko": "잘라틀의 절연의 영혼 핵"
-  },
-  "Zarokh's Refrain": {
-   "group": "LineageSupportGems",
-   "id": "zarokhs-refrain",
-   "ko": "자로크의 절제"
   },
   "Zarokh's Reliquary Key: Against the Darkness": {
    "group": "Fragments",
@@ -3910,16 +3300,6 @@
    "group": "Fragments",
    "id": "temporalis",
    "ko": "자로크의 성유물 보관실 열쇠: 템포랄리스"
-  },
-  "Zarokh's Revolt": {
-   "group": "LineageSupportGems",
-   "id": "zarokhs-revolt",
-   "ko": "자로크의 봉기"
-  },
-  "Zerphi's Infamy": {
-   "group": "LineageSupportGems",
-   "id": "zerphis-infamy",
-   "ko": "제르피의 악명"
   }
  },
  "filters": {
@@ -4188,17 +3568,17 @@
   "Accelerated Growth": {
    "group": "gem",
    "kind": "base",
-   "ko": "재빠른 성장"
-  },
-  "Accelerated Growth II": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "가속된 성장 II"
+   "ko": "가속된 성장"
   },
   "Acrimony": {
    "group": "gem",
    "kind": "base",
    "ko": "신랄"
+  },
+  "Acute Affliction": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "격심한 고통"
   },
   "Adhesive Grenades I": {
    "group": "gem",
@@ -4275,20 +3655,15 @@
    "kind": "base",
    "ko": "호박 목걸이"
   },
-  "Ambrosia": {
+  "Ambrosia I": {
    "group": "gem",
    "kind": "base",
-   "ko": "암브로시아"
+   "ko": "암브로시아 I"
   },
   "Ambrosia II": {
    "group": "gem",
    "kind": "base",
    "ko": "암브로시아 II"
-  },
-  "Ambush": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "매복"
   },
   "Amethyst Charm": {
    "group": "flask",
@@ -4309,11 +3684,6 @@
    "group": "gem",
    "kind": "base",
    "ko": "탄약 보존 II"
-  },
-  "Ammo Conservation III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "탄약 보존 III"
   },
   "Amphora Relic": {
    "group": "sanctum",
@@ -4339,6 +3709,11 @@
    "group": "gem",
    "kind": "base",
    "ko": "선대의 부름 II"
+  },
+  "Ancestral Crescendo": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "선대의 크레센도"
   },
   "Ancestral Cry": {
    "group": "gem",
@@ -4425,10 +3800,10 @@
    "kind": "base",
    "ko": "아르준의 메달"
   },
-  "Armour Break I": {
+  "Armour Break": {
    "group": "gem",
    "kind": "base",
-   "ko": "방어구 파괴 I"
+   "ko": "방어구 파괴"
   },
   "Armour Break II": {
    "group": "gem",
@@ -4515,6 +3890,11 @@
    "kind": "base",
    "ko": "자동 재장전"
   },
+  "Avowed Inexorable Critical": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "공공연한 거침없는 치명타"
+  },
   "Azure Amulet": {
    "group": "accessory",
    "kind": "base",
@@ -4524,6 +3904,11 @@
    "group": "gem",
    "kind": "base",
    "ko": "구형 번개"
+  },
+  "Ballistics": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "탄도학"
   },
   "Banded Wombgift": {
    "group": "wombgift",
@@ -4620,11 +4005,6 @@
    "kind": "base",
    "ko": "지시 II"
   },
-  "Bidding III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "지시 III"
-  },
   "Bijouborne": {
    "group": "accessory",
    "kind": "unique",
@@ -4700,15 +4080,10 @@
    "kind": "base",
    "ko": "출혈 IV"
   },
-  "Blind I": {
+  "Blinding Potency": {
    "group": "gem",
    "kind": "base",
-   "ko": "실명 I"
-  },
-  "Blind II": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "실명 II"
+   "ko": "눈부신 효력"
   },
   "Blindside": {
    "group": "gem",
@@ -4785,10 +4160,10 @@
    "kind": "base",
    "ko": "무한한 에너지 II"
   },
-  "Bounty I": {
+  "Bounty": {
    "group": "gem",
    "kind": "base",
-   "ko": "하사품 I"
+   "ko": "하사품"
   },
   "Bounty II": {
    "group": "gem",
@@ -4885,11 +4260,6 @@
    "kind": "base",
    "ko": "포악함 II"
   },
-  "Brutality III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "포악함 III"
-  },
   "Brutus' Brain": {
    "group": "gem",
    "kind": "base",
@@ -4909,6 +4279,11 @@
    "group": "gem",
    "kind": "base",
    "ko": "용암 명문"
+  },
+  "Burst Nova": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "격발 폭발"
   },
   "Bursting Decay": {
    "group": "accessory",
@@ -5045,6 +4420,11 @@
    "kind": "base",
    "ko": "혼돈의 동결"
   },
+  "Charge Inhibitor": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "충전 억제자"
+  },
   "Charge Profusion I": {
    "group": "gem",
    "kind": "base",
@@ -5074,6 +4454,11 @@
    "group": "gem",
    "kind": "base",
    "ko": "충전 사격 II"
+  },
+  "Charged Sparks": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "충전된 전기불꽃"
   },
   "Charged Staff": {
    "group": "gem",
@@ -5150,11 +4535,6 @@
    "kind": "base",
    "ko": "냉기 숙련"
   },
-  "Cold Penetration": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "냉기 관통"
-  },
   "Colossal Life Flask": {
    "group": "flask",
    "kind": "base",
@@ -5194,6 +4574,11 @@
    "group": "gem",
    "kind": "base",
    "ko": "동정"
+  },
+  "Compound Fracture": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "파열"
   },
   "Compressed Duration I": {
    "group": "gem",
@@ -5359,11 +4744,6 @@
    "group": "gem",
    "kind": "base",
    "ko": "크레센도 II"
-  },
-  "Crescendo III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "크레센도 III"
   },
   "Crimson Amulet": {
    "group": "accessory",
@@ -5680,10 +5060,10 @@
    "kind": "unique",
    "ko": "꿈의 조각"
   },
-  "Durability": {
+  "Durability I": {
    "group": "gem",
    "kind": "base",
-   "ko": "내구도"
+   "ko": "내구도 I"
   },
   "Dusk Amulet": {
    "group": "accessory",
@@ -5750,15 +5130,15 @@
    "kind": "base",
    "ko": "원소 병기 II"
   },
-  "Elemental Armament III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "원소 병기 III"
-  },
   "Elemental Army": {
    "group": "gem",
    "kind": "base",
    "ko": "원소의 군단"
+  },
+  "Elemental Confluence": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "원소 융합"
   },
   "Elemental Conflux": {
    "group": "gem",
@@ -5779,6 +5159,11 @@
    "group": "gem",
    "kind": "base",
    "ko": "원소 기원"
+  },
+  "Elemental Penetration": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "원소 관통"
   },
   "Elemental Sundering": {
    "group": "gem",
@@ -5814,16 +5199,6 @@
    "group": "gem",
    "kind": "base",
    "ko": "비상 재장전"
-  },
-  "Empowered Sparks I": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "강화된 전기불꽃 I"
-  },
-  "Empowered Sparks II": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "강화된 전기불꽃 II"
   },
   "Encroaching Ground": {
    "group": "gem",
@@ -5924,11 +5299,6 @@
    "group": "gem",
    "kind": "base",
    "ko": "영원한 화염 II"
-  },
-  "Eternal Flame III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "영원한 화염 III"
   },
   "Eternal March": {
    "group": "gem",
@@ -6060,10 +5430,10 @@
    "kind": "base",
    "ko": "떨어지는 천둥"
   },
-  "Fan The Flames": {
+  "Fan The Flames I": {
    "group": "gem",
    "kind": "base",
-   "ko": "불난 집 부채질"
+   "ko": "불난 집 부채질 I"
   },
   "Fan The Flames II": {
    "group": "gem",
@@ -6105,6 +5475,11 @@
    "kind": "base",
    "ko": "불타는 죽음"
   },
+  "Find Weakness": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "약점 찾기"
+  },
   "Fine Belt": {
    "group": "accessory",
    "kind": "base",
@@ -6124,11 +5499,6 @@
    "group": "gem",
    "kind": "base",
    "ko": "화염 숙련"
-  },
-  "Fire Penetration I": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "화염 관통 I"
   },
   "Fire Penetration II": {
    "group": "gem",
@@ -6194,11 +5564,6 @@
    "group": "gem",
    "kind": "base",
    "ko": "화염파"
-  },
-  "Flamepierce": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "화염관통"
   },
   "Flammability": {
    "group": "gem",
@@ -6305,6 +5670,11 @@
    "kind": "base",
    "ko": "과거의 조각"
   },
+  "Frantic Rapid Attacks": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "정신없이 빠른 공격"
+  },
   "Freedom of Faith": {
    "group": "map",
    "kind": "unique",
@@ -6314,11 +5684,6 @@
    "group": "gem",
    "kind": "base",
    "ko": "동결"
-  },
-  "Freezefork": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "동결갈래"
   },
   "Freezing Mark": {
    "group": "gem",
@@ -6335,15 +5700,10 @@
    "kind": "base",
    "ko": "열광적인 반격"
   },
-  "Fresh Clip I": {
+  "Fresh Clip": {
    "group": "gem",
    "kind": "base",
-   "ko": "새 탄창 I"
-  },
-  "Fresh Clip II": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "새 탄창 II"
+   "ko": "새 탄창"
   },
   "From Nothing": {
    "group": "jewel",
@@ -6405,10 +5765,10 @@
    "kind": "base",
    "ko": "산의 광분"
   },
-  "Galvanic Shards": {
+  "Galvanic Rounds": {
    "group": "gem",
    "kind": "base",
-   "ko": "충격 파편"
+   "ko": "충격 탄환"
   },
   "Gambleshot": {
    "group": "gem",
@@ -6659,6 +6019,16 @@
    "group": "accessory",
    "kind": "base",
    "ko": "무거운 허리띠"
+  },
+  "Heavy Projectiles I": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "무거운 투사체 I"
+  },
+  "Heavy Projectiles II": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "무거운 투사체 II"
   },
   "Heavy Swing": {
    "group": "gem",
@@ -6920,15 +6290,10 @@
    "kind": "base",
    "ko": "절개"
   },
-  "Inexorable Critical I": {
+  "Inexorable Critical": {
    "group": "gem",
    "kind": "base",
-   "ko": "거침없는 치명타 I"
-  },
-  "Inexorable Critical II": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "거침없는 치명타 II"
+   "ko": "거침없는 치명타"
   },
   "Infernal Cry": {
    "group": "gem",
@@ -6950,25 +6315,25 @@
    "kind": "base",
    "ko": "지옥불 군단 III"
   },
-  "Infernoclasp": {
-   "group": "accessory",
-   "kind": "unique",
-   "ko": "지옥불 죔쇠"
+  "Inferno": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "지옥불"
   },
   "Ingenuity": {
    "group": "accessory",
    "kind": "unique",
    "ko": "기발함"
   },
-  "Inhibitor": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "억제자"
-  },
   "Innervate": {
    "group": "gem",
    "kind": "base",
    "ko": "자극"
+  },
+  "Innocence's Ambition": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "이노센스의 야심"
   },
   "Inscribed Ultimatum": {
    "group": "map",
@@ -7010,15 +6375,10 @@
    "kind": "base",
    "ko": "비취 목걸이"
   },
-  "Jagged Ground I": {
+  "Jagged Ground": {
    "group": "gem",
    "kind": "base",
-   "ko": "요철 지대 I"
-  },
-  "Jagged Ground II": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "요철 지대 II"
+   "ko": "요철 지대"
   },
   "Kalandra's Touch": {
    "group": "accessory",
@@ -7200,11 +6560,6 @@
    "kind": "base",
    "ko": "번개 숙련"
   },
-  "Lightning Penetration": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "번개 관통"
-  },
   "Lightning Rod": {
    "group": "gem",
    "kind": "base",
@@ -7240,10 +6595,10 @@
    "kind": "base",
    "ko": "살아있는 폭탄"
   },
-  "Living Lightning": {
+  "Living Lightning I": {
    "group": "gem",
    "kind": "base",
-   "ko": "살아 있는 번개"
+   "ko": "살아 있는 번개 I"
   },
   "Living Lightning II": {
    "group": "gem",
@@ -7345,6 +6700,11 @@
    "kind": "base",
    "ko": "질병"
   },
+  "Malignant Growth": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "불길한 성장"
+  },
   "Mana Bounty": {
    "group": "gem",
    "kind": "base",
@@ -7375,30 +6735,40 @@
    "kind": "base",
    "ko": "파괴의 주문"
   },
-  "Mark for Death": {
+  "Mark for Death I": {
    "group": "gem",
    "kind": "base",
-   "ko": "죽음의 징표"
+   "ko": "죽음의 징표 I"
   },
   "Mark for Death II": {
    "group": "gem",
    "kind": "base",
    "ko": "죽음의 징표 II"
   },
-  "Mark of Siphoning": {
+  "Mark of Siphoning I": {
    "group": "gem",
    "kind": "base",
-   "ko": "착취의 징표"
+   "ko": "착취의 징표 I"
   },
   "Mark of Siphoning II": {
    "group": "gem",
    "kind": "base",
    "ko": "착취의 징표 II"
   },
+  "Master's Will": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "주인의 뜻"
+  },
   "Mastered Domain": {
    "group": "map",
    "kind": "unique",
    "ko": "통달한 영토"
+  },
+  "Measured Ammo Conservation": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "계획적인 탄약 보존"
   },
   "Meat Shield I": {
    "group": "gem",
@@ -7480,11 +6850,6 @@
    "kind": "base",
    "ko": "소환수 방사 II"
   },
-  "Mirage Archer": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "신기루 궁수"
-  },
   "Mnemonic Ring": {
    "group": "accessory",
    "kind": "base",
@@ -7499,6 +6864,11 @@
    "group": "gem",
    "kind": "base",
    "ko": "녹아내린 폭발"
+  },
+  "Molten Tenet": {
+   "group": "accessory",
+   "kind": "unique",
+   "ko": "녹아내린 신조"
   },
   "Momentum": {
    "group": "gem",
@@ -7570,15 +6940,10 @@
    "kind": "base",
    "ko": "가뿐한 재장전"
   },
-  "Nova Projectiles I": {
+  "Nova Projectiles": {
    "group": "gem",
    "kind": "base",
    "ko": "폭발 투사체 I"
-  },
-  "Nova Projectiles II": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "폭발 투사체 II"
   },
   "Oil Barrage": {
    "group": "gem",
@@ -7675,10 +7040,10 @@
    "kind": "base",
    "ko": "과잉 II"
   },
-  "Overcharge": {
+  "Overamplification": {
    "group": "gem",
    "kind": "base",
-   "ko": "과충전"
+   "ko": "과증폭"
   },
   "Overextend": {
    "group": "gem",
@@ -7780,6 +7145,16 @@
    "kind": "base",
    "ko": "유지되는 대지 III"
   },
+  "Pervasive Profanity": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "만연한 불경"
+  },
+  "Phasing": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "차원 능력"
+  },
   "Physical Mastery": {
    "group": "gem",
    "kind": "base",
@@ -7800,10 +7175,10 @@
    "kind": "base",
    "ko": "관통 III"
   },
-  "Pin I": {
+  "Pin": {
    "group": "gem",
    "kind": "base",
-   "ko": "고정 I"
+   "ko": "고정"
   },
   "Pin II": {
    "group": "gem",
@@ -7860,6 +7235,11 @@
    "kind": "base",
    "ko": "독 폭발 화살"
   },
+  "Polar Sparks": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "극지 전기불꽃"
+  },
   "Polcirkeln": {
    "group": "accessory",
    "kind": "unique",
@@ -7890,10 +7270,10 @@
    "kind": "base",
    "ko": "베리시움 동력 공급"
   },
-  "Practical Magic I": {
+  "Practical Magic": {
    "group": "gem",
    "kind": "base",
-   "ko": "실전 마법 I"
+   "ko": "실전 마법"
   },
   "Practical Magic II": {
    "group": "gem",
@@ -7950,40 +7330,20 @@
    "kind": "base",
    "ko": "부정한 의식"
   },
-  "Profanity I": {
+  "Profanity": {
    "group": "gem",
    "kind": "base",
-   "ko": "불경 I"
+   "ko": "불경"
   },
-  "Profanity II": {
+  "Projected Mirage": {
    "group": "gem",
    "kind": "base",
-   "ko": "불경 II"
+   "ko": "투사된 신기루"
   },
-  "Projectile Acceleration I": {
+  "Projectile Acceleration": {
    "group": "gem",
    "kind": "base",
-   "ko": "투사체 가속 I"
-  },
-  "Projectile Acceleration II": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "투사체 가속 II"
-  },
-  "Projectile Acceleration III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "투사체 가속 III"
-  },
-  "Projectile Deceleration I": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "투사체 감속 I"
-  },
-  "Projectile Deceleration II": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "투사체 감속 II"
+   "ko": "투사체 가속"
   },
   "Prolonged Duration I": {
    "group": "gem",
@@ -8004,6 +7364,11 @@
    "group": "gem",
    "kind": "base",
    "ko": "흘려 치기"
+  },
+  "Pure Brutality": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "순수한 잔인성"
   },
   "Pursuit I": {
    "group": "gem",
@@ -8110,11 +7475,6 @@
    "kind": "base",
    "ko": "빠른 공격 II"
   },
-  "Rapid Attacks III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "빠른 공격 III"
-  },
   "Rapid Casting I": {
    "group": "gem",
    "kind": "base",
@@ -8125,10 +7485,10 @@
    "kind": "base",
    "ko": "빠른 시전 II"
   },
-  "Rapid Casting III": {
+  "Rapid Clip": {
    "group": "gem",
    "kind": "base",
-   "ko": "빠른 시전 III"
+   "ko": "신속한 탄창"
   },
   "Rapid Shot": {
    "group": "gem",
@@ -8185,11 +7545,6 @@
    "kind": "base",
    "ko": "굴절 II"
   },
-  "Refraction III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "굴절 III"
-  },
   "Refutation": {
    "group": "gem",
    "kind": "base",
@@ -8205,20 +7560,25 @@
    "kind": "base",
    "ko": "보강된 토템 II"
   },
-  "Remnant Potency I": {
+  "Relentless Stun": {
    "group": "gem",
    "kind": "base",
-   "ko": "잔류물 효력 I"
+   "ko": "가차 없는 기절"
   },
-  "Remnant Potency II": {
+  "Remnant Potency": {
    "group": "gem",
    "kind": "base",
-   "ko": "잔류물 효력 II"
+   "ko": "잔류물 효력"
   },
   "Remnant Potency III": {
    "group": "gem",
    "kind": "base",
    "ko": "잔류물 효력 III"
+  },
+  "Remnant Resonance": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "잔류하는 공명"
   },
   "Remnants of Kalguur": {
    "group": "gem",
@@ -8405,11 +7765,6 @@
    "kind": "base",
    "ko": "룬의 유예"
   },
-  "Rupture": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "파열"
-  },
   "Rusted Spikes": {
    "group": "gem",
    "kind": "base",
@@ -8545,6 +7900,11 @@
    "kind": "base",
    "ko": "지진 함성"
   },
+  "Seismic Upheaval": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "지각 격변"
+  },
   "Selfless Remnants": {
    "group": "gem",
    "kind": "base",
@@ -8585,15 +7945,20 @@
    "kind": "base",
    "ko": "방패의 벽"
   },
+  "Shifting Rapid Casting": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "변화하는 빠른 시전"
+  },
   "Shock": {
    "group": "gem",
    "kind": "base",
    "ko": "감전"
   },
-  "Shock Conduction": {
+  "Shock Conduction I": {
    "group": "gem",
    "kind": "base",
-   "ko": "감전 전도"
+   "ko": "감전 전도 I"
   },
   "Shock Conduction II": {
    "group": "gem",
@@ -8605,10 +7970,10 @@
    "kind": "base",
    "ko": "충격 착취"
   },
-  "Shockburst Rounds": {
+  "Shockburst Shards": {
    "group": "gem",
    "kind": "base",
-   "ko": "감전 파열 탄환"
+   "ko": "감전 파열 파편"
   },
   "Shockchain Arrow": {
    "group": "gem",
@@ -8659,6 +8024,11 @@
    "group": "map",
    "kind": "base",
    "ko": "복제된 영토"
+  },
+  "Sin's Lament": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "씬의 한탄"
   },
   "Sinew Belt": {
    "group": "accessory",
@@ -8960,11 +8330,6 @@
    "kind": "base",
    "ko": "기절 II"
   },
-  "Stun III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "기절 III"
-  },
   "Styrn's Ferocity": {
    "group": "gem",
    "kind": "base",
@@ -8974,6 +8339,11 @@
    "group": "gem",
    "kind": "base",
    "ko": "스티른의 산"
+  },
+  "Subjugation": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "예속"
   },
   "Sunder": {
    "group": "gem",
@@ -8995,6 +8365,11 @@
    "kind": "unique",
    "ko": "굳건한 부적"
   },
+  "Surprise Attack": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "기습 공격"
+  },
   "Swift Affliction I": {
    "group": "gem",
    "kind": "base",
@@ -9004,11 +8379,6 @@
    "group": "gem",
    "kind": "base",
    "ko": "고통 격화 II"
-  },
-  "Swift Affliction III": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "고통 격화 III"
   },
   "Syzygy": {
    "group": "gem",
@@ -9054,6 +8424,11 @@
    "group": "gem",
    "kind": "base",
    "ko": "테크로드의 복수"
+  },
+  "Tectonic Ground": {
+   "group": "gem",
+   "kind": "base",
+   "ko": "단층 지대"
   },
   "Tectonic Slams": {
    "group": "gem",
@@ -9225,10 +8600,10 @@
    "kind": "base",
    "ko": "몸부림치는 덩굴"
   },
-  "Thrill of the Kill": {
+  "Thrill of the Kill I": {
    "group": "gem",
    "kind": "base",
-   "ko": "살인의 전율"
+   "ko": "살인의 전율 I"
   },
   "Thrill of the Kill II": {
    "group": "gem",
@@ -9710,15 +9085,10 @@
    "kind": "base",
    "ko": "완고"
   },
-  "Upheaval I": {
+  "Upheaval": {
    "group": "gem",
    "kind": "base",
-   "ko": "격변 I"
-  },
-  "Upheaval II": {
-   "group": "gem",
-   "kind": "base",
-   "ko": "격변 II"
+   "ko": "격변"
   },
   "Upwelling I": {
    "group": "gem",
@@ -10201,17 +9571,12 @@
    "ko": "제르피의 악명"
   }
  },
- "note": "Official game text by Grinding Gear Games, as served by the trade API. Items are paired by position only in categories whose entry counts match on both sites.",
+ "note": "Official game text by Grinding Gear Games, as served by the trade API. Items carry no ids: a category is used only when its entry counts match on both sites (gems always), and a pair only when the game-language table (internal/overlay/data/locale/ko.json) names it and the Korean site lists that name, or by position where the whole category agrees with that table.",
  "sources": {
   "en": "https://www.pathofexile.com/api/trade2/data/{static,stats,items,filters}",
   "ko": "https://poe.kakaogames.com/api/trade2/data/{static,stats,items,filters}"
  },
  "stats": {
-  "# Charm Slot": {
-   "group": "explicit",
-   "id": "explicit.stat_2582079000",
-   "ko": "호신부 슬롯 #개"
-  },
   "# Charm Slot (Global)": {
    "group": "explicit",
    "id": "explicit.stat_554899692",
@@ -10397,7 +9762,7 @@
    "id": "explicit.stat_57896763",
    "ko": "최근 4초 이내 회피 구르기를 사용한 경우 회피 구르기 거리 #미터"
   },
-  "# metres to Melee Strike Range": {
+  "# metre to Melee Strike Range": {
    "group": "implicit",
    "id": "implicit.stat_2264295449",
    "ko": "근접 타격 범위 #미터"
@@ -10476,6 +9841,11 @@
    "group": "rune",
    "id": "rune.stat_1197632982",
    "ko": "정신력 1당 방어도 #"
+  },
+  "# to Ballista Totem Limit": {
+   "group": "explicit",
+   "id": "explicit.stat_1823942939",
+   "ko": "쇠뇌 토템 수 제한 #"
   },
   "# to Deflection Rating per 50 missing Energy Shield": {
    "group": "explicit",
@@ -10682,6 +10052,11 @@
    "id": "rune.stat_2336703514",
    "ko": "모든 토템 스킬 젬 레벨 #"
   },
+  "# to Level of all Trap Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_239953100",
+   "ko": "모든 덫 스킬 레벨 #"
+  },
   "# to Level of all Warcry Skill Gems": {
    "group": "rune",
    "id": "rune.stat_2148999925",
@@ -10732,6 +10107,11 @@
    "id": "rune.stat_1073847159",
    "ko": "장비에 장착한 우상 하나당 정신력 #"
   },
+  "# to Spirit per Socket filled": {
+   "group": "explicit",
+   "id": "explicit.stat_4163415912",
+   "ko": "채운 홈 하나당 정신력 #"
+  },
   "# to Spirit while you have at least 200 Dexterity": {
    "group": "explicit",
    "id": "explicit.stat_2694614739",
@@ -10771,6 +10151,11 @@
    "group": "explicit",
    "id": "explicit.stat_3679769182",
    "ko": "채운 홈 하나당 기절 한계치 #"
+  },
+  "# to Stun and Ailment Threshold": {
+   "group": "explicit",
+   "id": "explicit.stat_183811881",
+   "ko": "기절 및 상태 이상 한계치 #"
   },
   "# to Weapon Range": {
    "group": "explicit",
@@ -10842,25 +10227,25 @@
    "id": "explicit.stat_774059442",
    "ko": "최대 룬 수호 #"
   },
-  "# to maximum Valour": {
-   "group": "explicit",
-   "id": "explicit.stat_1896726125",
-   "ko": "기백 최대치 #"
-  },
   "# to maximum number of Elemental Infusions": {
    "group": "explicit",
    "id": "explicit.stat_4097212302",
    "ko": "원소 주입 수치 최대치 #"
   },
-  "# to maximum number of Summoned Ballista Totems": {
-   "group": "explicit",
-   "id": "explicit.stat_1823942939",
-   "ko": "소환 가능한 쇠뇌 토템 최대 개수 #"
-  },
   "# to maximum number of Summoned Totems": {
    "group": "explicit",
    "id": "explicit.stat_429867172",
    "ko": "소환 가능한 토템 최대치 #"
+  },
+  "# to maximum number of Summoned Totems which cast Spells": {
+   "group": "explicit",
+   "id": "explicit.stat_2534271310",
+   "ko": "주문을 시전하는 소환 가능한 토템 최대치 #"
+  },
+  "# to maximum number of Summoned Totems which use Melee Attacks": {
+   "group": "explicit",
+   "id": "explicit.stat_102379172",
+   "ko": "근접 공격을 사용하는 소환 가능한 토템 최대치 #"
   },
   "# total Elemental Resistances": {
    "group": "pseudo",
@@ -10877,7 +10262,7 @@
    "id": "pseudo.pseudo_number_of_uses_remaining",
    "ko": "사용 횟수 #회 남음(서판)"
   },
-  "#% Chance to gain a Charge when you kill an enemy": {
+  "#% Chance to gain a charge when you kill an enemy": {
    "group": "explicit",
    "id": "explicit.stat_828533480",
    "ko": "적 처치 시 #%의 확률로 충전 획득"
@@ -10902,10 +10287,25 @@
    "id": "explicit.stat_2840930496",
    "ko": "명령 스킬을 사용할 때마다 #%의 초과 확률로 인형사 중첩 획득"
   },
-  "#% Surpassing chance to fire an additional Arrow": {
+  "#% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock": {
    "group": "explicit",
-   "id": "explicit.stat_2463230181",
-   "ko": "추가 화살을 발사할 초과 확률 #%"
+   "id": "explicit.stat_3950000557",
+   "ko": "직접 사용하는 철퇴 강타 스킬이 #%의 초과 확률로 여진 유발"
+  },
+  "#% Surpassing chance for Slam Skills to cause an Aftershock": {
+   "group": "explicit",
+   "id": "explicit.stat_1157523820",
+   "ko": "강타 스킬이 #%의 초과 확률로 여진 유발"
+  },
+  "#% Surpassing chance for Slam Skills you use yourself to cause an Aftershock": {
+   "group": "explicit",
+   "id": "explicit.stat_2045949233",
+   "ko": "직접 사용하는 강타 스킬이 #%의 초과 확률로 여진 유발"
+  },
+  "#% Surpassing chance to Pierce a target": {
+   "group": "explicit",
+   "id": "explicit.stat_2321178454",
+   "ko": "#% Surpassing chance to Pierce a target"
   },
   "#% Surpassing chance to fire an additional Projectile": {
    "group": "explicit",
@@ -10942,11 +10342,6 @@
    "id": "implicit.stat_3112931530",
    "ko": "번개 스킬이 #%의 확률로 1회 추가 연쇄"
   },
-  "#% chance for Mace Slam Skills you use yourself to cause an additional Aftershock": {
-   "group": "explicit",
-   "id": "explicit.stat_3950000557",
-   "ko": "직접 사용하는 철퇴 강타 스킬이 #%의 확률로 추가 여진 유발"
-  },
   "#% chance for Remnants you pick up to count as picking up an additional Remnant": {
    "group": "explicit",
    "id": "explicit.stat_3422093970",
@@ -10961,16 +10356,6 @@
    "group": "explicit",
    "id": "explicit.stat_2749595652",
    "ko": "스킬 사용 시 #% 확률로 영광의 40%를 유지"
-  },
-  "#% chance for Slam Skills to cause an additional Aftershock": {
-   "group": "explicit",
-   "id": "explicit.stat_1157523820",
-   "ko": "강타 스킬이 #%의 확률로 추가 여진 1회 유발"
-  },
-  "#% chance for Slam Skills you use yourself to cause an additional Aftershock": {
-   "group": "explicit",
-   "id": "explicit.stat_2045949233",
-   "ko": "직접 사용하는 강타 스킬이 #%의 확률로 추가 여진 유발"
   },
   "#% chance for Spell Damage with Critical Hits to be Lucky": {
    "group": "explicit",
@@ -11082,11 +10467,6 @@
    "id": "enchant.stat_2301191210",
    "ko": "명중 시 #%의 확률로 적 실명 유발"
   },
-  "#% chance to Chain an additional time": {
-   "group": "explicit",
-   "id": "explicit.stat_1028592286",
-   "ko": "#%의 확률로 1회 추가 연쇄"
-  },
   "#% chance to Curse Enemies with Enfeeble on Block": {
    "group": "explicit",
    "id": "explicit.stat_3830953767",
@@ -11106,11 +10486,6 @@
    "group": "implicit",
    "id": "implicit.stat_2763429652",
    "ko": "명중 시 #%의 확률로 힘줄 절단"
-  },
-  "#% chance to Pierce an Enemy": {
-   "group": "explicit",
-   "id": "explicit.stat_2321178454",
-   "ko": "#%의 확률로 적 관통"
   },
   "#% chance to Poison on Hit": {
    "group": "explicit",
@@ -11157,11 +10532,6 @@
    "id": "explicit.stat_4258524206",
    "ko": "명중 시 #% 확률로 추가 연계 축적"
   },
-  "#% chance to cause Bleeding on Hit": {
-   "group": "explicit",
-   "id": "explicit.stat_1519615863",
-   "ko": "명중 시 #%의 확률로 출혈 유발"
-  },
   "#% chance to create an additional Remnant": {
    "group": "rune",
    "id": "rune.stat_2328443419",
@@ -11171,6 +10541,11 @@
    "group": "explicit",
    "id": "explicit.stat_2880019685",
    "ko": "플레이어가 근접 공격으로 명중시키는 적들에게 #% 확률로 가시 피해를 줌"
+  },
+  "#% chance to gain Archon of Undeath when you create an Offering": {
+   "group": "explicit",
+   "id": "explicit.stat_933355817",
+   "ko": "공물 생성 시 #% 확률로 불사의 집정관 획득"
   },
   "#% chance to gain Nature's Archon when your Plants Overgrow": {
    "group": "explicit",
@@ -11212,9 +10587,14 @@
    "id": "explicit.stat_504210122",
    "ko": "충전 획득 시 #% 확률로 추가 무작위 충전 획득"
   },
-  "#% chance to inflict Bleeding on Hit": {
+  "#% chance to inflict Bleeding": {
    "group": "explicit",
    "id": "explicit.stat_2174054121",
+   "ko": "명중 시 #%의 확률로 출혈 유발"
+  },
+  "#% chance to inflict Bleeding on Hit": {
+   "group": "explicit",
+   "id": "explicit.stat_1519615863",
    "ko": "명중 시 #%의 확률로 출혈 유발"
   },
   "#% chance to inflict Exposure on Hit": {
@@ -11232,10 +10612,10 @@
    "id": "explicit.stat_3823990000",
    "ko": "처치 시 #%의 확률로 모든 석궁 스킬에 볼트 장전"
   },
-  "#% chance to not destroy Corpses when Consuming Corpses": {
+  "#% chance to not destroy Corpses when Consuming them": {
    "group": "explicit",
    "id": "explicit.stat_965913123",
-   "ko": "시신 소모 시 #%의 확률로 시신을 파괴하지 않음"
+   "ko": "시신 소모 시 #% 확률로 시신을 파괴하지 않음"
   },
   "#% chance to revive one of your Persistent Minions when you kill an\n enemy affected by Abyssal Wasting": {
    "group": "explicit",
@@ -11296,11 +10676,6 @@
    "group": "explicit",
    "id": "explicit.stat_624954515",
    "ko": "일반 정확도 #% 증가"
-  },
-  "#% increased Accuracy Rating against Enemies affected by Abyssal Wasting": {
-   "group": "explicit",
-   "id": "explicit.stat_4255854327",
-   "ko": "심연의 소진의 영향을 받는 적에 대한 정확도 #% 증가"
   },
   "#% increased Accuracy Rating with Bows": {
    "group": "explicit",
@@ -11552,6 +10927,11 @@
    "id": "explicit.stat_2531622767",
    "ko": "장착한 방어구 아이템의 총 아이템 방어도 100당 막기 확률 #% 증가"
   },
+  "#% increased Block chance while Sprinting": {
+   "group": "explicit",
+   "id": "explicit.stat_3239849486",
+   "ko": "달리는 동안 막기 확률 #% 증가"
+  },
   "#% increased Block chance while your Companion is in your Presence": {
    "group": "rune",
    "id": "rune.stat_3087034595",
@@ -11567,7 +10947,7 @@
    "id": "explicit.stat_2891184298",
    "ko": "시전 속도 #% 증가"
   },
-  "#% increased Cast Speed during any Flask Effect": {
+  "#% increased Cast Speed during any Mana Flask Effect": {
    "group": "explicit",
    "id": "explicit.stat_145581225",
    "ko": "아무 플라스크나 효과를 받는 동안 시전 속도 #% 증가"
@@ -11617,11 +10997,6 @@
    "id": "implicit.stat_4004011170",
    "ko": "장착한 타락 아이템 하나당 카오스 피해 #% 증가"
   },
-  "#% increased Charges": {
-   "group": "explicit",
-   "id": "explicit.stat_1366840608",
-   "ko": "충전 #% 증가"
-  },
   "#% increased Charges gained": {
    "group": "explicit",
    "id": "explicit.stat_3196823591",
@@ -11652,7 +11027,7 @@
    "id": "explicit.stat_3291658075",
    "ko": "냉기 피해 #% 증가"
   },
-  "#% increased Cold Damage if you've collected a Cold Infusion in the last 8 seconds": {
+  "#% increased Cold Damage if you've collected a Cold Infusion in the past 8 seconds": {
    "group": "explicit",
    "id": "explicit.stat_1002535626",
    "ko": "지난 8초 이내 냉기 주입을 획득한 경우 냉기 피해 #% 증가"
@@ -11747,6 +11122,11 @@
    "id": "explicit.stat_2856328513",
    "ko": "최근 4초 이내 치명타를 명중시키지 않은 경우 치명타 명중 확률 #% 증가"
   },
+  "#% increased Critical Hit chance with Ambushing Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_2069915863",
+   "ko": "매복 스킬의 치명타 명중 확률 #% 증가"
+  },
   "#% increased Critical Spell Damage Bonus": {
    "group": "explicit",
    "id": "explicit.stat_274716455",
@@ -11757,14 +11137,14 @@
    "id": "explicit.stat_2972244965",
    "ko": "최근 4초 이내 주문으로 가한 치명타 명중 하나당 주문 치명타 피해 보너스 #% 증가"
   },
-  "#% increased Crossbow Reload Speed": {
+  "#% increased Crossbow Reload speed": {
    "group": "explicit",
    "id": "explicit.stat_3192728503",
    "ko": "석궁 재장전 속도 #% 증가"
   },
   "#% increased Culling Strike Threshold": {
    "group": "explicit",
-   "id": "explicit.stat_3563080185",
+   "id": "explicit.stat_2830644599",
    "ko": "마무리 타격 한계치 #% 증가"
   },
   "#% increased Curse Duration": {
@@ -11802,6 +11182,11 @@
    "id": "explicit.stat_2118708619",
    "ko": "최근 4초 이내 시신을 소모한 경우 피해 #% 증가"
   },
+  "#% increased Damage over Time": {
+   "group": "explicit",
+   "id": "explicit.stat_967627487",
+   "ko": "지속 피해 #% 증가"
+  },
   "#% increased Damage per Curse on you": {
    "group": "explicit",
    "id": "explicit.stat_1019020209",
@@ -11832,6 +11217,16 @@
    "id": "explicit.stat_2440073079",
    "ko": "형태 변환 상태일 때 피해 #% 증가"
   },
+  "#% increased Damage while on Low Life": {
+   "group": "explicit",
+   "id": "explicit.stat_1513447578",
+   "ko": "낮은 생명력 상태일 때 피해 #% 증가"
+  },
+  "#% increased Damage while on Low Mana": {
+   "group": "explicit",
+   "id": "explicit.stat_1482170859",
+   "ko": "낮은 마나 상태일 때 피해 #% 증가"
+  },
   "#% increased Damage while you have a Totem": {
    "group": "explicit",
    "id": "explicit.stat_2543331226",
@@ -11846,6 +11241,11 @@
    "group": "explicit",
    "id": "explicit.stat_693180608",
    "ko": "반려수가 접근해 있는 동안 피해 #% 증가"
+  },
+  "#% increased Damage with Ambushing Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_4245807640",
+   "ko": "매복 스킬의 피해 #% 증가"
   },
   "#% increased Damage with Bow Skills": {
    "group": "explicit",
@@ -11931,11 +11331,6 @@
    "group": "explicit",
    "id": "explicit.stat_1256719186",
    "ko": "지속시간 #% 증가(플라스크)"
-  },
-  "#% increased Duration of Ailments on You": {
-   "group": "explicit",
-   "id": "explicit.stat_548070846",
-   "ko": "플레이어에게 적용되는 상태 이상 지속시간 #% 증가"
   },
   "#% increased Duration of Bleeding on You": {
    "group": "explicit",
@@ -12222,7 +11617,7 @@
    "id": "explicit.stat_3962278098",
    "ko": "화염 피해 #% 증가"
   },
-  "#% increased Fire Damage if you've collected a Fire Infusion in the last 8 seconds": {
+  "#% increased Fire Damage if you've collected a Fire Infusion in the past 8 seconds": {
    "group": "explicit",
    "id": "explicit.stat_3858572996",
    "ko": "지난 8초 이내 화염 주입을 획득한 경우 화염 피해 #% 증가"
@@ -12327,11 +11722,6 @@
    "id": "explicit.stat_3131442032",
    "ko": "유탄 피해 #% 증가"
   },
-  "#% increased Grenade Duration": {
-   "group": "explicit",
-   "id": "explicit.stat_1365232741",
-   "ko": "유탄 지속시간 #% 증가"
-  },
   "#% increased Hazard Damage": {
    "group": "explicit",
    "id": "explicit.stat_1697951953",
@@ -12357,7 +11747,7 @@
    "id": "explicit.stat_3791899485",
    "ko": "점화 강도 #% 증가"
   },
-  "#% increased Immobilisation buildup": {
+  "#% increased Immobilisation Buildup": {
    "group": "explicit",
    "id": "explicit.stat_330530785",
    "ko": "이동 불가 축적 #% 증가"
@@ -12437,7 +11827,7 @@
    "id": "explicit.stat_2231156303",
    "ko": "번개 피해 #% 증가"
   },
-  "#% increased Lightning Damage if you've collected a Lightning Infusion in the last 8 seconds": {
+  "#% increased Lightning Damage if you've collected a Lightning Infusion in the past 8 seconds": {
    "group": "explicit",
    "id": "explicit.stat_797289402",
    "ko": "지난 8초 이내 번개 주입을 획득한 경우 번개 피해 #% 증가"
@@ -12582,11 +11972,6 @@
    "id": "explicit.stat_1659564104",
    "ko": "최근 4초 이내 치명타 명중 시 마나 재생 속도 #% 증가"
   },
-  "#% increased Mana Regeneration Rate per Fragile Regrowth": {
-   "group": "explicit",
-   "id": "explicit.stat_344174146",
-   "ko": "불안정한 재성장 하나당 마나 재생 속도 #% 증가"
-  },
   "#% increased Mana Regeneration Rate while Surrounded": {
    "group": "explicit",
    "id": "explicit.stat_1895238057",
@@ -12727,6 +12112,11 @@
    "id": "explicit.stat_610276769",
    "ko": "상태 이상의 영향을 받는 동안 이동 속도 #% 증가"
   },
+  "#% increased Movement Speed while in Stealth": {
+   "group": "explicit",
+   "id": "explicit.stat_2288454660",
+   "ko": "은신 중일 때 이동 속도 #% 증가"
+  },
   "#% increased Pack Size for Monsters around Vaal Beacons in Map": {
    "group": "explicit",
    "id": "explicit.stat_890040946",
@@ -12762,7 +12152,7 @@
    "id": "explicit.stat_3473929743",
    "ko": "고정 축적 #% 증가"
   },
-  "#% increased Pin duration": {
+  "#% increased Pin Duration": {
    "group": "rune",
    "id": "rune.stat_3985867204",
    "ko": "고정 지속시간 #% 증가"
@@ -12917,7 +12307,7 @@
    "id": "explicit.stat_173226756",
    "ko": "회복 속도 #% 증가"
   },
-  "#% increased Reload Speed": {
+  "#% increased Reload speed": {
    "group": "explicit",
    "id": "explicit.stat_710476746",
    "ko": "재장전 속도 #% 증가"
@@ -12977,7 +12367,12 @@
    "id": "explicit.stat_3377888098",
    "ko": "스킬 효과 지속시간 #% 증가"
   },
-  "#% increased Skill Effect Duration with Plant Skills": {
+  "#% increased Skill Effect Duration for Grenade Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_1365232741",
+   "ko": "유탄 스킬의 스킬 효과 지속시간 #% 증가"
+  },
+  "#% increased Skill Effect Duration for Plant Skills": {
    "group": "rune",
    "id": "rune.stat_4065951768",
    "ko": "식물 스킬의 스킬 효과 지속시간 #% 증가"
@@ -13332,6 +12727,11 @@
    "id": "explicit.stat_242637938",
    "ko": "출혈 유발 확률 #% 증가"
   },
+  "#% increased duration of Ailments on you": {
+   "group": "explicit",
+   "id": "explicit.stat_548070846",
+   "ko": "플레이어에게 적용되는 상태 이상 지속시간 #% 증가"
+  },
   "#% increased effect of Arcane Surge on you": {
    "group": "explicit",
    "id": "explicit.stat_2103650854",
@@ -13361,6 +12761,11 @@
    "group": "explicit",
    "id": "explicit.stat_4065505214",
    "ko": "장착된 영혼 핵의 효과 #% 증가"
+  },
+  "#% increased maximum Charges": {
+   "group": "explicit",
+   "id": "explicit.stat_1366840608",
+   "ko": "충전 최대치 #% 증가"
   },
   "#% increased maximum Divinity": {
    "group": "explicit",
@@ -13522,6 +12927,11 @@
    "id": "explicit.stat_2939415499",
    "ko": "저주 강도 #% 증폭"
   },
+  "#% more Freeze Duration on Enemies": {
+   "group": "explicit",
+   "id": "explicit.stat_3896179999",
+   "ko": "적에게 적용되는 동결 지속시간 #% 증폭"
+  },
   "#% more Life Flask Recovery": {
    "group": "explicit",
    "id": "explicit.stat_1972661424",
@@ -13546,6 +12956,11 @@
    "group": "explicit",
    "id": "explicit.stat_3276224428",
    "ko": "낮은 마나 상태일 때 사용 시 회복 #% 증폭"
+  },
+  "#% more Spell Damage": {
+   "group": "explicit",
+   "id": "explicit.stat_2886964002",
+   "ko": "주문 피해 #% 증폭"
   },
   "#% more maximum Physical Attack Damage": {
    "group": "explicit",
@@ -13802,11 +13217,6 @@
    "id": "explicit.stat_1004468512",
    "ko": "물리 피해의 #%를 화염 피해로 받음"
   },
-  "#% of Physical Damage taken as Lightning while your Shield is raised": {
-   "group": "explicit",
-   "id": "explicit.stat_321970274",
-   "ko": "방패를 올린 동안 물리 피해의 #%를 번개 피해로 받음"
-  },
   "#% of Physical damage dealt by your Hits causes Blood Loss": {
    "group": "explicit",
    "id": "explicit.stat_70760090",
@@ -13816,6 +13226,11 @@
    "group": "explicit",
    "id": "explicit.stat_425242359",
    "ko": "피격 시 물리 피해의 #%를 번개 피해로 받음"
+  },
+  "#% of Physical damage taken as Lightning damage while Blocking": {
+   "group": "explicit",
+   "id": "explicit.stat_321970274",
+   "ko": "막는 동안 물리 피해의 #%를 번개 피해로 받음"
   },
   "#% of Recovery applied Instantly": {
    "group": "explicit",
@@ -13851,11 +13266,6 @@
    "group": "explicit",
    "id": "explicit.stat_2285766967",
    "ko": "약점 개방을 보유한 적으로부터 받는 피해의 #%를 생명력으로 회생"
-  },
-  "#% of maximum Life Regenerated per second per Fragile Regrowth": {
-   "group": "explicit",
-   "id": "explicit.stat_3175722882",
-   "ko": "불안정한 재성장 하나당 1초마다 생명력의 #% 재생"
   },
   "#% of your Base Life Regeneration is granted to Allies in your Presence": {
    "group": "explicit",
@@ -13946,6 +13356,11 @@
    "group": "explicit",
    "id": "explicit.stat_1702195217",
    "ko": "막기 확률 #%"
+  },
+  "#% to Block chance per 10% of maximum Mana you have": {
+   "group": "explicit",
+   "id": "explicit.stat_400688688",
+   "ko": "보유한 마나 최대치 10%당 막기 확률 #%"
   },
   "#% to Chaos Resistance": {
    "group": "explicit",
@@ -14127,20 +13542,15 @@
    "id": "explicit.stat_569299859",
    "ko": "모든 저항 최대치 #%"
   },
-  "#% to gain Archon of Undeath when you create an Offering": {
-   "group": "explicit",
-   "id": "explicit.stat_933355817",
-   "ko": "공물 생성 시 #% 확률로 불사의 집정관 획득"
-  },
   "#% to maximum Block chance": {
    "group": "explicit",
    "id": "explicit.stat_480796730",
    "ko": "최대 막기 확률 #%"
   },
-  "#% to maximum Block chance if you've Blocked with a raised Shield Recently": {
+  "#% to maximum Block chance if you've Blocked a Hit with a Blocking Skill Recently": {
    "group": "rune",
    "id": "rune.stat_3617372509",
-   "ko": "최근 4초 이내 방패를 올려 막아낸 경우 막기 확률 최대치 #%"
+   "ko": "최근 4초 이내 막기 스킬로 명중을 막아낸 경우 막기 확률 최대치 #%"
   },
   "#% total increased maximum Energy Shield": {
    "group": "pseudo",
@@ -14627,10 +14037,10 @@
    "id": "explicit.stat_448592698|231",
    "ko": "모든 산의 광분 스킬 레벨 +#"
   },
-  "+# to Level of all Galvanic Shards Skills": {
+  "+# to Level of all Galvanic Rounds Skills": {
    "group": "explicit",
-   "id": "explicit.stat_448592698|117",
-   "ko": "모든 충격 파편 스킬 레벨 +#"
+   "id": "explicit.stat_448592698|41",
+   "ko": "모든 충격 탄환 스킬 레벨 +#"
   },
   "+# to Level of all Gas Arrow Skills": {
    "group": "explicit",
@@ -14852,11 +14262,6 @@
    "id": "explicit.stat_448592698|60",
    "ko": "모든 파괴의 주문 스킬 레벨 +#"
   },
-  "+# to Level of all Mirage Archer Skills": {
-   "group": "explicit",
-   "id": "explicit.stat_448592698|213",
-   "ko": "모든 신기루 궁수 스킬 레벨 +#"
-  },
   "+# to Level of all Molten Blast Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|114",
@@ -14931,6 +14336,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|90",
    "ko": "모든 부정한 의식 스킬 레벨 +#"
+  },
+  "+# to Level of all Projected Mirage Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|213",
+   "ko": "모든 투사된 신기루 스킬 레벨 +#"
   },
   "+# to Level of all Raging Spirits Skills": {
    "group": "explicit",
@@ -15032,10 +14442,10 @@
    "id": "explicit.stat_448592698|91",
    "ko": "모든 방패의 벽 스킬 레벨 +#"
   },
-  "+# to Level of all Shockburst Rounds Skills": {
+  "+# to Level of all Shockburst Shards Skills": {
    "group": "explicit",
-   "id": "explicit.stat_448592698|41",
-   "ko": "모든 감전 파열 탄환 스킬 레벨 +#"
+   "id": "explicit.stat_448592698|117",
+   "ko": "모든 감전 파열 파편 스킬 레벨 +#"
   },
   "+# to Level of all Shockchain Arrow Skills": {
    "group": "explicit",
@@ -15372,11 +14782,6 @@
    "id": "explicit.stat_448592698|220",
    "ko": "모든 늑대 무리 스킬 레벨 +#"
   },
-  "+# to Spirit per Socket filled": {
-   "group": "explicit",
-   "id": "explicit.stat_4163415912",
-   "ko": "채운 홈 하나당 정신력 +#"
-  },
   "+# to Stun Threshold per 10 maximum Runic Ward": {
    "group": "rune",
    "id": "rune.stat_2838678452",
@@ -15607,6 +15012,16 @@
    "id": "explicit.stat_2161347476",
    "ko": "정확도 2배"
   },
+  "Add #% of maximum Energy Shield to your Ailment Threshold": {
+   "group": "explicit",
+   "id": "explicit.stat_3248607513",
+   "ko": "에너지 보호막 최대치의 #%를 상태 이상 한계치에 추가"
+  },
+  "Add #% of maximum Energy Shield to your Stun Threshold": {
+   "group": "explicit",
+   "id": "explicit.stat_3102607795",
+   "ko": "에너지 보호막 최대치의 #%를 기절 한계치에 추가"
+  },
   "Adds # to # Chaos Damage to Attacks": {
    "group": "explicit",
    "id": "explicit.stat_674553446",
@@ -15716,6 +15131,11 @@
    "group": "implicit",
    "id": "implicit.stat_2219129443",
    "ko": "지도에 저세상 균열 1개 추가\n잔여 사용 횟수 #회"
+  },
+  "After spending 200 mana your next Plant skill will be Overgrown": {
+   "group": "explicit",
+   "id": "explicit.stat_4185805262",
+   "ko": "마나를 200 사용한 후 다음 식물 스킬이 과성장"
   },
   "Aggravate Bleeding on Enemies when they Enter your Presence": {
    "group": "explicit",
@@ -16012,26 +15432,6 @@
    "id": "explicit.stat_2954116742|26339",
    "ko": "할당 선대의 책략"
   },
-  "Allocates Ancestral Conduits": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|51820",
-   "ko": "할당 선대의 도관"
-  },
-  "Allocates Ancestral Mending": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|18419",
-   "ko": "할당 선대의 치유"
-  },
-  "Allocates Ancestral Reach": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|43396",
-   "ko": "할당 선대의 능력"
-  },
-  "Allocates Ancestral Unity": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|62609",
-   "ko": "할당 선대의 단결"
-  },
   "Allocates Ancient Aegis": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|5728",
@@ -16092,6 +15492,16 @@
    "id": "explicit.stat_2954116742|27434",
    "ko": "할당 폭풍의 집정관"
   },
+  "Allocates Armed Force": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|49088",
+   "ko": "할당 무장 병력"
+  },
+  "Allocates Arohongui's Crescent": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|51820",
+   "ko": "할당 아로호누이의 초승달"
+  },
   "Allocates Arsonist": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|12245",
@@ -16151,6 +15561,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|50562",
    "ko": "할당 야만적인 힘"
+  },
+  "Allocates Barbed Head": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|22817",
+   "ko": "할당 가시 돋친 머리"
   },
   "Allocates Barrier of Venarius": {
    "group": "explicit",
@@ -16237,25 +15652,25 @@
    "id": "explicit.stat_2954116742|48925",
    "ko": "할당 달의 축복"
   },
-  "Allocates Blinding Flash": {
+  "Allocates Blighted Blade": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|42354",
-   "ko": "할당 눈부신 섬광"
+   "id": "explicit.stat_2954116742|4423",
+   "ko": "할당 역병 걸린 칼날"
   },
   "Allocates Blinding Strike": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|20916",
    "ko": "할당 실명의 타격"
   },
+  "Allocates Blistering Sandstorm": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|52684",
+   "ko": "할당 맹렬한 모래 폭풍"
+  },
   "Allocates Blood Rush": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|39083",
    "ko": "할당 솟구치는 피"
-  },
-  "Allocates Blood Tearing": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|58183",
-   "ko": "할당 피눈물"
   },
   "Allocates Blood Transfusion": {
    "group": "explicit",
@@ -16322,15 +15737,15 @@
    "id": "explicit.stat_2954116742|5191",
    "ko": "할당 늑대의 유대"
   },
-  "Allocates Bonded Precision": {
+  "Allocates Bone Armour": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|17725",
-   "ko": "할당 결속된 정밀"
+   "id": "explicit.stat_2954116742|33229",
+   "ko": "할당 뼈 갑옷"
   },
-  "Allocates Bone Chains": {
+  "Allocates Bone Spike": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|26563",
-   "ko": "할당 뼈 사슬"
+   "ko": "할당 뼈 가시"
   },
   "Allocates Boon of the Beast": {
    "group": "explicit",
@@ -16412,6 +15827,11 @@
    "id": "explicit.stat_2954116742|53935",
    "ko": "할당 소금물 등딱지"
   },
+  "Allocates Brother in Arms": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|17600",
+   "ko": "할당 전우"
+  },
   "Allocates Brush Off": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|63541",
@@ -16462,20 +15882,10 @@
    "id": "explicit.stat_2954116742|50795",
    "ko": "할당 신중한 조준"
   },
-  "Allocates Careful Assassin": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|46197",
-   "ko": "할당 신중한 암살자"
-  },
   "Allocates Careful Consideration": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|17955",
    "ko": "할당 조심스러운 고려"
-  },
-  "Allocates Carved Earth": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|52348",
-   "ko": "할당 조각된 대지"
   },
   "Allocates Casting Cascade": {
    "group": "explicit",
@@ -16557,10 +15967,10 @@
    "id": "explicit.stat_2954116742|21213",
    "ko": "할당 타르스의 키렐의 빛"
   },
-  "Allocates Clear Space": {
+  "Allocates Clever Construction": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|57805",
-   "ko": "할당 공간 확보"
+   "id": "explicit.stat_2954116742|63659",
+   "ko": "할당 교묘한 구조물"
   },
   "Allocates Climate Change": {
    "group": "explicit",
@@ -16577,6 +15987,11 @@
    "id": "explicit.stat_2954116742|29514",
    "ko": "할당 집속 폭탄"
   },
+  "Allocates Coagulation": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|9290",
+   "ko": "할당 응고"
+  },
   "Allocates Coated Arms": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|44330",
@@ -16592,10 +16007,20 @@
    "id": "explicit.stat_2954116742|26518",
    "ko": "할당 차가운 천성"
   },
+  "Allocates Colossal Shield": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|45751",
+   "ko": "할당 초대형 방패"
+  },
   "Allocates Colossal Weapon": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|47363",
    "ko": "할당 초대형 무기"
+  },
+  "Allocates Combat Prowess": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|24753",
+   "ko": "할당 전투 기량"
   },
   "Allocates Coming Calamity": {
    "group": "explicit",
@@ -16636,16 +16061,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|54640",
    "ko": "할당 옥죄기"
-  },
-  "Allocates Controlled Chaos": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|30748",
-   "ko": "할당 통제된 혼돈"
-  },
-  "Allocates Controlling Magic": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|13823",
-   "ko": "할당 통제의 마법"
   },
   "Allocates Convalescence": {
    "group": "explicit",
@@ -16697,11 +16112,6 @@
    "id": "explicit.stat_2954116742|43677",
    "ko": "할당 망가뜨리는 독소"
   },
-  "Allocates Critical Exploit": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|57204",
-   "ko": "할당 치명타 악용"
-  },
   "Allocates Cross Strike": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|45488",
@@ -16712,6 +16122,11 @@
    "id": "explicit.stat_2954116742|42981",
    "ko": "할당 잔혹한 수법"
   },
+  "Allocates Crushing Fear": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|7668",
+   "ko": "할당 타쇄하는 공포"
+  },
   "Allocates Crushing Judgement": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|35739",
@@ -16721,6 +16136,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|18505",
    "ko": "할당 타쇄하는 평결"
+  },
+  "Allocates Crypt Keeper": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|4810",
+   "ko": "할당 지하실 관리인"
   },
   "Allocates Crystal Elixir": {
    "group": "explicit",
@@ -16772,11 +16192,6 @@
    "id": "explicit.stat_2954116742|20495",
    "ko": "할당 어둠의 엔트로피"
   },
-  "Allocates Dazing Blocks": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|10500",
-   "ko": "할당 혼미의 막기"
-  },
   "Allocates Dead can Dance": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|30523",
@@ -16786,11 +16201,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|49618",
    "ko": "할당 치명적인 허세"
-  },
-  "Allocates Deadly Force": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|13724",
-   "ko": "할당 치명적인 힘"
   },
   "Allocates Deadly Invocations": {
    "group": "explicit",
@@ -16826,11 +16236,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|40166",
    "ko": "할당 깊은 무아지경"
-  },
-  "Allocates Deep Wounds": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|33216",
-   "ko": "할당 깊은 상처"
   },
   "Allocates Defensive Reflexes": {
    "group": "explicit",
@@ -16882,10 +16287,10 @@
    "id": "explicit.stat_2954116742|14343",
    "ko": "할당 악화"
   },
-  "Allocates Determined Precision": {
+  "Allocates Devastating Devices": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|24753",
-   "ko": "할당 결연한 정밀함"
+   "id": "explicit.stat_2954116742|37688",
+   "ko": "할당 파괴적인 장치"
   },
   "Allocates Devastation": {
    "group": "explicit",
@@ -16922,15 +16327,15 @@
    "id": "explicit.stat_2954116742|52245",
    "ko": "할당 머나먼 몽상가"
   },
+  "Allocates Distilled Power": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|4544",
+   "ko": "할당 증류된 힘"
+  },
   "Allocates Distracted Target": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|32721",
    "ko": "할당 정신 팔린 대상"
-  },
-  "Allocates Distracting Presence": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|44765",
-   "ko": "할당 시선을 빼앗는 존재감"
   },
   "Allocates Dizzying Hits": {
    "group": "explicit",
@@ -17157,6 +16562,11 @@
    "id": "explicit.stat_2954116742|8273",
    "ko": "할당 끝없는 회로"
   },
+  "Allocates Endless Dance": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|62210",
+   "ko": "할당 끝없는 춤"
+  },
   "Allocates Endurance": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|5663",
@@ -17226,11 +16636,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|61404",
    "ko": "할당 평형"
-  },
-  "Allocates Eroding Chains": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|52684",
-   "ko": "할당 침식하는 사슬"
   },
   "Allocates Erraticism": {
    "group": "explicit",
@@ -17337,11 +16742,6 @@
    "id": "explicit.stat_2954116742|56112",
    "ko": "할당 소진의 고함"
   },
-  "Allocates Falcon Dive": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|60034",
-   "ko": "할당 매의 급강하"
-  },
   "Allocates Falcon Technique": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|31172",
@@ -17361,11 +16761,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|55",
    "ko": "할당 작용이 빠른 독소"
-  },
-  "Allocates Fast Metabolism": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|8827",
-   "ko": "할당 빠른 신진대사"
   },
   "Allocates Fate Finding": {
    "group": "explicit",
@@ -17422,10 +16817,10 @@
    "id": "explicit.stat_2954116742|29899",
    "ko": "할당 끝장 내라"
   },
-  "Allocates Finishing Blows": {
+  "Allocates Finish the Job": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|45013",
-   "ko": "할당 마무리 일격"
+   "id": "explicit.stat_2954116742|61601",
+   "ko": "할당 일 마무리하기"
   },
   "Allocates Firestarter": {
    "group": "explicit",
@@ -17507,11 +16902,6 @@
    "id": "explicit.stat_2954116742|9227",
    "ko": "할당 집중된 내지르기"
   },
-  "Allocates For the Jugular": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|20677",
-   "ko": "할당 경정맥 노리기"
-  },
   "Allocates Forces of Nature": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|3985",
@@ -17572,11 +16962,6 @@
    "id": "explicit.stat_2954116742|40270",
    "ko": "할당 광란"
   },
-  "Allocates Frightening Shield": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|45751",
-   "ko": "할당 공포를 자아내는 방패"
-  },
   "Allocates Frostwalker": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|48699",
@@ -17592,6 +16977,11 @@
    "id": "explicit.stat_2954116742|50715",
    "ko": "할당 동결 제한"
   },
+  "Allocates Fuel the Fight": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|14383",
+   "ko": "할당 전투 장려"
+  },
   "Allocates Full Recovery": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|37543",
@@ -17606,6 +16996,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|24630",
    "ko": "할당 노호"
+  },
+  "Allocates Gelid Fangs": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|17725",
+   "ko": "할당 극한의 송곳니"
   },
   "Allocates Gem Enthusiast": {
    "group": "explicit",
@@ -17712,11 +17107,6 @@
    "id": "explicit.stat_2954116742|29762",
    "ko": "할당 으르렁거리는 포효"
   },
-  "Allocates Haemorrhaging Cuts": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|33229",
-   "ko": "할당 출혈하는 자상"
-  },
   "Allocates Hail": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|44974",
@@ -17736,11 +17126,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|34531",
    "ko": "할당 거룩함"
-  },
-  "Allocates Hardened Wood": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|24438",
-   "ko": "할당 굳어진 나무"
   },
   "Allocates Harmonic Generator": {
    "group": "explicit",
@@ -17772,16 +17157,6 @@
    "id": "explicit.stat_2954116742|35966",
    "ko": "할당 심장 조직"
   },
-  "Allocates Heartbreaking": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|13407",
-   "ko": "할당 심장 분쇄"
-  },
-  "Allocates Heartstopping": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|38537",
-   "ko": "할당 심정지"
-  },
   "Allocates Heartstopping Presence": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|9896",
@@ -17801,6 +17176,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|59589",
    "ko": "할당 묵직한 방어구"
+  },
+  "Allocates Heavy Blade": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|27290",
+   "ko": "할당 묵직한 검"
   },
   "Allocates Heavy Buffer": {
    "group": "explicit",
@@ -17832,10 +17212,10 @@
    "id": "explicit.stat_2954116742|48418",
    "ko": "할당 육중한 몸"
   },
-  "Allocates Hidden Barb": {
+  "Allocates Hidden Hand": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|45777",
-   "ko": "할당 숨겨진 가시"
+   "id": "explicit.stat_2954116742|14258",
+   "ko": "할당 숨겨진 손"
   },
   "Allocates Hide of the Bear": {
    "group": "explicit",
@@ -17857,20 +17237,25 @@
    "id": "explicit.stat_2954116742|60273",
    "ko": "할당 걸리적거리는 장애물"
   },
+  "Allocates Hoarfrost": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|28329",
+   "ko": "할당 흰서리"
+  },
   "Allocates Holy Protector": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|23078",
    "ko": "할당 상서로운 보호자"
   },
+  "Allocates Honed Blade": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|53150",
+   "ko": "할당 연마한 칼날"
+  },
   "Allocates Honourless": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|48014",
    "ko": "할당 무명예"
-  },
-  "Allocates Howling Beast": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|30395",
-   "ko": "할당 울부짖는 야수"
   },
   "Allocates Hulking Smash": {
    "group": "explicit",
@@ -17921,6 +17306,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|7341",
    "ko": "할당 고통 무시"
+  },
+  "Allocates Ikiaho's Teachings": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|51105",
+   "ko": "할당 이키아호의 가르침"
   },
   "Allocates Illuminated Crown": {
    "group": "explicit",
@@ -17992,25 +17382,20 @@
    "id": "explicit.stat_2954116742|62310",
    "ko": "할당 소이"
   },
-  "Allocates Incision": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|36630",
-   "ko": "할당 절개"
-  },
   "Allocates Inescapable Cold": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|47270",
    "ko": "할당 벗어날 수 없는 냉기"
   },
-  "Allocates Inevitable Rupture": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|22817",
-   "ko": "할당 필연적인 파열"
-  },
   "Allocates Infernal Limit": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|61354",
    "ko": "할당 지옥불 제한"
+  },
+  "Allocates Infused Edge": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|36085",
+   "ko": "할당 주입된 칼날"
   },
   "Allocates Infused Flesh": {
    "group": "explicit",
@@ -18067,11 +17452,6 @@
    "id": "explicit.stat_2954116742|4661",
    "ko": "할당 의욕을 고취하는 지도자"
   },
-  "Allocates Instability": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|43944",
-   "ko": "할당 불안정"
-  },
   "Allocates Insulated Treads": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|9736",
@@ -18092,11 +17472,6 @@
    "id": "explicit.stat_2954116742|65016",
    "ko": "할당 격렬한 화염"
   },
-  "Allocates Internal Bleeding": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|7668",
-   "ko": "할당 내출혈"
-  },
   "Allocates Investing Energies": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|35369",
@@ -18106,11 +17481,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|41394",
    "ko": "할당 활기를 주는 집정관"
-  },
-  "Allocates Invigorating Grandeur": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|50023",
-   "ko": "할당 활기를 주는 광영"
   },
   "Allocates Invigorating Hate": {
    "group": "explicit",
@@ -18166,6 +17536,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|56453",
    "ko": "할당 살상 본능"
+  },
+  "Allocates Kitava's Voracity": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|5580",
+   "ko": "할당 키타바의 탐식"
   },
   "Allocates Kite Runner": {
    "group": "explicit",
@@ -18226,11 +17601,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|40687",
    "ko": "할당 솔선수범"
-  },
-  "Allocates Leaping Ambush": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|8531",
-   "ko": "할당 달려드는 기습"
   },
   "Allocates Leather Bound Gauntlets": {
    "group": "explicit",
@@ -18377,11 +17747,6 @@
    "id": "explicit.stat_2954116742|41580",
    "ko": "할당 힘줄 절단의 타격"
   },
-  "Allocates Manifold Method": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|37742",
-   "ko": "할당 다중 기법"
-  },
   "Allocates Marathon Runner": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|64050",
@@ -18472,6 +17837,11 @@
    "id": "explicit.stat_2954116742|24120",
    "ko": "할당 정신적 강인함"
   },
+  "Allocates Mighty Tower": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|10500",
+   "ko": "할당 막강한 거대 방패"
+  },
   "Allocates Mind Eraser": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|45632",
@@ -18499,7 +17869,7 @@
   },
   "Allocates Momentum": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|63579",
+   "id": "explicit.stat_2954116742|44765",
    "ko": "할당 기세"
   },
   "Allocates Morgana, the Storm Seer": {
@@ -18567,10 +17937,20 @@
    "id": "explicit.stat_2954116742|59541",
    "ko": "할당 괴사된 육체"
   },
+  "Allocates Ngamahu's Scorching": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|24438",
+   "ko": "할당 나마후의 작열"
+  },
   "Allocates Nimble Strength": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|40292",
    "ko": "할당 가뿐한 힘"
+  },
+  "Allocates Non Lethal": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|36630",
+   "ko": "할당 비치명상"
   },
   "Allocates Nourishing Ally": {
    "group": "explicit",
@@ -18581,6 +17961,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|60992",
    "ko": "할당 자양분을 주는 수호자"
+  },
+  "Allocates Oath of the Brotherhood": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|20677",
+   "ko": "할당 형제단의 서약"
   },
   "Allocates Off-Balancing Retort": {
    "group": "explicit",
@@ -18606,6 +17991,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|9444",
    "ko": "할당 폭풍과 하나"
+  },
+  "Allocates Ossification": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|58183",
+   "ko": "할당 골화"
   },
   "Allocates Overexposure": {
    "group": "explicit",
@@ -18667,6 +18057,16 @@
    "id": "explicit.stat_2954116742|62230",
    "ko": "할당 참을성 있는 방어막"
   },
+  "Allocates Pefected Priming": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|65256",
+   "ko": "할당 완벽하게 다듬어진 준비"
+  },
+  "Allocates Perandus Heirloom": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|56366",
+   "ko": "할당 페란두스 가보"
+  },
   "Allocates Perfect Opportunity": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|60404",
@@ -18702,6 +18102,11 @@
    "id": "explicit.stat_2954116742|17260",
    "ko": "할당 관통하는 발톱"
   },
+  "Allocates Piercing Ice": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|9421",
+   "ko": "할당 관통하는 얼음"
+  },
   "Allocates Piercing Shot": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|4534",
@@ -18722,10 +18127,10 @@
    "id": "explicit.stat_2954116742|4447",
    "ko": "할당 전의 고정"
   },
-  "Allocates Pinpoint Shot": {
+  "Allocates Planned Departure": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|16816",
-   "ko": "할당 정확한 사격"
+   "id": "explicit.stat_2954116742|8531",
+   "ko": "할당 계획된 출발"
   },
   "Allocates Pliable Flesh": {
    "group": "explicit",
@@ -18762,20 +18167,15 @@
    "id": "explicit.stat_2954116742|6178",
    "ko": "할당 강력한 사격"
   },
-  "Allocates Precise Invocations": {
+  "Allocates Practised Hunter": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|49150",
-   "ko": "할당 정밀한 기원"
+   "id": "explicit.stat_2954116742|42714",
+   "ko": "할당 능숙한 사냥꾼"
   },
   "Allocates Precise Point": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|13895",
    "ko": "할당 정확한 지점"
-  },
-  "Allocates Precise Volatility": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|34425",
-   "ko": "할당 정확한 일촉즉발"
   },
   "Allocates Precision Salvo": {
    "group": "explicit",
@@ -18797,10 +18197,10 @@
    "id": "explicit.stat_2954116742|32951",
    "ko": "할당 보존"
   },
-  "Allocates Pressure Points": {
+  "Allocates Press the Advantage": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|28329",
-   "ko": "할당 급소"
+   "id": "explicit.stat_2954116742|45013",
+   "ko": "할당 우위 이용하기"
   },
   "Allocates Price of Freedom": {
    "group": "explicit",
@@ -18867,6 +18267,11 @@
    "id": "explicit.stat_2954116742|49550",
    "ko": "할당 지속되는 광분"
   },
+  "Allocates Prospero's Pact": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|27417",
+   "ko": "할당 프로스페로의 계약"
+  },
   "Allocates Protraction": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|54998",
@@ -18882,11 +18287,6 @@
    "id": "explicit.stat_2954116742|13482",
    "ko": "할당 관통된 폐"
   },
-  "Allocates Puppet Master chance": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|62210",
-   "ko": "할당 인형사 확률"
-  },
   "Allocates Pure Chaos": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|55149",
@@ -18896,11 +18296,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|28975",
    "ko": "할당 순수한 힘"
-  },
-  "Allocates Push the Advantage": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|6229",
-   "ko": "할당 우위 점령"
   },
   "Allocates Pyromancer": {
    "group": "explicit",
@@ -18917,6 +18312,11 @@
    "id": "explicit.stat_2954116742|48240",
    "ko": "할당 빠른 회복"
   },
+  "Allocates Quick Sand": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|42354",
+   "ko": "할당 유사"
+  },
   "Allocates Rallying Form": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|55450",
@@ -18927,6 +18327,11 @@
    "id": "explicit.stat_2954116742|43791",
    "ko": "할당 집결의 우상"
   },
+  "Allocates Ramako's Solstice": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|62609",
+   "ko": "할당 라마코의 지점"
+  },
   "Allocates Rapid Reload": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|64119",
@@ -18936,6 +18341,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|7604",
    "ko": "할당 신속한 타격"
+  },
+  "Allocates Rapier": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|6229",
+   "ko": "할당 레이피어"
   },
   "Allocates Rattled": {
    "group": "explicit",
@@ -18951,6 +18361,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|17372",
    "ko": "할당 뻗어 나가는 타격"
+  },
+  "Allocates Readied Recovery": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|8827",
+   "ko": "할당 준비된 회복"
   },
   "Allocates Reaving": {
    "group": "explicit",
@@ -19087,6 +18502,11 @@
    "id": "explicit.stat_2954116742|8957",
    "ko": "할당 어둠의 오른팔"
   },
+  "Allocates Ripping Blade": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|59263",
+   "ko": "할당 찢는 칼날"
+  },
   "Allocates Roaring Cries": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|28613",
@@ -19117,16 +18537,6 @@
    "id": "explicit.stat_2954116742|53566",
    "ko": "할당 뛰고 치기"
   },
-  "Allocates Rupturing Pins": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|7782",
-   "ko": "할당 파열시키는 고정"
-  },
-  "Allocates Rusted Pins": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|9290",
-   "ko": "할당 녹슨 고정"
-  },
   "Allocates Sacrificial Blood": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|14294",
@@ -19141,11 +18551,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|58215",
    "ko": "할당 혈액술 의식"
-  },
-  "Allocates Sanguine Tolerance": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|4810",
-   "ko": "할당 핏빛 내성"
   },
   "Allocates Saqawal's Guidance": {
    "group": "explicit",
@@ -19207,25 +18612,25 @@
    "id": "explicit.stat_2954116742|44917",
    "ko": "할당 자진한 금욕"
   },
-  "Allocates Serrated Edges": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|36085",
-   "ko": "할당 톱니 칼날"
-  },
   "Allocates Shadow Dancing": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|13457",
    "ko": "할당 그림자의 춤"
   },
-  "Allocates Sharp Sight": {
+  "Allocates Shapeshifted Damage": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|53150",
-   "ko": "할당 날카로운 눈"
+   "id": "explicit.stat_2954116742|57617",
+   "ko": "할당 형태 변환 상태일 때 피해"
   },
   "Allocates Sharpened Claw": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|61703",
    "ko": "할당 날카로운 발톱"
+  },
+  "Allocates Sharpened Storm": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|62001",
+   "ko": "할당 날카로운 폭풍"
   },
   "Allocates Shatter Palm": {
    "group": "explicit",
@@ -19247,6 +18652,11 @@
    "id": "explicit.stat_2954116742|53527",
    "ko": "할당 격파의 일격"
   },
+  "Allocates Shattering Claws": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|30395",
+   "ko": "할당 산산조각의 발톱"
+  },
   "Allocates Shattering Daze": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|64415",
@@ -19261,11 +18671,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|37244",
    "ko": "할당 방패 전문 지식"
-  },
-  "Allocates Shifted Strikes": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|57617",
-   "ko": "할당 변환 타격"
   },
   "Allocates Shimmering": {
    "group": "explicit",
@@ -19302,15 +18707,15 @@
    "id": "explicit.stat_2954116742|55060",
    "ko": "할당 파편"
   },
-  "Allocates Shredding Contraptions": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|14211",
-   "ko": "할당 분쇄 장치"
-  },
   "Allocates Shredding Force": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|5284",
    "ko": "할당 찢어발기는 힘"
+  },
+  "Allocates Shuriken ": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|37742",
+   "ko": "할당 수리검"
   },
   "Allocates Sic 'Em": {
    "group": "explicit",
@@ -19337,6 +18742,11 @@
    "id": "explicit.stat_2954116742|17229",
    "ko": "할당 소리 없는 수호자"
   },
+  "Allocates Silent Steps": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|13724",
+   "ko": "할당 은밀한 발걸음"
+  },
   "Allocates Singular Purpose": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|52392",
@@ -19356,6 +18766,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|2645",
    "ko": "할당 두개골 타쇄자"
+  },
+  "Allocates Slicing Stance": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|33216",
+   "ko": "할당 베기 태세"
   },
   "Allocates Sling Shots": {
    "group": "explicit",
@@ -19381,11 +18796,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|11526",
    "ko": "할당 저격수"
-  },
-  "Allocates Snowpiercer": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|9421",
-   "ko": "할당 설원을 가로지르는 자"
   },
   "Allocates Soul Bloom": {
    "group": "explicit",
@@ -19447,10 +18857,10 @@
    "id": "explicit.stat_2954116742|14934",
    "ko": "할당 광증으로의 추락"
   },
-  "Allocates Spirit Bond": {
+  "Allocates Spirit of Daresso": {
    "group": "explicit",
-   "id": "explicit.stat_2954116742|51105",
-   "ko": "할당 정신력 결속"
+   "id": "explicit.stat_2954116742|46565",
+   "ko": "할당 다레소의 혼백"
   },
   "Allocates Spirit of the Bear": {
    "group": "explicit",
@@ -19466,11 +18876,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|26104",
    "ko": "할당 와이번의 혼백"
-  },
-  "Allocates Splintering Force": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|49088",
-   "ko": "할당 파편화하는 힘"
   },
   "Allocates Splinters": {
    "group": "explicit",
@@ -19527,11 +18932,6 @@
    "id": "explicit.stat_2954116742|5802",
    "ko": "할당 위치 사수 사격"
   },
-  "Allocates Stars Aligned": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|2486",
-   "ko": "할당 일직선을 이룬 별"
-  },
   "Allocates Staunch Deflection": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|34908",
@@ -19546,11 +18946,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|26479",
    "ko": "할당 요지부동의 투지"
-  },
-  "Allocates Steady Footing": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|47782",
-   "ko": "할당 안정적인 자세"
   },
   "Allocates Stigmata": {
    "group": "explicit",
@@ -19602,6 +18997,11 @@
    "id": "explicit.stat_2954116742|13515",
    "ko": "할당 폭풍보행자"
   },
+  "Allocates Straight Shot": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|45777",
+   "ko": "할당 직선 사격"
+  },
   "Allocates Strike True": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|45177",
@@ -19616,11 +19016,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|10998",
    "ko": "할당 강인한 턱"
-  },
-  "Allocates Struck Through": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|39369",
-   "ko": "할당 맹타격"
   },
   "Allocates Stupefy": {
    "group": "explicit",
@@ -19657,20 +19052,10 @@
    "id": "explicit.stat_2954116742|29372",
    "ko": "할당 갑작스러운 분노"
   },
-  "Allocates Suffusion": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|14383",
-   "ko": "할당 확산"
-  },
   "Allocates Sundering": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|2511",
    "ko": "할당 작렬"
-  },
-  "Allocates Supportive Ancestors": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|19249",
-   "ko": "할당 선조의 응원"
   },
   "Allocates Surging Beast": {
    "group": "explicit",
@@ -19717,6 +19102,11 @@
    "id": "explicit.stat_2954116742|22864",
    "ko": "할당 더럽혀진 타격"
   },
+  "Allocates Tasalio's Torrent": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|43396",
+   "ko": "할당 타살리오의 격류"
+  },
   "Allocates Taste for Blood": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|40213",
@@ -19726,6 +19116,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|48774",
    "ko": "할당 팽팽한 육체"
+  },
+  "Allocates Tawhoa's Cultivation": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|18419",
+   "ko": "할당 타호아의 경작"
   },
   "Allocates Tempered Defences": {
    "group": "explicit",
@@ -19751,11 +19146,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|56666",
    "ko": "할당 마석학 발전기"
-  },
-  "Allocates The Ancient Serpent": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|4544",
-   "ko": "할당 고대의 독사"
   },
   "Allocates The Fabled Stag": {
    "group": "explicit",
@@ -19847,20 +19237,10 @@
    "id": "explicit.stat_2954116742|38532",
    "ko": "할당 권능에 대한 갈증"
   },
-  "Allocates Thirsting Ally": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|17600",
-   "ko": "할당 목마른 동료"
-  },
   "Allocates Thornhide": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|43711",
    "ko": "할당 가시 가죽"
-  },
-  "Allocates Thousand Cuts": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|42714",
-   "ko": "할당 천 개의 자상"
   },
   "Allocates Thrill of Battle": {
    "group": "explicit",
@@ -19871,6 +19251,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|15606",
    "ko": "할당 싸움의 전율"
+  },
+  "Allocates Thrill of the Hunt": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|60034",
+   "ko": "할당 사냥의 전율"
   },
   "Allocates Throatseeker": {
    "group": "explicit",
@@ -19906,6 +19291,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|28482",
    "ko": "할당 완전 소각"
+  },
+  "Allocates Touch of the Grave": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|7782",
+   "ko": "할당 무덤의 손길"
   },
   "Allocates Touch the Arcane": {
    "group": "explicit",
@@ -19947,15 +19337,15 @@
    "id": "explicit.stat_2954116742|23221",
    "ko": "할당 기교 사격"
   },
-  "Allocates True Strike": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|61601",
-   "ko": "할당 정확한 일격"
-  },
   "Allocates Tukohama's Brew": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|53131",
    "ko": "할당 투코하마의 약"
+  },
+  "Allocates Tukohama's Fury": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|52348",
+   "ko": "할당 투코하마의 광분"
   },
   "Allocates Turn the Clock Back": {
    "group": "explicit",
@@ -19986,11 +19376,6 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|13489",
    "ko": "할당 무적"
-  },
-  "Allocates Unbreaking": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|53921",
-   "ko": "할당 부서지지 않음"
   },
   "Allocates Unerring Impact": {
    "group": "explicit",
@@ -20042,11 +19427,6 @@
    "id": "explicit.stat_2954116742|33585",
    "ko": "할당 말 없는 유대"
   },
-  "Allocates Unstable Bond": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|18485",
-   "ko": "할당 불안정한 결속"
-  },
   "Allocates Unstoppable Barrier": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|33978",
@@ -20071,6 +19451,11 @@
    "group": "explicit",
    "id": "explicit.stat_2954116742|41033",
    "ko": "할당 최상의 공물"
+  },
+  "Allocates Valako's Tempest": {
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|19249",
+   "ko": "할당 발라코의 격풍"
   },
   "Allocates Vale Shelter": {
    "group": "explicit",
@@ -20192,11 +19577,6 @@
    "id": "explicit.stat_2954116742|61444",
    "ko": "할당 낭비의 시전"
   },
-  "Allocates Watchtowers": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|5580",
-   "ko": "할당 감시 포탑"
-  },
   "Allocates Waters of Life": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|51509",
@@ -20222,11 +19602,6 @@
    "id": "explicit.stat_2954116742|46384",
    "ko": "할당 넓은 방벽"
   },
-  "Allocates Widespread Coverage": {
-   "group": "explicit",
-   "id": "explicit.stat_2954116742|65256",
-   "ko": "할당 광범위"
-  },
   "Allocates Wild Storm": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|7809",
@@ -20237,10 +19612,10 @@
    "id": "explicit.stat_2954116742|44373",
    "ko": "할당 고사"
   },
-  "Allocates Wolf's Howl": {
+  "Allocates Wolf's Claw": {
    "group": "explicit",
    "id": "explicit.stat_2954116742|57921",
-   "ko": "할당 늑대의 울부짖음"
+   "ko": "할당 늑대의 발톱"
   },
   "Allocates Woodland Aspect": {
    "group": "explicit",
@@ -20272,6 +19647,11 @@
    "id": "explicit.stat_2676834156",
    "ko": "가호도 # 부여"
   },
+  "Alternating every 5 seconds:\n#% increased Armour\n#% increased Evasion Rating": {
+   "group": "explicit",
+   "id": "explicit.stat_3686924792",
+   "ko": "5초마다 번갈아 적용:\n방어도 #% 증가\n회피 #% 증가"
+  },
   "Alternating every 5 seconds:\nTake #% more Damage from Hits\nTake #% more Damage over time": {
    "group": "explicit",
    "id": "explicit.stat_258955603",
@@ -20287,6 +19667,16 @@
    "id": "explicit.stat_2214130968",
    "ko": "강력 기절 상태의 적에게 항상 치명타 명중"
   },
+  "Ambushing Hits with this Weapon are Corrupting": {
+   "group": "implicit",
+   "id": "implicit.stat_435806025",
+   "ko": "이 무기의 매복 명중이 타락시킴"
+  },
+  "Ambushing Hits with this weapon Break # Armour": {
+   "group": "implicit",
+   "id": "implicit.stat_1964837119",
+   "ko": "이 무기로 매복 명중 시 방어구 # 파괴"
+  },
   "An additional Room is revealed on the Trial Map": {
    "group": "sanctum",
    "id": "sanctum.stat_386901949",
@@ -20296,11 +19686,6 @@
    "group": "explicit",
    "id": "explicit.stat_3831171903|1",
    "ko": "선대의 유대"
-  },
-  "Any number of Poisons from this Weapon can affect a target at the same time": {
-   "group": "explicit",
-   "id": "explicit.stat_4021234281",
-   "ko": "한 대상에게 동시에 부여되는 이 무기의 중독 효과 개수 무제한"
   },
   "Archon recovery period expires #% faster": {
    "group": "explicit",
@@ -20597,17 +19982,12 @@
    "id": "explicit.stat_261503687",
    "ko": "공격이 물리 피해의 #%를 카오스 피해로 획득"
   },
-  "Attacks consume an Endurance Charge to Critically Hit": {
-   "group": "explicit",
-   "id": "explicit.stat_3550545679",
-   "ko": "공격이 인내 충전을 소모하여 항상 치명타 명중"
-  },
   "Attacks cost an additional #% of your maximum Mana": {
    "group": "explicit",
    "id": "explicit.stat_2157692677",
    "ko": "공격이 최대 마나의 #% 추가 소모"
   },
-  "Attacks have #% chance to cause Bleeding": {
+  "Attacks have #% chance to inflict Bleeding": {
    "group": "implicit",
    "id": "implicit.stat_2055966527",
    "ko": "공격 시 #%의 확률로 출혈 유발"
@@ -20627,35 +20007,20 @@
    "id": "rune.stat_3035971497",
    "ko": "공격이 가능한 경우 룬 수호 최대치의 #%를 사용하여 그와 동일한 수치의 추가 물리 피해 획득"
   },
+  "Attacks with this Weapon Gain #% of Physical damage as extra damage of each Element": {
+   "group": "explicit",
+   "id": "explicit.stat_3620731914",
+   "ko": "이 무기로 공격 시 물리 피해의 #%를 각 원소의 추가 피해로 획득"
+  },
   "Attacks with this Weapon Penetrate #% Chaos Resistance": {
    "group": "explicit",
    "id": "explicit.stat_3762412853",
    "ko": "이 무기로 공격 시 #%의 카오스 저항 관통"
   },
-  "Attacks with this Weapon Penetrate #% Cold Resistance": {
-   "group": "explicit",
-   "id": "explicit.stat_1740229525",
-   "ko": "이 무기로 공격 시 #%의 냉기 저항 관통"
-  },
   "Attacks with this Weapon Penetrate #% Elemental Resistances": {
    "group": "rune",
    "id": "rune.stat_4064396395",
    "ko": "이 무기로 공격 시 #%의 원소 저항 관통"
-  },
-  "Attacks with this Weapon Penetrate #% Fire Resistance": {
-   "group": "explicit",
-   "id": "explicit.stat_3398283493",
-   "ko": "이 무기로 공격 시 #%의 화염 저항 관통"
-  },
-  "Attacks with this Weapon Penetrate #% Lightning Resistance": {
-   "group": "explicit",
-   "id": "explicit.stat_2387539034",
-   "ko": "이 무기로 공격 시 #%의 번개 저항 관통"
-  },
-  "Attacks with this Weapon gain #% of Physical damage as Extra damage of each Element": {
-   "group": "explicit",
-   "id": "explicit.stat_3620731914",
-   "ko": "이 무기로 공격 시 물리 피해의 #%를 각 원소의 추가 피해로 획득"
   },
   "Attacks with this Weapon have #% chance to inflict Exposure": {
    "group": "rune",
@@ -20707,11 +20072,6 @@
    "id": "rune.stat_119336587",
    "ko": "깃발의 영향을 받는 대상이 1초마다 생명력의 #% 재생"
   },
-  "Banners always have maximum Valour": {
-   "group": "explicit",
-   "id": "explicit.stat_1761741119",
-   "ko": "깃발의 기백 항상 최대"
-  },
   "Base Critical Hit Chance for Attacks with Weapons is #%": {
    "group": "explicit",
    "id": "explicit.stat_2635559734",
@@ -20727,25 +20087,30 @@
    "id": "explicit.stat_335885735",
    "ko": "심연의 군주의 징표가 찍힘"
   },
+  "Bejewelled": {
+   "group": "implicit",
+   "id": "implicit.stat_3776010149",
+   "ko": "보석 박힘"
+  },
   "Bifurcates Critical Hits": {
    "group": "explicit",
    "id": "explicit.stat_1451444093",
-   "ko": "치명타 명중이 두 갈래로 나뉨"
+   "ko": "치명타 명중이 분기됨"
   },
   "Blackflame Covenant": {
    "group": "explicit",
    "id": "explicit.stat_3831171903|28",
    "ko": "검은화염 계약"
   },
-  "Bleeding you inflict deals Damage #% faster": {
-   "group": "implicit",
-   "id": "implicit.stat_3828375170",
-   "ko": "플레이어가 유발한 출혈이 피해 #% 가속"
-  },
   "Bleeding you inflict deals Fire Damage instead of Physical Damage": {
    "group": "explicit",
    "id": "explicit.stat_1016759424",
    "ko": "플레이어가 유발하는 출혈이 물리 피해 대신 화염 피해를 줌"
+  },
+  "Bleeding you inflict deals damage #% faster": {
+   "group": "implicit",
+   "id": "implicit.stat_3828375170",
+   "ko": "플레이어가 유발한 출혈이 피해 #% 가속"
   },
   "Bleeding you inflict is Aggravated": {
    "group": "explicit",
@@ -20882,6 +20247,11 @@
    "id": "rune.stat_451260031",
    "ko": "결속됨: 원소 주입 수치 최대치 #"
   },
+  "Bonded: #% Surpassing chance for Slam Skills you use yourself to cause an Aftershock": {
+   "group": "rune",
+   "id": "rune.stat_1457312571",
+   "ko": "결속됨: 직접 사용하는 강타 스킬이 #%의 초과 확률로 여진 유발"
+  },
   "Bonded: #% chance for Charms you use to not consume Charges": {
    "group": "rune",
    "id": "rune.stat_3291917242",
@@ -20891,11 +20261,6 @@
    "group": "rune",
    "id": "rune.stat_2134854700",
    "ko": "결속됨: #% 확률로 플레이어에게 공격을 명중시킨 적의 피해에 불운 적용"
-  },
-  "Bonded: #% chance for Slam Skills you use yourself to cause an additional Aftershock": {
-   "group": "rune",
-   "id": "rune.stat_1457312571",
-   "ko": "결속됨: 직접 사용하는 강타 스킬이 #%의 확률로 추가 여진 유발"
   },
   "Bonded: #% chance to gain an additional random Charge when you gain a Charge": {
    "group": "rune",
@@ -21037,7 +20402,7 @@
    "id": "rune.stat_3311629379",
    "ko": "결속됨: 형태 변환 상태일 때 치명타 명중 확률 #% 증가"
   },
-  "Bonded: #% increased Crossbow Reload Speed": {
+  "Bonded: #% increased Crossbow Reload speed": {
    "group": "rune",
    "id": "rune.stat_2453678274",
    "ko": "결속됨: 석궁 재장전 속도 #% 증가"
@@ -21071,6 +20436,11 @@
    "group": "rune",
    "id": "rune.stat_3835589934",
    "ko": "결속됨: 반려수가 접근해 있는 동안 피해 #% 증가"
+  },
+  "Bonded: #% increased Decay inflicted": {
+   "group": "rune",
+   "id": "rune.stat_1551750347",
+   "ko": "결속됨: 유발하는 부패 #% 증가"
   },
   "Bonded: #% increased Deflection Rating": {
    "group": "rune",
@@ -21177,7 +20547,7 @@
    "id": "rune.stat_1857162058",
    "ko": "결속됨: 점화 강도 #% 증가"
   },
-  "Bonded: #% increased Immobilisation buildup": {
+  "Bonded: #% increased Immobilisation Buildup": {
    "group": "rune",
    "id": "rune.stat_1112792773",
    "ko": "결속됨: 이동 불가 축적 #% 증가"
@@ -21216,11 +20586,6 @@
    "group": "rune",
    "id": "rune.stat_3144895835",
    "ko": "결속됨: 플레이어에게 적용되는 출혈 강도 #% 증가"
-  },
-  "Bonded: #% increased Magnitude of Bleeding you inflict": {
-   "group": "rune",
-   "id": "rune.stat_841463428",
-   "ko": "결속됨: 플레이어가 유발하는 출혈의 강도 #% 증가"
   },
   "Bonded: #% increased Magnitude of Non-Damaging Ailments you inflict": {
    "group": "rune",
@@ -21312,7 +20677,7 @@
    "id": "rune.stat_1396011622",
    "ko": "결속됨: 최근 4초 이내 치명타 명중 시 룬 수호 재생 속도 #% 증가"
   },
-  "Bonded: #% increased Skill Effect Duration with Plant Skills": {
+  "Bonded: #% increased Skill Effect Duration for Plant Skills": {
    "group": "rune",
    "id": "rune.stat_2530800730",
    "ko": "결속됨: 식물 스킬의 스킬 효과 지속시간 #% 증가"
@@ -21391,6 +20756,11 @@
    "group": "rune",
    "id": "rune.stat_1039491398",
    "ko": "결속됨: 완전히 파괴된 방어구의 효과 #% 증가"
+  },
+  "Bonded: #% increased effects of Rage": {
+   "group": "rune",
+   "id": "rune.stat_4267287107",
+   "ko": "결속됨: 격노 효과 #% 증가"
   },
   "Bonded: #% increased maximum Energy Shield if you've consumed a Power Charge Recently": {
    "group": "rune",
@@ -21522,6 +20892,16 @@
    "id": "rune.stat_103837384",
    "ko": "결속됨: 최근 4초 이내 명중으로 잃은 룬 수호 최대치 #%당 룬 수호 재생 속도 1%씩, 최대 100% 증폭"
   },
+  "Bonded: Add #% of maximum Energy Shield to your Ailment Threshold": {
+   "group": "rune",
+   "id": "rune.stat_2887309",
+   "ko": "결속됨: 에너지 보호막 최대치의 #%를 상태 이상 한계치에 추가"
+  },
+  "Bonded: Add #% of maximum Energy Shield to your Stun Threshold": {
+   "group": "rune",
+   "id": "rune.stat_503289274",
+   "ko": "결속됨: 에너지 보호막 최대치의 #%를 기절 한계치에 추가"
+  },
   "Bonded: Adds # to # Fire damage to Attacks": {
    "group": "rune",
    "id": "rune.stat_3308150554",
@@ -21552,11 +20932,6 @@
    "id": "rune.stat_975988108",
    "ko": "결속됨: 집정관 회복 시간이 #% 빠르게 만료"
   },
-  "Bonded: Attacks have #% chance to cause Bleeding": {
-   "group": "rune",
-   "id": "rune.stat_368025119",
-   "ko": "결속됨: 공격 시 #%의 확률로 출혈 유발"
-  },
   "Bonded: Attacks have #% to Critical Hit Chance": {
    "group": "rune",
    "id": "rune.stat_859085781",
@@ -21571,11 +20946,6 @@
    "group": "rune",
    "id": "rune.stat_1083521623",
    "ko": "결속됨: 파괴되는 방어구 #% 증가"
-  },
-  "Bonded: Break Armour on Critical Hit with Spells equal to #% of Physical Damage dealt": {
-   "group": "rune",
-   "id": "rune.stat_3990135792",
-   "ko": "결속됨: 주문 치명타 명중 시 준 물리 피해의 #%와 동일한 방어구 파괴"
   },
   "Bonded: Buffs on you expire #% faster": {
    "group": "rune",
@@ -21657,6 +21027,11 @@
    "id": "rune.stat_3816212813",
    "ko": "결속됨: 근접 명중 시 격노 # 획득"
   },
+  "Bonded: Gain #% of Damage as Extra Chaos Damage": {
+   "group": "rune",
+   "id": "rune.stat_3827088711",
+   "ko": "결속됨: 피해의 #%를 추가 카오스 피해로 획득"
+  },
   "Bonded: Gain #% of Damage as Extra Physical Damage": {
    "group": "rune",
    "id": "rune.stat_635535560",
@@ -21676,16 +21051,6 @@
    "group": "rune",
    "id": "rune.stat_1377764687",
    "ko": "결속됨: 스킬 사용 시 소모한 연계 하나당 #초 동안 최후 획득"
-  },
-  "Bonded: Gain additional Ailment Threshold equal to #% of maximum Energy Shield": {
-   "group": "rune",
-   "id": "rune.stat_1419386315",
-   "ko": "결속됨: 최대 에너지 보호막의 #%와 동일한 추가 상태 이상 한계치 획득"
-  },
-  "Bonded: Gain additional Stun Threshold equal to #% of maximum Energy Shield": {
-   "group": "rune",
-   "id": "rune.stat_2001460689",
-   "ko": "결속됨: 최대 에너지 보호막의 #%와 동일한 추가 기절 한계치 획득"
   },
   "Bonded: Hits against you have #% reduced Critical Damage Bonus": {
    "group": "rune",
@@ -21837,11 +21202,6 @@
    "id": "rune.stat_3969727699",
    "ko": "결속됨: 함성 스킬의 효과 범위 #% 증가"
   },
-  "Bonded: When Volatility on you explodes, you regain an equivalent amount of Volatility": {
-   "group": "rune",
-   "id": "rune.stat_2248594298",
-   "ko": "결속됨: 플레이어의 일촉즉발이 폭발하면 그와 동일한 양의 일촉즉발 재획득"
-  },
   "Bosses deal #% increased Damage": {
    "group": "sanctum",
    "id": "sanctum.stat_2207905451",
@@ -21861,6 +21221,11 @@
    "group": "explicit",
    "id": "explicit.stat_3885405204",
    "ko": "활 공격 시 화살 #개 추가 발사"
+  },
+  "Bow Attacks have #% Surpassing chance to fire an additional Projectile": {
+   "group": "explicit",
+   "id": "explicit.stat_2463230181",
+   "ko": "활 공격 시 추가 투사체를 발사할 초과 확률 #%"
   },
   "Breach Hives in Map have an additional wave of Hiveborn Monsters": {
    "group": "explicit",
@@ -21941,6 +21306,11 @@
    "group": "implicit",
    "id": "implicit.stat_4270348114",
    "ko": "치명타 명중 시 방어구 # 파괴"
+  },
+  "Breaks # Armour on Hit": {
+   "group": "explicit",
+   "id": "explicit.stat_289086688",
+   "ko": "명중 시 방어구 # 파괴"
   },
   "Breaks Armour equal to #% of damage from Hits with this weapon": {
    "group": "explicit",
@@ -22087,6 +21457,16 @@
    "id": "explicit.stat_1436284579",
    "ko": "실명될 수 없음"
   },
+  "Cannot be Frozen": {
+   "group": "explicit",
+   "id": "explicit.stat_876831634",
+   "ko": "동결될 수 없음"
+  },
+  "Cannot be Heavy Stunned while Sprinting": {
+   "group": "explicit",
+   "id": "explicit.stat_300027826",
+   "ko": "달리는 동안 강력 기절하지 않음"
+  },
   "Cannot be Ignited": {
    "group": "explicit",
    "id": "explicit.stat_331731406",
@@ -22182,11 +21562,6 @@
    "id": "explicit.stat_791928121",
    "ko": "유발하는 기절 축적 #% 증가"
   },
-  "Causes Bleeding on Hit": {
-   "group": "explicit",
-   "id": "explicit.stat_2091621414",
-   "ko": "명중 시 출혈 유발"
-  },
   "Causes Daze buildup equal to #% of Damage dealt": {
    "group": "explicit",
    "id": "explicit.stat_1559935218",
@@ -22205,7 +21580,7 @@
   "Chance to Block Damage is Lucky": {
    "group": "explicit",
    "id": "explicit.stat_2957287092",
-   "ko": "공격 피해 막기 확률에 행운 적용"
+   "ko": "피해 막기 확률에 행운 적용"
   },
   "Chance to Deflect is Lucky while on Low Life": {
    "group": "explicit",
@@ -22482,25 +21857,20 @@
    "id": "explicit.stat_1289045485",
    "ko": "치명타 명중 시 적 몬스터 번개 저항을 무시"
   },
+  "Critical Hits Impale": {
+   "group": "explicit",
+   "id": "explicit.stat_3571024603",
+   "ko": "치명타 명중이 꿰뚫음"
+  },
   "Critical Hits Poison the enemy": {
    "group": "explicit",
    "id": "explicit.stat_62849030",
    "ko": "치명타 명중 시 적 중독"
   },
-  "Critical Hits cannot Extract Impale": {
-   "group": "explicit",
-   "id": "explicit.stat_3414998042",
-   "ko": "치명타 명중 시 꿰뚫기 추출 불가"
-  },
   "Critical Hits ignore Enemy Monster Elemental Resistances": {
    "group": "explicit",
    "id": "explicit.stat_1094937621",
    "ko": "치명타 명중 시 적 몬스터의 원소 저항을 무시"
-  },
-  "Critical Hits inflict Impale": {
-   "group": "explicit",
-   "id": "explicit.stat_3058238353",
-   "ko": "치명타 명중 시 꿰뚫기 유발"
   },
   "Critical Hits with Spells apply # Stack of Critical Weakness": {
    "group": "explicit",
@@ -22600,7 +21970,7 @@
   "Damage over Time cannot bypass your Energy Shield": {
    "group": "explicit",
    "id": "explicit.stat_2886108529",
-   "ko": "지속 피해가 에너지 보호막에 막히지 않음"
+   "ko": "지속 피해가 에너지 보호막에 막힘"
   },
   "Damage taken Recouped as Life is also Recouped as Energy Shield": {
    "group": "explicit",
@@ -22617,10 +21987,10 @@
    "id": "explicit.stat_538241406",
    "ko": "피해를 주는 상태 이상의 피해 #%만큼 가속"
   },
-  "Dance With Death": {
+  "Damaging Attacks which do not already consume Endurance Charges consume an Endurance Charges if able to Critically Hit": {
    "group": "explicit",
-   "id": "explicit.stat_3831171903|17",
-   "ko": "죽음의 춤"
+   "id": "explicit.stat_3550545679",
+   "ko": "원래 인내 충전을 소모하지 않던 피해를 주는 공격이 가능하면 인내 충전을 소모하여 치명타 명중"
   },
   "Dazes on Hit": {
    "group": "explicit",
@@ -22634,7 +22004,7 @@
   },
   "Deal #% of Overkill damage to enemies within 2 metres of the enemy killed": {
    "group": "explicit",
-   "id": "explicit.stat_2301852600",
+   "id": "explicit.stat_1993713050",
    "ko": "처치한 적의 2미터 내에 있는 적들에게 과잉살상 피해의 #%를 줌"
   },
   "Deal no Elemental Damage": {
@@ -22812,11 +22182,6 @@
    "id": "explicit.stat_1298316550",
    "ko": "회피 구르기가 적들을 통과함"
   },
-  "Double Stun Threshold while Shield is Raised": {
-   "group": "explicit",
-   "id": "explicit.stat_3686997387",
-   "ko": "방패를 올린 동안 기절 한계치 2배"
-  },
   "Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to #% of your maximum Life": {
    "group": "explicit",
    "id": "explicit.stat_2356156926",
@@ -22982,11 +22347,6 @@
    "id": "explicit.stat_1285684287",
    "ko": "접근해 있는 적들이 낮은 생명력 상태인 것으로 간주"
   },
-  "Enemies in your Presence count as having double Power": {
-   "group": "explicit",
-   "id": "explicit.stat_2836928993",
-   "ko": "접근해 있는 적들의 위세가 2배인 것으로 간주"
-  },
   "Enemies in your Presence gain 1 Gruelling Madness each second": {
    "group": "explicit",
    "id": "explicit.stat_3628041050",
@@ -23097,6 +22457,11 @@
    "id": "explicit.stat_2147773348",
    "ko": "비제한 냉기 저항에 따라 에너지 보호막 증가"
   },
+  "Engage applies Parried on Hit while in Off-hand\n Hits do not remove the Parried Debuff while in your Main Hand\n All Hits count as Consuming the Parried Debuff while in your Main Hand": {
+   "group": "explicit",
+   "id": "explicit.stat_1811098987",
+   "ko": "교전이 보조 장비일 경우 명중 시 흘려보내기 적용\n주 무기일 경우 명중이 흘려보내기 디버프를 제거하지 않음\n주 무기일 경우 모든 명중이 흘려보내기 디버프를 소모하는 것으로 간주됨"
+  },
   "Equipment and Skill Gems have #% increased Attribute Requirements": {
    "group": "explicit",
    "id": "explicit.stat_752930724",
@@ -23142,10 +22507,10 @@
    "id": "explicit.stat_3764198549",
    "ko": "3초마다 주변의 시체 1구를 소모해 생명력의 #% 회복"
   },
-  "Every 4 seconds, Recover 1 Life for every # Life Recovery per second from Regeneration": {
+  "Every 4 seconds, Recover 4 Life for every # Life Recovery per second from Regeneration": {
    "group": "explicit",
-   "id": "explicit.stat_1457411584",
-   "ko": "4초마다 재생으로 인한 초당 생명력 회복 #당 생명력 1 회복"
+   "id": "explicit.stat_175767143",
+   "ko": "4초마다 재생으로 인한 초당 생명력 회복 #당 생명력 4 회복"
   },
   "Every 4 seconds, gain Guard equal to #% of maximum Runic Ward for 2 seconds": {
    "group": "rune",
@@ -23156,6 +22521,11 @@
    "group": "explicit",
    "id": "explicit.stat_1895552497",
    "ko": "격노 5당 받는 피해의 #%를 생명력으로 회생하는 효과도 부여"
+  },
+  "Every Rage also grants # Life Regeneration per second": {
+   "group": "explicit",
+   "id": "explicit.stat_990861711",
+   "ko": "격노 1당 1초마다 #의 생명력 재생 제공"
   },
   "Every Rage also grants #% increased Armour": {
    "group": "explicit",
@@ -23307,6 +22677,11 @@
    "id": "explicit.stat_2260055669",
    "ko": "생명력이 최대인 적을 동결"
   },
+  "Freezes targets with Opening Blows": {
+   "group": "explicit",
+   "id": "explicit.stat_4029077262",
+   "ko": "최초 일격 시 대상 동결"
+  },
   "Fully Armour Broken enemies you kill with Hits Shatter": {
    "group": "explicit",
    "id": "explicit.stat_3278008231",
@@ -23377,6 +22752,11 @@
    "id": "explicit.stat_2934385135",
    "ko": "심연의 소진의 영향을 받는 적 처치 시 격노 # 획득"
   },
+  "Gain # Reckoning when Hit by an Enemy": {
+   "group": "implicit",
+   "id": "implicit.stat_2674287432",
+   "ko": "적에게 명중당하면 역습 # 획득"
+  },
   "Gain # Sacred Water at the start of the Trial": {
    "group": "sanctum",
    "id": "sanctum.stat_2393318075",
@@ -23386,6 +22766,11 @@
    "group": "sanctum",
    "id": "sanctum.stat_4057192895",
    "ko": "방 완료 시 신성한 물 # 획득"
+  },
+  "Gain # Valour for every metre travelled": {
+   "group": "explicit",
+   "id": "explicit.stat_3633615598",
+   "ko": "1미터 이동할 때마다 기백 # 획득"
   },
   "Gain # Volatility when you kill an enemy affected by Abyssal Wasting": {
    "group": "explicit",
@@ -23592,6 +22977,11 @@
    "id": "explicit.stat_3625518318",
    "ko": "소환수가 사망하면 비전 쇄도 획득"
   },
+  "Gain Arcane Surge when you use a Mana Flask": {
+   "group": "explicit",
+   "id": "explicit.stat_3445551832",
+   "ko": "마나 플라스크 사용 시 비전 쇄도 획득"
+  },
   "Gain Armour equal to #% of Life Lost from Hits in the past 8 seconds": {
    "group": "rune",
    "id": "rune.stat_3903510399",
@@ -23681,16 +23071,6 @@
    "group": "explicit",
    "id": "explicit.stat_2284588585",
    "ko": "격노 최대치 도달 시 무작위 충전 획득, #초마다 최대 1번 획득"
-  },
-  "Gain additional Ailment Threshold equal to #% of maximum Energy Shield": {
-   "group": "explicit",
-   "id": "explicit.stat_3398301358",
-   "ko": "최대 에너지 보호막의 #%와 동일한 추가 상태 이상 한계치 획득"
-  },
-  "Gain additional Stun Threshold equal to #% of maximum Energy Shield": {
-   "group": "explicit",
-   "id": "explicit.stat_416040624",
-   "ko": "최대 에너지 보호막의 #%와 동일한 추가 기절 한계치 획득"
   },
   "Gain maximum Runic Ward equal to #% of this Weapon's maximum damage": {
    "group": "rune",
@@ -23782,6 +23162,11 @@
    "id": "skill.new_new_arctic_armour",
    "ko": "스킬 부여: #레벨 한기의 방어구"
   },
+  "Grants Skill: Level # Arctic Cyclone": {
+   "group": "skill",
+   "id": "skill.arctic_cyclone",
+   "ko": "스킬 부여: #레벨 한기의 회오리바람"
+  },
   "Grants Skill: Level # Attrition": {
    "group": "skill",
    "id": "skill.attrition",
@@ -23816,6 +23201,11 @@
    "group": "skill",
    "id": "skill.black_powder_blitz_reservation",
    "ko": "스킬 부여: #레벨 검은 화약 공세"
+  },
+  "Grants Skill: Level # Blessing of Lunaris": {
+   "group": "skill",
+   "id": "skill.blessing_of_lunaris",
+   "ko": "스킬 부여: #레벨 루나리스의 축복"
   },
   "Grants Skill: Level # Blink": {
    "group": "skill",
@@ -23917,6 +23307,11 @@
    "id": "skill.crackling_palm",
    "ko": "스킬 부여: #레벨 치직대는 손바닥"
   },
+  "Grants Skill: Level # Crushing Earth": {
+   "group": "skill",
+   "id": "skill.crushing_earth",
+   "ko": "스킬 부여: #레벨 타쇄하는 대지"
+  },
   "Grants Skill: Level # Crushing Fear": {
    "group": "skill",
    "id": "skill.crushing_fear",
@@ -23967,6 +23362,11 @@
    "id": "skill.eternal_rage",
    "ko": "스킬 부여: #레벨 영원한 격노"
   },
+  "Grants Skill: Level # Fangs of Agnar": {
+   "group": "skill",
+   "id": "skill.fangs_of_agnar",
+   "ko": "스킬 부여: #레벨 아그나의 송곳니"
+  },
   "Grants Skill: Level # Feast of Flesh": {
    "group": "skill",
    "id": "skill.feast_of_flesh",
@@ -24012,10 +23412,20 @@
    "id": "skill.gemini_surge",
    "ko": "스킬 부여: #레벨 쌍둥이 쇄도"
   },
+  "Grants Skill: Level # Geyser": {
+   "group": "skill",
+   "id": "skill.geyser",
+   "ko": "스킬 부여: #레벨 간헐천"
+  },
   "Grants Skill: Level # Ghost Dance": {
    "group": "skill",
    "id": "skill.ghost_dance",
    "ko": "스킬 부여: #레벨 혼의 춤"
+  },
+  "Grants Skill: Level # Guillotine": {
+   "group": "skill",
+   "id": "skill.guillotine_drop",
+   "ko": "스킬 부여: #레벨 단두대"
   },
   "Grants Skill: Level # Harbinger of Madness": {
    "group": "skill",
@@ -24100,7 +23510,7 @@
   "Grants Skill: Level # Life Remnants": {
    "group": "skill",
    "id": "skill.life_remnants",
-   "ko": "스킬 부여: #레벨 생명 잔류물"
+   "ko": "스킬 부여: #레벨 생명력 잔류물"
   },
   "Grants Skill: Level # Lightning Bolt": {
    "group": "skill",
@@ -24141,11 +23551,6 @@
    "group": "skill",
    "id": "skill.midnight_star",
    "ko": "스킬 부여: #레벨 심야의 북극성"
-  },
-  "Grants Skill: Level # Mirage Archer": {
-   "group": "skill",
-   "id": "skill.mirage_archer",
-   "ko": "스킬 부여: #레벨 신기루 궁수"
   },
   "Grants Skill: Level # Mirror of Refraction": {
    "group": "skill",
@@ -24197,6 +23602,11 @@
    "id": "skill.power_siphon",
    "ko": "스킬 부여: #레벨 권능 착취"
   },
+  "Grants Skill: Level # Projected Mirage": {
+   "group": "skill",
+   "id": "skill.mirage_archer",
+   "ko": "스킬 부여: #레벨 투사된 신기루"
+  },
   "Grants Skill: Level # Purity of Fire": {
    "group": "skill",
    "id": "skill.purity_of_fire",
@@ -24211,6 +23621,11 @@
    "group": "skill",
    "id": "skill.purity_of_lightning",
    "ko": "스킬 부여: #레벨 번개의 순수함"
+  },
+  "Grants Skill: Level # Radiance": {
+   "group": "skill",
+   "id": "skill.radiance",
+   "ko": "스킬 부여: #레벨 광휘"
   },
   "Grants Skill: Level # Raging Spirits": {
    "group": "skill",
@@ -24262,6 +23677,11 @@
    "id": "skill.sacrifice",
    "ko": "스킬 부여: #레벨 희생"
   },
+  "Grants Skill: Level # Sand Blink": {
+   "group": "skill",
+   "id": "skill.sand_blink",
+   "ko": "스킬 부여: #레벨 모래 점멸"
+  },
   "Grants Skill: Level # Sanguine Revelry": {
    "group": "skill",
    "id": "skill.sanguine_revelry",
@@ -24276,6 +23696,11 @@
    "group": "skill",
    "id": "skill.scavenged_plating",
    "ko": "스킬 부여: #레벨 주운 판금"
+  },
+  "Grants Skill: Level # Shadowstep": {
+   "group": "skill",
+   "id": "skill.shadowstep",
+   "ko": "스킬 부여: #레벨 그림자걸음"
   },
   "Grants Skill: Level # Shard Scavenger": {
    "group": "skill",
@@ -24322,7 +23747,7 @@
    "id": "skill.spellslinger_invocation",
    "ko": "스킬 부여: #레벨 주문투척"
   },
-  "Grants Skill: Level # Spiraling Conspiracy": {
+  "Grants Skill: Level # Spiralling Conspiracy": {
    "group": "skill",
    "id": "skill.summon_spiraling_conspiracy",
    "ko": "스킬 부여: #레벨 고조되는 음모"
@@ -24346,6 +23771,11 @@
    "group": "skill",
    "id": "skill.cast_lightning_spell_on_hit",
    "ko": "스킬 부여: #레벨 천둥신의 진노"
+  },
+  "Grants Skill: Level # Thunderous Impact": {
+   "group": "skill",
+   "id": "skill.triggered_thunderous_impact",
+   "ko": "스킬 부여: #레벨 천둥 같은 충격"
   },
   "Grants Skill: Level # Time of Need": {
    "group": "skill",
@@ -24386,6 +23816,11 @@
    "group": "skill",
    "id": "skill.war_banner_reservation",
    "ko": "스킬 부여: #레벨 전쟁 깃발"
+  },
+  "Grants Skill: Level # Warmth": {
+   "group": "skill",
+   "id": "skill.warmth",
+   "ko": "스킬 부여: #레벨 온기"
   },
   "Grants Skill: Level # Wildwood's Gifts": {
    "group": "skill",
@@ -24464,8 +23899,8 @@
   },
   "Has # Charm Slot": {
    "group": "explicit",
-   "id": "explicit.stat_1416292992",
-   "ko": "호신부 슬롯 #개 보유"
+   "id": "explicit.stat_2582079000",
+   "ko": "호신부 슬롯 #개"
   },
   "Has # to # Physical damage, # to # per Boss's Face Broken": {
    "group": "explicit",
@@ -24952,6 +24387,11 @@
    "id": "explicit.stat_668076381",
    "ko": "생명력이 최대인 적을 강력 기절"
   },
+  "Heavy Stuns targets with Opening Blows": {
+   "group": "explicit",
+   "id": "explicit.stat_2239359438",
+   "ko": "최초 일격 시 대상을 강력 기절시킴"
+  },
   "Herald Skills deal #% increased Damage": {
    "group": "explicit",
    "id": "explicit.stat_21071013",
@@ -24962,10 +24402,10 @@
    "id": "explicit.stat_3787436548",
    "ko": "역사적인 순간"
   },
-  "Hits Break # Armour": {
+  "Hits Daze enemies that are on full life": {
    "group": "explicit",
-   "id": "explicit.stat_289086688",
-   "ko": "명중 시 방어구 # 파괴"
+   "id": "explicit.stat_973826230",
+   "ko": "생명력이 최대인 적 명중 시 혼미 유발"
   },
   "Hits against you have #% increased Critical Hit Chance while you are Chilled": {
    "group": "explicit",
@@ -24987,6 +24427,11 @@
    "id": "rune.stat_1800433827",
    "ko": "신성화 지대에 있는 동안 플레이어에 대한 명중에 치명타 피해 보너스 없음"
   },
+  "Hits have #% chance to refresh Bleeding Duration": {
+   "group": "implicit",
+   "id": "implicit.stat_3421276212",
+   "ko": "명중 시 #%의 확률로 출혈 지속시간 초기화"
+  },
   "Hits have #% chance to treat Enemy Monster Elemental Resistance values as inverted": {
    "group": "explicit",
    "id": "explicit.stat_3593401321",
@@ -24996,6 +24441,36 @@
    "group": "explicit",
    "id": "explicit.stat_4270096386",
    "ko": "플레이어에 대한 명중의 치명타 명중 확률 #% 증가"
+  },
+  "Hits with this Weapon Impale Frozen Enemies": {
+   "group": "explicit",
+   "id": "explicit.stat_2380815789",
+   "ko": "이 무기로 명중 시 동결된 적을 꿰뚫음"
+  },
+  "Hits with this Weapon Penetrate #% Cold Resistance": {
+   "group": "explicit",
+   "id": "explicit.stat_1740229525",
+   "ko": "이 무기로 명중 시 #%의 냉기 저항 관통"
+  },
+  "Hits with this Weapon Penetrate #% Cold Resistance against Frozen Enemies": {
+   "group": "explicit",
+   "id": "explicit.stat_4154621190",
+   "ko": "이 무기로 동결된 적 명중 시 #%의 냉기 저항 관통"
+  },
+  "Hits with this Weapon Penetrate #% Fire Resistance": {
+   "group": "explicit",
+   "id": "explicit.stat_3398283493",
+   "ko": "이 무기로 명중 시 #%의 화염 저항 관통"
+  },
+  "Hits with this Weapon Penetrate #% Lightning Resistance": {
+   "group": "explicit",
+   "id": "explicit.stat_2387539034",
+   "ko": "이 무기로 명중 시 #%의 번개 저항 관통"
+  },
+  "Hits with this Weapon have # to # Added Cold Damage per Player Level": {
+   "group": "explicit",
+   "id": "explicit.stat_1893592604",
+   "ko": "이 무기로 명중 시 플레이어 레벨당 냉기 피해 #~# 추가"
   },
   "Hits with this Weapon have #% chance to Trigger Molten Shower per 25 Strength": {
    "group": "explicit",
@@ -25032,11 +24507,6 @@
    "id": "explicit.stat_740421489",
    "ko": "플레이어의 냉기 저항 5%당 얼음 결정의 최대 생명력 #% 증가"
   },
-  "Idols socketed in this item gain the benefits of their Bonded modifiers": {
-   "group": "rune",
-   "id": "rune.stat_726496846",
-   "ko": "이 아이템에 장착한 우상이 결속된 속성의 효과를 받음"
-  },
   "If Map was not previously Irradiated, completing Map adds Irradiation instead": {
    "group": "explicit",
    "id": "explicit.stat_2371108370",
@@ -25067,10 +24537,20 @@
    "id": "implicit.stat_2443492284",
    "ko": "플레이어가 유발한 점화가 피해 #% 가속"
   },
-  "Ignites you inflict spread to other Enemies that stay within 1.5 metres for 1 second": {
+  "Ignites you inflict deal Damage #% faster per Ignite you\nhave inflicted Recently, up to a maximum of 200%": {
+   "group": "explicit",
+   "id": "explicit.stat_1854619184",
+   "ko": "최근 4초 이내 플레이어가 유발한 점화 하나당\n플레이어가 유발하는 점화의 피해가 #%씩, 최대 200% 가속"
+  },
+  "Ignites you inflict spread to other Enemies that\nstay within 1.5 metres for 0.5 seconds": {
    "group": "explicit",
    "id": "explicit.stat_3314057862",
-   "ko": "플레이어가 유발한 점화가 1초 동안 1.5미터 내에 머무르는 다른 적에게 확산"
+   "ko": "플레이어가 유발한 점화가 0.5초 동안 1.5미터 내에 머무르는\n다른 적들에게 확산"
+  },
+  "Ignore Strength Requirements of main hand Weapon": {
+   "group": "explicit",
+   "id": "explicit.stat_177874018",
+   "ko": "주 무기의 힘 요구사항 무시"
   },
   "Immobilise enemies at #% buildup instead of 100%": {
    "group": "explicit",
@@ -25106,6 +24586,11 @@
    "group": "rune",
    "id": "rune.stat_3570773271",
    "ko": "생명력 재생 속도 증가 및 감소 수치가 마나 재생 속도에도 적용"
+  },
+  "Increases and Reductions to Light Radius also\napply to Ignite Magnitude": {
+   "group": "explicit",
+   "id": "explicit.stat_2614054500",
+   "ko": "시야 반경 증가 및 감소 수치를\n점화 강도에도 적용"
   },
   "Increases and Reductions to Light Radius also apply to Area of Effect at #% of their value": {
    "group": "explicit",
@@ -25152,10 +24637,10 @@
    "id": "explicit.stat_2646093132",
    "ko": "명중 시 심연의 소진 유발"
   },
-  "Inflict Anaemia on Hit\nAnaemia allows # Corrupted Blood debuffs to be inflicted on enemies": {
+  "Inflict Anaemia on Hit, increasing additional Life Loss from Corrupted Blood by #%": {
    "group": "explicit",
    "id": "explicit.stat_971590056",
-   "ko": "명중 시 빈혈 유발\n빈혈은 적들에게 타락한 피 디버프를 #회 추가로 유발할 수 있게 해줌"
+   "ko": "명중 시 빈혈을 유발하여 타락한 피로 인한 추가 생명력 상실을 #% 증가시킴"
   },
   "Inflict Cold Exposure on Hit": {
    "group": "explicit",
@@ -25167,10 +24652,10 @@
    "id": "explicit.stat_3314536008",
    "ko": "적 점화 시 냉기 노출 유발"
   },
-  "Inflict Corrupted Blood for # second on Block, dealing #% of\nyour maximum Life as Physical damage per second": {
+  "Inflict Corrupted Blood equal to #% of your maximum Life when you Block": {
    "group": "explicit",
-   "id": "explicit.stat_1695767482",
-   "ko": "막아낼 시 #초 동안 타락한 피를 유발하여 1초마다 최대 생명력의 #%를\n물리 피해로 줌"
+   "id": "explicit.stat_964605491",
+   "ko": "막아낼 시 최대 생명력의 #%와 동일한 타락한 피 유발"
   },
   "Inflict Elemental Exposure on Hit": {
    "group": "explicit",
@@ -25182,7 +24667,7 @@
    "id": "explicit.stat_2951965588",
    "ko": "루비 및 에메랄드가 장착된 동안 명중 시 적 원소 노출 유발"
   },
-  "Inflict Elemental Exposure to Enemies 3 metres in front of you\nfor 4 seconds, every 0.25 seconds while raised": {
+  "Inflict Elemental Exposure to enemies 3 metres in front of you\nfor 4 seconds, every 0.25 seconds while Raised": {
    "group": "explicit",
    "id": "explicit.stat_223138829",
    "ko": "올린 동안 전방 3미터 내의 적들에게 4초 동안 0.25초마다\n원소 노출 유발"
@@ -25197,12 +24682,17 @@
    "id": "explicit.stat_2665488635",
    "ko": "치명타 명중 시 번개 노출 유발"
   },
+  "Inflicts Bleeding on Hit": {
+   "group": "explicit",
+   "id": "explicit.stat_2091621414",
+   "ko": "명중 시 출혈 유발"
+  },
   "Inflicts Elemental Exposure when this Weapon Fully Breaks Armour": {
    "group": "explicit",
    "id": "explicit.stat_359380213",
    "ko": "이 무기가 방어구를 완전히 파괴하면 원소 노출 유발"
   },
-  "Inflicts Runefather's Challenge on enemies # metres in front of you when raised, no more than once every 2 seconds": {
+  "Inflicts Runefather's Challenge on enemies # metres in front of you when Raised, no more than once every 2 seconds": {
    "group": "explicit",
    "id": "explicit.stat_774222208",
    "ko": "방패를 올리면 전방 #미터 내의 적들에게 룬 아버지의 도전 유발, 2초에 한 번씩만 발동"
@@ -25222,6 +24712,11 @@
    "id": "explicit.stat_1526933524",
    "ko": "즉시 회복"
   },
+  "Insufficient Mana doesn't prevent your Sword Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_2053574682",
+   "ko": "마나가 부족해도 검 스킬 사용 가능"
+  },
   "Intimidate Enemies on Block for # second": {
    "group": "explicit",
    "id": "explicit.stat_3703496511",
@@ -25229,7 +24724,7 @@
   },
   "Invocated Spells deal #% increased Damage": {
    "group": "explicit",
-   "id": "explicit.stat_1078309513",
+   "id": "explicit.stat_2880392358",
    "ko": "기원 주문으로 주는 피해 #% 증가"
   },
   "Invocated Spells have #% chance to consume half as much Energy": {
@@ -25302,7 +24797,7 @@
    "id": "explicit.stat_335699483",
    "ko": "주문 시전 시 최대 생명력의 #% 흡수"
   },
-  "Leeching Life from your Hits causes Allies in your Presence to also Leech the same amount of Life": {
+  "Leeching Life from your Hits causes Allies in your Presence to\nalso Leech the same amount of Life": {
    "group": "explicit",
    "id": "explicit.stat_3605721598",
    "ko": "명중으로 생명력을 흡수할 때, 접근해 있는 동료들도 동일한 양의 생명력을 흡수함"
@@ -25397,7 +24892,7 @@
    "id": "explicit.stat_1200347828",
    "ko": "낮은 생명력 상태일 때 생명력 플라스크 사용 시 즉시 회복 적용"
   },
-  "Life Leech can Overflow Maximum Life": {
+  "Life Leech can Overflow maximum Life": {
    "group": "explicit",
    "id": "explicit.stat_2714890129",
    "ko": "생명력 흡수가 최대 생명력을 초과하여 넘칠 수 있음"
@@ -25411,6 +24906,11 @@
    "group": "explicit",
    "id": "explicit.stat_825825364",
    "ko": "물리 피해 대신 카오스 피해에 기반하여 생명력 흡수 회복"
+  },
+  "Life Leech recovers based on your Cold damage as well as Physical damage": {
+   "group": "explicit",
+   "id": "explicit.stat_2578739902",
+   "ko": "생명력 흡수가 물리 피해 및 냉기 피해에 기반하여 회복"
   },
   "Life Leech recovers based on your Lightning damage as well as Physical damage": {
    "group": "explicit",
@@ -25531,11 +25031,6 @@
    "group": "rune",
    "id": "rune.stat_3473409233",
    "ko": "달리는 동안 1초마다 생명력 최대치의 #% 상실"
-  },
-  "Lose all Fragile Regrowth when Hit": {
-   "group": "explicit",
-   "id": "explicit.stat_1306791873",
-   "ko": "피격 시 불안정한 재성장 모두 상실"
   },
   "Lose all Power Charges on reaching maximum Power Charges": {
    "group": "explicit",
@@ -25812,11 +25307,6 @@
    "id": "explicit.stat_1338406168",
    "ko": "가호 최대치가 대신 에너지 보호막 최대치에 따라 결정됨"
   },
-  "Melee Attack Skills have # to maximum number of Summoned Totems": {
-   "group": "explicit",
-   "id": "explicit.stat_2013356568",
-   "ko": "근접 공격 스킬의 소환 가능한 토템 최대치 #"
-  },
   "Melee Hits count as Rampage Kills\nRampage": {
    "group": "explicit",
    "id": "explicit.stat_2889807051",
@@ -25841,6 +25331,11 @@
    "group": "explicit",
    "id": "explicit.stat_195270549",
    "ko": "준 물리 피해의 #%와 동일하게 소환수의 방어구 파괴"
+  },
+  "Minions Gain #% of their Physical Damage as Extra Lightning Damage": {
+   "group": "rune",
+   "id": "rune.stat_1433756169",
+   "ko": "소환수가 자신의 물리 피해의 #%를 추가 번개 피해로 획득"
   },
   "Minions Regenerate #% of maximum Life per second": {
    "group": "explicit",
@@ -25871,11 +25366,6 @@
    "group": "explicit",
    "id": "explicit.stat_3742865955",
    "ko": "소환수가 명령 스킬로 주는 피해 #% 증가"
-  },
-  "Minions gain #% of their Physical Damage as Extra Lightning Damage": {
-   "group": "rune",
-   "id": "rune.stat_1433756169",
-   "ko": "소환수가 자신의 물리 피해의 #%를 추가 번개 피해로 획득"
   },
   "Minions gain #% of their maximum Life as Extra maximum Energy Shield": {
    "group": "explicit",
@@ -26212,10 +25702,25 @@
    "id": "explicit.stat_3464644319",
    "ko": "효과를 받는 동안 기본 격노 상실 없음"
   },
-  "No Movement Speed Penalty while Shield is Raised": {
+  "No Movement Speed Penalty from Blocking Skills": {
    "group": "explicit",
    "id": "explicit.stat_585231074",
-   "ko": "방패를 들고 있는 동안 이동 속도 페널티 없음"
+   "ko": "막기 스킬의 이동 속도 페널티 없음"
+  },
+  "Non-Channelling Skills deal #% increased Spell Damage per 100 maximum Life": {
+   "group": "explicit",
+   "id": "explicit.stat_1027889455",
+   "ko": "생명력 최대치 100당 비-집중 유지 스킬로 주는 주문 피해 #% 증가"
+  },
+  "Non-Channelling Skills deal #% increased Spell Damage per 100 maximum Mana": {
+   "group": "explicit",
+   "id": "explicit.stat_3843734793",
+   "ko": "마나 최대치 100당 비-집중 유지 스킬로 주는 주문 피해 #% 증가"
+  },
+  "Non-Channelling Skills have #% increased Spell Critical Hit Chance per 100 maximum Life": {
+   "group": "explicit",
+   "id": "explicit.stat_170426423",
+   "ko": "생명력 최대치 100당 비-집중 유지 스킬의 주문 치명타 명중 확률 #% 증가"
   },
   "Non-Channelling Skills have #% increased Spell Critical Hit Chance per 100 maximum Mana": {
    "group": "explicit",
@@ -26226,21 +25731,6 @@
    "group": "explicit",
    "id": "explicit.stat_1920747151",
    "ko": "비-집중 유지 주문이 최대 생명력의 #% 추가 소모"
-  },
-  "Non-Channelling Spells deal #% increased Damage per 100 maximum Life": {
-   "group": "explicit",
-   "id": "explicit.stat_1027889455",
-   "ko": "최대 생명력 100당 비-집중 유지 주문의 피해 #% 증가"
-  },
-  "Non-Channelling Spells deal #% increased Damage per 100 maximum Mana": {
-   "group": "explicit",
-   "id": "explicit.stat_3843734793",
-   "ko": "마나 최대치 100당 비-집중 유지 주문으로 주는 피해 #% 증가"
-  },
-  "Non-Channelling Spells have #% increased Critical Hit Chance per 100 maximum Life": {
-   "group": "explicit",
-   "id": "explicit.stat_170426423",
-   "ko": "최대 생명력 100당 비-집중 유지 주문의 치명타 명중 확률 #% 증가"
   },
   "Non-Channelling Spells have #% increased Magnitude of Ailments per 100 maximum Life": {
    "group": "explicit",
@@ -26257,10 +25747,10 @@
    "id": "explicit.stat_3991877392",
    "ko": "반경 내 주요 패시브 스킬이 정신력 #도 부여"
   },
-  "Notable Passive Skills in Radius also grant #% chance to Pierce an Enemy": {
+  "Notable Passive Skills in Radius also grant #% Surpassing chance to Pierce a target": {
    "group": "explicit",
    "id": "explicit.stat_1800303440",
-   "ko": "반경 내 주요 패시브 스킬이 #%의 확률로 적 관통도 부여"
+   "ko": "반경 내 주요 패시브 스킬이 #% Surpassing chance to Pierce a target도 부여"
   },
   "Notable Passive Skills in Radius also grant #% chance to gain Volatility on Kill": {
    "group": "explicit",
@@ -26387,7 +25877,7 @@
    "id": "explicit.stat_2466785537",
    "ko": "반경 내 주요 패시브 스킬이 주문 치명타 피해 보너스 #% 증가도 부여"
   },
-  "Notable Passive Skills in Radius also grant #% increased Crossbow Reload Speed": {
+  "Notable Passive Skills in Radius also grant #% increased Crossbow Reload speed": {
    "group": "explicit",
    "id": "explicit.stat_3856744003",
    "ko": "반경 내 주요 패시브 스킬이 석궁 재장전 속도 #% 증가도 부여"
@@ -26892,15 +26382,30 @@
    "id": "explicit.stat_1520059289",
    "ko": "맹공"
   },
+  "Other Idols socketed in this item gain the benefits of their Bonded modifiers": {
+   "group": "rune",
+   "id": "rune.stat_3177172878",
+   "ko": "이 아이템에 장착한 다른 우상이 결속된 속성의 혜택을 받음"
+  },
   "Pain Attunement": {
    "group": "explicit",
    "id": "explicit.stat_98977150",
    "ko": "고통의 조율"
   },
+  "Parried Debuff lasts for an additional # second": {
+   "group": "implicit",
+   "id": "implicit.stat_1156833964",
+   "ko": "흘려보내기 디버프의 추가 지속시간 #초"
+  },
   "Parried enemies take more Spell Damage instead of more Attack Damage": {
    "group": "explicit",
    "id": "explicit.stat_3488640354",
    "ko": "흘려보낸 적의 받는 공격 피해 대신 받는 주문 피해 증폭"
+  },
+  "Parried lasts for an additional # second": {
+   "group": "implicit",
+   "id": "implicit.stat_2427429583",
+   "ko": "흘려보내기의 추가 지속시간 #초"
   },
   "Parrying applies # Stack of Critical Weakness": {
    "group": "explicit",
@@ -26951,11 +26456,6 @@
    "group": "explicit",
    "id": "explicit.stat_2422708892|9085",
    "ko": "반경 진홍색 공격 내 패시브 스킬이 트리와 연결되지 않아도 할당 가능"
-  },
-  "Passives in Radius of Dance with Death can be Allocated\nwithout being connected to your tree": {
-   "group": "explicit",
-   "id": "explicit.stat_2422708892|14226",
-   "ko": "반경 죽음의 춤 내 패시브 스킬이 트리와 연결되지 않아도 할당 가능"
   },
   "Passives in Radius of Eldritch Battery can be Allocated\nwithout being connected to your tree": {
    "group": "explicit",
@@ -27192,10 +26692,25 @@
    "id": "explicit.stat_1365079333",
    "ko": "플레이어가 처치한 지역 내 희귀 몬스터의 포식한 영혼 강탈"
   },
+  "Poison inflicted with this weapon is Necrotic": {
+   "group": "explicit",
+   "id": "explicit.stat_4021234281",
+   "ko": "이 무기로 유발하는 중독이 괴사성"
+  },
+  "Poisons you inflict deal Damage #% faster": {
+   "group": "rune",
+   "id": "rune.stat_2907156609",
+   "ko": "플레이어가 유발한 중독이 피해 #% 가속"
+  },
   "Possessed by Spirit Of The Bear for # seconds on use": {
    "group": "explicit",
    "id": "explicit.stat_3403424702",
    "ko": "사용 시 #초 동안 곰의 혼백에 사로잡힘"
+  },
+  "Possessed by Spirit Of The Boar": {
+   "group": "explicit",
+   "id": "explicit.stat_3712175671",
+   "ko": "멧돼지의 혼백에 사로잡힘"
   },
   "Possessed by Spirit Of The Boar for # seconds on use": {
    "group": "explicit",
@@ -27256,6 +26771,11 @@
    "group": "explicit",
    "id": "explicit.stat_3831171903|16",
    "ko": "원시 굶주림"
+  },
+  "Projectile Attacks have #% chance to Chain": {
+   "group": "explicit",
+   "id": "explicit.stat_1028592286",
+   "ko": "투사체 공격 시 #% 확률로 연쇄"
   },
   "Projectile Attacks have a #% chance to fire two additional Projectiles while moving": {
    "group": "explicit",
@@ -27382,6 +26902,11 @@
    "id": "explicit.stat_1120862500",
    "ko": "사용 시 마나 # 회복"
   },
+  "Recover # Mana when you Kill an Enemy with a Critical Hit": {
+   "group": "explicit",
+   "id": "explicit.stat_1589610893",
+   "ko": "치명타 명중으로 적 처치 시 마나 # 회복"
+  },
   "Recover # Runic Ward when a Charm is used": {
    "group": "explicit",
    "id": "explicit.stat_554145967",
@@ -27477,6 +27002,11 @@
    "id": "explicit.stat_2456226238",
    "ko": "접근해 있는 적이 사망하면 최대 마나의 #% 회복"
   },
+  "Recover #% of your maximum Mana when you Block": {
+   "group": "explicit",
+   "id": "explicit.stat_3041288981",
+   "ko": "막아낼 시 최대 마나의 #% 회복"
+  },
   "Recover Life equal to #% of Mana Flask's Recovery Amount when used": {
    "group": "explicit",
    "id": "explicit.stat_2716923832",
@@ -27501,6 +27031,11 @@
    "group": "explicit",
    "id": "explicit.stat_1312381104",
    "ko": "지능 10당 1초마다 생명력 # 재생"
+  },
+  "Regenerate # Life per second if you have cast a Spell Recently": {
+   "group": "explicit",
+   "id": "explicit.stat_2577026752",
+   "ko": "최근 4초 이내 주문을 시전한 경우 1초마다 생명력 # 재생"
   },
   "Regenerate # Life per second per Maximum Energy Shield": {
    "group": "explicit",
@@ -27587,7 +27122,7 @@
    "id": "explicit.stat_1999910726",
    "ko": "플레이어가 생성하는 잔류물의 효과 #% 증가"
   },
-  "Remove Bleeding when you use a Life Flask": {
+  "Remove Bleeding on you when you use a Life Flask": {
    "group": "explicit",
    "id": "explicit.stat_1394184789",
    "ko": "생명력 플라스크 사용 시 출혈 제거"
@@ -27917,6 +27452,11 @@
    "id": "explicit.stat_467146530",
    "ko": "스킬이 마나 또는 생명력 대신 신성 소모"
   },
+  "Skills Gain #% of Damage as Chaos Damage per 3 Life Cost": {
+   "group": "explicit",
+   "id": "explicit.stat_4117005593",
+   "ko": "생명력 소모 3당 스킬이 피해의 #%를 카오스 피해로 획득"
+  },
   "Skills Gain #% of Mana Cost as Extra Life Cost": {
    "group": "explicit",
    "id": "explicit.stat_3605834869",
@@ -27936,11 +27476,6 @@
    "group": "explicit",
    "id": "explicit.stat_2035336006",
    "ko": "타락한 젬 스킬의 마나 소모의 #%가 생명력 소모로 전환"
-  },
-  "Skills gain #% of Damage as Chaos Damage per 3 Life Cost": {
-   "group": "explicit",
-   "id": "explicit.stat_4117005593",
-   "ko": "생명력 소모 3당 스킬이 피해의 #%를 카오스 피해로 획득"
   },
   "Skills have # seconds to Cooldown": {
    "group": "explicit",
@@ -27997,10 +27532,25 @@
    "id": "explicit.stat_2544540062",
    "ko": "균열을 생성하는 스킬이 #%의 확률로 균열 1개 추가 생성"
   },
+  "Skills which leap into the air Trigger Thunderous Impact when you land": {
+   "group": "explicit",
+   "id": "explicit.stat_3799657280",
+   "ko": "공중으로 도약하는 스킬이 착지 시 천둥 같은 충격 발동"
+  },
+  "Skills which leap into the air grant Agility when you land": {
+   "group": "explicit",
+   "id": "explicit.stat_3559798747",
+   "ko": "공중으로 도약하는 스킬이 착지 시 민첩함 부여"
+  },
   "Skills which require Glory generate # Glory every 2 seconds": {
    "group": "explicit",
    "id": "explicit.stat_2480962043",
    "ko": "영광이 필요한 스킬이 2초마다 영광 # 획득"
+  },
+  "Slam Skills you use yourself cause an additional Aftershock": {
+   "group": "explicit",
+   "id": "explicit.stat_2940260479",
+   "ko": "직접 사용하는 강타 스킬이 추가 여진 유발"
   },
   "Slaying Rare Monsters in Area pauses the Delirium Mirror Timer for 1 second": {
    "group": "explicit",
@@ -28032,7 +27582,7 @@
    "id": "explicit.stat_2840989393",
    "ko": "반경 내 소형 패시브 스킬이 명중 시 #%의 확률로 중독 유발도 부여"
   },
-  "Small Passive Skills in Radius also grant #% chance to inflict Bleeding on Hit": {
+  "Small Passive Skills in Radius also grant #% chance to inflict Bleeding": {
    "group": "explicit",
    "id": "explicit.stat_944643028",
    "ko": "반경 내 소형 패시브 스킬이 명중 시 #%의 확률로 출혈 유발도 부여"
@@ -28352,6 +27902,16 @@
    "id": "explicit.stat_3994876825",
    "ko": "반경 내 소형 패시브 스킬이 번개 저항 #%도 부여"
   },
+  "Small Passive Skills in Radius also grant Add #% of maximum Energy Shield to your Ailment Threshold": {
+   "group": "explicit",
+   "id": "explicit.stat_316295639",
+   "ko": "반경 내 소형 패시브 스킬이 에너지 보호막 최대치의 #%를 상태 이상 한계치에 추가도 부여"
+  },
+  "Small Passive Skills in Radius also grant Add #% of maximum Energy Shield to your Stun Threshold": {
+   "group": "explicit",
+   "id": "explicit.stat_3231324164",
+   "ko": "반경 내 소형 패시브 스킬이 에너지 보호막 최대치의 #%를 기절 한계치에 추가도 부여"
+  },
   "Small Passive Skills in Radius also grant Attack Hits apply Incision": {
    "group": "explicit",
    "id": "explicit.stat_318092306",
@@ -28406,16 +27966,6 @@
    "group": "explicit",
    "id": "explicit.stat_3395186672",
    "ko": "반경 내 소형 패시브 스킬이 강화된 공격이 주는 피해 #% 증가도 부여"
-  },
-  "Small Passive Skills in Radius also grant Gain additional Ailment Threshold equal to #% of maximum Energy Shield": {
-   "group": "explicit",
-   "id": "explicit.stat_693237939",
-   "ko": "반경 내 소형 패시브 스킬이 최대 에너지 보호막의 #%와 동일한 추가 상태 이상 한계치 획득도 부여"
-  },
-  "Small Passive Skills in Radius also grant Gain additional Stun Threshold equal to #% of maximum Energy Shield": {
-   "group": "explicit",
-   "id": "explicit.stat_1653682082",
-   "ko": "반경 내 소형 패시브 스킬이 최대 에너지 보호막의 #%와 동일한 추가 기절 한계치 획득도 부여"
   },
   "Small Passive Skills in Radius also grant Herald Skills deal #% increased Damage": {
    "group": "explicit",
@@ -28487,11 +28037,6 @@
    "id": "explicit.stat_1548338404",
    "ko": "주문 명중이 대상에게 걸린 저주 하나당 피해의 #%를 추가 물리 피해로 획득"
   },
-  "Spell Skills have # to maximum number of Summoned Totems": {
-   "group": "explicit",
-   "id": "explicit.stat_2474424958",
-   "ko": "주문 스킬의 소환 가능한 토템 최대치 #"
-  },
   "Spell Skills have #% increased Area of Effect": {
    "group": "explicit",
    "id": "explicit.stat_1967040409",
@@ -28536,6 +28081,11 @@
    "group": "explicit",
    "id": "explicit.stat_3675300253",
    "ko": "타격이 방사 피해를 줌"
+  },
+  "Stun Threshold is Doubled while Blocking": {
+   "group": "explicit",
+   "id": "explicit.stat_3686997387",
+   "ko": "막는 동안 기절 한계치 2배"
   },
   "Take # Chaos damage per second per Endurance Charge": {
    "group": "explicit",
@@ -28717,6 +28267,11 @@
    "id": "sanctum.stat_3554921410",
    "ko": "덫이 주는 피해 #% 증가"
   },
+  "Treat Cold Damage as though it was Physical for determining Impale Magnitude": {
+   "group": "explicit",
+   "id": "explicit.stat_2244366478",
+   "ko": "꿰뚫기 강도 판정 시 냉기 피해를 물리 피해인 것처럼 간주"
+  },
   "Trigger Decompose every 1.2 metres travelled": {
    "group": "explicit",
    "id": "explicit.stat_3371943724",
@@ -28726,6 +28281,11 @@
    "group": "explicit",
    "id": "explicit.stat_826162720",
    "ko": "주문 시전 시 불씨 일제 사격 스킬 발동"
+  },
+  "Trigger Geyser Skill when you use a Flask": {
+   "group": "explicit",
+   "id": "explicit.stat_3031500682",
+   "ko": "플라스크 사용 시 간헐천 스킬 발동"
   },
   "Trigger Lightning Bolt Skill on Critical Hit": {
    "group": "explicit",
@@ -28801,6 +28361,11 @@
    "group": "explicit",
    "id": "explicit.stat_3891355829|3",
    "ko": "반경이 매우 넓은 반경으로 업그레이드"
+  },
+  "Upgrading Forgemark": {
+   "group": "explicit",
+   "id": "explicit.forgemarked|16",
+   "ko": "제련의 징표 업그레이드"
   },
   "Used when you are affected by a Slow": {
    "group": "implicit",
@@ -28917,6 +28482,11 @@
    "id": "explicit.stat_447757144",
    "ko": "충전 소모 시 혼돈의 쇄도가 발동하여 카오스 쇄도 # 획득"
   },
+  "When you Reload, triggers Gemini Surge to alternately\ngain # Cold Surge or # Fire Surge": {
+   "group": "explicit",
+   "id": "explicit.stat_331648983",
+   "ko": "재장전할 때, 쌍둥이자리 쇄도를 발동시켜 번갈아 가며\n냉기 쇄도 # 또는 화염 쇄도 # 획득"
+  },
   "When you gain a Key #% chance to gain another": {
    "group": "sanctum",
    "id": "sanctum.stat_3170238729",
@@ -28942,11 +28512,6 @@
    "id": "explicit.stat_2913235441",
    "ko": "희귀 몬스터를 처치 시 60초 동안 해당 몬스터의 속성 획득"
   },
-  "When you reload, triggers Gemini Surge to alternately\ngain # Cold Surge or # Fire Surge": {
-   "group": "explicit",
-   "id": "explicit.stat_331648983",
-   "ko": "재장전할 때, 쌍둥이자리 쇄도를 발동시켜 번갈아 가며\n냉기 쇄도 # 또는 화염 쇄도 # 획득"
-  },
   "When you stop Sprinting, gain Guard equal to #% of maximum Life per second spent Sprinting, up to a maximum of 20%, for 4 seconds": {
    "group": "rune",
    "id": "rune.stat_293832783",
@@ -28962,30 +28527,35 @@
    "id": "explicit.stat_3831171903|32",
    "ko": "야생쇄도 진언"
   },
-  "Wind Skills which can be boosted by Elemental Ground Surfaces can be boosted by multiple Elemental Ground Surfaces": {
-   "group": "explicit",
-   "id": "explicit.stat_2070837434",
-   "ko": "원소 지대 효과로 향상될 수 있는 바람 스킬이 다수의 원소 지대 효과로 향상될 수 있음"
-  },
   "Wind Skills which can be boosted by Elemental Ground Surfaces count\nas being boosted by Chilled Ground": {
    "group": "explicit",
    "id": "explicit.stat_2626360934",
    "ko": "원소 지대 효과로 향상될 수 있는 바람 스킬이\n얼음 지대로 향상된 것으로 간주됨"
+  },
+  "Wind Skills which can be boosted by Elemental Ground Surfaces have #% chance\nto count as being boosted by Ignited Ground": {
+   "group": "explicit",
+   "id": "explicit.stat_1555892157",
+   "ko": "원소 지대 효과로 향상될 수 있는 바람 스킬이 #% 확률로\n점화 지대로 향상된 것으로 간주됨"
   },
   "Withered does not expire on Enemies Ignited by you": {
    "group": "explicit",
    "id": "explicit.stat_279110104",
    "ko": "플레이어에 의해 점화된 적에게 적용되는 위축이 만료되지 않음"
   },
-  "Withered you inflict also increases Fire Damage taken": {
+  "Withered you inflict also increases Fire Hit Damage Taken": {
    "group": "explicit",
-   "id": "explicit.stat_1910297038",
-   "ko": "플레이어가 유발하는 위축이 받는 화염 피해도 증가시킴"
+   "id": "explicit.stat_3194290915",
+   "ko": "플레이어가 유발하는 위축이 받는 화염 명중 피해도 증가시킴"
   },
   "Withered you inflict has infinite Duration": {
    "group": "explicit",
    "id": "explicit.stat_1354656031",
    "ko": "플레이어가 유발한 위축이 무한한 지속시간 보유"
+  },
+  "Withering Disintegration": {
+   "group": "explicit",
+   "id": "explicit.stat_3831171903|17",
+   "ko": "위축되는 분해"
   },
   "Wombgifts have #% chance to drop one Level higher in Map": {
    "group": "explicit",
@@ -29117,6 +28687,11 @@
    "id": "explicit.stat_423304126",
    "ko": "마나 최대치의 #% 이상일 때 최대 마나 상태로 간주"
   },
+  "You count as on Low Life if you reached Low Life in the past # second": {
+   "group": "explicit",
+   "id": "explicit.stat_2808883319",
+   "ko": "지난 #초 이내에 낮은 생명력 상태에 도달한 경우 낮은 생명력 상태인 것으로 간주"
+  },
   "You count as on Low Life while at #% of maximum Mana or below": {
    "group": "explicit",
    "id": "explicit.stat_3154256486",
@@ -29182,10 +28757,10 @@
    "id": "explicit.stat_2905515354",
    "ko": "피격을 막아낼 시 피해의 #%를 받음"
   },
-  "You take #% of damage from Blocked Hits with a raised Shield": {
+  "You take #% of damage from Blocked Hits while Blocking": {
    "group": "explicit",
    "id": "explicit.stat_3694078435",
-   "ko": "방패를 올린 동안 막은 명중 피해의 #%를 받음"
+   "ko": "막는 동안 막은 명중 피해의 명중 #%를 받음"
   },
   "You take Fire Damage instead of Physical Damage from Bleeding": {
    "group": "explicit",
@@ -29207,10 +28782,10 @@
    "id": "explicit.stat_4159551976",
    "ko": "치명타 명중 확률을 재판정할 수 없음"
   },
-  "Your Energy Shield Recharge starts when your Minions are Reformed": {
+  "Your Energy Shield Recharge starts when your Minions are Revived by the timer": {
    "group": "rune",
    "id": "rune.stat_1919509054",
-   "ko": "소환수 재구성 시 에너지 보호막 재충전 시작"
+   "ko": "소환수가 타이머로 인해 부활할 때 플레이어의 에너지 보호막 재충전 시작"
   },
   "Your Heavy Stun buildup empties #% faster": {
    "group": "explicit",
@@ -29237,6 +28812,11 @@
    "id": "explicit.stat_1265767008",
    "ko": "소환수가 최근 4초 이내 부활한 경우 방대함"
   },
+  "Your Strikes are Vampirically Boosted once every # seconds": {
+   "group": "implicit",
+   "id": "implicit.stat_3950762415",
+   "ko": "#초에 1번씩 플레이어의 타격이 흡혈귀의 힘으로 증폭됨"
+  },
   "Your base Energy Shield Recharge Delay is # second": {
    "group": "explicit",
    "id": "explicit.stat_3091132047",
@@ -29247,15 +28827,15 @@
    "id": "explicit.stat_758226825",
    "ko": "플레이어의 에너지 보호막 최대치가 플레이어의 힘의 #%와 동일"
   },
-  "Your speed is Unaffected by Slows while Sprinting": {
-   "group": "explicit",
-   "id": "explicit.stat_3128773415",
-   "ko": "달리는 동안 플레이어의 속도가 감속의 영향을 받지 않음"
-  },
   "Your speed is unaffected by Slows": {
    "group": "explicit",
    "id": "explicit.stat_50721145",
    "ko": "플레이어의 속도가 감속의 영향을 받지 않음"
+  },
+  "Your speed is unaffected by Slows while Sprinting": {
+   "group": "explicit",
+   "id": "explicit.stat_3128773415",
+   "ko": "달리는 동안 플레이어의 속도가 감속의 영향을 받지 않음"
   },
   "Zarokh, the Temporal deals #% more Damage": {
    "group": "sanctum",

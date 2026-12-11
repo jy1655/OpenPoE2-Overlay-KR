@@ -6,13 +6,23 @@ client's words. Pairing their /data endpoints by id gives the official Korean
 term for currencies, fragments, runes, omens, essences, item bases, uniques,
 stats and filter labels. Python standard library only.
 
+The item lists have no ids; they are paired through the game-language table
+(build/locale/build_locale.py ko, run that first) and by position where a
+whole category agrees with it.
+
     python -I build/glossary/build_glossary.py --out docs/ko/glossary.json
 """
 import argparse
 import json
+import pathlib
 import time
 import urllib.request
 from datetime import datetime, timezone
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+# Item categories paired through the game-language table when the two sites'
+# lists cannot be paired by position.
+TABLE_ONLY = {"gem"}
 
 UA = "OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)"
 HOSTS = {"en": "https://www.pathofexile.com", "ko": "https://poe.kakaogames.com"}
@@ -46,24 +56,55 @@ def pair_stats(en, ko):
     return out
 
 
-def pair_items(en, ko):
-    # Entries line up per category except where one site lists an item the
-    # other lacks; pair by position inside runs whose shape (has name, flags)
-    # agrees, and only keep pairs found in both directions of a uniques check.
+def game_names():
+    """English -> the Korean names the game-language table has for it
+    (internal/overlay/data/locale/ko.json, from the game files)."""
+    table = json.loads((ROOT / "internal/overlay/data/locale/ko.json").read_text(encoding="utf-8"))
     out = {}
+    for rows in table["names"].values():
+        for row in rows:
+            out.setdefault(row[1], set()).add(row[0])
+    return out
+
+
+def pair_items(en, ko, known):
+    # The item lists carry no ids. A category whose entry counts differ on
+    # the two sites is left out, except the gems (TABLE_ONLY): their names
+    # are searched for and shown in the patch notes, so they are paired
+    # through the table alone then. In the others the game-language table says
+    # which Korean name an English one has; such a pair is kept when the
+    # Korean site lists that name in the category. The two lists used to be
+    # in the same order and are paired by position where the table has no
+    # name, but only in a category where every position agrees with the
+    # table: since 1.0 the gems are ordered differently on the two sites.
+    out, report = {}, {}
     ko_cats = {c["id"]: c["entries"] for c in ko}
     for c in en:
         kes = ko_cats.get(c["id"], [])
-        if len(kes) != len(c["entries"]):
-            continue  # counts differ: positional pairing would be unsafe
-        for e, k in zip(c["entries"], kes):
-            if e.get("flags") != k.get("flags"):
-                continue
-            if e.get("name") and k.get("name"):
-                out.setdefault(e["name"], {"ko": k["name"], "group": c["id"], "kind": "unique"})
-            if e.get("type") and k.get("type"):
-                out.setdefault(e["type"], {"ko": k["type"], "group": c["id"], "kind": "base"})
-    return out
+        same_count = len(kes) == len(c["entries"])
+        if not same_count and c["id"] not in TABLE_ONLY:
+            report[c["id"]] = "left out: %d entries here, %d on the Korean site" % (len(c["entries"]), len(kes))
+            continue
+        listed = {k.get(f) for k in kes for f in ("name", "type")}
+        fields = (("name", "unique"), ("type", "base"))
+        aligned = same_count and all(not (known.get(e[f], set()) & listed) or k.get(f) in known[e[f]]
+                                     for e, k in zip(c["entries"], kes) for f, _ in fields if e.get(f))
+        by_table = by_position = 0
+        for i, e in enumerate(c["entries"]):
+            k = kes[i] if aligned else {}
+            for f, kind in fields:
+                if not e.get(f) or e[f] in out:
+                    continue
+                names = known.get(e[f], set()) & listed
+                if aligned and e.get("flags") == k.get("flags") and k.get(f) and (not names or k[f] in names):
+                    out[e[f]] = {"ko": k[f], "group": c["id"], "kind": kind}
+                    by_position += 1
+                elif len(names) == 1:
+                    out[e[f]] = {"ko": next(iter(names)), "group": c["id"], "kind": kind}
+                    by_table += 1
+        report[c["id"]] = "%d by position, %d by the game-language table%s" % (
+            by_position, by_table, "" if aligned else " (order differs)" if same_count else " (%d entries here, %d on the Korean site)" % (len(c["entries"]), len(kes)))
+    return out, report
 
 
 def pair_filters(en, ko):
@@ -93,12 +134,15 @@ def main():
         for lang, host in HOSTS.items():
             data[name][lang] = get(host, name)
             time.sleep(1.5)
+    items, report = pair_items(data["items"]["en"], data["items"]["ko"], game_names())
+    for category, line in report.items():
+        print("items", category + ":", line)
     glossary = {
         "built_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sources": {lang: host + "/api/trade2/data/{static,stats,items,filters}" for lang, host in HOSTS.items()},
-        "note": "Official game text by Grinding Gear Games, as served by the trade API. Items are paired by position only in categories whose entry counts match on both sites.",
+        "note": "Official game text by Grinding Gear Games, as served by the trade API. Items carry no ids: a category is used only when its entry counts match on both sites (gems always), and a pair only when the game-language table (internal/overlay/data/locale/ko.json) names it and the Korean site lists that name, or by position where the whole category agrees with that table.",
         "currency": pair_static(data["static"]["en"], data["static"]["ko"]),
-        "items": pair_items(data["items"]["en"], data["items"]["ko"]),
+        "items": items,
         "stats": pair_stats(data["stats"]["en"], data["stats"]["ko"]),
         "filters": pair_filters(data["filters"]["en"], data["filters"]["ko"]),
     }
