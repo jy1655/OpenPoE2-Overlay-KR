@@ -95,7 +95,13 @@ func WriteFilter(basePath, block, dest string) error {
 	if err != nil {
 		return fmt.Errorf(i18n.T("err.baseRead"), basePath, err)
 	}
-	if err := prices.WriteFileAtomic(dest, []byte(Inject(string(base), block))); err != nil {
+	return WriteFilterFrom(string(base), block, dest)
+}
+
+// WriteFilterFrom writes base with block inserted to dest, for a caller that
+// has already read (and adapted) the base filter.
+func WriteFilterFrom(base, block, dest string) error {
+	if err := prices.WriteFileAtomic(dest, []byte(Inject(base, block))); err != nil {
 		return fmt.Errorf(i18n.T("err.filterWrite"), err)
 	}
 	return nil

@@ -574,11 +574,23 @@ func (e *Engine) run(ctx context.Context) (err error) {
 	if err != nil {
 		return err
 	}
-	baseContent, err := os.ReadFile(basePath)
+	baseRaw, err := os.ReadFile(basePath)
 	if err != nil {
 		return err
 	}
-	validBases := neversink.BaseTypes(string(baseContent))
+	// A base filter older than the game's last big patch still names what the
+	// patch renamed; those names are brought up to date before anything reads
+	// them (see filter.GameNames).
+	names := filter.BuiltInGameNames()
+	baseContent, adapted := names.AdaptBase(string(baseRaw))
+	if len(adapted.Changed) > 0 {
+		list := adapted.Changed
+		if len(list) > 8 {
+			list = append(list[:8:8], "…")
+		}
+		e.logf("%s", i18n.T("log.baseAdapted", len(adapted.Changed), strings.Join(list, ", "), adapted.Dropped))
+	}
+	validBases := neversink.BaseTypes(baseContent)
 
 	e.setStep(0.3, i18n.T("step.prices"))
 	e.scanMu.Lock()
@@ -641,9 +653,10 @@ func (e *Engine) run(ctx context.Context) (err error) {
 			validBases[strings.ToLower(b)] = b
 		}
 	}
+	names.DropGone(validBases) // the trade list can lag behind the game
 
 	var ex trade.Exceptions
-	ex.Valuable, ex.Chance = neversink.ExceptionalBaseLists(string(baseContent))
+	ex.Valuable, ex.Chance = neversink.ExceptionalBaseLists(baseContent)
 	var lowLevel []string
 	if len(tradeBases) > 0 {
 		lowLevel = trade.LowLevelBases(tradeBases, ex)
@@ -686,15 +699,17 @@ func (e *Engine) run(ctx context.Context) (err error) {
 	}
 
 	e.setStep(0.7, i18n.T("step.rules"))
-	ns := e.ns.set(basePath, string(baseContent))
-	cfg.Stacked = filter.StackedBases(neversink.StackedBases(string(baseContent)))
-	cfg.Exotics = neversink.ExoticBlocks(string(baseContent))
+	ns := e.ns.set(basePath, baseContent)
+	cfg.Stacked = filter.StackedBases(neversink.StackedBases(baseContent))
+	cfg.Exotics = neversink.ExoticBlocks(baseContent)
 	cfg.LowLevelExceptional = lowLevel
 	block, st := filter.GenerateDynamicFilterBlock(cfg, snap, validBases, ns)
 	// A value the game does not know makes it refuse the whole filter; one a
 	// patch removed is taken out here instead (see filter.SelfCheck).
-	block, check := filter.SelfCheck(block, neversink.Classes(string(baseContent)), validBases,
-		neversink.LooseBaseTypes(string(baseContent)))
+	// Known classes: the base filter's own and the game's (the base filter
+	// names only the classes its rules need).
+	block, check := filter.SelfCheck(block, names.AddClasses(neversink.Classes(baseContent)), validBases,
+		neversink.LooseBaseTypes(baseContent))
 	if len(check.Unknown) > 0 {
 		names := check.Unknown
 		if len(names) > 8 {
@@ -706,7 +721,7 @@ func (e *Engine) run(ctx context.Context) (err error) {
 	}
 
 	e.setStep(0.85, i18n.T("step.writing"))
-	if err := filter.WriteFilter(basePath, block, dest); err != nil {
+	if err := filter.WriteFilterFrom(baseContent, block, dest); err != nil {
 		return err
 	}
 
