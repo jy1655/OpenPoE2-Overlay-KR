@@ -78,3 +78,61 @@ func TestChainFallsBackByAge(t *testing.T) {
 		t.Errorf("old, offline: %s %v", src, err)
 	}
 }
+
+// ofLeague is a provider that always has that league's prices.
+type ofLeague string
+
+func (l ofLeague) Name() string { return "local" }
+func (l ofLeague) Get(context.Context) (*prices.Snapshot, error) {
+	return &prices.Snapshot{League: string(l)}, nil
+}
+
+// A league that has only just opened has prices nowhere. The chain then
+// passes over the prices of another league that are at hand (a league that
+// has ended) and collects the stand-in league's, keeps those while they are
+// recent, and falls back on whatever is at hand only when that fails too.
+func TestStandInLeagueComesBeforeAnotherLeaguesCache(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "prices.json")
+	at := func() time.Time { return now }
+	failing := fake{name: "local", err: errors.New("no source provided the divine rate")}
+	chain := func(standIn Provider) Chain {
+		return Chain{
+			failing,
+			Cache{Path: path, League: "New League", Now: at},
+			Cache{Path: path, League: "Standard", MaxAge: 6 * time.Hour, Now: at},
+			Named{As: "stand-in league", Provider: standIn},
+			Cache{Path: path, Now: at},
+		}
+	}
+	// A new install: nothing at hand.
+	snap, source, err := chain(ofLeague("Standard")).Get(context.Background())
+	if err != nil || source != "stand-in league" || snap.League != "Standard" {
+		t.Fatalf("new install: %v, source %q, snapshot %+v", err, source, snap)
+	}
+	// The ended league's prices at hand: the stand-in still serves.
+	saveSnap(t, path, "Forbidden Rites", 72*time.Hour)
+	snap, source, err = chain(ofLeague("Standard")).Get(context.Background())
+	if err != nil || source != "stand-in league" || snap.League != "Standard" {
+		t.Fatalf("ended league at hand: %v, source %q, snapshot %+v", err, source, snap)
+	}
+	// Recent stand-in prices at hand are used as they are, older ones collected again.
+	down := fake{name: "local", err: errors.New("offline")}
+	saveSnap(t, path, "Standard", time.Hour)
+	if _, source, err = chain(down).Get(context.Background()); err != nil || source != (Cache{}).Name() {
+		t.Fatalf("recent stand-in prices: %v, source %q", err, source)
+	}
+	saveSnap(t, path, "Standard", 7*time.Hour)
+	if _, source, err = chain(ofLeague("Standard")).Get(context.Background()); err != nil || source != "stand-in league" {
+		t.Fatalf("old stand-in prices: %v, source %q", err, source)
+	}
+	// The league's own old prices come before any stand-in.
+	saveSnap(t, path, "New League", 72*time.Hour)
+	if snap, source, err = chain(ofLeague("Standard")).Get(context.Background()); err != nil || source != (Cache{}).Name() || snap.League != "New League" {
+		t.Fatalf("own old prices: %v, source %q, snapshot %+v", err, source, snap)
+	}
+	// Nothing reachable at all: whatever is at hand.
+	saveSnap(t, path, "Forbidden Rites", 72*time.Hour)
+	if snap, source, err = chain(down).Get(context.Background()); err != nil || source != (Cache{}).Name() || snap.League != "Forbidden Rites" {
+		t.Fatalf("offline: %v, source %q, snapshot %+v", err, source, snap)
+	}
+}

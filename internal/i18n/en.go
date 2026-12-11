@@ -34,6 +34,7 @@ var en = map[string]string{
 	"log.scheduled":         "Scheduled update (every %d hours)",
 	"log.scanStopped":       "Exceptional scan stopped.",
 	"log.scanShared":        "Shared exceptional prices cover this league; the scan on this PC is paused and your trade quota stays yours.",
+	"log.otherLeaguePrices": "%s has no prices yet: the filter uses %s prices until the league's own arrive.",
 	"log.sharedFailed":      "Could not get the shared exceptional prices (%v); carrying on with what is here.",
 	"log.customBaseMissing": "[Warning] Custom base filter not found, using NeverSink.",
 	"log.basesFailed":       "[Warning] Could not fetch the exceptional base list: %v",

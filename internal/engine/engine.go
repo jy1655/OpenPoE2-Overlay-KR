@@ -617,8 +617,12 @@ func (e *Engine) run(ctx context.Context) (err error) {
 
 	// The shared prices (or the last download of them), then the last prices
 	// at hand, while either is recent; past that the prices are collected
-	// here, the exchange included; the last prices of any age stay the final
-	// fallback so the filter is never written without prices.
+	// here, the exchange included, and after that come the league's own last
+	// prices of any age. A league that has only just opened has prices
+	// nowhere yet: the stand-in league's are used then, collected here and
+	// kept while recent, rather than those of a league that has ended. The
+	// last prices at hand, whatever their league, stay the final fallback so
+	// the filter is never written without prices.
 	var chain provider.Chain
 	if cfg.SharedScan {
 		chain = append(chain,
@@ -634,11 +638,23 @@ func (e *Engine) run(ctx context.Context) (err error) {
 	if exceptional != nil {
 		local.Exceptional = exceptional
 	}
-	chain = append(chain, local, provider.Cache{Path: e.snapshotPath()})
+	chain = append(chain, local, provider.Cache{Path: e.snapshotPath(), League: cfg.LeagueName})
+	if standIn := standInLeague(cfg.LeagueName); standIn != "" {
+		chain = append(chain,
+			provider.Cache{Path: e.snapshotPath(), MaxAge: recentPrices, League: standIn},
+			provider.Named{As: "stand-in league", Provider: provider.Local{
+				Options:   collector.Options{League: standIn, Log: local.Options.Log, CX: local.Options.CX},
+				CachePath: e.snapshotPath(),
+			}})
+	}
+	chain = append(chain, provider.Cache{Path: e.snapshotPath()})
 
 	snap, source, err := chain.Get(ctx)
 	if err != nil {
 		return err
+	}
+	if snap.League != "" && !strings.EqualFold(strings.TrimSpace(snap.League), strings.TrimSpace(cfg.LeagueName)) {
+		e.logf("%s", i18n.T("log.otherLeaguePrices", cfg.LeagueName, snap.League))
 	}
 	// The base filter is one source of valid base names, the trade item list is
 	// the other and it is complete: a base NeverSink never mentions used to be
@@ -876,4 +892,14 @@ func (e *Engine) FilterPath() (string, error) {
 		return e.opt.OutPath, nil
 	}
 	return filter.FilterPath(e.Config().FilterName)
+}
+
+// standInLeague is the league whose prices stand in while a league has none
+// of its own: Standard, which always has a market. Standard itself has no
+// stand-in.
+func standInLeague(league string) string {
+	if strings.EqualFold(strings.TrimSpace(league), "Standard") {
+		return ""
+	}
+	return "Standard"
 }

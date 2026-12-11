@@ -26,6 +26,7 @@ var tr = map[string]string{
 	"log.scheduled":         "Zamanlanmış güncelleme (%d saatte bir)",
 	"log.scanStopped":       "Exceptional taraması durduruldu.",
 	"log.scanShared":        "Paylaşılan exceptional fiyatları bu ligi kapsıyor; bilgisayarındaki tarama duraklatıldı, trade kotan sana kaldı.",
+	"log.otherLeaguePrices": "%s liginde henüz fiyat yok: ligin kendi fiyatları gelene kadar filtre %s fiyatlarıyla yazılıyor.",
 	"log.sharedFailed":      "Paylaşılan exceptional fiyatları alınamadı (%v); eldeki veriyle devam ediliyor.",
 	"log.customBaseMissing": "[Uyarı] Özel temel filtre bulunamadı, NeverSink kullanılıyor.",
 	"log.basesFailed":       "[Uyarı] Exceptional taban listesi alınamadı: %v",

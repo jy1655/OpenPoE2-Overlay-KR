@@ -32,6 +32,7 @@ var ru = map[string]string{
 	"log.scheduled.few":     "Плановое обновление (каждые %d часа)",
 	"log.scanStopped":       "Скан exceptional остановлен.",
 	"log.scanShared":        "Общие цены exceptional уже покрывают эту лигу; скан на этом ПК приостановлен, и ваш лимит запросов к трейду остаётся за вами.",
+	"log.otherLeaguePrices": "В лиге %s пока нет цен: до их появления фильтр использует цены лиги %s.",
 	"log.sharedFailed":      "Не удалось получить общие цены exceptional (%v); продолжаем с имеющимися данными.",
 	"log.customBaseMissing": "[Внимание] Свой базовый фильтр не найден, используется NeverSink.",
 	"log.basesFailed":       "[Внимание] Не удалось получить список exceptional-баз: %v",

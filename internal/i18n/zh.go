@@ -29,6 +29,7 @@ var zh = map[string]string{
 	"log.scheduled":         "排程更新（每 %d 小時）",
 	"log.scanStopped":       "已停止 exceptional 掃描。",
 	"log.scanShared":        "共享的 exceptional 價格已涵蓋此聯盟；本機掃描已暫停，交易配額留給你使用。",
+	"log.otherLeaguePrices": "%s 聯盟尚無價格：在其價格出現之前，篩選器使用 %s 的價格。",
 	"log.sharedFailed":      "無法取得共享的 exceptional 價格（%v）；將沿用現有資料。",
 	"log.customBaseMissing": "[警告] 找不到自訂基礎過濾器，改用 NeverSink。",
 	"log.basesFailed":       "[警告] 無法取得 exceptional 基底列表：%v",
