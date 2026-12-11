@@ -255,3 +255,26 @@ func TestPricePreferences(t *testing.T) {
 		}
 	}
 }
+
+func TestCampaignOpacityDefaultsAndStaysInRange(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "overlay.json")
+	// A settings file from before the setting: the box keeps its look.
+	if err := os.WriteFile(path, []byte(`{"enabled":true,"campaign_box":true}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := LoadSettings(path).CampaignOpacity; got != DefaultCampaignOpacity {
+		t.Fatalf("missing value: %d", got)
+	}
+	for in, want := range map[int]int{35: 35, 100: 100, 3: MinCampaignOpacity, 250: 100, -5: MinCampaignOpacity} {
+		if got := ClampCampaignOpacity(in); got != want {
+			t.Errorf("clamp %d = %d, want %d", in, got, want)
+		}
+	}
+	if err := os.WriteFile(path, []byte(`{"enabled":true,"campaign_opacity":400}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := LoadSettings(path).CampaignOpacity; got != 100 {
+		t.Fatalf("out of range value: %d", got)
+	}
+}

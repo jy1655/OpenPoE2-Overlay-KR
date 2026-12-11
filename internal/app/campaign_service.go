@@ -73,6 +73,8 @@ type CampaignStatusView struct {
 	Layout   *campaign.Layout `json:"layout"`
 	LayoutOn bool             `json:"layoutOn"`
 	LayoutAt int              `json:"layoutAt"`
+	// Opacity is the box's background opacity in percent.
+	Opacity int `json:"opacity"`
 }
 
 // GetCampaignGuide returns the whole campaign, for the tracker.
@@ -83,7 +85,7 @@ func (s *CampaignService) GetCampaignGuide() campaign.Guide {
 // GetCampaignStatus returns what the campaign box shows.
 func (s *CampaignService) GetCampaignStatus() CampaignStatusView {
 	id, _ := s.campaignArea.Load().(string)
-	v := CampaignStatusView{On: s.campaignBoxOn(), Placing: s.box("campaign").isPlacing()}
+	v := CampaignStatusView{On: s.campaignBoxOn(), Placing: s.box("campaign").isPlacing(), Opacity: s.settings.Get().CampaignOpacity}
 	if a, act, ok := campaign.Find(id); ok {
 		v.Area, v.ActID, v.ActEN, v.ActTR, v.ActKO = &a, act.ID, act.EN, act.TR, act.KO
 	} else if m, ok := atlas.Find(id); ok {
@@ -109,6 +111,14 @@ func campaignKnown(id string) bool {
 // SetCampaignBox shows or hides the campaign box over the game.
 func (s *CampaignService) SetCampaignBox(on bool) error {
 	return s.updateCampaignBox(&on)
+}
+
+// SetCampaignOpacity sets the campaign box's background opacity in percent.
+func (s *CampaignService) SetCampaignOpacity(percent int) error {
+	_, err := s.settings.Update(func(next *overlay.Settings) {
+		next.CampaignOpacity = overlay.ClampCampaignOpacity(percent)
+	})
+	return err
 }
 
 // A nil value toggles the current setting under the same lock as its write.
@@ -206,7 +216,7 @@ func (s *CampaignService) subscribeCampaign(store settingsAccess) {
 		if old.Enabled != next.Enabled || old.CampaignBox != next.CampaignBox {
 			s.placeCampaign()
 		}
-		if old.Enabled != next.Enabled || old.CampaignBox != next.CampaignBox || old.CampaignLayout != next.CampaignLayout {
+		if old.Enabled != next.Enabled || old.CampaignBox != next.CampaignBox || old.CampaignLayout != next.CampaignLayout || old.CampaignOpacity != next.CampaignOpacity {
 			s.campaignChanged()
 		}
 		if old.CampaignBox != next.CampaignBox && s.eventsAvailable() {

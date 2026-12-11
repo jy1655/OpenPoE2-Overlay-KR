@@ -154,6 +154,9 @@ type Settings struct {
 	// CampaignLayout shows the area's layout pictures in the campaign box,
 	// for areas that have them; it starts off.
 	CampaignLayout bool `json:"campaign_layout,omitempty"`
+	// CampaignOpacity is how much of the game the campaign box's background
+	// covers, in percent (MinCampaignOpacity to 100); the text stays as it is.
+	CampaignOpacity int `json:"campaign_opacity,omitempty"`
 	// SpeedrunBox shows the campaign's run clock and its splits over the
 	// game; it starts off. SpeedrunExpanded lists every act's split, else
 	// only the clock and the current act; SpeedrunHotkey switches between
@@ -271,6 +274,7 @@ func DefaultSettings() Settings {
 		StashCurrency:   "divine",
 		SheetIDs:        slices.Clone(DefaultSheetIDs),
 		SheetScale:      100,
+		CampaignOpacity: DefaultCampaignOpacity,
 	}
 	for _, h := range hotkeys {
 		*h.field(&s) = h.Default
@@ -405,6 +409,10 @@ func (s *Settings) Normalize() {
 	s.SpeedrunPosition().normalize(EarningsCustom, defaultSpeedrunX, defaultSpeedrunY)
 	s.SheetPosition().normalize(EarningsCustom, defaultSheetX, defaultSheetY)
 	s.TradeWhispers.Normalize()
+	if s.CampaignOpacity == 0 {
+		s.CampaignOpacity = DefaultCampaignOpacity
+	}
+	s.CampaignOpacity = ClampCampaignOpacity(s.CampaignOpacity)
 	if s.SheetScale == 0 {
 		s.SheetScale = 100
 	}
@@ -502,4 +510,16 @@ func (p BoxPosition) normalize(corner string, x, y float64) {
 	}
 	*p.X = min(max(*p.X, 0), 1)
 	*p.Y = min(max(*p.Y, 0), 1)
+}
+
+// The campaign box's background: DefaultCampaignOpacity is what it has been
+// since the box was added; below MinCampaignOpacity only the text is left.
+const (
+	DefaultCampaignOpacity = 62
+	MinCampaignOpacity     = 10
+)
+
+// ClampCampaignOpacity keeps a background opacity in its range.
+func ClampCampaignOpacity(percent int) int {
+	return min(max(percent, MinCampaignOpacity), 100)
 }

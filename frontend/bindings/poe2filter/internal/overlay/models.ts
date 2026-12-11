@@ -520,6 +520,12 @@ export interface Settings {
     "campaign_layout"?: boolean;
 
     /**
+     * CampaignOpacity is how much of the game the campaign box's background
+     * covers, in percent (MinCampaignOpacity to 100); the text stays as it is.
+     */
+    "campaign_opacity"?: number;
+
+    /**
      * SpeedrunBox shows the campaign's run clock and its splits over the
      * game; it starts off. SpeedrunExpanded lists every act's split, else
      * only the clock and the current act; SpeedrunHotkey switches between

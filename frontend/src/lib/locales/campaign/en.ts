@@ -26,6 +26,8 @@ export default {
   // Area layouts and more panels the guide gives way to (feat/g7-screen)
   'campaign.layoutSetting': "Show area layouts",
   'campaign.layoutSettingHint': "For campaign areas with layout pictures, the guide shows one under its title; step through them with ◀ ▶ on the guide's handle. For other areas and maps the Layout button opens the area's PoE2DB page.",
+  'campaign.opacity': "Box background opacity",
+  'campaign.opacityHint': "How much of the game the box covers. Lower shows more of the game behind it; the text stays as it is.",
   'campaign.layoutCredit': "Area layout pictures: the act-decoder of Exile-UI by Lailloken (MIT licence); area links to PoE2DB and poe2wiki.",
   'campaign.layout': "Layout",
   'campaign.layoutLink': "Layout ↗",

@@ -22,6 +22,8 @@
   const map = $derived(view?.map ?? null)
   const picture = $derived(view?.layoutOn ? (view.layout?.pictures?.[view.layoutAt] ?? null) : null)
   const pictureCount = $derived(view?.layout?.pictures?.length ?? 0)
+  // The background's opacity (tracker > campaign); the text stays opaque.
+  const background = $derived((view?.opacity || 62) / 100)
   // The shown character's checklist (tracker > campaign > 진행 기록): its
   // share done and which of this area's rewards are done.
   let progress = $state<CampaignProgressView | null>(null)
@@ -80,7 +82,7 @@
     </div>
   </div>
 {:else if area}
-  <div class="box">
+  <div class="box" style:--bg={background}>
     <div class="head">
       <span class="name" lang={areaLang(area)}>{areaName(area)}</span>
       {#if view}<span class="act">{say({ en: view.actEn, tr: view.actTr, ko: view.actKo })}{#if progress?.character && progress.total} · <span class="num" title={t('cp.boxHint', progress.character)}>{progress.percent}%</span>{/if}</span>{/if}
@@ -98,7 +100,7 @@
     </ul>
   </div>
 {:else if map}
-  <div class="box">
+  <div class="box" style:--bg={background}>
     <div class="head">
       <span class="name" lang={areaLang(map)}>{areaName(map)}</span>
       <span class="act">{t('atlas.map')}</span>
@@ -131,7 +133,7 @@
     padding: 5px 10px 6px;
     border: 1px solid rgba(175, 145, 90, 0.5);
     border-radius: 5px;
-    background: rgba(10, 8, 6, 0.62);
+    background: rgba(10, 8, 6, var(--bg, 0.62));
     color: #e8dcc0;
     font-size: 13px;
     line-height: 17px;

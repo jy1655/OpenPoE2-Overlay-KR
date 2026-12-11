@@ -26,6 +26,8 @@ export default {
   // Area layouts and more panels the guide gives way to (feat/g7-screen)
   'campaign.layoutSetting': "지역 지형도 표시",
   'campaign.layoutSettingHint': "지형도 그림이 있는 캠페인 지역에서는 안내 창 제목 아래에 그림을 보여 줘요. 안내 창 손잡이의 ◀ ▶로 넘겨 보세요. 그림이 없는 지역과 엔드게임 지도에서는 지형 버튼이 PoE2DB 페이지를 열어요.",
+  'campaign.opacity': "안내 창 배경 불투명도",
+  'campaign.opacityHint': "값을 낮추면 안내 창 뒤의 게임 화면이 더 잘 보여요. 글자는 그대로 표시돼요.",
   'campaign.layoutCredit': "지역 지형도 그림: Lailloken의 Exile-UI act-decoder (MIT 라이선스). 지역 링크: PoE2DB, poe2wiki.",
   'campaign.layout': "지형",
   'campaign.layoutLink': "지형 ↗",

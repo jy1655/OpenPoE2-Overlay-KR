@@ -6,12 +6,13 @@ import (
 	"testing"
 )
 
+// Nodes 13563 and 13784 of the 1.0 atlas tree each give 10% to the same effect.
 func TestAtlasBuildAndPlanner(t *testing.T) {
-	code := base64.RawURLEncoding.EncodeToString([]byte{0, 0, 0, 6, 0, 0, 2, 0x2b, 0x71, 0x2d, 0x47, 0, 0})
+	code := base64.RawURLEncoding.EncodeToString([]byte{0, 0, 0, 6, 0, 0, 2, 0x34, 0xfb, 0x35, 0xd8, 0, 0})
 	url := "https://poe2db.tw/kr/atlas-skill-tree/" + code
-	for _, input := range []string{url, code, "nodes:11121,11591,11121"} {
+	for _, input := range []string{url, code, "nodes:13563,13784,13563"} {
 		got, err := (&Service{}).AtlasEffects(input)
-		if err != nil || len(got) != 1 || got[0].KO != "금고 확률 80% 증가" {
+		if err != nil || len(got) != 1 || got[0].KO != "심연이 심연 지하로 이어질 확률 20% 증가" {
 			t.Fatal(input, got, err)
 		}
 	}
@@ -21,8 +22,8 @@ func TestAtlasBuildAndPlanner(t *testing.T) {
 		}
 	}
 	for _, sample := range []struct{ xml, want string }{
-		{"<Tree><Spec nodes='11121'/></Tree>", ""},
-		{"<AtlasTree activeSpec='2'><Spec id='1' nodes='12376'/><Spec id='2' nodes='11121,11591'/></AtlasTree>", "nodes:11121,11591"},
+		{"<Tree><Spec nodes='13563'/></Tree>", ""},
+		{"<AtlasTree activeSpec='2'><Spec id='1' nodes='10989'/><Spec id='2' nodes='13563,13784'/></AtlasTree>", "nodes:13563,13784"},
 		{"<Tree><Spec><URL>" + url + "</URL></Spec></Tree>", url},
 		{"<Notes>Atlas: " + url + "</Notes>", url},
 	} {

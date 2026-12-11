@@ -207,6 +207,11 @@ export interface CampaignStatusView {
     "layout": campaign$0.Layout | null;
     "layoutOn": boolean;
     "layoutAt": number;
+
+    /**
+     * Opacity is the box's background opacity in percent.
+     */
+    "opacity": number;
 }
 
 /**

@@ -63,6 +63,7 @@
   "loot_exp": false,
   "loot_gold": false,
   "loot_box_fields": null,
+  "campaign_opacity": 62,
   "speedrun_hotkey": "Alt+Shift+T",
   "trade_whispers": {
     "auto_highlight": false,

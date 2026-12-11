@@ -103,6 +103,13 @@ export function SetCampaignMemo(character: string, area: string, memo: string): 
 }
 
 /**
+ * SetCampaignOpacity sets the campaign box's background opacity in percent.
+ */
+export function SetCampaignOpacity(percent: number): $CancellablePromise<void> {
+    return $Call.ByID(3470571541, percent);
+}
+
+/**
  * SetCampaignRewardDone marks a reward done (or not) for a character.
  */
 export function SetCampaignRewardDone(character: string, key: string, done: boolean): $CancellablePromise<void> {
