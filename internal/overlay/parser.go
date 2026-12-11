@@ -773,7 +773,8 @@ var localStatClasses = map[string]bool{
 	"Spears": true, "Flails": true, "Two Hand Swords": true, "Two Hand Axes": true, "Two Hand Maces": true,
 	"Quarterstaves": true, "Talismans": true, "Bows": true, "Crossbows": true, "Wands": true, "Sceptres": true,
 	"Staves": true, "Helmets": true, "Body Armours": true, "Gloves": true, "Boots": true, "Shields": true,
-	"Foci": true, "Bucklers": true,
+	"Tower Shields": true, "Targes": true, "Crest Shields": true, "Foci": true, "Bucklers": true,
+	"Traps": true,
 }
 
 func normalizeStat(s string) string {

@@ -45,11 +45,13 @@ func (s *AppService) GetCraftPrices() CraftPrices {
 // data/classes.json); PoE2DB has real modifier weights for these.
 var craftClasses = map[string]bool{
 	"Gloves": true, "Boots": true, "Helmets": true, "Body Armours": true,
-	"Shields": true, "Bucklers": true, "Foci": true, "Quivers": true,
+	"Tower Shields": true, "Targes": true, "Crest Shields": true,
+	"Bucklers": true, "Foci": true, "Quivers": true,
 	"Amulets": true, "Rings": true, "Belts": true,
 	"Bows": true, "Crossbows": true, "One Hand Maces": true, "Two Hand Maces": true,
 	"Quarterstaves": true, "Spears": true, "Talismans": true, "Sceptres": true,
 	"Staves": true, "Wands": true, "Jewels": true,
+	"One Hand Swords": true, "Two Hand Swords": true, "Daggers": true, "Traps": true,
 }
 
 // ParseCraftText parses a synthetic item without replacing the captured item.

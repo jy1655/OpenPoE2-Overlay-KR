@@ -9,8 +9,9 @@ import (
 
 // MinScanLevel is the lowest required level of a base the exceptional scan
 // prices. Exceptional items that are worth something are endgame bases; the
-// low ones took most of the searches and next to none of the value.
-const MinScanLevel = 65
+// low ones took most of the searches and next to none of the value. Game
+// version 1.0 lowered many endgame bases from 65 to 61.
+const MinScanLevel = 61
 
 // base_levels.json is written by build/craft/build_data.py next to the craft
 // data, from the same RePoE base list.

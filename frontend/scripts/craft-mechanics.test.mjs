@@ -25,7 +25,7 @@ const effects = (ids, id) => omenEffects(omens, ids, id, rules[id], data);
 
 test('Fracturing needs four affixes, locks one, and nothing removes or rerolls it', () => {
   const three = { ...setRarity(createItem('Gloves_int'), 'Rare'), mods: full().mods.slice(0, 3) };
-  assert.match(currencyReason(three, data, 'fracturing-orb', rules['fracturing-orb']), /En az 4/);
+  assert.match(currencyReason(three, data, 'fracturing-orb', rules['fracturing-orb']), /en az 4/);
   // random() = .99 picks the last affix.
   const item = applyCurrency(full(), data, 'fracturing-orb', rules['fracturing-orb'], () => 0.99);
   assert.equal(item.mods.filter(m => m.fractured).length, 1);
@@ -67,7 +67,7 @@ test('Annulment and Chaos side, greater and whittling omens', () => {
   assert.equal(whittled.mods.filter(m => m.required_ilvl === lowest).length, item.mods.filter(m => m.required_ilvl === lowest).length - 1);
 });
 
-test('Desecrate, then Fracture before revealing: the three other affixes share the chance', async () => {
+test('An unrevealed Desecrated affix does not count toward Fracturing (1.0): three affixes + it are not enough', async () => {
   const special = (await json('special-currencies.json')).rules;
   const { applySpecial, startReveal, rerollReveal, revealChoice } = await import('../public/craft/special.mjs');
   const { fracturable, removable } = await import('../public/craft/engine.mjs');
@@ -76,11 +76,16 @@ test('Desecrate, then Fracture before revealing: the three other affixes share t
   item = applySpecial(item, data, special['preserved-rib'], () => 0);
   assert.equal(item.mods.length, 4);
   assert.ok(item.mods[3].unrevealed && !item.reveal);
-  // Crafting goes on with the modifier unrevealed.
-  assert.equal(currencyReason(item, data, 'fracturing-orb', rules['fracturing-orb']), '');
+  // Crafting goes on with the modifier unrevealed, but Fracturing needs four
+  // affixes it can lock, and the unrevealed one is not one of them.
   assert.equal(fracturable(item).length, 3);
+  assert.match(currencyReason(item, data, 'fracturing-orb', rules['fracturing-orb']), /en az 4/);
+  // With a fourth normal affix each of the four has 1/4; the Desecrated never.
+  const four = manualAdd(item, topOf(suffixes[1]), () => 0);
+  assert.equal(currencyReason(four, data, 'fracturing-orb', rules['fracturing-orb']), '');
+  assert.equal(fracturable(four).length, 4);
   for (const r of [0, 0.5, 0.99]) {
-    const fractured = applyCurrency(item, data, 'fracturing-orb', rules['fracturing-orb'], () => r);
+    const fractured = applyCurrency(four, data, 'fracturing-orb', rules['fracturing-orb'], () => r);
     assert.ok(!fractured.mods[3].fractured);
     assert.equal(fractured.mods.filter(m => m.fractured).length, 1);
   }

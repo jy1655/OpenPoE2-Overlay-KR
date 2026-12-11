@@ -1,6 +1,6 @@
 import { createItem, count, sideLimit, isCrafted, isDesecrated, craftedLimit, manualAdd, manualReason, removeMod, clearMods,
-  setRarity, candidates, currencyReason, applyCurrency, supported, rolledText, replaceTier, sortedMods, rollPools, fracturable, removable, isRetired } from './engine.mjs';
-import { applicable, liquidRows, essenceRows, essenceTier, specialReason, applySpecial, revealChoice, startReveal, rerollReveal, unrevealedIndex } from './special.mjs';
+  setRarity, candidates, currencyReason, applyCurrency, supported, rolledText, replaceTier, sortedMods, rollPools, fracturable, removable, isRetired, setCraftRules, mergeRules } from './engine.mjs';
+import { applicable, liquidRows, essenceRows, essenceTier, specialReason, applySpecial, revealChoice, startReveal, rerollReveal, unrevealedIndex, comesFractured } from './special.mjs';
 import { usageEntry, summarize } from './ledger.mjs';
 import { craftText } from './trade.mjs';
 import { iconIndex, iconFor } from './icons.mjs';
@@ -8,7 +8,7 @@ import { applyThemePalette } from '../ui-theme.mjs';
 import { catalystRules, catalystBoost, augmentedMod, catalystFromCopy, catalystTypes, catalystClasses } from './catalyst.mjs';
 import { infuserRules, maxQuality, infuserBeyond, currentQuality, corruptChance } from './infuser.mjs';
 import { omenDefinitions, relevantOmens, omenEffects, filterOmenRows, orbOmenReason, applyOrbOmens } from './omens.mjs';
-import { t, setLang, locale, num, variantName } from './i18n.mjs';
+import { t, setLang, locale, num, variantName, currentLang } from './i18n.mjs';
 import { pageFor, importItem, runesFor, runeStatLines } from './import.mjs';
 import { baseStats, requirementLine } from './stats.mjs';
 import { lineKey, targetOf, hasTarget, targetReason, fastRunner, stats, histogram } from './simulate.mjs';
@@ -49,7 +49,7 @@ const snapshot = state => ({base:state.base,baseName:currentBase(state)?.name ||
 // Augment sockets: Craft of Exile's normal maximum (body armour and two-hand
 // weapons 2, other equipment 1) plus one more, which corruption and some
 // items reach (a Hate Palm gloves has two). Jewellery and quivers have none.
-const twoHanded = new Set(['body', 'bow', 'crossbow', 'twomace', 'warstaff', 'staff', 'talisman']);
+const twoHanded = new Set(['body', 'bow', 'crossbow', 'twomace', 'twosword', 'trap', 'warstaff', 'staff', 'talisman']);
 const maxSockets = page => {
   const id = pages[page]?.cls.id;
   return !id || ['amulet', 'ring', 'belt', 'quiver', 'jewel'].includes(id) ? 0 : twoHanded.has(id) ? 3 : 2;
@@ -126,6 +126,10 @@ const visibleRules = () => Object.entries(rules).filter(([id]) => supported(id))
   .sort(([a, x], [b, y]) => tiers.indexOf(x.tier || '') - tiers.indexOf(y.tier || '') || order.indexOf(kind(a)) - order.indexOf(kind(b)));
 function kind(id) { return id.includes('transmutation') ? 'transmute' : id.includes('augmentation') ? 'aug' : id.includes('fracturing') ? 'fracture' : order.find(k => id.includes(k)) || id; }
 
+// craft-rules.json is optional: without it the engine keeps its defaults.
+async function readOptionalJSON(path) {
+  try { const response = await fetch(path); return response.ok ? await response.json() : {}; } catch { return {}; }
+}
 async function readJSON(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(t('load.fileFailed', path, response.status));
@@ -246,7 +250,7 @@ function renderItem() {
     // Like the game's tooltip, the raised value stands alone; the roll and
     // its range go to the hover text.
     const text = element('p', mod.unrevealed ? t('mod.unrevealed') : raised ? rolledText(raised) : rolledWithRange(mod), `mod-value${raised ? ' augmented' : ''}`);
-    text.title = `${mod.name} · ${mod.desecrated ? 'Desecrated' : mod.pool}${mod.fractured ? ' · Fractured' : ''}${raised ? ` · ${rolledWithRange(mod)} + ${item.catalyst.quality}%` : ''}` +
+    text.title = `${mod.name} · ${mod.desecrated ? 'Desecrated' : mod.pool}${mod.fractured && isCrafted(mod) ? ' · Crafted' : ''}${mod.fractured ? ' · Fractured' : ''}${raised ? ` · ${rolledWithRange(mod)} + ${item.catalyst.quality}%` : ''}` +
       (legacy ? `
 ${t('mod.retired')}` : '');
     const tier = element('span', isCrafted(mod) ? 'C' : `T${mod.tier}`, 'mod-tier');
@@ -472,7 +476,8 @@ function renderSpecials() {
     ? (rule.name.endsWith('Contempt') ? t('special.contempt') : `${t('special.essenceRemoves')} ${liquidRows(data(),rule).map(m => m.text).join(' / ')}`)
     : rule.operation === 'desecrate'
     ? t('special.desecrate') + (item.mods.length === 6 ? t('special.desecrateFull') : '')
-    : `${rule.removes ? t('special.essenceRemoves') : t('special.essenceAdds')} ${essenceRows(data(),rule).map(m => m.text).join(' / ')}`);
+    : `${rule.removes ? t('special.essenceRemoves') : t('special.essenceAdds')} ${essenceRows(data(),rule).map(m => m.text).join(' / ')}`)
+    + (!reason && rule.fracturedResult ? t('effect.replaceFractured') : '');
   $('special-apply').disabled = Boolean(reason);
   $('desecrate-note').hidden = context !== 'desecrate';
 }
@@ -621,7 +626,7 @@ function renderCurrencies() {
       if (held?.id === id) { drop(); return; }
       selected = id; selectMode('basic'); hold(id, rule.icon); status(reason || t('currency.holdHint'));
     };
-    rows[rule.tier || ''].append(button);
+    (rows[rule.tier || ''] ??= currencyRow(rule.tier)).append(button);
   }
   const other = currencyRow(t('currency.other'));
   const bones = Object.entries(specials).filter(([,r]) => r.operation === 'desecrate' && applicable(r,data()));
@@ -684,6 +689,8 @@ function renderCurrencies() {
     const q = currentQuality(item, data()), max = maxQuality(item);
     $('selected-detail').textContent = t('effect.infuseOdds', q, max, max + infuserBeyond, num(corruptChance(q, max) * 100, 0));
   }
+  if (!reason && rule.afterTrigger === 'replace') $('selected-detail').textContent = replaceText(rule);
+  if (!reason && rule.detail) $('selected-detail').textContent = rule.detail[currentLang()] || rule.detail.en || '';
   if (!reason && rule.afterTrigger === 'fracture') $('selected-detail').textContent = t('effect.fractureOdds', num(100 / fracturable(item).length, 2));
   if (!reason && usableOmens('basic',selected,rule).length) {
     const removal = omenEffect.removal || {};
@@ -694,6 +701,12 @@ function renderCurrencies() {
         (removal.desecrated ? t('effect.onlyDesecrated') : '') + (removal.lowest ? t('effect.lowest') : '') +
         (rule.afterTrigger === 'del_add' ? t('effect.thenAdds') : '') + t('effect.omensUsed');
   }
+}
+
+// The effect of a currency defined in craft-rules.json (afterTrigger "replace").
+function replaceText(rule) {
+  const removes = rule.remove?.count ?? 1, adds = rule.add?.count ?? removes;
+  return t('effect.replace', removes, adds) + (rule.add?.fractured ? t('effect.replaceFractured') : '');
 }
 
 function renderPools() {
@@ -735,13 +748,27 @@ function listOdds() {
 }
 const pct = p => `${num(p * 100, p < 0.001 ? 4 : 3)}%`;
 
+// A modifier added from the list. One that only a currency with a fractured
+// result gives (Essence of the Breach's quality, Contempt's extra affix)
+// comes fractured, as it does when crafted.
+function addByHand(row) {
+  const next = manualAdd(item, row);
+  if (!comesFractured(row, specials)) return next;
+  return { ...next, mods: next.mods.map((m, i) => i === next.mods.length - 1 ? { ...m, fractured: true } : m) };
+}
+
 // A mark beside a weight no source is sure of: "?" unknown (every source gives
-// 1), "≈" disputed (PoE2DB and Craft of Exile disagree; PoE2DB's is used).
+// 1), "≈" disputed (PoE2DB and Craft of Exile disagree; PoE2DB's is used),
+// "~" estimated (a modifier new in a game version: the weight of its nearest
+// equivalent, or with none the item's typical weight).
 function weightMark(row) {
   const note = row.weightNote;
   if (!note) return null;
-  const mark = element('span', note.kind === 'disputed' ? '≈' : '?', 'weight-mark');
-  mark.title = note.kind === 'disputed' ? t('weight.disputed', row.weight, note.alt) : t('weight.unknown');
+  const sign = note.kind === 'disputed' ? '≈' : note.kind === 'estimated' ? '~' : '?';
+  const mark = element('span', sign, 'weight-mark');
+  mark.title = note.kind === 'disputed' ? t('weight.disputed', row.weight, note.alt)
+    : note.kind === 'estimated' ? t(note.basis === 'median' ? 'weight.estimatedTypical' : 'weight.estimated', row.weight)
+    : t('weight.unknown');
   return mark;
 }
 
@@ -816,7 +843,7 @@ function renderMods() {
         button.disabled = active || Boolean(reason);
         button.title = active ? t('tier.onItem') : reason || (existing ? t('tier.replace') : t('tier.add'));
         button.setAttribute('aria-label', t('tier.aria', row.name, row.tier, t(active ? 'tier.aria.on' : existing ? 'tier.aria.replace' : 'tier.aria.add')));
-        button.onclick = () => attempt(() => commit(existing ? replaceTier(item, existingIndex, row) : manualAdd(item, row),
+        button.onclick = () => attempt(() => commit(existing ? replaceTier(item, existingIndex, row) : addByHand(row),
           existing ? t('tier.replaced', existing.name, existing.tier, row.name, row.tier) : t('tier.added', row.name, row.tier)));
         entry.append(element('span', `T${row.tier}`, 'tier-id'), description, button);
         // ◎ makes this line and tier the Chaos simulation's target; only rows a
@@ -1386,17 +1413,19 @@ applyStatic();
 status(t('loading'));
 
 try {
-  const [loadedRules, loadedManifest, specialData, classData, loadedBases] = await Promise.all([
+  const [loadedRules, loadedManifest, specialData, classData, loadedBases, craftRules] = await Promise.all([
     readJSON('data/currency-rules.source.json'), readJSON('data/manifest.json'),
     readJSON('data/special-currencies.json'), readJSON('data/classes.json'), readJSON('data/bases.json'),
+    readOptionalJSON('data/craft-rules.json'),
   ]);
   baseData = loadedBases;
-  rules = { ...loadedRules, ...catalystRules(), ...infuserRules() }; manifest = loadedManifest; classes = classData.classes; bases = classData.bases || {};
+  setCraftRules(craftRules);
+  rules = mergeRules({ ...loadedRules, ...catalystRules(), ...infuserRules() }, craftRules.currencies); manifest = loadedManifest; classes = classData.classes; bases = classData.bases || {};
   for (const cls of classes) for (const v of cls.variants) pages[v.page] = { cls, attr: v.attr };
   if (rules['greater-orb-of-augmentation']) rules['greater-orb-of-augmentation'].name = 'Greater Orb of Augmentation';
   // PoE2DB names the Vaal Orb after the Perfect Exalted Orb.
   if (rules['vaal-orb']) rules['vaal-orb'].name = 'Vaal Orb';
-  specials = specialData.rules; runes = specialData.runes || {};
+  specials = mergeRules(specialData.rules, craftRules.specials); runes = specialData.runes || {};
   omens = omenDefinitions(rules);
   if (omens['omen-of-the-liege']) omens['omen-of-the-liege'].icon = 'Art/2DItems/Currency/Omens/OmenOnAbyssGuarenteedLichTypeMod2.webp';
   let restored = false;

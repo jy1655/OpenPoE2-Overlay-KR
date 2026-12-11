@@ -22,8 +22,11 @@ export function craftText(item, itemClass = 'Gloves', base = null) {
     // An unrevealed Desecrated modifier has no stat to search for yet.
     if (mod.unrevealed) continue;
     // The trade site files these apart (fractured.stat_…, crafted.stat_…,
-    // desecrated.stat_…); the header makes the price check search the right one.
-    const kind = mod.fractured ? 'Fractured ' : isCrafted(mod) ? 'Crafted ' : mod.desecrated || mod.pool === 'desecrated' ? 'Desecrated ' : '';
+    // desecrated.stat_…); the header makes the price check search the right
+    // one. A modifier both fractured and crafted reads as in the game
+    // ("Fractured Crafted …") and is searched as fractured.
+    const kind = mod.fractured ? (isCrafted(mod) ? 'Fractured Crafted ' : 'Fractured ')
+      : isCrafted(mod) ? 'Crafted ' : mod.desecrated || mod.pool === 'desecrated' ? 'Desecrated ' : '';
     lines.push(`{ ${kind}${mod.affix} Modifier (Tier: ${mod.tier}) }`);
     lines.push(...rolledText(augmentedMod(mod, item) || mod).split(/\n|<br\s*\/?\s*>/i));
   }

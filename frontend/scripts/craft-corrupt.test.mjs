@@ -10,8 +10,11 @@ import { rolledText } from '../public/craft/engine.mjs';
 import { setLang } from '../public/craft/i18n.mjs';
 setLang('en');
 const json = async name => JSON.parse(await readFile(new URL('../public/craft/data/' + name, import.meta.url)));
-const wands = await json('Wands.mods.json'), gloves = await json('Gloves_str.mods.json'), rings = await json('Rings.mods.json');
-const amulets = await json('Amulets.mods.json');
+// Modifier pages as of game version 0.5: these tests check the engine against
+// numbers worked out by hand on that data, so they read a frozen copy.
+const fixture = async name => JSON.parse(await readFile(new URL('./fixtures/craft-0.5/' + name, import.meta.url)));
+const wands = await fixture('Wands.mods.json'), gloves = await fixture('Gloves_str.mods.json'), rings = await fixture('Rings.mods.json');
+const amulets = await fixture('Amulets.mods.json');
 const rules = await json('currency-rules.source.json'), omens = omenDefinitions(rules);
 const row = (data, text) => data.mods.find(m => m.pool === 'normal' && m.text === text);
 const rare = (data, texts) => texts.reduce((item, text) => manualAdd(item, row(data, text), () => 0), setRarity({ ...createItem(data.page || 'Wands'), ilvl: 82 }, 'Rare'));

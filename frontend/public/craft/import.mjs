@@ -4,11 +4,14 @@
 // ({ Prefix Modifier "Hale" (Tier: 3) }), so merged lines and hybrid affixes
 // come apart again, and matched to the class data by side, name and tier.
 
-const header = /^\{\s*(?:(Desecrated|Crafted|Fractured)\s+)?(Prefix|Suffix|Implicit|Unique|Rune|Corruption\s+Enhancement|Enhancement)(?:\s+Modifier)?(?:\s+"([^"]+)")?(?:\s+\(Tier:\s*(\d+)\))?/;
+// A modifier can carry more than one mark: Essence of the Breach's quality
+// and Contempt's extra affix are both Crafted and Fractured since 1.0
+// ({ Fractured Crafted Prefix Modifier … }).
+const header = /^\{\s*((?:(?:Desecrated|Crafted|Fractured)\s+)*)(Prefix|Suffix|Implicit|Unique|Rune|Corruption\s+Enhancement|Enhancement)(?:\s+Modifier)?(?:\s+"([^"]+)")?(?:\s+\(Tier:\s*(\d+)\))?/;
 const range = /\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)/g;
-const note = /\s+\((?:fractured|crafted|desecrated|augmented|implicit|rune|enchant)\)$/i;
+const note = /(?:\s+\((?:fractured|crafted|desecrated|augmented|implicit|rune|enchant)\))+$/i;
 const number = /-?\d+(?:\.\d+)?/g;
-const pools = ['normal', 'desecrated', 'essence', 'perfect_essence', 'marksman', 'decay', 'berserking', 'chronomancy', 'soul', 'destruction'];
+const pools = ['normal', 'desecrated', 'essence', 'perfect_essence', 'liquid', 'marksman', 'decay', 'berserking', 'chronomancy', 'soul', 'destruction'];
 
 // "41(39-42)% increased Energy Shield" and "(39—42)% increased Energy
 // Shield" both become "#% increased Energy Shield".
@@ -22,8 +25,12 @@ export function affixBlocks(raw) {
   for (const line of String(raw).split(/\r?\n/).map(l => l.trim())) {
     const m = header.exec(line);
     if (m) {
+      const marks = m[1].toLowerCase().split(/\s+/).filter(Boolean);
+      // kind picks the pool the modifier is looked up in; fractured says
+      // nothing about where it came from.
+      const kind = marks.includes('desecrated') ? 'desecrated' : marks.includes('crafted') ? 'crafted' : marks[0] || '';
       current = ['Prefix', 'Suffix'].includes(m[2])
-        ? { side: m[2], kind: (m[1] || '').toLowerCase(), name: m[3] || '', tier: m[4] ? Number(m[4]) : 0, lines: [] }
+        ? { side: m[2], kind, fractured: marks.includes('fractured'), name: m[3] || '', tier: m[4] ? Number(m[4]) : 0, lines: [] }
         : null;
       if (current) blocks.push(current);
       continue;
@@ -45,7 +52,7 @@ function match(block, data) {
   const want = shape(text);
   const sameShape = m => shape(m.text) === want;
   const named = rows.filter(m => block.name && m.name === block.name);
-  const preferred = block.kind === 'desecrated' ? ['desecrated', 'normal'] : block.kind === 'crafted' ? ['essence', 'perfect_essence'] : ['normal'];
+  const preferred = block.kind === 'desecrated' ? ['desecrated', 'normal'] : block.kind === 'crafted' ? ['essence', 'perfect_essence', 'liquid'] : ['normal'];
   const byPool = list => [...list].sort((a, b) => {
     const ia = preferred.indexOf(a.pool), ib = preferred.indexOf(b.pool);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
@@ -85,7 +92,7 @@ export function importItem(item, page, data) {
     if (!row) { unmatched.push(block.name || block.lines.join(' / ')); continue; }
     const mod = withValues(row, valuesOf(block.lines));
     if (block.kind === 'desecrated') mod.desecrated = true;
-    if (block.kind === 'fractured') mod.fractured = true;
+    if (block.fractured) mod.fractured = true;
     // The game marks crafted affixes; some share their wording with the base pool.
     if (block.kind === 'crafted') mod.crafted = true;
     mods.push(mod);

@@ -18,7 +18,7 @@ export const infusers = {
   'vaal-armourers-infuser': { name: "Vaal Armourer's Infuser", short: 'Armourer', icon: art('VaakArmourersScrap'),
     classes: ['Body Armour', 'Boots', 'Gloves', 'Helmet', 'Shield', 'Buckler', 'Focus'] },
   'vaal-blacksmiths-infuser': { name: "Vaal Blacksmith's Infuser", short: 'Blacksmith', icon: art('VaalBlacksmithsWhetstone'),
-    classes: ['Bow', 'Crossbow', 'One Hand Mace', 'Two Hand Mace', 'Spear', 'Warstaff', 'Talisman'] },
+    classes: ['Bow', 'Crossbow', 'One Hand Mace', 'Two Hand Mace', 'One Hand Sword', 'Two Hand Sword', 'Dagger', 'TrapTool', 'Spear', 'Warstaff', 'Talisman'] },
   'vaal-arcanists-infuser': { name: "Vaal Arcanist's Infuser", short: 'Arcanist', icon: art('VaalArcanistsEtcher'),
     classes: ['Wand', 'Staff', 'Sceptre'] },
   'vaal-catalysing-infuser': { name: 'Vaal Catalysing Infuser', short: 'Catalysing', icon: art('VaalCatalyst'),

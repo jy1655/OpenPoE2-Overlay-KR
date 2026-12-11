@@ -28,6 +28,12 @@ test('crafted and fractured affixes carry their header for the trade search', ()
   assert.match(text, /\{ Crafted Suffix Modifier \(Tier: 1\) \}\n11% increased Cast Speed/);
   assert.match(text, /\{ Fractured Prefix Modifier \(Tier: 1\) \}\n99% increased Energy Shield/);
 });
+test('an affix both crafted and fractured carries both marks, fractured first as in the game', () => {
+  const text = craftText({rarity:'Rare',ilvl:82,mods:[
+    {affix:'Prefix',tier:1,pool:'perfect_essence',text:'+20% to Maximum Quality',values:[],fractured:true},
+  ]}, 'Rings');
+  assert.match(text, /\{ Fractured Crafted Prefix Modifier \(Tier: 1\) \}\n\+20% to Maximum Quality/);
+});
 
 test('price search receives the displayed skill level after caster quality', () => {
   const item = { rarity: 'Rare', ilvl: 82, catalyst: { id: 'sibilant-catalyst', quality: 34 }, mods: [

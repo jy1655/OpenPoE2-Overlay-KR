@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "built": "2026-12-11T00:00:00Z",
+  "about": "Hand-written craft rules that change with the game's patches (engine.mjs setCraftRules). Kept by build/refresh_data.py; ship a new 'built' time with every change.",
+  "fracture": {
+    "minFracturable": 4,
+    "desecratedFracturable": false,
+    "unrevealedCounts": false,
+    "desecratedCounts": false,
+    "allowIfFractured": false,
+    "fracturedCount": false
+  },
+  "currencies": {},
+  "specials": {
+    "essence-of-the-breach": { "fracturedResult": true },
+    "potent-liquid-contempt": { "fracturedResult": true },
+    "ancient-potent-liquid-contempt": { "fracturedResult": true }
+  }
+}

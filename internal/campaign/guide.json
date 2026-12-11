@@ -1,4 +1,5 @@
 {
+  "built": "2026-12-11T08:48:36Z",
   "acts": [
     {
       "id": "act1",
@@ -655,193 +656,197 @@
       ]
     },
     {
-      "id": "interlude1",
-      "en": "Interlude: The Curse of Holten",
-      "tr": "Interlude: The Curse of Holten",
+      "id": "act5",
+      "en": "Act 5",
+      "tr": "Act 5",
       "areas": [
         {
-          "id": "P1_Town",
-          "name": "The Refuge",
+          "id": "G5_1",
+          "name": "Oriath Harbour",
           "notes": [
-            {"kind": "must", "en": "Wolvenhold: Oswin, 2 weapon set passive points", "tr": "Wolvenhold: Oswin, 2 silah seti pasif puanı"},
-            {"kind": "must", "en": "Holten: The Ferryman, cheap Greater Runes", "tr": "Holten: The Ferryman, ucuz Greater Rune"},
-            {"kind": "optional", "en": "Runesmithing: Stones of Serle gives Exalted, Holten Estate Artificer's Orbs.", "tr": "Runesmithing: Stones of Serle Exalted, Holten Estate Artificer's Orb verir."},
-            {"kind": "tip", "en": "Finishing all interludes gives 2 more passive points. Boots with up to 25% movement speed now.", "tr": "Tüm Interlude'lar 2 pasif puan daha verir. Hızlı bot artık %25'e kadar."}
+            {"kind": "next", "en": "Boss: Odyg, the Watch Sergeant. Then on to The Hideaway.", "tr": "Boss: Odyg, the Watch Sergeant. Sonra: The Hideaway."}
           ]
         },
         {
-          "id": "P1_1",
-          "name": "Scorched Farmlands",
+          "id": "G5_town",
+          "name": "The Hideaway",
           "notes": [
-            {"kind": "tip", "en": "Bosses: Heldra and Isolde.", "tr": "Boss'lar: Heldra ve Isolde."}
+            {"kind": "next", "en": "Act 5 town, with a waypoint. Then on to Slums of Theopolis.", "tr": "Act 5 kasabası, waypoint var. Sonra: Slums of Theopolis."}
           ]
         },
         {
-          "id": "P1_2",
-          "name": "Stones of Serle",
+          "id": "G5_2",
+          "name": "Slums of Theopolis",
           "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir."},
-            {"kind": "tip", "en": "Boss: Siora.", "tr": "Boss: Siora."}
+            {"kind": "next", "en": "Boss: Ursea, Matron of the Slumborn. Then on to The Cisterns.", "tr": "Boss: Ursea, Matron of the Slumborn. Sonra: The Cisterns."}
           ]
         },
         {
-          "id": "P1_3",
-          "name": "The Blackwood",
+          "id": "G5_3_1",
+          "name": "The Cisterns",
           "notes": [
-            {"kind": "tip", "en": "Look out for the Dark Omens.", "tr": "Dark Omens'e dikkat et."}
+            {"kind": "next", "en": "Boss: The Vermin Lord. Then on to Plaza of Patrons.", "tr": "Boss: The Vermin Lord. Sonra: Plaza of Patrons."}
           ]
         },
         {
-          "id": "P1_4",
-          "name": "Holten",
+          "id": "G5_5",
+          "name": "Plaza of Patrons",
           "notes": [
-            {"kind": "must", "en": "The Ferryman's camp: cheap Greater Runes", "tr": "The Ferryman kampı: ucuz Greater Rune"},
-            {"kind": "tip", "en": "Bosses: Sigbert and Godwin.", "tr": "Boss'lar: Sigbert ve Godwin."}
+            {"kind": "next", "en": "Boss: The Profane Colossus. Then on to Eternal Pantheon.", "tr": "Boss: The Profane Colossus. Sonra: Eternal Pantheon."}
           ]
         },
         {
-          "id": "P1_5",
-          "name": "Wolvenhold",
+          "id": "G5_6",
+          "name": "The Grand Arena",
           "notes": [
-            {"kind": "must", "en": "Oswin, the Dread Warden: 2 weapon set passive points", "tr": "Oswin, the Dread Warden: 2 silah seti pasif puanı"}
+            {"kind": "tip", "en": "Entered from Plaza of Patrons. Boss: Thrax, Cyclops of Trarthus.", "tr": "Plaza of Patrons üzerinden girilir. Boss: Thrax, Cyclops of Trarthus."}
           ]
         },
         {
-          "id": "P1_6",
-          "name": "Holten Estate",
+          "id": "G5_7",
+          "name": "Eternal Pantheon",
           "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Artificer's Orbs.", "tr": "Buradaki Runesmithing Artificer's Orb verir."},
-            {"kind": "tip", "en": "Bosses: Thane Wulfric and Lady Elswyth.", "tr": "Boss'lar: Thane Wulfric ve Lady Elswyth."}
+            {"kind": "next", "en": "Boss: Phanos, Last Disciple of Auria. Then on to The Hallowed Tombs.", "tr": "Boss: Phanos, Last Disciple of Auria. Sonra: The Hallowed Tombs."}
+          ]
+        },
+        {
+          "id": "G5_8_1",
+          "name": "The Hallowed Tombs",
+          "notes": [
+            {"kind": "next", "en": "Boss: Caelus, Blighted Knight. Then on to Gardens of Cecilia.", "tr": "Boss: Caelus, Blighted Knight. Sonra: Gardens of Cecilia."}
+          ]
+        },
+        {
+          "id": "G5_8_2",
+          "name": "Blighted Crypt",
+          "notes": [
+            {"kind": "tip", "en": "Entered from The Hallowed Tombs. Boss: Heart of the Blight.", "tr": "The Hallowed Tombs üzerinden girilir. Boss: Heart of the Blight."}
+          ]
+        },
+        {
+          "id": "G5_9",
+          "name": "Gardens of Cecilia",
+          "notes": [
+            {"kind": "next", "en": "Then on to Fallen Estates.", "tr": "Sonra: Fallen Estates."}
+          ]
+        },
+        {
+          "id": "G5_10",
+          "name": "Fallen Estates",
+          "notes": [
+            {"kind": "next", "en": "Then on to Estate of the High Templar.", "tr": "Sonra: Estate of the High Templar."}
+          ]
+        },
+        {
+          "id": "G5_4",
+          "name": "Den of Pleasure",
+          "notes": [
+            {"kind": "tip", "en": "Entered from Fallen Estates or The Undercroft. Boss: Armando, the Showman.", "tr": "Fallen Estates ya da The Undercroft üzerinden girilir. Boss: Armando, the Showman."}
+          ]
+        },
+        {
+          "id": "G5_11",
+          "name": "Estate of the High Templar",
+          "notes": [
+            {"kind": "next", "en": "Boss: Siro, the Tortured Beast. Then on to The Undercroft.", "tr": "Boss: Siro, the Tortured Beast. Sonra: The Undercroft."}
+          ]
+        },
+        {
+          "id": "G5_12",
+          "name": "The Undercroft",
+          "notes": [
+            {"kind": "next", "en": "Then on to Cradle of the Nine.", "tr": "Sonra: Cradle of the Nine."}
+          ]
+        },
+        {
+          "id": "G5_13",
+          "name": "Cradle of the Nine",
+          "notes": [
+            {"kind": "next", "en": "Boss: Paulius, Protector of the Nine. Then on to The Procession Hall.", "tr": "Boss: Paulius, Protector of the Nine. Sonra: The Procession Hall."}
+          ]
+        },
+        {
+          "id": "G5_14",
+          "name": "The Procession Hall",
+          "notes": [
+            {"kind": "next", "en": "Boss: Nero, Pontifex of Utopia. Then on to Noble Terraces.", "tr": "Boss: Nero, Pontifex of Utopia. Sonra: Noble Terraces."}
+          ]
+        },
+        {
+          "id": "G5_15",
+          "name": "Noble Terraces",
+          "notes": [
+            {"kind": "next", "en": "Boss: Magnus, Gavel of the Saviour. Then on to Square of the Saviour.", "tr": "Boss: Magnus, Gavel of the Saviour. Sonra: Square of the Saviour."}
+          ]
+        },
+        {
+          "id": "G5_16",
+          "name": "Square of the Saviour",
+          "notes": [
+            {"kind": "next", "en": "Boss: Lumerius, the Saviour. Then on to All That Remains.", "tr": "Boss: Lumerius, the Saviour. Sonra: All That Remains."}
           ]
         }
       ]
     },
     {
-      "id": "interlude2",
-      "en": "Interlude: The Stolen Barya",
-      "tr": "Interlude: The Stolen Barya",
+      "id": "act6",
+      "en": "Act 6",
+      "tr": "Act 6",
       "areas": [
         {
-          "id": "P2_Town",
-          "name": "The Khari Bazaar",
+          "id": "G6_town",
+          "name": "All That Remains",
           "notes": [
-            {"kind": "must", "en": "The Khari Crossing: Skullmaw Stairway +5% max Life; Worm and Scorpion 2 weapon set passive points", "tr": "The Khari Crossing: Skullmaw Stairway +%5 max Life; Worm and Scorpion 2 silah seti pasif puanı"},
-            {"kind": "must", "en": "Qimah: choose one of the seven pillars' effects", "tr": "Qimah: yedi sütunun etkisinden birini seç"},
-            {"kind": "optional", "en": "Runesmithing: Pools of Khatal gives Alchemy, Qimah Exalted Orbs.", "tr": "Runesmithing: Pools of Khatal Alchemy, Qimah Exalted Orb verir."}
+            {"kind": "next", "en": "Act 6 town, with a waypoint. Then on to Corrupted Expanse.", "tr": "Act 6 kasabası, waypoint var. Sonra: Corrupted Expanse."}
           ]
         },
         {
-          "id": "P2_1",
-          "name": "The Khari Crossing",
+          "id": "G6_1",
+          "name": "Corrupted Expanse",
           "notes": [
-            {"kind": "must", "en": "Skullmaw Stairway, Molten Shrine: +5% max Life", "tr": "Skullmaw Stairway, Molten Shrine: +%5 max Life"},
-            {"kind": "must", "en": "Worm and Scorpion (Akthi and Anundr): 2 weapon set passive points", "tr": "Worm and Scorpion (Akthi ve Anundr): 2 silah seti pasif puanı"},
-            {"kind": "optional", "en": "A Travelling Merchant may be here.", "tr": "Burada bir Travelling Merchant olabilir."}
+            {"kind": "next", "en": "Then on to Oriana's Dream.", "tr": "Sonra: Oriana's Dream."}
           ]
         },
         {
-          "id": "P2_2",
-          "name": "Pools of Khatal",
+          "id": "G6_2",
+          "name": "Asala's Dream",
           "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Orbs of Alchemy.", "tr": "Buradaki Runesmithing Orb of Alchemy verir."}
+            {"kind": "tip", "en": "Entered from Corrupted Expanse. Boss: Asala, the Divine Sekhema.", "tr": "Corrupted Expanse üzerinden girilir. Boss: Asala, the Divine Sekhema."}
           ]
         },
         {
-          "id": "P2_3",
-          "name": "Sel Khari Sanctuary",
+          "id": "G6_3",
+          "name": "Doryani's Dream",
           "notes": [
-            {"kind": "tip", "en": "Boss: Elzarah. Look out for Two Wishes.", "tr": "Boss: Elzarah. Two Wishes'a dikkat et."}
+            {"kind": "tip", "en": "Entered from Corrupted Expanse. Boss: Doryani, the Prodigium.", "tr": "Corrupted Expanse üzerinden girilir. Boss: Doryani, the Prodigium."}
           ]
         },
         {
-          "id": "P2_5",
-          "name": "The Galai Gates",
+          "id": "G6_4",
+          "name": "Tavakai's Dream",
           "notes": [
-            {"kind": "tip", "en": "Boss: Vornas.", "tr": "Boss: Vornas."}
+            {"kind": "tip", "en": "Entered from Corrupted Expanse. Boss: Tavakai, the Ngakuramakoi.", "tr": "Corrupted Expanse üzerinden girilir. Boss: Tavakai, the Ngakuramakoi."}
           ]
         },
         {
-          "id": "P2_6",
-          "name": "Qimah",
+          "id": "G6_5",
+          "name": "Oriana's Dream",
           "notes": [
-            {"kind": "must", "en": "The Seven Pillars: pick one effect; you can change it later. Alima's Pillar brings penalties.", "tr": "The Seven Pillars: bir etki seç, sonra değiştirebilirsin. Alima's Pillar ceza verir."},
-            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir."}
+            {"kind": "next", "en": "Boss: Oriana, the Fractured. Then on to Domain of the Beast.", "tr": "Boss: Oriana, the Fractured. Sonra: Domain of the Beast."}
           ]
         },
         {
-          "id": "P2_7",
-          "name": "Qimah Reservoir",
+          "id": "G6_6_1",
+          "name": "Domain of the Beast",
           "notes": [
-            {"kind": "tip", "en": "Boss: Azmadi. Look out for the Sacred Well.", "tr": "Boss: Azmadi. Sacred Well'e dikkat et."}
-          ]
-        }
-      ]
-    },
-    {
-      "id": "interlude3",
-      "en": "Interlude: Doryani's Contingency",
-      "tr": "Interlude: Doryani's Contingency",
-      "areas": [
-        {
-          "id": "P3_Town",
-          "name": "The Glade",
-          "notes": [
-            {"kind": "must", "en": "Kriar Village: +40 max Spirit", "tr": "Kriar Village: +40 max Spirit"},
-            {"kind": "must", "en": "Howling Caves: Abominable Yeti, 2 weapon set passive points", "tr": "Howling Caves: Abominable Yeti, 2 silah seti pasif puanı"},
-            {"kind": "optional", "en": "Kriar Peaks: Elder Madox, a unique item.", "tr": "Kriar Peaks: Elder Madox, unique eşya."},
-            {"kind": "optional", "en": "Runesmithing: Howling Caves gives Chaos, Etched Ravine Exalted Orbs.", "tr": "Runesmithing: Howling Caves Chaos, Etched Ravine Exalted Orb verir."}
+            {"kind": "next", "en": "Then on to Nexus of Nightmare.", "tr": "Sonra: Nexus of Nightmare."}
           ]
         },
         {
-          "id": "P3_1",
-          "name": "Ashen Forest",
+          "id": "G6_6_2",
+          "name": "Nexus of Nightmare",
           "notes": [
-            {"kind": "tip", "en": "Look out for the Ancient Monument.", "tr": "Ancient Monument'e dikkat et."}
-          ]
-        },
-        {
-          "id": "P3_2",
-          "name": "Kriar Village",
-          "notes": [
-            {"kind": "must", "en": "+40 max Spirit", "tr": "+40 max Spirit"},
-            {"kind": "tip", "en": "Boss: Lythara.", "tr": "Boss: Lythara."}
-          ]
-        },
-        {
-          "id": "P3_3",
-          "name": "Glacial Tarn",
-          "notes": [
-            {"kind": "tip", "en": "Boss: Rakkar.", "tr": "Boss: Rakkar."}
-          ]
-        },
-        {
-          "id": "P3_4",
-          "name": "Howling Caves",
-          "notes": [
-            {"kind": "must", "en": "The Abominable Yeti: 2 weapon set passive points", "tr": "The Abominable Yeti: 2 silah seti pasif puanı"},
-            {"kind": "optional", "en": "Runesmithing here gives Chaos Orbs.", "tr": "Buradaki Runesmithing Chaos Orb verir."}
-          ]
-        },
-        {
-          "id": "P3_5",
-          "name": "Kriar Peaks",
-          "notes": [
-            {"kind": "optional", "en": "Elder Madox gives a unique item.", "tr": "Elder Madox unique eşya verir."}
-          ]
-        },
-        {
-          "id": "P3_6",
-          "name": "Etched Ravine",
-          "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir."},
-            {"kind": "tip", "en": "Boss: Stormgore.", "tr": "Boss: Stormgore."}
-          ]
-        },
-        {
-          "id": "P3_7",
-          "name": "The Cuachic Vault",
-          "notes": [
-            {"kind": "tip", "en": "Bosses: Zolin and Zelina. Look out for the Ancient Treasures.", "tr": "Boss'lar: Zolin ve Zelina. Ancient Treasures'a dikkat et."}
+            {"kind": "next", "en": "Boss: The Beast. Then on to The Ziggurat Refuge.", "tr": "Boss: The Beast. Sonra: The Ziggurat Refuge."}
           ]
         }
       ]

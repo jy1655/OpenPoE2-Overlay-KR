@@ -168,9 +168,10 @@ var (
 
 // gearClasses are equipment classes (jewels and flasks excluded).
 var gearClasses = []string{
-	"Amulets", "Belts", "Body Armours", "Boots", "Bows", "Bucklers", "Crossbows",
-	"Foci", "Gloves", "Helmets", "One Hand Maces", "Quarterstaves", "Quivers", "Rings",
-	"Sceptres", "Shields", "Spears", "Staves", "Talismans", "Two Hand Maces", "Wands",
+	"Amulets", "Belts", "Body Armours", "Boots", "Bows", "Bucklers", "Crest Shields",
+	"Crossbows", "Daggers", "Foci", "Gloves", "Helmets", "One Hand Maces", "One Hand Swords",
+	"Quarterstaves", "Quivers", "Rings", "Sceptres", "Spears", "Staves", "Talismans", "Targes",
+	"Tower Shields", "Traps", "Two Hand Maces", "Two Hand Swords", "Wands",
 }
 
 // classOnlyItems are selectable market entries whose filter identity is a
