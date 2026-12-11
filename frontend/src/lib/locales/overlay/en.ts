@@ -10,7 +10,7 @@ export default {
   'ovp.expedition.1': "Expedition: with Runeshape Combinations open, each reward gets its price, coloured like your filter's value groups.",
   'ovp.expedition.2': "Clicking a reward records it in the Tracker's Expedition history; Alt+Shift+Q takes back the last choice.",
   'ovp.expedition.3': "Well of Souls: after Reveal, each offered modifier gets its tier (T1 is the best) and range, an Abyss lord's modifier its lord's name. When the tier depends on the item, press Alt+E on the item first.",
-  'ovp.expedition.4': "The screen is read only when you press the key; a click, Escape or another press hides the labels.",
+  'ovp.expedition.4': "Press the shortcut for one read. By default a click, Esc, WASD or an arrow key closes the labels. Moving the pointer keeps them visible.",
   'ovp.tracker.1': "Sales come from your trade history and need the browser connection (Settings → Account).",
   'ovp.tracker.2': "Map loot: the inventory scan reads your inventory before and after a map and prices the difference. It can read the XP and gold you gained too.",
   'ovp.tracker.3': "Boxes over the game can show the session's earnings and what the last map brought.",

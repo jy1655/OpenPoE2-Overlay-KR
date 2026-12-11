@@ -4,7 +4,7 @@ export default {
   'live.status.live': '即時',
   'live.status.reconnecting': '重新連線中…',
   'live.status.error': '錯誤',
-  'live.needLogin': '即時搜尋需要登入 pathofexile.com 帳號。請在「設定 → 帳號」連結瀏覽器。',
+  'live.needLogin': '請在「設定 → 帳號」連結交易帳號，即可啟動即時搜尋。',
   'live.openAccount': '開啟帳號設定',
   'live.sound': '音效',
   'live.soundNone': '靜音',

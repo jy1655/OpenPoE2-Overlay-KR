@@ -35,14 +35,12 @@ type Options struct {
 	Edition  edition.Provider
 	Dir      string                   // folder for config and data
 	OutPath  string                   // write the filter here instead of the game folder
+	GameDir  string                   // explicit game folder for isolated runs
 	OnChange func()                   // called (possibly often) when State changes
 	Notify   func(title, body string) // desktop notification, may be nil
 	// OnConfig is called when the engine changes the settings by itself (the
 	// automatic league), so open windows can drop their copy. May be nil.
 	OnConfig func(filter.Config)
-	// Written is called after each filter write, with the settings it was
-	// written with. May be nil.
-	Written func(filter.Config)
 }
 
 // RunResult summarises the last successful filter write.
@@ -166,12 +164,18 @@ func New(opt Options) *Engine {
 	// Defaults and a loaded file must look alike, or the filter key of the
 	// same settings would differ between the first start and the next.
 	e.cfg.Normalize()
-	e.shared.LoadCached(e.cfg.LeagueName)
-	_ = e.cfg.Save(e.configPath()) // persist migrated format
 	e.loadLeagues()
 	if e.autoLeague == "" && e.cfg.LeagueAuto {
 		e.autoLeague = e.cfg.LeagueName
 	}
+	if len(e.leagues) > 0 {
+		e.autoLeague = collector.AutoLeague(e.leagues, e.leagues, e.autoLeague)
+		if e.cfg.LeagueAuto && e.autoLeague != "" {
+			e.cfg.LeagueName = e.autoLeague
+		}
+	}
+	e.shared.LoadCached(e.cfg.LeagueName)
+	_ = e.cfg.Save(e.configPath()) // persist migrated format and automatic league
 	if b, err := os.ReadFile(e.filterKeyPath()); err == nil {
 		e.writtenKey = strings.TrimSpace(string(b))
 	}
@@ -412,10 +416,14 @@ func (e *Engine) Stop() {
 	e.scanMu.Unlock()
 }
 
-// RunOnce updates prices and writes the filter synchronously (CLI use).
+// RunOnce updates prices and writes the filter on a create request or CLI run.
 func (e *Engine) RunOnce(ctx context.Context) error {
 	e.ensureScanner(false)
-	return e.run(ctx)
+	if !e.runMu.TryLock() {
+		return errors.New(i18n.T("err.updateRunning"))
+	}
+	defer e.runMu.Unlock()
+	return e.runLocked(ctx, true)
 }
 
 // UpdateNow starts a run in the background.
@@ -503,6 +511,7 @@ func (e *Engine) ensureScanner(run bool) {
 			e.scanCancel = nil
 		}
 		client := trade.NewClient(e.opt.Edition, cfg.LeagueName, float64(cfg.ScanBudgetPct)/100)
+		client.KakaoSearchName = overlay.KakaoSearchName
 		client.KakaoBaseClass = func(base string) string { return overlay.LocaleByLang("ko").BaseClass(base) }
 		e.scanner = trade.NewScanner(client, filepath.Join(e.dataDir, "exceptional_scan.json"),
 			func(s string) { e.logf("%s", s) })
@@ -529,23 +538,47 @@ func (e *Engine) ensureScanner(run bool) {
 	}
 }
 
-func (e *Engine) basePath(ctx context.Context, cfg filter.Config) (string, error) {
-	if cfg.CustomBaseFilter != "" {
-		if fi, err := os.Stat(cfg.CustomBaseFilter); err == nil && !fi.IsDir() {
-			return cfg.CustomBaseFilter, nil
-		}
-		e.logf("%s", i18n.T("log.customBaseMissing"))
+func (e *Engine) gameDir() string {
+	if e.opt.GameDir != "" {
+		return e.opt.GameDir
 	}
-	return neversink.Ensure(ctx, cfg.Strictness, filepath.Join(e.dataDir, "neversink"), 12*time.Hour, useragent.Value())
+	return filter.GetPoE2GameDir()
 }
 
-// run refreshes prices and writes the filter. Only one run at a time.
+func (e *Engine) localBase() string {
+	return filter.SelectedGameFilter(e.gameDir())
+}
+
+func (e *Engine) readBase(ctx context.Context, cfg filter.Config, createFilter bool) (string, []byte, error) {
+	if path := e.localBase(); path != "" {
+		data, err := os.ReadFile(path)
+		if err == nil {
+			return path, data, nil
+		}
+		if createFilter {
+			return "", nil, fmt.Errorf(i18n.T("err.originalFilterMissing"), filepath.Base(path))
+		}
+	}
+	path, err := neversink.Ensure(ctx, cfg.Strictness, filepath.Join(e.dataDir, "neversink"), 12*time.Hour, useragent.Value())
+	var data []byte
+	if err == nil {
+		data, err = os.ReadFile(path)
+	}
+	if err != nil && !createFilter {
+		// Market data can still be refreshed without a local rules preview.
+		e.logf("%s", err)
+		return "", nil, nil
+	}
+	return path, data, err
+}
+
+// run refreshes prices and the in-memory preview. Only one run at a time.
 func (e *Engine) run(ctx context.Context) (err error) {
 	if !e.runMu.TryLock() {
 		return errors.New(i18n.T("err.updateRunning"))
 	}
 	defer e.runMu.Unlock()
-	return e.runLocked(ctx)
+	return e.runLocked(ctx, false)
 }
 
 // Regenerate waits for an in-flight price refresh before reading the edited config.
@@ -562,13 +595,13 @@ func (e *Engine) Regenerate() {
 			return
 		default:
 		}
-		if err := e.runLocked(context.Background()); err != nil {
+		if err := e.runLocked(context.Background(), false); err != nil {
 			e.logf("[HATA] %v", err)
 		}
 	}()
 }
 
-func (e *Engine) runLocked(ctx context.Context) (err error) {
+func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 
 	e.stMu.Lock()
 	e.st.Running, e.st.LastError = true, ""
@@ -599,11 +632,7 @@ func (e *Engine) runLocked(ctx context.Context) (err error) {
 	e.refreshLeagues(ctx) // first: it may move an automatic config to a new league
 	cfg := e.Config()
 	e.setStep(0.1, i18n.T("step.neversink"))
-	basePath, err := e.basePath(ctx, cfg)
-	if err != nil {
-		return err
-	}
-	baseContent, err := os.ReadFile(basePath)
+	basePath, baseContent, err := e.readBase(ctx, cfg, createFilter)
 	if err != nil {
 		return err
 	}
@@ -705,11 +734,16 @@ func (e *Engine) runLocked(ctx context.Context) (err error) {
 		}
 	}
 
-	dest, err := e.FilterPath()
-	if err != nil {
-		return err
+	var dest string
+	soundDir := e.gameDir()
+	if createFilter {
+		dest, err = e.outputPath(cfg, basePath)
+		if err != nil {
+			return err
+		}
+		soundDir = filepath.Dir(dest)
 	}
-	cfg, missingSounds := cfg.WithoutMissingSoundFiles(filepath.Dir(dest))
+	cfg, missingSounds := cfg.WithoutMissingSoundFiles(soundDir)
 	if len(missingSounds) > 0 {
 		e.logf("%s", i18n.T("log.soundMissing", strings.Join(missingSounds, ", ")))
 	}
@@ -734,9 +768,16 @@ func (e *Engine) runLocked(ctx context.Context) (err error) {
 		e.logf("%s", msg)
 	}
 
-	e.setStep(0.85, i18n.T("step.writing"))
-	if err := filter.WriteFilter(basePath, block, dest); err != nil {
-		return err
+	if createFilter {
+		e.setStep(0.85, i18n.T("step.writing"))
+		if err := filter.WriteFilterSnapshot(basePath, baseContent, block, dest); err != nil {
+			return err
+		}
+		key := cfg.FilterKey()
+		e.cfgMu.Lock()
+		e.writtenKey = key
+		e.cfgMu.Unlock()
+		_ = prices.WriteFileAtomic(e.filterKeyPath(), []byte(key))
 	}
 
 	res := &RunResult{
@@ -746,29 +787,25 @@ func (e *Engine) runLocked(ctx context.Context) (err error) {
 		ValuableUniques: st.ValuableUniques, CheapUniques: st.CheapUniques,
 		ValuableExcept: st.ValuableExcept, CheapExcept: st.CheapExcept,
 	}
-	key := cfg.FilterKey()
-	e.cfgMu.Lock()
-	e.writtenKey = key
-	e.cfgMu.Unlock()
-	_ = prices.WriteFileAtomic(e.filterKeyPath(), []byte(key))
 	e.stMu.Lock()
+	if !createFilter && e.st.Last != nil {
+		res.FilterPath = e.st.Last.FilterPath
+	}
 	e.st.Last, e.st.Warnings = res, st.Warnings
 	e.st.Step, e.st.Progress = i18n.T("step.done"), 1
 	e.stMu.Unlock()
+	if !createFilter {
+		return nil
+	}
 	e.logf("%s", i18n.T("log.written", st.ValuableCurrency, st.ValuableUniques, st.ValuableExcept))
 
 	e.leagueMu.Lock()
 	switched := e.leagueSwitched
 	e.leagueSwitched = ""
 	e.leagueMu.Unlock()
-	if e.opt.Written != nil {
-		e.opt.Written(cfg)
-	}
 	if cfg.NotifyEnabled && e.opt.Notify != nil {
-		body := i18n.T("notify.body", cfg.FilterName)
-		if cfg.ReloadInGame {
-			body = i18n.T("notify.bodyReload", cfg.FilterName)
-		}
+		name := strings.TrimSuffix(filepath.Base(dest), filepath.Ext(dest))
+		body := i18n.T("notify.body", name)
 		if switched != "" {
 			e.opt.Notify(i18n.T("notify.leagueTitle", switched), body)
 		} else {
@@ -883,11 +920,23 @@ func (e *Engine) ImportScan(data []byte) (trade.ImportResult, error) {
 	return res, nil
 }
 
-// FilterPath is where the filter is written: the -out path in tests, else
-// the game's filter folder under the configured name.
+// FilterPath resolves the game selection for explanations.
 func (e *Engine) FilterPath() (string, error) {
 	if e.opt.OutPath != "" {
 		return e.opt.OutPath, nil
 	}
-	return filter.FilterPath(e.Config().FilterName)
+	if path := filter.ActiveGameFilterPath(e.gameDir()); path != "" {
+		return path, nil
+	}
+	return "", errors.New(i18n.T("err.noActiveFilter"))
+}
+
+func (e *Engine) outputPath(cfg filter.Config, source string) (string, error) {
+	if e.opt.OutPath != "" {
+		return e.opt.OutPath, nil
+	}
+	if e.opt.GameDir != "" {
+		return filter.OutputPath(e.opt.GameDir, cfg.FilterName, source)
+	}
+	return filter.FilterPath(cfg.FilterName, source)
 }

@@ -1,4 +1,8 @@
 export default {
+  'general.createFilter': "建立我的篩選器",
+  'general.gameFilter': "遊戲選用的篩選器 · {0}",
+  'general.fallbackFilter': "無選取資訊",
+  'general.outputFile': "輸出檔案為 {0}。在遊戲設定中選取此檔即可套用變更。",
   'startup.label': 'Windows 啟動時執行',
   'startup.hint': '在系統匣啟動。預設關閉。',
   'startup.settings': 'Windows 啟動設定',
@@ -11,7 +15,7 @@ export default {
   'edition.auto': "Automatic (Kakao first)",
   'edition.international': "International",
   'edition.kakao': "Kakao Games",
-  'edition.risk': "Paste POESESSID from poe.kakaogames.com. It grants access to your account. OpenPoE2 Overlay KR encrypts it on this PC and sends it only to poe.kakaogames.com.",
+  'edition.risk': "請輸入已登入 poe.kakaogames.com 的 POESESSID。此值可存取帳號，請勿分享。本機會加密儲存，僅傳送至 Kakao 交易網站。解除連結即可刪除儲存的副本。",
   'edition.save': "Verify and save",
   'general.title': '一般',
   'general.language': '語言',
@@ -20,9 +24,9 @@ export default {
   'general.leagueAuto': '自動（目前的聯盟）',
   'general.leagueAutoNow': '自動：{0}',
   'general.leagueUnlisted': '這個聯盟已不在交易網站的列表中，可能已經結束。你的選擇會保留；請選擇目前的聯盟或「自動」。',
-  'general.filterName': '遊戲中的過濾器名稱',
+  'general.filterName': "輸出篩選器名稱",
   'general.filterNameChanged':
     '過濾器現在寫成 {0}.filter，但遊戲裡可能仍選著 {1}。請在 Options → Item Filter 選擇 {0}，然後 Reload。',
-  'general.customBase': '自訂基礎過濾器（留空則用 NeverSink）',
+  'general.customBase': "指定其他基底篩選器檔案",
   'general.customBasePlaceholder': 'C:\\…\\myfilter.filter',
 }

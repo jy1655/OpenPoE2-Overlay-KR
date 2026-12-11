@@ -219,6 +219,18 @@ func (s *CatalogStore) Load(ctx context.Context) (Catalog, error) {
 	return value, err
 }
 
+// CachedCurrencyName formats a live alert without waiting for a catalog download.
+func (s *CatalogStore) CachedCurrencyName(id string) string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, currency := range s.value.Currencies {
+		if currency.ID == id && currency.Text != "" {
+			return currency.Text
+		}
+	}
+	return id
+}
+
 func (s *CatalogStore) Refresh(ctx context.Context) (Catalog, error) {
 	s.mu.Lock()
 	s.loaded = false

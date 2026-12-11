@@ -9,7 +9,7 @@ export default {
   'mode.offHint': 'The threshold is off, so this has no effect.',
 
   // Base filter
-  'base.title': 'NeverSink base',
+  'base.title': "NeverSink strictness when no base filter is available",
   'base.soft': 'Soft',
   'base.strict': 'Strict',
   'base.uber': 'Uber+',

@@ -4,7 +4,6 @@
   import type { PublishInfo } from '../../bindings/poe2filter/internal/app/models'
   import type { ProfileInfo } from '../../bindings/poe2filter/internal/engine/models'
   import type { Config, StyleGroup } from '../../bindings/poe2filter/internal/filter/models'
-  import type { Listing } from '../../bindings/poe2filter/internal/publicprofile/models'
   import { t } from './i18n.svelte'
 
   let {
@@ -20,7 +19,6 @@
   } = $props()
 
   const MAX_TAGS = 5
-  const PAGE = 50
 
   const active = $derived(profiles.find((p) => p.active))
   const followed = $derived(active?.follow ?? null)
@@ -42,20 +40,9 @@
   let reportReason = $state('spam')
   let reportNote = $state('')
 
-  // Discover card
-  let query = $state('')
-  let tagFilter = $state('')
-  let list = $state<Listing[]>([])
-  let page = $state(0)
-  let more = $state(false)
-  let loading = $state(false)
-  let listErr = $state('')
-  let searchTimer: ReturnType<typeof setTimeout> | undefined
-
   onMount(() => {
     void PublicProfileService.PublicProfileTags().then((v) => (tags = v ?? []))
     void PublicProfileService.PublicProfileReasons().then((v) => (reasons = v ?? []))
-    void load(true)
   })
 
   // Reload the share card whenever another profile becomes active.
@@ -102,7 +89,6 @@
       onProfiles((await AppService.Profiles()) ?? profiles)
       await loadInfo(active.name)
       shareMsg = wasLive ? t('pub.updated', l.version) : t('pub.published')
-      void load(true)
     } catch (e) {
       shareErr = String(e)
     }
@@ -118,7 +104,6 @@
       onProfiles((await AppService.Profiles()) ?? profiles)
       await loadInfo(active.name)
       shareMsg = t('pub.unpublished')
-      void load(true)
     } catch (e) {
       shareErr = String(e)
     }
@@ -148,46 +133,6 @@
       shareMsg = t('pub.reported')
     } catch (e) {
       shareErr = String(e)
-    }
-    busy = false
-  }
-
-  async function load(reset: boolean) {
-    loading = true
-    listErr = ''
-    const next = reset ? 0 : page + 1
-    try {
-      const got = (await PublicProfileService.PublicProfiles(query, tagFilter, next)) ?? []
-      list = reset ? got : [...list, ...got]
-      page = next
-      more = got.length === PAGE
-    } catch (e) {
-      listErr = String(e)
-    }
-    loading = false
-  }
-
-  function search() {
-    clearTimeout(searchTimer)
-    searchTimer = setTimeout(() => void load(true), 350)
-  }
-
-  function pickTag(tag: string) {
-    tagFilter = tagFilter === tag ? '' : tag
-    void load(true)
-  }
-
-  const followedIds = $derived(new Set(profiles.map((p) => p.follow?.id).filter(Boolean)))
-  const ownIds = $derived(new Set(profiles.map((p) => p.publicId).filter(Boolean)))
-
-  async function follow(l: Listing) {
-    busy = true
-    listErr = ''
-    try {
-      await onChanged(await PublicProfileService.FollowProfile(l.id), t('pub.following', l.name))
-      void load(true)
-    } catch (e) {
-      listErr = String(e)
     }
     busy = false
   }
@@ -286,47 +231,6 @@
   {#if shareErr}<p class="error">{shareErr}</p>{/if}
 </section>
 
-<section class="card pub">
-  <h2>{t('pub.discoverTitle')}</h2>
-  <p class="desc">{t('pub.discoverDesc')}</p>
-  <input class="search" bind:value={query} oninput={search} maxlength="40" placeholder={t('pub.search')} spellcheck="false" />
-  <div class="tags">
-    {#each tags as tag (tag)}
-      <button type="button" class="chip" class:on={tagFilter === tag} onclick={() => pickTag(tag)}>{t('tag.' + tag)}</button>
-    {/each}
-  </div>
-  {#if listErr}<p class="error">{listErr}</p>{/if}
-  {#if !loading && !listErr && list.length === 0}
-    <p class="desc">{t('pub.empty')}</p>
-  {/if}
-  <ul class="list">
-    {#each list as l (l.id)}
-      <li>
-        <div class="main">
-          <div class="title">
-            <strong>{l.name}</strong>
-            <span class="muted">· {authorName(l.author)}</span>
-            {#if ownIds.has(l.id)}<span class="badge">{t('pub.yours')}</span>{/if}
-          </div>
-          {#if l.description}<div class="text">{l.description}</div>{/if}
-          <div class="meta">
-            <span class="count">{t('pub.followers', l.followers)}</span>
-            {#each l.tags ?? [] as tag (tag)}<span class="mini">{t('tag.' + tag)}</span>{/each}
-          </div>
-        </div>
-        {#if followedIds.has(l.id)}
-          <span class="state">{t('pub.followingNow')}</span>
-        {:else if !ownIds.has(l.id)}
-          <button type="button" disabled={busy} onclick={() => follow(l)}>{t('pub.follow')}</button>
-        {/if}
-      </li>
-    {/each}
-  </ul>
-  {#if more}
-    <button type="button" class="ghost more" disabled={loading} onclick={() => load(false)}>{t('pub.more')}</button>
-  {/if}
-  {#if loading}<p class="desc">{t('pub.loading')}</p>{/if}
-</section>
 
 <style>
   .pub { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ui-tint, rgba(0, 0, 0, 0.22)); }
@@ -353,16 +257,4 @@
   .pub .chip.on { border-color: var(--gold-dim); background: var(--surface-3); color: var(--gold-bright); }
   .pub .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
   .pub .report { display: grid; grid-template-columns: 140px 1fr auto; gap: 6px; margin-top: 8px; }
-  .pub .search { margin: 2px 0 4px; }
-  .pub .list { margin: 6px 0 0; padding: 0; list-style: none; }
-  .pub .list li { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-top: 1px solid var(--line); }
-  .pub .list .main { flex: 1; min-width: 0; }
-  .pub .list .title { overflow: hidden; color: var(--gold-bright); text-overflow: ellipsis; white-space: nowrap; }
-  .pub .list .text { margin-top: 2px; overflow: hidden; color: var(--text-2); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
-  .pub .list .meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; font-size: 10.5px; color: var(--muted); }
-  .pub .list .count { margin-right: 4px; color: var(--text-2); }
-  .pub .mini { padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; }
-  .pub .badge { margin-left: 6px; padding: 0 6px; border: 1px solid var(--gold-dim); color: var(--gold); font-size: 10px; }
-  .pub .state { color: var(--ui-ok, #9fc48a); font-size: 11.5px; white-space: nowrap; }
-  .pub .more { margin-top: 8px; width: 100%; }
 </style>

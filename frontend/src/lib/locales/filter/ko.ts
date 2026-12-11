@@ -9,7 +9,7 @@ export default {
   'mode.offHint': "기준 가격이 꺼져 있어 이 설정은 적용되지 않아요.",
 
   // Base filter
-  'base.title': "NeverSink 기본 필터",
+  'base.title': "게임 필터가 없을 때 쓸 NeverSink 엄격도",
   'base.soft': "완화",
   'base.strict': "엄격",
   'base.uber': "매우 엄격+",

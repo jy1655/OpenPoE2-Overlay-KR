@@ -17,7 +17,7 @@ func CursorPosition() (int, int, bool) { return 0, 0, false }
 func CaptureGameClient() (*image.RGBA, image.Rectangle, error) {
 	return nil, image.Rectangle{}, errors.New("screen reading is only supported on Windows")
 }
-func CaptureScreenRect(image.Rectangle) (*image.RGBA, error) {
+func CaptureScreenRect(image.Rectangle, bool) (*image.RGBA, error) {
 	return nil, errors.New("screen reading is only supported on Windows")
 }
 func MoveCursor(int, int) bool              { return false }
@@ -34,10 +34,14 @@ func recognizeRGBA(*image.RGBA) ([]OcrLine, error) {
 	return nil, errors.New("screen text reading is only supported on Windows")
 }
 func PasteChatLine() {}
-func ReadGamePanels([]string) (GamePanels, image.Rectangle, error) {
+func ReadGamePanels(uintptr, []string) (GamePanels, image.Rectangle, error) {
 	return GamePanels{}, image.Rectangle{}, errors.New("screen text reading is only supported on Windows")
 }
 func ClickOrEscape() bool { return false }
+
+func WatchPanelDismiss(uintptr, func(PanelDismissal)) (func(), error) {
+	return nil, errors.New("game input observation is only supported on Windows")
+}
 
 // SetOCRLanguage has no recognizer to set off Windows.
 func SetOCRLanguage(string) {}

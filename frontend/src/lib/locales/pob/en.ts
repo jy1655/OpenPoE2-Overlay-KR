@@ -1,4 +1,10 @@
 export default {
+  'pob.setupTitle': "PoB connection and features",
+  'pob.setupIntro': "Use a saved Path of Building 2 build for gear comparisons, guides and build filters.",
+  'pob.connect': "Connect a build",
+  'pob.updateHelp': "The installation folder is detected automatically. Select it if needed. After a gear change, import your character again in PoB and save to the same XML.",
+  'pob.compareHelp': "Use the price-check shortcut (Alt+E by default) over an item. Select a slot and skill to compare stats such as life and damage with your equipped gear.",
+  'pob.guideHelp': "Open the build guide and choose “{0}” to view this build’s passives and gems.",
   'pob.hovered': "Hovered item",
   'pob.equipped': "Equipped item",
   'pob.emptySlot': "Empty slot",

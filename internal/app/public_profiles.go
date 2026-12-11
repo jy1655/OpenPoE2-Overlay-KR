@@ -286,11 +286,7 @@ func (s *PublicProfileService) checkFollowed(ctx context.Context) {
 			s.configChanged(saved)
 			_ = s.eng.UpdateNow()
 			if s.notify != nil {
-				body := "notify.followedBody"
-				if saved.ReloadInGame {
-					body = "notify.followedAuto"
-				}
-				s.notify("followed-"+id, i18n.T("notify.followedTitle"), i18n.T(body, name))
+				s.notify("followed-"+id, i18n.T("notify.followedTitle"), i18n.T("notify.followedBody", name))
 			}
 		}
 	}

@@ -2,11 +2,11 @@ export default {
   // Status card
   'status.starting': 'Starting…',
   'status.updating': 'Updating',
-  'status.failed': 'Filter update failed',
-  'status.fresh': 'Filter up to date',
+  'status.failed': "Price refresh failed",
+  'status.fresh': "Prices refreshed",
   'status.never': 'Not updated yet',
   'status.lastUpdate': 'Last update {0}',
-  'status.dirty': 'Settings changed. Update to apply them to the filter.',
+  'status.dirty': "Choose Create my filter to write your updated rules.",
   'status.writeFailed':
     'The filter in the game folder could not be written, {0}. New settings reach the game only after a successful update.',
   'status.fileFrom': 'the file is still the one written {0}',
@@ -21,10 +21,10 @@ export default {
   'meta.reloadAuto': 'In game: reloads after a loading screen',
 
   // Auto update
-  'auto.title': 'Automatic update',
-  'auto.enable': 'Update on start and at a regular interval',
+  'auto.title': "Price data refresh",
+  'auto.enable': "Refresh prices periodically",
   'auto.hours': '{0} h',
-  'auto.notify': 'Show a notification after each update',
+  'auto.notify': "Notify when my filter is created",
   'auto.reload': 'Reload the filter in game after each update',
   'auto.reloadHint': 'After the next loading screen, /reloaditemfilter is typed into the game chat, the same way as the game commands. Only while the game is in front.',
   'appUpdate.title': 'Application updates',

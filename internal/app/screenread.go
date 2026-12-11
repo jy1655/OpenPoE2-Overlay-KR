@@ -21,7 +21,7 @@ type captureSource interface {
 	cursor() (int, int, bool)
 	moveCursor(int, int) bool
 	mouseDown() bool
-	capture(image.Rectangle) (*image.RGBA, error)
+	capture(image.Rectangle, bool) (*image.RGBA, error)
 }
 
 type gameScreen struct{}
@@ -38,11 +38,12 @@ func (gameScreen) atHome(hwnd uintptr) bool { return stashAtHome(hwnd) }
 func (gameScreen) cursor() (int, int, bool) { return overlay.CursorPosition() }
 func (gameScreen) moveCursor(x, y int) bool { return overlay.MoveCursor(x, y) }
 func (gameScreen) mouseDown() bool          { return overlay.MouseButtonDown() }
-func (gameScreen) capture(r image.Rectangle) (*image.RGBA, error) {
-	return overlay.CaptureScreenRect(r)
+func (gameScreen) capture(r image.Rectangle, layered bool) (*image.RGBA, error) {
+	return overlay.CaptureScreenRect(r, layered)
 }
 
 type screenReads struct {
+	layers                      sync.RWMutex // a report waits for overlapping OCR exclusions to finish
 	source                      captureSource
 	inventory, ritual, feedback screenReader
 }
@@ -86,6 +87,7 @@ var errReadSkipped = errors.New("screen read skipped")
 var errNoGame = errors.New(PlaceNoGame)
 
 type screenRead struct {
+	layers  *sync.RWMutex
 	client  image.Rectangle
 	source  captureSource
 	exclude func(image.Rectangle) func()
@@ -114,7 +116,7 @@ func (s *AppService) beginRead(r *screenReader, o readOptions) (*screenRead, err
 		return nil, errNoGame
 	}
 	held = true
-	return &screenRead{client, src, s.boxesOutOfRead, r}, nil
+	return &screenRead{client: client, source: src, exclude: s.boxesOutOfRead, reader: r, layers: &s.screen.layers}, nil
 }
 func (f *screenRead) close() { f.reader.busy.Store(false) }
 
@@ -123,8 +125,10 @@ func (f *screenRead) withRegion(area image.Rectangle, read func(grab func() (*im
 	if area.Empty() || !area.In(f.client) {
 		return errors.New("screen read outside client")
 	}
+	f.layers.RLock()
+	defer f.layers.RUnlock()
 	defer f.exclude(area)()
-	return read(func() (*image.RGBA, error) { return f.source.capture(area) })
+	return read(func() (*image.RGBA, error) { return f.source.capture(area, false) })
 }
 
 func (f *screenRead) picture(area image.Rectangle, prepare func() func()) (*image.RGBA, error) {

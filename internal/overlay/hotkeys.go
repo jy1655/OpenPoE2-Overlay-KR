@@ -55,6 +55,7 @@ var hotkeys = []HotkeySpec{
 	{"ritual", "ritual_hotkey", "Alt+R", true, "expedition", "ritual.hotkey", "ritual.hotkeyHint", 14, func(s *Settings) *string { return &s.RitualHotkey }},
 	{"speedrun", "speedrun_hotkey", "Alt+Shift+T", false, "campaign", "hk.speedrunKey", "speedrun.hotkeyHint", 17, func(s *Settings) *string { return &s.SpeedrunHotkey }},
 	{"inventory_scan", "inventory_scan_hotkey", "Alt+I", false, "inventory", "invscan.hotkey", "invscan.hotkeyHint", 20, func(s *Settings) *string { return &s.InventoryScanHotkey }},
+	{"screenshot", "screenshot_hotkey", "Alt+F11", true, "feedback", "fb.shotKey", "fb.shotKeyHint", 21, func(s *Settings) *string { return &s.ScreenshotHotkey }},
 }
 
 func specByID(id string) HotkeySpec {

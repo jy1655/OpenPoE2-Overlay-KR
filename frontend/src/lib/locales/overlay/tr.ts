@@ -10,7 +10,7 @@ export default {
   'ovp.expedition.1': "Expedition: Runeshape Combinations açıkken her ödülün yanına fiyatı yazılır, filtrendeki değer gruplarının renginde.",
   'ovp.expedition.2': "Bir ödüle tıklamak onu Takip'teki Expedition geçmişine kaydeder; Alt+Shift+Q son seçimi geri alır.",
   'ovp.expedition.3': "Well of Souls: Reveal'dan sonra sunulan her affix'in yanına tier'ı (T1 en iyisi) ve aralığı, Abyss lord affix'lerinin yanına lord'un adı yazılır. Tier eşyaya göre değişiyorsa önce eşyanın üstünde Alt+E'ye bas.",
-  'ovp.expedition.4': "Ekran yalnız tuşa bastığında okunur; bir tıklama, Escape ya da tekrar basmak etiketleri kapatır.",
+  'ovp.expedition.4': "Kısayol ekranı bir kez okur. Varsayılan ayarda tıklama, Esc, WASD veya yön tuşları etiketleri kapatır. Fareyi hareket ettirirken etiketler görünür kalır.",
   'ovp.tracker.1': "Satışlar trade geçmişinden gelir ve tarayıcı bağlantısı ister (Ayarlar → Hesap).",
   'ovp.tracker.2': "Map kazancı: envanter taraması map öncesi ve sonrası envanterini okur, farkı fiyatlar. Kazandığın XP ve gold da okunabilir.",
   'ovp.tracker.3': "Oyun üstündeki kutular oturumun kazancını ve son map'in getirdiğini gösterebilir.",

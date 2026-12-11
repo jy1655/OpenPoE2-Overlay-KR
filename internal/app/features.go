@@ -37,7 +37,7 @@ func (s *AppService) initFeatures() {
 		boxPlacement: s, eventOutput: s, priceData: s,
 		hidePanel: s.HidePanel, syncGrip: s.syncGrip, typeTradeWhisperLine: s.typeTradeWhisperLine,
 	}, &s.settings, s.overlayClient, &s.whispers, &s.stashFeature.highlight)
-	s.links = QuickLinkService{settings: &s.settings, edition: s.overlayClient.Edition, showSettings: s.ShowSettings, openPage: s.openPage, refresh: s.refreshQuickLinks}
+	s.links = QuickLinkService{settings: &s.settings, edition: s.overlayClient.Edition, showSettings: s.showSettings, openPage: s.openPage, refresh: s.refreshQuickLinks}
 	s.feedback = FeedbackService{
 		meta: s.meta, settings: &s.settings, gameLanguage: s.gameLanguage,
 		editionName: func() string { return s.overlayClient.Edition().DisplayName() },
@@ -50,7 +50,7 @@ func (s *AppService) initFeatures() {
 	s.sheets = CheatSheetService{eventOutput: s, boxPlacement: s, settings: &s.settings, dir: dir, pickFile: s.pickFile}
 	s.history = ExpeditionHistoryService{
 		eventOutput: s, boxPlacement: s, priceData: s, settings: &s.settings,
-		store: expeditionhistory.New(dir), expedition: &s.expedition,
+		store:  expeditionhistory.New(dir),
 		league: s.overlayClient.League, sessionStart: s.sales.sessionStart,
 	}
 	s.loot = LootService{boxPlacement: s, eventOutput: s, priceData: s, lootLog: lootlog.New(dir), settings: &s.settings, league: func() string { return s.overlayClient.League() }, logPath: s.logPath, trackerVisible: s.sales.trackerVisible, invScanMode: s.invScanMode, saveToFile: s.saveToFile}

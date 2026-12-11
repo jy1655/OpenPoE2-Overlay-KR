@@ -64,11 +64,12 @@ func TestAutoLeague(t *testing.T) {
 		{"bilinen event lig başa geçse de kalır", append([]string{"Runes of Aldur"}, now...), now, "Forbidden Rites", "Forbidden Rites"},
 		{"yeni lig açılışı", launch, now, "Forbidden Rites", "Next League"},
 		{"geçmiş yoksa yeni sayılmaz", launch, nil, "Forbidden Rites", "Forbidden Rites"},
-		{"lig bitti, yenisi yok: eskisi kalır", ended, now, "Forbidden Rites", "Forbidden Rites"},
+		{"ended season with only an older event", ended, now, "Forbidden Rites", "Standard"},
 		{"geçmiş yok, lig bitmiş: listenin başı", append([]string{"Next League"}, ended...), nil, "Forbidden Rites", "Next League"},
 		{"lig bitti, sonra yenisi geldi", append([]string{"Next League"}, ended...), ended, "Forbidden Rites", "Next League"},
-		{"aday yok", []string{"Standard", "Hardcore", "HC Foo", "Foo SSF", "Ruthless"}, nil, "", ""},
-		{"aday yok, önceki korunur", []string{"Standard"}, nil, "Forbidden Rites", "Forbidden Rites"},
+		{"first start between seasons", []string{"Standard", "Hardcore", "HC Foo", "Foo SSF", "Ruthless"}, nil, "", "Standard"},
+		{"only Standard remains", []string{"Standard"}, nil, "Forbidden Rites", "Standard"},
+		{"no softcore market", []string{"Hardcore"}, nil, "Forbidden Rites", "Forbidden Rites"},
 		{"büyük/küçük harf", now, now, "forbidden rites", "forbidden rites"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

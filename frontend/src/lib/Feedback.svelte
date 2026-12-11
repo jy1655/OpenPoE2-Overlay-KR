@@ -4,12 +4,14 @@
   // exactly the title and body that will be filled in; changing the form
   // asks for a new preview. Screenshots are saved to a file to attach by
   // hand, never uploaded.
+  import type { Snippet } from 'svelte'
   import { FeedbackService } from '../../bindings/poe2filter/internal/app'
   import type { FeedbackPreview, ScreenshotResult } from '../../bindings/poe2filter/internal/app/models'
   import { t } from './i18n.svelte'
   import Segmented from './Segmented.svelte'
   import Toggle from './Toggle.svelte'
 
+  let { shortcut }: { shortcut: Snippet } = $props()
   let kind = $state<'bug' | 'feature'>('bug')
   let title = $state('')
   let description = $state('')
@@ -112,6 +114,7 @@
 <section class="card">
   <h3>{t('fb.shotTitle')}</h3>
   <p class="desc">{t('fb.shotHint')}</p>
+  {@render shortcut()}
   <div class="actions">
     <button onclick={screenshot}>{t('fb.shot')}</button>
     <button onclick={() => FeedbackService.OpenScreenshotFolder()}>{t('fb.shotFolder')}</button>

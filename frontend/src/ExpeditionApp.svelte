@@ -92,12 +92,11 @@
 {#if view}
   {#each view.rows ?? [] as row}
     <div
-      class="label"
+      class="label reward"
       class:below={row.below}
       class:unknown={!row.valueEx}
-      style:left="{(view.panelRight + row.h * 0.6) / dpr}px"
+      style:left="{view.panelRight / dpr}px"
       style:top="{(row.y + row.h / 2) / dpr}px"
-      style:font-size="{Math.max(12, (row.h / dpr) * 0.62)}px"
       style:background={row.bg || undefined}
       style:color={row.color || undefined}
       style:border-color={row.border || undefined}
@@ -143,6 +142,9 @@
     white-space: nowrap;
   }
   .below { opacity: 0.5; }
+  /* OCR boxes can include rune icons. Size every reward label from the
+     game viewport so a taller box moves the label without enlarging it. */
+  .reward { font-size: clamp(12px, 1.15vh, 24px); margin-left: 0.9em; }
   .well.best { color: #f2d46b; border-color: #b8963a; }
   .well.good { color: #cfe7a8; }
   .well.low { color: var(--ui-muted, #9a9484); }

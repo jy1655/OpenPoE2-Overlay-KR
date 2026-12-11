@@ -81,12 +81,12 @@ func Inject(baseContent, block string) string {
 }
 
 // FilterPath returns where the filter is written in the game folder.
-func FilterPath(filterName string) (string, error) {
+func FilterPath(filterName, source string) (string, error) {
 	dir := GetPoE2GameDir()
 	if dir == "" {
 		return "", errors.New(i18n.T("err.gameDirLong"))
 	}
-	return filepath.Join(dir, filterName+".filter"), nil
+	return OutputPath(dir, filterName, source)
 }
 
 // WriteFilter injects the block into the base filter and writes it to dest.
@@ -95,7 +95,25 @@ func WriteFilter(basePath, block, dest string) error {
 	if err != nil {
 		return fmt.Errorf(i18n.T("err.baseRead"), basePath, err)
 	}
-	if err := prices.WriteFileAtomic(dest, []byte(Inject(string(base), block))); err != nil {
+	return WriteFilterSnapshot(basePath, base, block, dest)
+}
+
+// WriteFilterSnapshot writes the same bytes used to compute the rules, even
+// if the game refreshes a subscription during the price lookup.
+func WriteFilterSnapshot(basePath string, base []byte, block, dest string) error {
+	if sameFilter(basePath, dest) {
+		return errors.New(i18n.T("err.filterIsSource"))
+	}
+	ref := ""
+	dir := filepath.Dir(dest)
+	if rel, err := filepath.Rel(dir, basePath); err == nil && relativeSource(dir, filepath.ToSlash(rel)) != "" {
+		ref = filepath.ToSlash(rel)
+	}
+	content := strings.TrimPrefix(string(base), "\uFEFF")
+	if strings.HasPrefix(content, sourceMarker) {
+		_, content, _ = strings.Cut(content, "\n")
+	}
+	if err := prices.WriteFileAtomic(dest, []byte(sourceMarker+ref+"\n"+Inject(content, block))); err != nil {
 		return fmt.Errorf(i18n.T("err.filterWrite"), err)
 	}
 	return nil

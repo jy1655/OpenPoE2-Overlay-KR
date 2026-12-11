@@ -1,7 +1,7 @@
 export default {
   'hide.title': "Loot filtresinde gizle",
   'hide.done': "{0} gizlendi. Filtre yeniden yazılıyor; değişikliği görmek için oyunda filtreyi yeniden yükle.",
-  'hide.doneLater': "{0} gizlendi; şu an süren güncellemeyle uygulanacak. Sonra oyunda filtreyi yeniden yükle.",
+  'hide.doneLater': "{0} için gizleme kuralı kaydedildi. Kullanmak için filtrenizi oluşturun.",
   'hide.undo': "Geri al",
   'hide.exotic': "Bu eşyayı Exotic grubu gösteriyor ve o gizlemeye karşı kazanır. Gizlemek için Grupları özelleştir → Exotic eşyalar'dan o satırı kapat.",
   'hide.onlyRarity': "Bu taban, yalnız {0}",

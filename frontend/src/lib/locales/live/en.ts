@@ -4,7 +4,7 @@ export default {
   'live.status.live': 'Live',
   'live.status.reconnecting': 'Reconnecting…',
   'live.status.error': 'Error',
-  'live.needLogin': 'Live search needs a signed-in pathofexile.com account. Link your browser under Settings → Account.',
+  'live.needLogin': 'Connect your trade account under Settings → Account to start a live search.',
   'live.openAccount': 'Open account settings',
   'live.sound': 'Sound',
   'live.soundNone': 'Silent',

@@ -1,4 +1,6 @@
 export default {
+  'fb.shotKeyHint': "게임 또는 오버레이에서 한 번 누르면 현재 화면을 저장합니다.",
+  'fb.shotKey': "제보용 스크린샷",
   'fb.nav': "버그·제안",
   'fb.kind': "종류",
   'fb.bug': "버그",
@@ -21,7 +23,7 @@ export default {
   'fb.sent': "GitHub를 열었습니다. 로그인한 뒤 \"Create\"를 누르면 등록됩니다.",
   'fb.sentCopied': "GitHub를 열고 본문을 복사했습니다. 본문 칸에 붙여넣고(Ctrl+V) \"Create\"를 누르세요.",
   'fb.shotTitle': "스크린샷",
-  'fb.shotHint': "게임 창 화면을 파일로 저장합니다. 자동으로 올리지 않으니 GitHub 페이지에 파일을 직접 끌어다 놓으세요. 앱 창은 찍히지 않습니다.",
+  'fb.shotHint': "게임 영역과 그 위에 보이는 시세·탐험 등 오버레이를 PNG로 저장합니다. 설정 등 일반 창은 제외됩니다. GitHub 제보에는 저장한 파일을 직접 첨부하세요.",
   'fb.shot': "게임 화면 저장",
   'fb.shotFolder': "폴더 열기",
   'fb.shotSaved': "저장했습니다: {0}",

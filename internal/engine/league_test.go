@@ -84,6 +84,35 @@ func TestHandPickedLeagueStaysAndIsAnnouncedOnce(t *testing.T) {
 	}
 }
 
+func TestAutoLeagueBetweenSeasons(t *testing.T) {
+	e := newTestEngine(t)
+	serveLeagues(t, e, "Standard", "Hardcore")
+	e.refreshLeagues(context.Background())
+	if league := e.Config().LeagueName; league != "Standard" {
+		t.Errorf("between seasons got %q, want Standard", league)
+	}
+	serveLeagues(t, e, "New Season", "HC New Season", "Standard", "Hardcore")
+	e.refreshLeagues(context.Background())
+	if league := e.Config().LeagueName; league != "New Season" {
+		t.Errorf("after launch got %q, want New Season", league)
+	}
+}
+
+func TestAutoLeagueRepairsOldCacheAtStartup(t *testing.T) {
+	e := newTestEngine(t)
+	if err := os.MkdirAll(e.dataDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	old := []byte(`{"leagues":["Standard","Hardcore"],"auto":"Forbidden Rites"}`)
+	if err := os.WriteFile(e.leaguesPath(), old, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	restarted := New(e.opt)
+	if got := restarted.Config(); !got.LeagueAuto || got.LeagueName != "Standard" {
+		t.Errorf("cached automatic league = %q, auto=%v", got.LeagueName, got.LeagueAuto)
+	}
+}
+
 func TestOldConfigOnTheDefaultLeagueBecomesAutomatic(t *testing.T) {
 	for _, tc := range []struct {
 		league string

@@ -13,6 +13,8 @@ permissions:
 jobs:
   windows-exe:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       # The pushed tag's commit.
       - uses: actions/checkout@v4
@@ -60,6 +62,9 @@ jobs:
         run: npm ci && npm run build
         working-directory: frontend
 
+      - name: Collect offline guide and license notices
+        run: python3 build/release_docs.py
+
       # wails3 CLI'si Linux'ta derlenirken GTK/WebKit başlıklarını istiyor;
       # üretilen exe Windows'a çapraz derlendiği için bunlar yalnızca CLI içindir.
       - name: wails3 CLI'sinin derleme bağımlılıkları
@@ -86,7 +91,13 @@ jobs:
             -o "openpoe2-overlay-kr-windows-amd64.exe" .
 
       - name: Compile Korean per-user installer
-        run: makensis -NOCD -INPUTCHARSET UTF8 -V3 build/windows/setup.nsi
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          WAILS_DIR=$(go list -m -f '{{.Dir}}' github.com/wailsapp/wails/v3)
+          BOOTSTRAPPER="$WAILS_DIR/internal/commands/webview2/MicrosoftEdgeWebview2Setup.exe"
+          echo "7ebc4ce80143ef89cea86a61ea151502868db6caaa678b8b43660a66ace11c3a  $BOOTSTRAPPER" | sha256sum --check -
+          makensis "-DAPP_VERSION=$VERSION" "-DWEBVIEW2_BOOTSTRAPPER=$BOOTSTRAPPER" -NOCD -INPUTCHARSET UTF8 -V3 build/windows/setup.nsi
 
       # The app installs only releases whose .sig verifies against the public
       # key in internal/updatesign; the private key exists only in this secret.
@@ -100,11 +111,62 @@ jobs:
             -in openpoe2-overlay-kr-windows-amd64.exe -out openpoe2-overlay-kr-windows-amd64.exe.sig
           go run ./build/sign -version "$TAG" -in OpenPoE2-Overlay-KR-Setup.exe -out OpenPoE2-Overlay-KR-Setup.exe.sig
 
-      # The tag could have been moved on the remote while this job built.
-      # Publish only if it still names the commit that was built and signed.
+      - name: Package portable executable with its guide and notices
+        run: zip -j OpenPoE2-Overlay-KR-Portable.zip openpoe2-overlay-kr-windows-amd64.exe openpoe2-overlay-kr-windows-amd64.exe.sig frontend/dist/release-docs/*.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            openpoe2-overlay-kr-windows-amd64.exe
+            openpoe2-overlay-kr-windows-amd64.exe.sig
+            OpenPoE2-Overlay-KR-Setup.exe
+            OpenPoE2-Overlay-KR-Setup.exe.sig
+            OpenPoE2-Overlay-KR-Portable.zip
+
+  test-installer:
+    needs: windows-exe
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-release
+      - name: Install and verify the shareable package
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $setup = Start-Process -FilePath .\OpenPoE2-Overlay-KR-Setup.exe -ArgumentList '/S' -WindowStyle Hidden -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Setup exited with $($setup.ExitCode)" }
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenPoE2-Overlay-KR'
+          if ($entry.DisplayVersion -ne $env:TAG.TrimStart('v')) { throw "Installed version differs from tag" }
+          $installed = Join-Path $env:LOCALAPPDATA 'Programs\OpenPoE2-Overlay-KR'
+          Expand-Archive -LiteralPath .\OpenPoE2-Overlay-KR-Portable.zip -DestinationPath .\portable
+          foreach ($name in 'LICENSE.txt','NOTICE.txt','THIRD-PARTY.txt','START-HERE-ko.txt') {
+            if ((Get-FileHash (Join-Path $installed $name)).Hash -ne (Get-FileHash (Join-Path portable $name)).Hash) { throw "Document differs: $name" }
+          }
+          $published = (Get-FileHash .\openpoe2-overlay-kr-windows-amd64.exe).Hash
+          foreach ($exe in (Join-Path $installed 'OpenPoE2-Overlay-KR.exe'),'.\portable\openpoe2-overlay-kr-windows-amd64.exe') {
+            if ((Get-FileHash $exe).Hash -ne $published) { throw "Payload differs: $exe" }
+          }
+
+  publish:
+    needs: test-installer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-release
       - name: Re-check the remote tag before publishing
         env:
-          TAG: ${{ steps.ver.outputs.tag }}
+          TAG: ${{ github.ref_name }}
         run: |
           remote="$(git ls-remote --tags origin "refs/tags/$TAG^{}" | cut -f1)"
           [ -n "$remote" ] || remote="$(git ls-remote --tags origin "refs/tags/$TAG" | cut -f1)"
@@ -116,21 +178,22 @@ jobs:
         id: publish
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.ver.outputs.tag }}
+          TAG: ${{ github.ref_name }}
         run: |
           EXE="openpoe2-overlay-kr-windows-amd64.exe"
-          SHA=$(sha256sum "$EXE" | cut -d' ' -f1)
           NOTES=.github/release-notes/$TAG.md
           BODY=$(mktemp)
           # Etiket için elle yazılmış not varsa onu kullan; her hâlükârda
           # dosya özetini ekle (README indirilen exe'nin SHA-256'sını vaat ediyor).
           if [ -f "$NOTES" ]; then cat "$NOTES" > "$BODY"; fi
-          printf '\n## SHA-256\n\n```\n%s  %s\n```\n' "$SHA" "$EXE" >> "$BODY"
+          printf '\n## SHA-256\n\n```\n' >> "$BODY"
+          sha256sum "$EXE" OpenPoE2-Overlay-KR-Setup.exe OpenPoE2-Overlay-KR-Portable.zip >> "$BODY"
+          printf '```\n' >> "$BODY"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$EXE" "$EXE.sig" OpenPoE2-Overlay-KR-Setup.exe OpenPoE2-Overlay-KR-Setup.exe.sig --clobber
+            gh release upload "$TAG" "$EXE" "$EXE.sig" OpenPoE2-Overlay-KR-Setup.exe OpenPoE2-Overlay-KR-Setup.exe.sig OpenPoE2-Overlay-KR-Portable.zip --clobber
             gh release edit "$TAG" --notes-file "$BODY"
           else
-            gh release create "$TAG" "$EXE" "$EXE.sig" OpenPoE2-Overlay-KR-Setup.exe OpenPoE2-Overlay-KR-Setup.exe.sig --verify-tag --title "OpenPoE2 Overlay KR $TAG" \
+            gh release create "$TAG" "$EXE" "$EXE.sig" OpenPoE2-Overlay-KR-Setup.exe OpenPoE2-Overlay-KR-Setup.exe.sig OpenPoE2-Overlay-KR-Portable.zip --verify-tag --title "OpenPoE2 Overlay KR $TAG" \
               --notes-file "$BODY"
             echo "created=true" >> "$GITHUB_OUTPUT"
           fi

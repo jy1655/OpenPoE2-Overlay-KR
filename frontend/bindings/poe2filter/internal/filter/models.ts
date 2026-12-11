@@ -187,8 +187,7 @@ export interface Config {
     "notify_enabled": boolean;
 
     /**
-     * ReloadInGame has the game reload a newly written filter by itself
-     * (the /reloaditemfilter chat line, after the next loading screen).
+     * Retained for older versions that use this profile's reload preference.
      */
     "reload_in_game": boolean;
 

@@ -56,7 +56,7 @@
 
   type OverlayPage = 'priceCheck' | 'craft' | 'expedition' | 'tracker' | 'campaign'
   type GuidePage = 'patchNotes' | 'buildGuide'
-  type Section = 'rules' | 'groups' | 'look' | OverlayPage | GuidePage | 'account' | 'profiles' | 'updates' | 'trade' | 'commands' | 'general' | 'feedback'
+  type Section = 'rules' | 'groups' | 'look' | OverlayPage | GuidePage | 'account' | 'aiSetup' | 'pobSetup' | 'profiles' | 'updates' | 'trade' | 'commands' | 'general' | 'feedback'
   const sections: { head: string; items: { id: Section; label: string }[] }[] = $derived([
     {
       head: t('nav.filter'),
@@ -92,6 +92,8 @@
         { id: 'commands', label: t('chat.title') },
         { id: 'general', label: t('general.title') },
         { id: 'account', label: t('nav.account') },
+        { id: 'aiSetup', label: t('ai.setupTitle') },
+        { id: 'pobSetup', label: t('pob.setupTitle') },
         { id: 'feedback', label: t('fb.nav') },
       ],
     },
@@ -107,7 +109,9 @@
     campaign: 'page.campaign',
     patchNotes: 'page.patchNotes',
     buildGuide: 'page.buildGuide',
-    account: 'page.account',
+    account: 'account.setupIntro',
+    aiSetup: 'ai.setupIntro',
+    pobSetup: 'pob.setupIntro',
     profiles: 'page.profiles',
     updates: 'page.updates',
     trade: 'page.trade',
@@ -444,17 +448,11 @@
   const followedActive = $derived(profiles.find((p) => p.active)?.follow ?? null)
   const filterSections: Section[] = ['rules', 'groups', 'look']
 
-  // Applying a profile can change the league and the filter name, so say what
-  // moved instead of letting the user discover it in game.
   function profileChanges(before: Config | null, after: Config): string {
-    const notes: string[] = []
-    if (before && after.filter_name !== before.filter_name) {
-      notes.push(t('profile.filterNameChanged', after.filter_name))
-    }
     if (before && after.league_name !== before.league_name) {
-      notes.push(t('profile.leagueChanged', after.league_name))
+      return t('profile.leagueChanged', after.league_name)
     }
-    return notes.join(' ')
+    return ''
   }
 
   async function afterProfileChange(saved: Config, before: Config | null, msg: string) {
@@ -668,13 +666,19 @@
     }
   }
 
-  async function exportFilter() {
-    shareMsg = shareErr = ''
+  let creatingFilter = $state(false)
+  let createdFilter = $state('')
+  async function createPersonalFilter() {
+    if (creatingFilter || saveState === 'saving') return
+    creatingFilter = true
+    createdFilter = actionError = ''
     try {
-      const path = await AppService.ExportFilter()
-      if (path) shareMsg = t('share.exported', path)
+      const path = await AppService.CreatePersonalFilter()
+      createdFilter = path.split(/[\\/]/).pop() ?? path
     } catch (e) {
-      shareErr = String(e)
+      actionError = String(e)
+    } finally {
+      creatingFilter = false
     }
   }
 
@@ -746,14 +750,16 @@
 
   const last = $derived(st?.last ?? null)
 
-  // Renaming the filter starts writing a different file, but the game keeps
-  // loading whatever is selected in its own options. That silence cost an
-  // evening once: the app looked right and the game ignored it.
-  const renamedFilter = $derived.by(() => {
-    const path = last?.filterPath
-    if (!path || !cfg?.filter_name) return ''
-    const written = path.split(/[\\/]/).pop()?.replace(/\.filter$/i, '') ?? ''
-    return written && written !== cfg.filter_name ? written : ''
+  let activeGameFilter = $state('')
+  $effect(() => {
+    if (win !== 'settings' || section !== 'general') return
+    let current = true
+    const refreshFiles = () => AppService.ActiveGameFilterName().then(name => {
+      if (current) activeGameFilter = name
+    }).catch(() => { if (current) activeGameFilter = '' })
+    void refreshFiles()
+    window.addEventListener('focus', refreshFiles)
+    return () => { current = false; window.removeEventListener('focus', refreshFiles) }
   })
   const divineEx = $derived(last?.divineEx ?? 0)
   const chaosEx = $derived(last?.chaosEx ?? 0)
@@ -1155,6 +1161,15 @@
   const scanPct = $derived(st && st.scan.keys ? Math.min(1, st.scan.scanned / st.scan.keys) : 0)
 </script>
 
+{#snippet pobPathField(settings: OverlaySettings, key: 'pob_folder' | 'pob_build')}
+  <label class="field stack">
+    <span>{t('pob.' + key)}</span>
+    <input bind:value={settings[key]} onchange={queueOverlaySave}
+      placeholder={t(key === 'pob_folder' ? 'pob.auto' : 'pob.disabled')} />
+  </label>
+  <button type="button" aria-label={t('pob.' + key) + ' · ' + t('pob.browse')} onclick={() => pickPoBPath(key)}>{t('pob.browse')}</button>
+{/snippet}
+
 {#snippet thresholdCard(c: Config)}
   <section class="card">
     <div class="card-title">
@@ -1375,17 +1390,10 @@
               <button type="button" onclick={() => { if (overlaySettings) { overlaySettings.observe_listings = false; overlaySettings.observe_notice_seen = true; queueOverlaySave() } }}>{t('obs.noticeOff')}</button>
             </div>
           {/if}
-          {#if st?.lastError && !st.running}
-            <p class="notice bad">
-              {t(
-                'status.writeFailed',
-                st.lastOkAtMs ? t('status.fileFrom', relative(st.lastOkAtMs, now)) : t('status.fileNever'),
-              )}
-            </p>
-          {/if}
-          <button class="primary" class:pulse={pending} disabled={st?.running} onclick={updateNow}>
-            {st?.running ? t('button.updating') : st?.lastError ? t('button.retry') : t('button.updateNow')}
+          <button class="primary" class:pulse={pending} disabled={creatingFilter || st?.running || saveState === 'saving' || saveState === 'error'} onclick={createPersonalFilter}>
+            {t('general.createFilter')}
           </button>
+          {#if createdFilter}<p class="notice">{t('general.outputFile', createdFilter)}</p>{/if}
           <div class="meta-row">
             {#if st?.running}
               <span>&nbsp;</span>
@@ -1396,7 +1404,6 @@
             {:else if !cfg.auto_update_enabled}
               <span>{t('meta.autoOff')}</span>
             {/if}
-            <span class="reload">{t(cfg.reload_in_game ? 'meta.reloadAuto' : 'meta.reload')}</span>
           </div>
           {#if actionError}<p class="error">{actionError}</p>{/if}
         </section>
@@ -1549,6 +1556,9 @@
 {:else}
   <main class="settings-win">
     <header class="titlebar">
+      <button type="button" class="settings-back" onclick={() => AppService.ReturnFromSettings()}>
+        <span aria-hidden="true">←</span> {t('header.previousScreen')}
+      </button>
       <img src="/emblem.png" alt="" class="emblem small" />
       <h1 lang="en">{t('app.title')}</h1>
       <span class="crumb">{t('header.settings')} · {sectionLabel}</span>
@@ -1584,9 +1594,10 @@
           <div class="side-status status {status.tone}">
             {@render statusHead()}
             {#if pending}<p class="notice">{t('status.dirty')}</p>{/if}
-            <button class="primary" class:pulse={pending} disabled={st?.running} onclick={updateNow}>
-              {st?.running ? t('button.updating') : st?.lastError ? t('button.retry') : t('button.updateNow')}
-            </button>
+            {#if filterSections.includes(section)}
+              <button class="primary" class:pulse={pending} disabled={creatingFilter || st?.running || saveState === 'saving' || saveState === 'error'} onclick={createPersonalFilter}>{t('general.createFilter')}</button>
+              {#if createdFilter}<p class="notice">{t('general.outputFile', createdFilter)}</p>{/if}
+            {/if}
             {#if actionError}<p class="error">{actionError}</p>{/if}
           </div>
         </aside>
@@ -2059,6 +2070,12 @@
                         </span>
                       </div>
                       <Toggle bind:checked={overlaySettings.enabled} label={t('overlay.enable')} hint={t('overlay.enableHint')} onchange={queueOverlaySave} />
+                      {#if section === 'expedition'}
+                        <Toggle checked={!!overlaySettings.expedition_manual_only} label={t('hk.expeditionManualOnly')} hint={t('hk.expeditionManualHint')} onchange={(enabled) => {
+                          if (overlaySettings) overlaySettings.expedition_manual_only = enabled
+                          queueOverlaySave()
+                        }} />
+                      {/if}
                     </section>
                     <section class="card">
                       <div class="hk-body">
@@ -2076,7 +2093,6 @@
                       </div>
                     </section>
                     {#if section === 'priceCheck'}
-                      <section class="card"><MCPSettings /></section>
                       <section class="card">
                         <Toggle bind:checked={() => overlaySettings?.observe_listings ?? true, (v) => { if (overlaySettings) overlaySettings.observe_listings = v }}
                           label={t('obs.enable')} hint={t('obs.hint')} onchange={queueOverlaySave} />
@@ -2084,15 +2100,8 @@
                       </section>
                       <section class="card">
                         <h2>{t('pob.title')}</h2>
-                        {#each ['pob_folder', 'pob_build'] as field}
-                          {@const key = field === 'pob_build' ? 'pob_build' : 'pob_folder'}
-                          <label class="field stack">
-                            <span>{t('pob.' + key)}</span>
-                            <input bind:value={overlaySettings[key]} onchange={queueOverlaySave}
-                              placeholder={t(key === 'pob_folder' ? 'pob.auto' : 'pob.disabled')} />
-                          </label>
-                          <button onclick={() => pickPoBPath(key)}>{t('pob.browse')}</button>
-                        {/each}
+                        {@render pobPathField(overlaySettings, 'pob_folder')}
+                        {@render pobPathField(overlaySettings, 'pob_build')}
                       </section>
                     {/if}
                     <section class="card">
@@ -2108,13 +2117,7 @@
                             </select>
                           </label>
                         {:else if row.id === 'ai'}
-                          <label class="field"><span>{t('ai.delivery')}</span>
-                            <select bind:value={overlaySettings.ai_delivery} onchange={queueOverlaySave}>
-                              <option value="clipboard">{t('ai.copy')}</option>
-                              <option value="claude">Claude Code</option>
-                              <option value="codex">Codex CLI</option>
-                            </select>
-                          </label>
+                          <button type="button" onclick={() => openSection('aiSetup')}>{t('ai.setupTitle')}</button>
                         {/if}
                       {/each}
                     </section>
@@ -2166,10 +2169,61 @@
               {:else if section === 'patchNotes'}
                 <PatchNotes />
               {:else if section === 'feedback'}
-                <div class="narrow"><Feedback /></div>
+                <div class="narrow">
+                  <Feedback>
+                    {#snippet shortcut()}
+                      {#if overlaySettings}
+                        {#each hotkeys.filter(row => row.group === 'feedback') as row (row.id)}{@render hkRow(row)}{/each}
+                      {/if}
+                    {/snippet}
+                  </Feedback>
+                </div>
               {:else if section === 'buildGuide'}
                 <PatchCheck tools={['pob','atlas','passives','glossary','locale']} />
                 <BuildGuide savedBuild={overlaySettings?.pob_build ?? ''} />
+              {:else if section === 'aiSetup' && overlaySettings}
+                <div class="narrow">
+                  <section class="card">
+                    <h2>{t('ai.ask')}</h2>
+                    <label class="field"><span>{t('ai.delivery')}</span>
+                      <select bind:value={overlaySettings.ai_delivery} onchange={queueOverlaySave}>
+                        <option value="clipboard">{t('ai.copy')}</option>
+                        <option value="claude">Claude Code</option>
+                        <option value="codex">Codex CLI</option>
+                      </select>
+                    </label>
+                    <p class="desc">{overlaySettings.ai_delivery === 'clipboard' ? t('ai.clipboardHelp') :
+                      t('ai.cliHelp', overlaySettings.ai_delivery === 'claude' ? 'Claude Code' : 'Codex CLI', overlaySettings.ai_delivery === 'claude' ? 'claude' : 'codex')}</p>
+                    {#each hotkeys.filter(row => row.id === 'ai') as row (row.id)}{@render hkRow(row)}{/each}
+                    <button type="button" disabled={overlaySaveState === 'saving' || overlaySaveState === 'error'} onclick={() => AppService.OpenAIQuestion()}>{t('ai.try')}</button>
+                  </section>
+                  <section class="card"><MCPSettings /></section>
+                  {#if overlayError}<p class="error">{overlayError}</p>{/if}
+                </div>
+              {:else if section === 'pobSetup' && overlaySettings}
+                <div class="narrow">
+                  <section class="card">
+                    <h2>{t('pob.connect')}</h2>
+                    <p class="desc">{t('account.pobHelp')}</p>
+                    {@render pobPathField(overlaySettings, 'pob_build')}
+                    {@render pobPathField(overlaySettings, 'pob_folder')}
+                    <p class="desc">{t('pob.updateHelp')}</p>
+                  </section>
+                  <section class="card">
+                    <h2>{t('pob.title')}</h2>
+                    <p class="desc">{t('pob.compareHelp')}</p>
+                    <button type="button" onclick={() => openSection('priceCheck')}>{t('hk.price')}</button>
+                  </section>
+                  <section class="card">
+                    <h2>{t('bg.title')}</h2>
+                    <p class="desc">{t('pob.guideHelp', t('bg.useSaved'))}</p>
+                    <button type="button" onclick={() => openSection('buildGuide')}>{t('bg.title')}</button>
+                  </section>
+                  {#if overlaySaveState !== 'saving' && overlaySaveState !== 'error'}
+                    <BuildFilter active={cfg.build_match} path={overlaySettings.pob_build ?? ''} />
+                  {/if}
+                  {#if overlayError}<p class="error">{overlayError}</p>{/if}
+                </div>
               {:else if section === 'account'}
                 <div class="narrow">
                   {#if overlaySettings}
@@ -2180,9 +2234,31 @@
                         {/each}
                       </select>
                     </label>
+                    <section class="card">
+                      <h2>{t('account.nameStep')}</h2>
+                      <p class="desc">{t('account.nameHelp')}</p>
+                      <label class="field stack">
+                        <span>{t('publicStash.account')}</span>
+                        <input bind:value={overlaySettings.stash_account} onchange={queueOverlaySave}
+                          placeholder="Account#1234" autocomplete="off" spellcheck="false" />
+                      </label>
+                    </section>
+                    <section class="card">
+                      <h2>{t('account.pobStep')}</h2>
+                      <p class="desc">{t('account.pobHelp')}</p>
+                      {@render pobPathField(overlaySettings, 'pob_build')}
+                      <details class="pob-location">
+                        <summary>{t('account.pobLocation')}</summary>
+                        {@render pobPathField(overlaySettings, 'pob_folder')}
+                      </details>
+                      <button type="button" onclick={() => openSection('pobSetup')}>{t('pob.setupTitle')}</button>
+                    </section>
+                    <AccountLink />
+                    {#if overlaySaveState === 'saving' || overlaySaveState === 'saved'}
+                      <span class="save {overlaySaveState}" role="status">{t('save.' + overlaySaveState)}</span>
+                    {/if}
                   {/if}
                   {#if overlayError}<p class="error">{overlayError}</p>{/if}
-                  <AccountLink />
                 </div>
               {:else if section === 'profiles'}
                 <div class="narrow">
@@ -2277,7 +2353,6 @@
                       />
                     {/if}
                     <Toggle bind:checked={cfg.notify_enabled} label={t('auto.notify')} onchange={() => queueSave(false)} />
-                    <Toggle bind:checked={cfg.reload_in_game} label={t('auto.reload')} hint={t('auto.reloadHint')} onchange={() => queueSave(false)} />
                   </section>
 
                   {#if appUpdate?.status !== 'disabled'}
@@ -2425,21 +2500,7 @@
                     {#if leagueUnlisted}
                       <p class="desc hint">{t('general.leagueUnlisted')}</p>
                     {/if}
-                    <label class="field stack">
-                      <span>{t('general.filterName')}</span>
-                      <input bind:value={cfg.filter_name} onchange={() => queueSave()} spellcheck="false" />
-                    </label>
-                    {#if renamedFilter}
-                      <p class="notice">{t('general.filterNameChanged', cfg.filter_name, renamedFilter)}</p>
-                    {/if}
-                    <div class="presets top-gap">
-                      <button type="button" onclick={exportFilter}>{t('filter.export')}</button>
-                    </div>
-                    <p class="desc hint">{t('filter.exportHint')}</p>
-                    <label class="field stack">
-                      <span>{t('general.customBase')}</span>
-                      <input bind:value={cfg.custom_base_filter} onchange={() => queueSave()} placeholder={t('general.customBasePlaceholder')} spellcheck="false" />
-                    </label>
+                    <p class="desc">{t('general.gameFilter', activeGameFilter || t('general.fallbackFilter'))}</p>
                   </section>
                   {#if overlaySettings}
                   <section class="card overlay-settings-card">
@@ -2709,6 +2770,8 @@
     border-radius: var(--radius-sm);
     padding: 12px 14px;
   }
+  .pob-location { margin-top: 12px; }
+  .pob-location summary { color: var(--muted); cursor: pointer; }
   .card-title {
     display: flex;
     justify-content: space-between;
@@ -3378,6 +3441,18 @@
   .emblem.small {
     width: 22px;
     height: 22px;
+  }
+  .settings-back {
+    flex: none;
+    padding: 4px 10px;
+    border: 1px solid var(--gold-dim);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--gold-bright);
+    white-space: nowrap;
+  }
+  .settings-back:hover, .settings-back:focus-visible {
+    background: var(--surface-3);
   }
   .crumb {
     flex: 1;

@@ -10,6 +10,7 @@
   // pathofexile.com if it answers without a session.
   let status = $state<BrowserLinkStatus | null>(null)
   let cookie = $state('')
+  let showCookie = $state(false)
   let saving = $state(false)
   let browsers = $state<ChromiumBrowser[]>([])
   let folder = $state('')
@@ -25,12 +26,48 @@
     refresh()
     AppService.ChromiumBrowsers().then((list) => (browsers = list ?? [])).catch(() => {})
     const poll = setInterval(() => { if (busy) refresh() }, 1000)
-    const off = Events.On("browser-account", ev => {status = ev.data as BrowserLinkStatus; cookie = ""})
+    const off = Events.On('browser-account', ev => {
+      refreshId++
+      applyStatus(ev.data as BrowserLinkStatus)
+    })
     return () => {off(); clearInterval(poll)}
   })
 
+  function closeCookie() {
+    showCookie = false
+    cookie = ''
+  }
+
+  function applyStatus(next: BrowserLinkStatus) {
+    if (next.kakao !== status?.kakao || next.connected !== status?.connected) {
+      closeCookie()
+      error = ''
+    }
+    status = next
+  }
+
+  let refreshId = 0
   async function refresh() {
-    try { status = await AppService.BrowserLinkState() } catch (e) { error = clean(e) }
+    const id = ++refreshId
+    try {
+      const next = await AppService.BrowserLinkState()
+      if (id === refreshId) applyStatus(next)
+    } catch (e) { if (id === refreshId) error = clean(e) }
+  }
+
+  async function saveCookie(event: SubmitEvent) {
+    event.preventDefault()
+    if (saving || !status?.kakao || !cookie.trim()) return
+    saving = true
+    error = ''
+    const value = cookie.trim()
+    cookie = ''
+    try {
+      await AppService.SaveKakaoSession(value)
+      closeCookie()
+      await refresh()
+    } catch (e) { error = clean(e) }
+    finally { saving = false }
   }
 
   async function run(action: () => Promise<unknown>) {
@@ -72,20 +109,31 @@
 </script>
 
 <section class="card overlay-settings-card account">
-  {#if !status || status.kakao}
-    <h2>{t('edition.kakao')}</h2>
-    <p class="desc">{t('edition.risk')}</p>
-    <p>{status?.connected ? t('account.connected') : t('account.notConnected')}</p>
-    <label>POESESSID <input type="password" bind:value={cookie} autocomplete="off" spellcheck="false" /></label>
-    <button disabled={!status || saving || !cookie} onclick={async () => {
-      saving = true
-      const value = cookie.trim()
-      cookie = ''
-      try {await run(() => AppService.SaveKakaoSession(value))} finally {saving = false}
-    }}>{t('edition.save')}</button>
-    <button disabled={saving || !status?.connected} onclick={() => run(() => AppService.ClearKakaoSession())}>{t('account.disconnect')}</button>
-  {:else}
-  <h2>{t('account.title')}</h2>
+  <h2>{t('account.tradeStep')}</h2>
+  {#if status?.kakao}
+    <p class="desc">{t('account.sessionMeaning')}</p>
+    {#if status.connected}
+      <p class="state ok">{t('account.sessionStored')}{#if connectedAt} <small>· {connectedAt}</small>{/if}</p>
+    {/if}
+    {#if showCookie}
+      <form onsubmit={saveCookie}>
+        <p class="desc" id="session-safety">{t('edition.risk')}</p>
+        <label class="session-field">POESESSID
+          <input type="password" bind:value={cookie} autocomplete="off" spellcheck="false" aria-describedby="session-safety" />
+        </label>
+        <div class="row">
+          <button class="primary" type="submit" disabled={saving || !cookie.trim()}>{t('edition.save')}</button>
+          <button class="ghost" type="button" disabled={saving} onclick={() => { closeCookie(); error = '' }}>{t('account.cancel')}</button>
+        </div>
+      </form>
+    {:else}
+      <div class="row">
+        <button type="button" onclick={() => { showCookie = true; error = '' }}>{t(status.connected ? 'account.reconnect' : 'account.startTrade')}</button>
+        {#if status.connected}<button class="ghost" type="button" disabled={saving} onclick={() => run(() => AppService.ClearKakaoSession())}>{t('account.disconnect')}</button>{/if}
+      </div>
+    {/if}
+  {:else if status}
+  <h3>{t('account.title')}</h3>
   <p class="desc">{t('account.desc')}</p>
 
   {#if status?.connected && !busy}
@@ -168,6 +216,9 @@
   .account .state.bad { color: var(--ui-bad,#e88b84); user-select: text; }
   .account .state small { color: var(--muted); }
   .account .row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .account h3 { font-size: 13px; margin: 6px 0; }
+  .session-field { display: grid; gap: 4px; font-size: 12px; }
+  .session-field input { min-width: 0; }
   .account .step { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--line-strong); background: var(--ui-tint,rgba(0,0,0,.18)); }
   .account .step ol { margin: 6px 0 8px; padding-left: 18px; }
   .account .step li { margin: 6px 0; line-height: 1.5; }

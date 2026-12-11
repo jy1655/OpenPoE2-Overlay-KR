@@ -36,5 +36,5 @@ export default {
   'exoticAdd.add': "Add to the Exotic group",
   'exoticAdd.present': "Already in the Exotic group",
   'exoticAdd.done': "Added. The filter is being rewritten; reload it in the game.",
-  'exoticAdd.doneLater': "Added; it applies with the update already running.",
+  'exoticAdd.doneLater': "Rule added. Create your filter to include it.",
 }

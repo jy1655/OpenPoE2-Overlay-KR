@@ -77,10 +77,9 @@ func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 		}
 		// The trade history also reads it (when the game started, whether
 		// the merchant spoke), and so does the Expedition history behind the
-		// price check (which map the player is in), and a filter waiting to
-		// be reloaded (when a loading screen ends).
+		// price check (which map the player is in).
 		st := s.settings.Get()
-		on := st.ChatEnabled || st.TradeHistory || st.Enabled || st.TradeWhispers.Enabled || s.reloadDue.Load() != 0
+		on := st.ChatEnabled || st.TradeHistory || st.Enabled || st.TradeWhispers.Enabled
 		if on && path != "" {
 			s.whispers.Follow(path)
 		}

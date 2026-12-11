@@ -1,4 +1,10 @@
 export default {
+  'pob.setupTitle': "PoB 連結與功能",
+  'pob.setupIntro': "使用儲存的 Path of Building 2 配置來比較裝備、查看指南及調整篩選器。",
+  'pob.connect': "連結配置",
+  'pob.updateHelp': "安裝資料夾會自動偵測，也可手動指定。更換裝備後，請在 PoB 重新匯入角色並儲存至同一個 XML 檔案。",
+  'pob.compareHelp': "將游標移到物品上並按查價快捷鍵（預設 Alt+E），再選取欄位及技能，查看生命與傷害等數值的變化。",
+  'pob.guideHelp': "開啟配置指南並選擇「{0}」，即可查看此配置的天賦與寶石。",
   'pob.hovered': "游標指向的物品",
   'pob.equipped': "已裝備物品",
   'pob.emptySlot': "空欄位",

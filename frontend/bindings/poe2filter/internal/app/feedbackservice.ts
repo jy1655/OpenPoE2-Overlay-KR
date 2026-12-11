@@ -24,9 +24,7 @@ export function PreviewFeedback(req: $models.FeedbackRequest): $CancellablePromi
 }
 
 /**
- * SaveGameScreenshot saves the game window's picture as a PNG for the
- * player to attach to the issue by hand. The app's own windows over the
- * game are left out of the picture.
+ * SaveGameScreenshot saves a local PNG for manual attachment to a report.
  */
 export function SaveGameScreenshot(): $CancellablePromise<$models.ScreenshotResult> {
     return $Call.ByID(3712556112);

@@ -4,7 +4,7 @@ export default {
   'live.status.live': "검색 중",
   'live.status.reconnecting': "다시 연결 중…",
   'live.status.error': "오류",
-  'live.needLogin': "라이브 검색을 쓰려면 pathofexile.com에 로그인해야 해요. 설정 → 계정에서 브라우저를 연결하세요.",
+  'live.needLogin': "라이브 검색을 쓰려면 설정 → 계정에서 거래소 로그인을 연결하세요.",
   'live.openAccount': "계정 설정 열기",
   'live.sound': "소리",
   'live.soundNone': "무음",

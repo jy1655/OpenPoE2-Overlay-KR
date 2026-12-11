@@ -116,6 +116,22 @@ func TestExpeditionHotkeyDefault(t *testing.T) {
 	}
 }
 
+func TestScreenshotHotkeyMigration(t *testing.T) {
+	for _, tc := range []struct{ stored, want string }{
+		{`{"enabled":true}`, "Alt+F11"},
+		{`{"enabled":true,"market_hotkey":"Alt+F11"}`, ""},
+		{`{"enabled":true,"screenshot_hotkey":""}`, ""},
+	} {
+		path := filepath.Join(t.TempDir(), "overlay.json")
+		if err := os.WriteFile(path, []byte(tc.stored), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if got := LoadSettings(path).ScreenshotHotkey; got != tc.want {
+			t.Fatalf("%s: got %q want %q", tc.stored, got, tc.want)
+		}
+	}
+}
+
 // The tracker shortcut comes as Alt+K, unless the player already gave Alt+K
 // to something else.
 func TestTrackerHotkeyDefault(t *testing.T) {

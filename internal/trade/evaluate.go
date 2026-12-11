@@ -53,8 +53,7 @@ type EvaluateRequest struct {
 	// empty means price. SortDir is "asc" or "desc".
 	Sort    string `json:"sort,omitempty"`
 	SortDir string `json:"sortDir,omitempty"`
-	// Lang is the game language of the item searched for ("" English): the
-	// search runs on the English site, the listings come in that language.
+	// Lang is the copied item's language. The edition sets the search site's language.
 	Lang string `json:"lang,omitempty"`
 }
 
@@ -288,6 +287,9 @@ type evaluatedModLine struct {
 // search runs a request's query and returns GGG's search id and first result
 // ids, and the league it ran in. It spends one search of the quota.
 func (c *Client) search(ctx context.Context, in EvaluateRequest) (evaluateSearchResponse, string, error) {
+	ed := c.Edition()
+	in.Name = c.searchName(ed, in.Name)
+	in.BaseType = c.searchName(ed, in.BaseType)
 	query, err := buildEvaluateQuery(in)
 	if err != nil {
 		return evaluateSearchResponse{}, "", err
@@ -307,7 +309,7 @@ func (c *Client) search(ctx context.Context, in EvaluateRequest) (evaluateSearch
 	if err != nil {
 		return evaluateSearchResponse{}, "", err
 	}
-	searchURL := fmt.Sprintf("%s/search/poe2/%s", c.apiBase(), url.PathEscape(league))
+	searchURL := fmt.Sprintf("%s/search/poe2/%s", ed.APIBase(), url.PathEscape(league))
 	req, err := http.NewRequest(http.MethodPost, searchURL, bytes.NewReader(body))
 	if err != nil {
 		return evaluateSearchResponse{}, "", err

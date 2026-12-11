@@ -5,11 +5,14 @@ package overlay
 import (
 	"errors"
 	"image"
+
+	"golang.org/x/sys/windows"
 )
 
 var (
 	procSetCursorPos             = user32.NewProc("SetCursorPos")
 	procSetWindowDisplayAffinity = user32.NewProc("SetWindowDisplayAffinity")
+	procDwmFlush                 = windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmFlush")
 )
 
 const (
@@ -44,7 +47,7 @@ func CaptureGameClient() (*image.RGBA, image.Rectangle, error) {
 	if !ok || area.width() <= 0 || area.height() <= 0 {
 		return nil, image.Rectangle{}, errors.New("game window has no area")
 	}
-	pixels, err := captureScreen(area)
+	pixels, err := captureScreen(area, srcCopy)
 	if err != nil {
 		return nil, image.Rectangle{}, err
 	}
@@ -69,11 +72,19 @@ func MoveCursor(x, y int) bool {
 func MouseButtonDown() bool { return keyDown(0x01) || keyDown(0x02) || keyDown(0x04) }
 
 // CaptureScreenRect copies screen rectangle r (physical pixels) as RGBA.
-func CaptureScreenRect(r image.Rectangle) (*image.RGBA, error) {
+func CaptureScreenRect(r image.Rectangle, layered bool) (*image.RGBA, error) {
 	if r.Empty() {
 		return nil, errors.New("empty area")
 	}
-	pixels, err := captureScreen(rect{Left: int32(r.Min.X), Top: int32(r.Min.Y), Right: int32(r.Max.X), Bottom: int32(r.Max.Y)})
+	op := uintptr(srcCopy)
+	if layered {
+		const captureBLT = 0x40000000
+		op |= captureBLT
+		if hr, _, _ := procDwmFlush.Call(); int32(hr) < 0 {
+			return nil, errors.New("DwmFlush failed")
+		}
+	}
+	pixels, err := captureScreen(rect{Left: int32(r.Min.X), Top: int32(r.Min.Y), Right: int32(r.Max.X), Bottom: int32(r.Max.Y)}, op)
 	if err != nil {
 		return nil, err
 	}

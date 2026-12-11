@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"poe2filter/internal/filter"
+	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
 )
 
@@ -22,6 +23,53 @@ func TestExpeditionViewIsEmptyOnceHidden(t *testing.T) {
 	}
 	if s.expeditionShowing() {
 		t.Fatal("labels still count as showing after hiding")
+	}
+}
+
+func TestExpeditionDismissHidesNativeBoxImmediately(t *testing.T) {
+	s := testBoxes("labels")
+	box := s.boxes["labels"]
+	box.show(testClient)
+	s.expedition.up = true
+	s.expedition.view.Seq = 8
+	s.hideExpedition()
+	if box.IsVisible() {
+		t.Fatal("native price labels still visible after dismissal")
+	}
+}
+
+func TestExpeditionDismissDuringReadAndAfterReopening(t *testing.T) {
+	s := testBoxes("labels")
+	e := &s.expedition
+	e.view.Seq, e.reading = 8, true
+	stops := 0
+	e.stopInput = func() { stops++ }
+	s.closeExpedition(8, overlay.PanelDismissal{Left: true})
+	s.closeExpedition(8, overlay.PanelDismissal{})
+	if e.reading || e.up || stops != 1 {
+		t.Fatalf("dismissed read: reading=%t up=%t listener stops=%d", e.reading, e.up, stops)
+	}
+	e.view.Seq, e.up = 9, true
+	s.boxes["labels"].show(testClient)
+	e.stopInput = func() { stops++ }
+	s.closeExpedition(8, overlay.PanelDismissal{})
+	if !s.boxes["labels"].IsVisible() || !e.up || stops != 1 {
+		t.Fatal("a callback from the previous read dismissed the new labels")
+	}
+}
+
+func TestExpeditionSafetyFirstPreference(t *testing.T) {
+	store := testSettings(t)
+	if overlay.LoadSettings(store.path).ExpeditionManualOnly {
+		t.Fatal("a missing preference must use movement dismissal")
+	}
+	for _, enabled := range []bool{true, false} {
+		if _, err := store.patch(map[string]any{"expedition_manual_only": enabled}); err != nil {
+			t.Fatal(err)
+		}
+		if got := overlay.LoadSettings(store.path).ExpeditionManualOnly; got != enabled {
+			t.Fatalf("after reopening settings got %t, want %t", got, enabled)
+		}
 	}
 }
 

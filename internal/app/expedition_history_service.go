@@ -18,7 +18,6 @@ type ExpeditionHistoryService struct {
 	priceData
 	settings     settingsAccess
 	store        *expeditionhistory.Store
-	expedition   *expeditionState
 	league       func() string
 	sessionStart func() time.Time
 }
@@ -216,25 +215,13 @@ func (s *ExpeditionHistoryService) FinishExpeditionPlace(save bool) {
 	s.expeditionChanged()
 }
 
-// expeditionClicked takes a left click at screen pixel x, y while the labels
-// of read seq showed: on a reward's row, that reward is chosen.
-func (s *ExpeditionHistoryService) expeditionClicked(seq, x, y int) {
-	s.expedition.mu.Lock()
-	view, client, area := s.expedition.view, s.expedition.client, s.expedition.area
-	s.expedition.mu.Unlock()
-	if view.Seq != seq || area.ID == "" {
-		return
-	}
-	i := pickExpeditionRow(view, client, x, y)
-	if i < 0 {
-		return
-	}
-	row := view.Rows[i]
+// Record the row and league the player clicked even if another view has opened.
+func (s *ExpeditionHistoryService) recordExpeditionChoice(league string, area overlay.Area, row ExpeditionPrice) {
 	e := expeditionhistory.Entry{
 		At: time.Now(), AreaID: area.ID, AreaLevel: area.Level, Seed: area.Seed,
 		Name: row.Name, Display: row.Display, Text: row.Text, Count: row.Count, CountKnown: row.CountKnown, ValueEx: row.ValueEx,
 	}
-	if err := s.store.Choose(s.league(), e); err != nil {
+	if err := s.store.Choose(league, e); err != nil {
 		log.Printf("expedition history: %v", err)
 	}
 	s.expeditionChanged()

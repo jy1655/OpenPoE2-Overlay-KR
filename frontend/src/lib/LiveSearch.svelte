@@ -44,11 +44,13 @@
     }
   }
 
+  let resultRequest = 0
   async function loadResults() {
+    const request = ++resultRequest
     if (!selected) { results = []; return }
     const id = selected
     const list = await LiveSearchService.LiveResults(id)
-    if (id === selected) results = list ?? []
+    if (request === resultRequest && id === selected) results = list ?? []
   }
 
   onMount(() => {
@@ -87,8 +89,9 @@
 
   async function clear() {
     if (!selected) return
-    await LiveSearchService.ClearLiveResults(selected)
-    results = []
+    const id = selected
+    await LiveSearchService.ClearLiveResults(id)
+    if (id === selected) await loadResults()
   }
 
   async function saveAlerts() {

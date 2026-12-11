@@ -115,7 +115,6 @@ func (s *LiveSearchService) liveChanged() {
 }
 
 func (s *LiveSearchService) liveFound(state trade.LiveState, listings []trade.EvaluatedListing) {
-	s.tagListingStats(listings)
 	if s.eventsAvailable() {
 		s.emit("live-found", state)
 	}
@@ -153,15 +152,7 @@ func (s *LiveSearchService) liveFound(state trade.LiveState, listings []trade.Ev
 // formatPrice names the currency the way the trade site does ("5 × Divine
 // Orb"), falling back to GGG's id when the catalog is not loaded.
 func (s *LiveSearchService) formatPrice(amount float64, currency string) string {
-	name := currency
-	if catalog, err := s.overlayCatalog.Load(context.Background()); err == nil {
-		for _, c := range catalog.Currencies {
-			if c.ID == currency {
-				name = c.Text
-				break
-			}
-		}
-	}
+	name := s.overlayCatalog.CachedCurrencyName(currency)
 	return fmt.Sprintf("%g × %s", amount, name)
 }
 
@@ -280,7 +271,16 @@ func (s *LiveSearchService) restoreLive(id string) {
 
 // LiveResults are a live search's found listings, newest first.
 func (s *LiveSearchService) LiveResults(id string) []trade.EvaluatedListing {
-	return s.live.Results(id)
+	listings := s.live.Results(id)
+	if len(listings) != 0 {
+		// Results copies the listing structs. Give the view its own mod slices
+		// before filling in stat IDs so it never edits the manager's snapshot.
+		for i := range listings {
+			listings[i].Item.Mods = slices.Clone(listings[i].Item.Mods)
+		}
+		s.tagListingStats(listings)
+	}
+	return listings
 }
 
 func (s *LiveSearchService) ClearLiveResults(id string) []trade.LiveState {

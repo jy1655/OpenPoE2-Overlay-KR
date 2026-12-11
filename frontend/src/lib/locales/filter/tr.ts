@@ -9,7 +9,7 @@ export default {
 
   // Büyük harfe çevrilirken Türkçe "i" kuralı marka adını da bozuyordu
   // (NEVERSİNK). Zaten büyük yazınca dönüştürecek bir şey kalmıyor.
-  'base.title': 'NEVERSINK temeli',
+  'base.title': "Temel filtre bulunamadığında NeverSink katılığı",
   'base.soft': 'Soft',
   'base.strict': 'Strict',
   'base.uber': 'Uber+',

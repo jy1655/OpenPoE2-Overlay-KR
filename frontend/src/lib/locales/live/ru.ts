@@ -4,7 +4,7 @@ export default {
   'live.status.live': 'Активен',
   'live.status.reconnecting': 'Переподключение…',
   'live.status.error': 'Ошибка',
-  'live.needLogin': 'Для лайв-поиска нужен вход в аккаунт pathofexile.com. Привяжите браузер в разделе Настройки → Аккаунт.',
+  'live.needLogin': 'Для лайв-поиска подключите торговый аккаунт в разделе Настройки → Аккаунт.',
   'live.openAccount': 'Открыть настройки аккаунта',
   'live.sound': 'Звук',
   'live.soundNone': 'Без звука',

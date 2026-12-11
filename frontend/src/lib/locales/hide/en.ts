@@ -1,7 +1,7 @@
 export default {
   'hide.title': "Hide in the loot filter",
   'hide.done': "{0} is hidden. The filter is being rewritten; reload it in the game to see the change.",
-  'hide.doneLater': "{0} is hidden; it applies with the update already running. Reload the filter in the game afterwards.",
+  'hide.doneLater': "Saved the hide rule for {0}. Create your filter to include it.",
   'hide.undo': "Undo",
   'hide.exotic': "The Exotic group shows this item, and it wins over hiding. Switch the item off in Groups → Exotic items to hide it.",
   'hide.onlyRarity': "This base, {0} only",

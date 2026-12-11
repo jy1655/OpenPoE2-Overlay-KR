@@ -1,4 +1,6 @@
 export default {
+  'fb.shotKeyHint': "Press once in the game or overlay to save the view.",
+  'fb.shotKey': "Report screenshot",
   'fb.nav': "Report a bug or idea",
   'fb.kind': "Type",
   'fb.bug': "Bug",
@@ -21,7 +23,7 @@ export default {
   'fb.sent': "Opened GitHub. Sign in and press \"Create\" to send it.",
   'fb.sentCopied': "Opened GitHub and copied the text. Paste it into the text box (Ctrl+V), then press \"Create\".",
   'fb.shotTitle': "Screenshot",
-  'fb.shotHint': "Saves a picture of the game window to a file. Nothing is uploaded: drag the file into the GitHub page yourself. The app's own windows are left out.",
+  'fb.shotHint': "Save the game and its visible overlays as a PNG. App management windows are excluded. Attach the saved file to your GitHub report.",
   'fb.shot': "Save game screenshot",
   'fb.shotFolder': "Open folder",
   'fb.shotSaved': "Saved: {0}",

@@ -1,4 +1,8 @@
 export default {
+  'general.createFilter': "Создать свой фильтр",
+  'general.gameFilter': "Фильтр, выбранный в игре · {0}",
+  'general.fallbackFilter': "Нет сведений",
+  'general.outputFile': "Файл результата: {0}. Выберите его в настройках игры, чтобы применить изменения.",
   'startup.label': 'Запускать вместе с Windows',
   'startup.hint': 'Запускается в системном трее. По умолчанию выключено.',
   'startup.settings': 'Настройки автозагрузки Windows',
@@ -11,7 +15,7 @@ export default {
   'edition.auto': "Automatic (Kakao first)",
   'edition.international': "International",
   'edition.kakao': "Kakao Games",
-  'edition.risk': "Paste POESESSID from poe.kakaogames.com. It grants access to your account. OpenPoE2 Overlay KR encrypts it on this PC and sends it only to poe.kakaogames.com.",
+  'edition.risk': "Введите POESESSID вашего сеанса на poe.kakaogames.com. Он даёт доступ к аккаунту, поэтому храните его в тайне. Значение хранится на этом ПК в зашифрованном виде и передаётся только на торговый сайт Kakao. Отключите аккаунт, чтобы удалить сохранённую копию.",
   'edition.save': "Verify and save",
   'general.title': 'Общие',
   'general.language': 'Язык',
@@ -20,8 +24,8 @@ export default {
   'general.leagueAuto': 'Автоматически (текущая лига)',
   'general.leagueAutoNow': 'Автоматически: {0}',
   'general.leagueUnlisted': 'Этой лиги больше нет в списке сайта трейда — вероятно, она закончилась. Ваш выбор сохранён; выберите текущую лигу или «Автоматически».',
-  'general.filterName': 'Имя фильтра в игре',
+  'general.filterName': "Имя выходного фильтра",
   'general.filterNameChanged': 'Теперь фильтр записывается как {0}.filter, но в игре, возможно, всё ещё выбран {1}. Выберите {0} в Options → Item Filter, затем Reload.',
-  'general.customBase': 'Свой базовый фильтр (пусто — NeverSink)',
+  'general.customBase': "Указать другой исходный файл",
   'general.customBasePlaceholder': 'C:\\…\\myfilter.filter',
 }

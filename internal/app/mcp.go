@@ -29,9 +29,10 @@ type MCPCard struct {
 }
 
 type mcpState struct {
-	mu   sync.Mutex
-	stop func()
-	card MCPCard
+	register sync.Mutex
+	mu       sync.Mutex
+	stop     func()
+	card     MCPCard
 }
 
 func (s *AppService) startSavedMCP() {

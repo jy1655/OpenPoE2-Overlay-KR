@@ -37,5 +37,5 @@ export default {
   'exoticAdd.add': 'Добавить в группу Exotic',
   'exoticAdd.present': 'Уже в группе Exotic',
   'exoticAdd.done': 'Добавлено. Фильтр перезаписывается; перезагрузите его в игре.',
-  'exoticAdd.doneLater': 'Добавлено; изменение применится с уже идущим обновлением.',
+  'exoticAdd.doneLater': "Правило добавлено. Создайте фильтр, чтобы применить его.",
 }

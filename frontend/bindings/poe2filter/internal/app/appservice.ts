@@ -34,6 +34,10 @@ import * as uitheme$0 from "../uitheme/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
+export function ActiveGameFilterName(): $CancellablePromise<string> {
+    return $Call.ByID(2870345652);
+}
+
 /**
  * AddExotic adds an entry to the Exotic group and rewrites the filter.
  */
@@ -112,6 +116,13 @@ export function ConnectBrowser(openBrowser: boolean): $CancellablePromise<$model
  */
 export function CraftLibrary(): $CancellablePromise<string> {
     return $Call.ByID(3888147020);
+}
+
+/**
+ * CreatePersonalFilter writes a separate filter file on an explicit request.
+ */
+export function CreatePersonalFilter(): $CancellablePromise<string> {
+    return $Call.ByID(500190407);
 }
 
 export function CreateSearchFolder(name: string): $CancellablePromise<overlay$0.SearchLibrary> {
@@ -352,8 +363,7 @@ export function HideCraft(): $CancellablePromise<void> {
 }
 
 /**
- * HideItem adds an entry to the "hidden by me" list (Alt+H) and rewrites the
- * filter. An entry with the same base and limits is replaced.
+ * HideItem saves an entry in the "hidden by me" list (Alt+H).
  */
 export function HideItem(entry: filter$0.HiddenItem): $CancellablePromise<$models.HideResult> {
     return $Call.ByID(3565255278, entry);
@@ -607,6 +617,14 @@ export function RefreshTradeCatalog(): $CancellablePromise<overlay$0.Catalog> {
 }
 
 /**
+ * RegisterAIClient is invoked by the client-specific button in AI settings.
+ * The CLI owns its configuration. Never replace an unrelated registration.
+ */
+export function RegisterAIClient(client: string): $CancellablePromise<string> {
+    return $Call.ByID(1491230157, client);
+}
+
+/**
  * Only the rendered item's price rows, modifier labels and numeric comparison
  * reach this boundary. Raw clipboard, trade listings and PoB build names stay out.
  */
@@ -642,6 +660,13 @@ export function RenameSearchFolder(id: string, name: string): $CancellablePromis
  */
 export function ResetProfile(): $CancellablePromise<filter$0.Config> {
     return $Call.ByID(1202324965);
+}
+
+/**
+ * ReturnFromSettings restores the same window without reloading its selected tab or search.
+ */
+export function ReturnFromSettings(): $CancellablePromise<void> {
+    return $Call.ByID(3795922046);
 }
 
 /**
@@ -745,8 +770,7 @@ export function ShowMarketWithQuery($in: trade$0.EvaluateRequest): $CancellableP
 }
 
 /**
- * ShowSettings opens the settings window, on a given section when one is
- * named, and puts the tray panel away: the two are never needed at once.
+ * ShowSettings remembers which webview opened settings, including calls from shared components.
  */
 export function ShowSettings(section: string): $CancellablePromise<void> {
     return $Call.ByID(3765493377, section);
@@ -816,8 +840,7 @@ export function UIZoom(window: string): $CancellablePromise<number> {
 }
 
 /**
- * UnhideItem removes the entry with the same base and limits and rewrites
- * the filter.
+ * UnhideItem removes the saved entry with the same base and limits.
  */
 export function UnhideItem(entry: filter$0.HiddenItem): $CancellablePromise<$models.HideResult> {
     return $Call.ByID(740063393, entry);

@@ -1,12 +1,85 @@
 package engine
 
 import (
+	"context"
+	"errors"
 	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"poe2filter/internal/filter"
+	"poe2filter/internal/neversink"
+	"poe2filter/internal/prices"
 )
+
+func TestCreatePersonalFilterOnlyOnRequest(t *testing.T) {
+	dir := t.TempDir()
+	out := filepath.Join(dir, "personal.filter")
+	e := New(Options{Dir: dir, OutPath: out, GameDir: dir})
+	e.cfg.ExceptionalScan = false
+	e.cfg.SharedScan = true
+	e.leaguesTried = time.Now()
+	// A fresh local base and price snapshot keep the test offline.
+	name, err := neversink.FileName(e.cfg.Strictness)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := prices.WriteFileAtomic(filepath.Join(e.dataDir, "neversink", name), []byte("# fixture\nShow\n")); err != nil {
+		t.Fatal(err)
+	}
+	if err := prices.Save(e.snapshotPath(), &prices.Snapshot{
+		SchemaVersion: prices.SchemaVersion, League: e.cfg.LeagueName, GeneratedAt: time.Now(),
+		Rates: prices.Rates{DivineEx: 100}, Currency: []prices.CurrencyPrice{{Name: "Exalted Orb", ValueEx: 1}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if err := e.run(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(out); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("background refresh created the personal filter: %v", err)
+	}
+	if err := e.RunOnce(ctx); err != nil {
+		t.Fatal(err)
+	}
+	original, err := os.ReadFile(out)
+	if err != nil || len(original) == 0 {
+		t.Fatalf("manual creation did not write a filter: %v", err)
+	}
+	old := time.Unix(1_500_000_000, 0)
+	if err := os.Chtimes(out, old, old); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.run(ctx); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(out)
+	if err != nil || !info.ModTime().Equal(old) || e.State().Last.FilterPath != out {
+		t.Fatalf("background refresh replaced or forgot the personal filter: %v", err)
+	}
+	// A deleted original must not stop prices, or silently rebase a manual build.
+	for name, data := range map[string]string{
+		"poe2_production_Config.ini": "[UI]\nitem_filter=personal.filter\n",
+		"personal.filter":            "# OpenPoE2 base: missing.filter\nShow\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := e.run(ctx); err != nil {
+		t.Fatalf("missing original blocked market refresh: %v", err)
+	}
+	if err := e.RunOnce(ctx); err == nil || !strings.Contains(err.Error(), "missing.filter") {
+		t.Fatalf("expected a missing original error on creation: %v", err)
+	}
+	if got, err := os.ReadFile(out); err != nil || string(got) != "# OpenPoE2 base: missing.filter\nShow\n" {
+		t.Fatal("lost the selected filter or its source reference")
+	}
+}
 
 func TestRetryDelayBacksOff(t *testing.T) {
 	for _, tc := range []struct {

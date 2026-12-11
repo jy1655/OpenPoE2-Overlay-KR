@@ -56,7 +56,7 @@ func (c *nsCache) set(path, content string) map[string]filter.Theme {
 // reads files already on disk; nothing is downloaded.
 func (e *Engine) NeverSinkThemes() []filter.Theme {
 	cfg := e.Config()
-	path := cfg.CustomBaseFilter
+	path := e.localBase()
 	if path == "" {
 		name, err := neversink.FileName(cfg.Strictness)
 		if err != nil {
@@ -85,7 +85,7 @@ func (e *Engine) NeverSinkThemes() []filter.Theme {
 // neversink.ExoticBlocks) from the file on disk; nothing is downloaded.
 func (e *Engine) NeverSinkExotics() []string {
 	cfg := e.Config()
-	path := cfg.CustomBaseFilter
+	path := e.localBase()
 	if path == "" {
 		name, err := neversink.FileName(cfg.Strictness)
 		if err != nil {

@@ -132,6 +132,7 @@ type AppService struct {
 	craftWindow    application.Window
 	marketSnapshot *overlay.Snapshot
 	settingsWindow application.Window
+	settingsOrigin application.Window // UI thread only, for the current visit to settings
 	overlayHotkey  string
 	confineOnce    sync.Once
 	rebindOverlay  func(old, next overlay.Settings) error
@@ -143,9 +144,6 @@ type AppService struct {
 	// boxesShown is set while the boxes lie over the game: the game or one
 	// of the app's small windows over it is the active window (overGame).
 	boxesShown atomic.Bool
-	// reloadDue is when a filter the game has not reloaded yet was written
-	// (Unix nanoseconds; 0: none), see filter_reload.go.
-	reloadDue atomic.Int64
 
 	// The pathofexile.com session from the browser extension (encrypted on
 	// disk) and the state of an ongoing "connect browser" request.
@@ -212,6 +210,7 @@ func newAppService(meta Meta) *AppService {
 	// Only the overlay's user-started searches go out signed in; the
 	// background exceptional scanner stays anonymous.
 	svc.overlayClient.Observe = svc.observeListings
+	svc.overlayClient.KakaoSearchName = overlay.KakaoSearchName
 	svc.overlayClient.SetSession(sessions.Load())
 	svc.overlayClient.SetKakaoSession(svc.kakaoSession.Load())
 	svc.setupGameLanguages()
@@ -276,7 +275,6 @@ func (s *AppService) ServiceStartup(ctx context.Context, _ application.ServiceOp
 		go s.loot.farmLoop(ctx)
 		go s.speedrun.speedrunLoop(ctx)
 		s.whispers.SetOnMerchant(s.sales.merchantSpoke)
-		s.whispers.SetOnLoaded(s.loadingScreenOver)
 		s.whispers.SetOnWhisper(s.sales.tradeWhisperArrived)
 		s.sales.applyTradeWhisperSettings()
 		s.whispers.SetOnArea(func(a overlay.Area) {
@@ -334,6 +332,18 @@ func (s *AppService) pump() {
 
 // GetMeta returns static app information.
 func (s *AppService) GetMeta() Meta { return s.meta }
+
+func (s *AppService) ActiveGameFilterName() string {
+	return filter.ActiveGameFilterName(filter.GetPoE2GameDir())
+}
+
+// CreatePersonalFilter writes a separate filter file on an explicit request.
+func (s *AppService) CreatePersonalFilter(ctx context.Context) (string, error) {
+	if err := s.eng.RunOnce(ctx); err != nil {
+		return "", err
+	}
+	return s.eng.State().Last.FilterPath, nil
+}
 
 // GetState returns the current engine state.
 func (s *AppService) GetState() engine.State { return s.eng.State() }
@@ -400,19 +410,65 @@ func (s *AppService) configChanged(cfg filter.Config) {
 	}
 }
 
-// ShowSettings opens the settings window, on a given section when one is
-// named, and puts the tray panel away: the two are never needed at once.
-func (s *AppService) ShowSettings(section string) {
+// ShowSettings remembers which webview opened settings, including calls from shared components.
+func (s *AppService) ShowSettings(ctx context.Context, section string) {
+	from, _ := ctx.Value(application.WindowKey).(application.Window)
+	application.InvokeSync(func() { s.openSettings(from, section) })
+}
+
+func (s *AppService) showSettings(section string) {
+	s.ShowSettings(context.Background(), section)
+}
+
+func (s *AppService) openSettings(from application.Window, section string) {
 	if s.settingsWindow == nil {
 		return
+	}
+	// Following a link inside settings (or a notification while it is open)
+	// keeps the original destination.
+	if from != s.settingsWindow && (from != nil || !s.settingsWindow.IsVisible()) {
+		s.settingsOrigin = from
 	}
 	if section != "" {
 		s.settingsWindow.EmitEvent("settings-section", section)
 	}
 	s.HidePanel()
+	if from != nil && from == s.marketWindow {
+		from.Hide() // The always-on-top market can cover the settings window.
+	}
 	s.settingsWindow.Show()
 	s.settingsWindow.UnMinimise()
 	s.settingsWindow.Focus()
+}
+
+// ReturnFromSettings restores the same window without reloading its selected tab or search.
+func (s *AppService) ReturnFromSettings() {
+	s.closeSettings(true)
+}
+
+func (s *AppService) closeSettings(back bool) {
+	_ = s.SetHotkeyCapture(false)
+	application.InvokeSync(func() { s.leaveSettings(back) })
+}
+
+func (s *AppService) leaveSettings(back bool) {
+	if s.settingsWindow == nil || !s.settingsWindow.IsVisible() {
+		return
+	}
+	from := s.settingsOrigin
+	s.settingsOrigin = nil
+	s.settingsWindow.Hide()
+	if from != nil && from == s.marketWindow {
+		// Restore the market we put away, even after a normal window close.
+		from.Show()
+	} else if !back {
+		return
+	} else if from == nil || from == s.panel || !from.IsVisible() {
+		s.showPanel()
+		return
+	}
+	from.UnMinimise()
+	from.Focus()
 }
 
 // applyLanguage switches the Go side (and the tray menu, which is built once)

@@ -1,17 +1,25 @@
 NOTICE
 ======
 
-The source code in this repository is licensed under the MIT Licence; see
-LICENSE. The following files are not, and the MIT Licence does not extend to
-them:
+OpenPoE2 Overlay KR is a fork of MrW Overlay for POE 2 by kadircelebi
+(https://github.com/kadircelebi/mrw-overlay-poe2). See LICENSE for its MIT
+terms. The following attributions and asset-specific terms also apply.
+
+Windows installer
+    The Setup executable includes Microsoft's signed Evergreen WebView2
+    bootstrapper from the pinned Wails v3 build tools. When the runtime is
+    missing, the bootstrapper obtains it from Microsoft. Microsoft's
+    distribution terms and documentation are at
+    https://developer.microsoft.com/en-us/microsoft-edge/webview2/ and
+    https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution.
 
 internal/gamesounds/files/*.mp3
     The 26 item filter alert sounds of Path of Exile 2. These are the game's
     own audio assets and belong to Grinding Gear Games. They are included so
     that a player can hear which alert sound a rule is about to use, before
-    putting that rule in their filter. The application never plays them during
-    play: the generated filter contains PlayAlertSound, and in game the game
-    plays its own audio.
+    putting that rule in their filter. The game plays its own drop audio for
+    PlayAlertSound rules. The overlay can independently play selected sounds
+    for trade whispers and live listings.
 
 frontend/public/craft/data/*
     Modifier pools, weights and tiers, essence and currency rules for the

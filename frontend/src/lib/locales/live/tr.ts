@@ -4,7 +4,7 @@ export default {
   'live.status.live': 'Canlı',
   'live.status.reconnecting': 'Yeniden bağlanıyor…',
   'live.status.error': 'Hata',
-  'live.needLogin': 'Canlı arama pathofexile.com hesabıyla giriş ister. Tarayıcını Ayarlar → Hesap bölümünden bağla.',
+  'live.needLogin': 'Canlı aramayı başlatmak için Ayarlar → Hesap bölümünden ticaret hesabını bağla.',
   'live.openAccount': 'Hesap ayarlarını aç',
   'live.sound': 'Ses',
   'live.soundNone': 'Sessiz',

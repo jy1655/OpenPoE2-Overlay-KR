@@ -2,11 +2,11 @@ export default {
   // Status card
   'status.starting': "시작 중…",
   'status.updating': "갱신 중",
-  'status.failed': "필터 갱신 실패",
-  'status.fresh': "필터 최신 상태",
+  'status.failed': "시세 갱신 실패",
+  'status.fresh': "시세 갱신 완료",
   'status.never': "아직 갱신한 적이 없어요",
   'status.lastUpdate': "최근 갱신: {0}",
-  'status.dirty': "설정이 바뀌었어요. 필터에 적용하려면 갱신하세요.",
+  'status.dirty': "변경한 규칙을 파일에 저장하려면 ‘나만의 필터 만들기’를 누르세요.",
   'status.writeFailed':
     "게임 폴더에 필터를 저장하지 못했어요({0}). 갱신에 성공하면 새 설정이 게임에 적용돼요.",
   'status.fileFrom': "{0}에 저장한 파일을 계속 사용 중이에요",
@@ -21,10 +21,10 @@ export default {
   'meta.reloadAuto': "게임 로딩 화면이 끝나면 자동으로 다시 불러와요",
 
   // Auto update
-  'auto.title': "자동 업데이트",
-  'auto.enable': "시작할 때와 설정한 주기마다 업데이트",
+  'auto.title': "시세 데이터 갱신",
+  'auto.enable': "시세를 주기적으로 갱신",
   'auto.hours': "{0}시간",
-  'auto.notify': "업데이트할 때마다 알림 표시",
+  'auto.notify': "필터 생성 완료 알림",
   'auto.reload': "업데이트할 때마다 게임에서 필터 다시 불러오기",
   'auto.reloadHint': "다음 로딩 화면이 지나면 다른 게임 명령어처럼 채팅창에 /reloaditemfilter를 입력해요. 게임이 활성 창일 때만 작동해요.",
   'appUpdate.title': "앱 업데이트",

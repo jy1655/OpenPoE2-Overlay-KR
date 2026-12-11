@@ -12,6 +12,7 @@
   "enabled": false,
   "hotkey": "Alt+E",
   "market_hotkey": "Alt+M",
+  "screenshot_hotkey": "Alt+F11",
   "craft_hotkey": "Alt+F",
   "hide_hotkey": "Alt+H",
   "quick_filter_hotkey": "Alt+Shift+H",

@@ -12,13 +12,11 @@ import (
 // HideResult tells the hide window what happened.
 type HideResult struct {
 	Hidden []filter.HiddenItem `json:"hidden"`
-	// Updating is true when the filter is being rewritten now; false when an
-	// update was already running (the entry applies with the next one).
+	// Older clients use this field to distinguish saved rules from a file write.
 	Updating bool `json:"updating"`
 }
 
-// HideItem adds an entry to the "hidden by me" list (Alt+H) and rewrites the
-// filter. An entry with the same base and limits is replaced.
+// HideItem saves an entry in the "hidden by me" list (Alt+H).
 func (s *AppService) HideItem(entry filter.HiddenItem) (HideResult, error) {
 	entry.Base = strings.TrimSpace(entry.Base)
 	if entry.Base == "" {
@@ -31,8 +29,7 @@ func (s *AppService) HideItem(entry filter.HiddenItem) (HideResult, error) {
 	return s.saveHidden(cfg)
 }
 
-// UnhideItem removes the entry with the same base and limits and rewrites
-// the filter.
+// UnhideItem removes the saved entry with the same base and limits.
 func (s *AppService) UnhideItem(entry filter.HiddenItem) (HideResult, error) {
 	cfg := s.eng.Config()
 	key := filter.HiddenKey(entry)
@@ -51,7 +48,5 @@ func (s *AppService) saveHidden(cfg filter.Config) (HideResult, error) {
 	if err != nil {
 		return HideResult{}, err
 	}
-	res := HideResult{Hidden: saved.HiddenItems}
-	res.Updating = s.eng.UpdateNow() == nil
-	return res, nil
+	return HideResult{Hidden: saved.HiddenItems}, nil
 }

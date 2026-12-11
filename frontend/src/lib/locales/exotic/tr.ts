@@ -35,5 +35,5 @@ export default {
   'exoticAdd.add': "Exotic grubuna ekle",
   'exoticAdd.present': "Zaten Exotic grubunda",
   'exoticAdd.done': "Eklendi. Filtre yeniden yazılıyor; oyunda filtreyi yeniden yükle.",
-  'exoticAdd.doneLater': "Eklendi; şu an süren güncellemeyle uygulanacak.",
+  'exoticAdd.doneLater': "Kural eklendi. Kullanmak için filtrenizi oluşturun.",
 }

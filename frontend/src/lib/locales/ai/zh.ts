@@ -1,4 +1,9 @@
 export default {
+  'ai.setupTitle': "AI 連結",
+  'ai.setupIntro': "選擇遊戲內提問的傳送方式。如需讓 AI 讀取覆蓋層資料，請另行設定下方的 MCP。",
+  'ai.clipboardHelp': "送出問題即可複製，然後貼到 AI 對話中。",
+  'ai.cliHelp': "在本機安裝 {0}，於終端機執行 {1} 並登入。送出問題時，該工具會在終端機開啟。",
+  'ai.try': "開啟提問視窗",
   'ai.ask': "Ask AI",
   'ai.hint': "Ask about the current game context.",
   'ai.delivery': "Question delivery",

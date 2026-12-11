@@ -106,7 +106,7 @@ func Run(opt Options) {
 	notifier := notifications.New()
 	notifier.OnNotificationResponse(func(result notifications.NotificationResult) {
 		if result.Error == nil && result.Response.ID == "game-patch" {
-			application.InvokeAsync(func() { svc.ShowSettings("patchNotes") })
+			application.InvokeAsync(func() { svc.openSettings(nil, "patchNotes") })
 		}
 	})
 	svc.updates.updater = appupdate.New(appupdate.Options{
@@ -303,15 +303,14 @@ func Run(opt Options) {
 		URL:              "/?view=settings",
 	})
 	settingsWindow.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
-		_ = svc.SetHotkeyCapture(false)
-		settingsWindow.Hide()
+		svc.closeSettings(false)
 		e.Cancel()
 	})
 
 	trayMenu := func() *application.Menu {
 		m := app.NewMenu()
 		m.Add(i18n.T("tray.open")).OnClick(func(*application.Context) { svc.showPanel() })
-		m.Add(i18n.T("tray.settings")).OnClick(func(*application.Context) { svc.ShowSettings("") })
+		m.Add(i18n.T("tray.settings")).OnClick(func(*application.Context) { svc.showSettings("") })
 		m.Add(i18n.T("tray.tracker")).OnClick(func(*application.Context) { svc.sales.ShowTracker() })
 		links := m.AddSubmenu(i18n.T("links.title"))
 		for _, link := range svc.links.QuickLinks() {
@@ -421,7 +420,6 @@ func Run(opt Options) {
 		OutPath:  opt.OutPath,
 		OnChange: svc.changed,
 		OnConfig: svc.configChanged,
-		Written:  svc.filterWritten,
 		Notify: func(title, body string) {
 			toasts.Push(notifications.NotificationOptions{
 				ID: "filter-updated", Title: title, Body: body,
@@ -429,6 +427,7 @@ func Run(opt Options) {
 		},
 	})
 
+	svc.overlayClient.SetLeague(svc.eng.Config().LeagueName)
 	svc.profiles.eng = svc.eng
 	go svc.watchGameFocus()
 	err := app.Run()
@@ -486,5 +485,6 @@ func (svc *AppService) hotkeyActions() map[string]func() {
 		"ritual":           func() { go svc.captureRitual() },
 		"speedrun":         func() { go svc.speedrun.ToggleSpeedrunExpanded() },
 		"inventory_scan":   func() { go svc.captureInventory() },
+		"screenshot":       func() { go svc.reportScreenshotFromHotkey() },
 	}
 }

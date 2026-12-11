@@ -12,26 +12,19 @@ import (
 	"sync"
 	"time"
 
+	"github.com/wailsapp/wails/v3/pkg/application"
+
 	"poe2filter/internal/collector"
 	"poe2filter/internal/filter"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
 )
 
-// expeditionShowFor is how long the price labels stay over the game. The
-// panel's closing cannot be seen without watching the screen, which the
-// feature never does; a click anywhere, Escape or a second press of the
-// shortcut hides them sooner.
+// expeditionShowFor bounds label lifetime even if the player gives no input.
 const expeditionShowFor = 30 * time.Second
 
 // expeditionNoticeFor is how long "no panel found" stays up.
 const expeditionNoticeFor = 2 * time.Second
-
-// expeditionClearFor is how long the emptied label window stays up before it
-// is hidden. A hidden window keeps the last frame it drew and shows it again
-// for an instant when it comes back, so the labels are cleared first and the
-// window hidden once that has been drawn.
-const expeditionClearFor = 80 * time.Millisecond
 
 // ExpeditionPrice is one reward of the Runeshape panel as the labels show
 // it. Y and H are the reward text's line in the game's client area, in
@@ -69,6 +62,7 @@ type ExpeditionPrice struct {
 // tier depends on an item kind not known, and Message "wellReveal" before the
 // options are revealed.
 type ExpeditionView struct {
+	threshold  float64
 	Rows       []ExpeditionPrice `json:"rows"`
 	PanelRight float64           `json:"panelRight"`
 	DivineEx   float64           `json:"divineEx"`
@@ -79,18 +73,17 @@ type ExpeditionView struct {
 }
 
 type expeditionState struct {
-	mu   sync.Mutex
-	view ExpeditionView
-	// up is set while the labels of view are meant to be on screen. Hiding
-	// clears it at once; the window itself goes a moment later.
-	up    bool
-	timer *time.Timer
+	mu          sync.Mutex
+	transition  sync.Mutex // orders native window and listener changes off the UI thread
+	readMu      sync.Mutex // serialize OCR if the player cancels and reopens quickly
+	view        ExpeditionView
+	up, reading bool
+	stopInput   func()
+	timer       *time.Timer
 	// gems are poe2scout's uncut gem prices by name (the shared price list
 	// has none), fetched at gemsAt and reused a while.
 	gems   map[string]float64
 	gemsAt time.Time
-	// threshold is the loot filter's value threshold at the last read.
-	threshold float64
 	// client is the game's client area on the screen at the last read and
 	// area the map it was read in: a click on a row is the reward chosen.
 	client image.Rectangle
@@ -108,7 +101,9 @@ func (s *AppService) GetExpeditionView() ExpeditionView {
 	if !s.expedition.up {
 		return ExpeditionView{Seq: s.expedition.view.Seq}
 	}
-	return s.expedition.view
+	view := s.expedition.view
+	view.Rows = slices.Clone(view.Rows)
+	return view
 }
 
 // expeditionShowing reports whether the labels are up: not cleared, and their
@@ -124,107 +119,149 @@ func (s *AppService) expeditionShowing() bool {
 // once and lays the prices or tiers over the game; pressed again while they
 // show, it hides them.
 func (s *AppService) captureExpedition() {
-	enabled := s.settings.Get().Enabled
-	if !enabled || s.boxes["labels"] == nil {
+	go s.toggleExpedition(overlay.ForegroundWindow())
+}
+
+func (s *AppService) toggleExpedition(hwnd uintptr) {
+	e := &s.expedition
+	e.transition.Lock()
+	defer e.transition.Unlock()
+	st := s.settings.Get()
+	if !st.Enabled || s.boxes["labels"] == nil {
 		return
 	}
-	if s.expeditionShowing() {
-		s.hideExpedition()
+	e.mu.Lock()
+	if e.up || e.reading || e.stopInput != nil {
+		seq := e.view.Seq
+		e.mu.Unlock()
+		s.closeExpeditionLocked(seq, overlay.PanelDismissal{})
 		return
 	}
-	view, client, gems := s.readExpedition()
+	if !overlay.IsGameWindow(hwnd) || overlay.ForegroundWindow() != hwnd {
+		e.mu.Unlock()
+		return
+	}
+	seq := e.view.Seq + 1
+	e.view = ExpeditionView{Seq: seq}
+	e.reading = true
+	e.mu.Unlock()
+	// Set up dismissal before OCR starts, so movement while it is reading
+	// cannot leave prices over a panel the player has already closed.
+	if !st.ExpeditionManualOnly {
+		application.InvokeSync(func() {
+			stop, err := overlay.WatchPanelDismiss(hwnd, func(input overlay.PanelDismissal) {
+				e.mu.Lock()
+				if e.view.Seq == seq {
+					input.Left = input.Left && e.up
+					e.reading = false
+				}
+				e.mu.Unlock()
+				go s.closeExpedition(seq, input)
+			})
+			if err != nil {
+				log.Printf("expedition: input listener: %v", err)
+				return
+			}
+			e.stopInput = func() { application.InvokeSync(stop) }
+		})
+	}
+	go s.showExpeditionRead(seq, hwnd)
+}
+
+func (s *AppService) showExpeditionRead(seq int, hwnd uintptr) {
+	view, client, gems := s.readExpedition(seq, hwnd)
 	var area overlay.Area
 	if path, _ := s.gameLog.Load().(string); path != "" {
 		area = overlay.LastMap(path)
 	}
-	s.expedition.mu.Lock()
-	view.Seq = s.expedition.view.Seq + 1
-	s.expedition.view = view
-	s.expedition.up = true
-	s.expedition.client, s.expedition.area = client, area
-	if s.expedition.timer != nil {
-		s.expedition.timer.Stop()
+	e := &s.expedition
+	e.transition.Lock()
+	defer e.transition.Unlock()
+	e.mu.Lock()
+	if !e.reading || e.view.Seq != seq {
+		e.mu.Unlock()
+		return
+	}
+	e.reading = false
+	view.Seq = seq
+	e.view, e.client, e.area = view, client, area
+	e.up = true
+	e.mu.Unlock()
+	if client.Empty() || overlay.ForegroundWindow() != hwnd {
+		s.closeExpeditionLocked(seq, overlay.PanelDismissal{})
+		return
 	}
 	showFor := expeditionShowFor
 	if view.Message != "" {
 		showFor = expeditionNoticeFor
 	}
-	s.expedition.timer = time.AfterFunc(showFor, s.hideExpedition)
-	s.expedition.mu.Unlock()
-	s.app.Event.Emit("expedition-view", view)
-	if len(gems) > 0 {
-		go s.priceExpeditionGems(view.Seq, gems)
-	}
-
-	if client.Empty() {
-		return
-	}
-	s.boxes["labels"].show(client)
-	go s.hideExpeditionOnClick(view.Seq)
-}
-
-// hideExpeditionOnClick hides the labels of read seq at the next click or
-// Escape (choosing a reward changes the panel). The window lets clicks
-// through, so the buttons are polled while it shows; a button already down
-// when the labels appear counts only once released. A left click on a row
-// is that reward chosen (expeditionClicked).
-func (s *AppService) hideExpeditionOnClick(seq int) {
-	held := overlay.ClickOrEscape()
-	shown, start := false, time.Now()
-	for range time.Tick(30 * time.Millisecond) {
-		s.expedition.mu.Lock()
-		current := s.expedition.view.Seq == seq
-		s.expedition.mu.Unlock()
-		visible := s.expeditionShowing()
-		shown = shown || visible
-		// Showing the window may take a moment; once shown, hidden is done.
-		if !current || !visible && (shown || time.Since(start) > time.Second) {
-			return
-		}
-		down := overlay.ClickOrEscape()
-		if down && !held {
-			if overlay.LeftButtonDown() {
-				if x, y, ok := overlay.CursorPosition(); ok {
-					s.history.expeditionClicked(seq, x, y)
-				}
-			}
-			s.hideExpedition()
-			return
-		}
-		held = down
-	}
-}
-
-// hideExpedition takes the labels off the screen: the page drops them at
-// once, and the window is hidden after expeditionClearFor unless a newer read
-// has come up by then.
-func (s *AppService) hideExpedition() {
-	s.expedition.mu.Lock()
-	if !s.expedition.up {
-		s.expedition.mu.Unlock()
-		return
-	}
-	s.expedition.up = false
-	seq := s.expedition.view.Seq
-	s.expedition.mu.Unlock()
-	if s.app != nil {
-		s.app.Event.Emit("expedition-clear", seq)
-	}
-	time.AfterFunc(expeditionClearFor, func() {
-		s.expedition.mu.Lock()
-		superseded := s.expedition.up
-		s.expedition.mu.Unlock()
-		if !superseded && s.boxes["labels"] != nil && s.boxes["labels"].IsVisible() {
-			s.boxes["labels"].Hide()
-		}
+	e.timer = time.AfterFunc(showFor, func() {
+		s.closeExpedition(seq, overlay.PanelDismissal{})
 	})
+	s.app.Event.Emit("expedition-view", view)
+	s.boxes["labels"].show(client)
+	if len(gems) > 0 {
+		go s.priceExpeditionGems(seq, gems)
+	}
+}
+
+// hideExpedition also cancels an OCR result that has not been shown yet.
+func (s *AppService) hideExpedition() {
+	s.closeExpedition(s.GetExpeditionView().Seq, overlay.PanelDismissal{})
+}
+
+func (s *AppService) closeExpedition(seq int, input overlay.PanelDismissal) {
+	s.expedition.transition.Lock()
+	defer s.expedition.transition.Unlock()
+	s.closeExpeditionLocked(seq, input)
+}
+
+// A timer or input from an old view must never dismiss a later one.
+func (s *AppService) closeExpeditionLocked(seq int, input overlay.PanelDismissal) {
+	e := &s.expedition
+	e.mu.Lock()
+	if e.view.Seq != seq || (!e.up && !e.reading && e.stopInput == nil) {
+		e.mu.Unlock()
+		return
+	}
+	wasUp := e.up
+	view, client, area := e.view, e.client, e.area
+	var choice ExpeditionPrice
+	picked := false
+	if input.Left && wasUp && area.ID != "" {
+		if i := pickExpeditionRow(view, client, input.X, input.Y); i >= 0 {
+			choice, picked = view.Rows[i], true
+		}
+	}
+	e.up, e.reading = false, false
+	e.mu.Unlock()
+	if e.stopInput != nil {
+		e.stopInput()
+		e.stopInput = nil
+	}
+	if e.timer != nil {
+		e.timer.Stop()
+		e.timer = nil
+	}
+	if s.app != nil {
+		s.app.Event.Emit("expedition-clear", view.Seq)
+	}
+	if b := s.boxes["labels"]; b != nil && wasUp {
+		b.Hide()
+	}
+	if picked {
+		s.history.recordExpeditionChoice(s.history.league(), area, choice)
+	}
 }
 
 // readExpedition reads the panel and prices its rewards; client is the
 // game's client area on the screen (empty when the game is not found). gems
 // are the uncut gem rows (row index to gem name) left to price once
 // poe2scout's prices arrive.
-func (s *AppService) readExpedition() (view ExpeditionView, client image.Rectangle, gems map[int]string) {
+func (s *AppService) readExpedition(seq int, hwnd uintptr) (view ExpeditionView, client image.Rectangle, gems map[int]string) {
+	e := &s.expedition
+	e.readMu.Lock()
+	defer e.readMu.Unlock()
 	catalog, err := s.overlayCatalog.Load(context.Background())
 	if err != nil {
 		log.Printf("expedition: catalog: %v", err)
@@ -244,7 +281,13 @@ func (s *AppService) readExpedition() (view ExpeditionView, client image.Rectang
 		// Local names, and the English ones the game shows while Alt is held.
 		names = append(loc.NamesFor(names), names...)
 	}
-	panels, client, err := overlay.ReadGamePanels(names)
+	e.mu.Lock()
+	current := e.reading && e.view.Seq == seq
+	e.mu.Unlock()
+	if !current || overlay.ForegroundWindow() != hwnd {
+		return view, client, nil
+	}
+	panels, client, err := overlay.ReadGamePanels(hwnd, names)
 	if err == nil && panels.IsWell {
 		return s.wellView(panels.Well, loc), client, nil
 	}
@@ -278,9 +321,7 @@ func (s *AppService) readExpedition() (view ExpeditionView, client image.Rectang
 	if last := s.eng.State().Last; last != nil {
 		threshold = last.ThresholdEx
 	}
-	s.expedition.mu.Lock()
-	s.expedition.threshold = threshold
-	s.expedition.mu.Unlock()
+	view.threshold = threshold
 	snap := s.eng.Prices()
 	view.DivineEx = overlay.QuoteCurrency(snap, "Divine Orb").DivineEx
 	style := s.expeditionStyler(snap)
@@ -355,7 +396,7 @@ func (s *AppService) priceExpeditionGems(seq int, gems map[int]string) {
 		row := &s.expedition.view.Rows[i]
 		row.Pending = false
 		row.ValueEx = prices[name] * float64(max(1, row.Count))
-		row.Below = row.ValueEx > 0 && s.expedition.threshold > 0 && row.ValueEx < s.expedition.threshold
+		row.Below = row.ValueEx > 0 && row.ValueEx < s.expedition.view.threshold
 		style(row)
 	}
 	view := s.expedition.view

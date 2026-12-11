@@ -1,4 +1,10 @@
 export default {
+  'pob.setupTitle': "PoB bağlantısı ve özellikleri",
+  'pob.setupIntro': "Kayıtlı Path of Building 2 yapınla ekipman karşılaştırmasını, rehberi ve yapı filtresini kullan.",
+  'pob.connect': "Yapıyı bağla",
+  'pob.updateHelp': "Kurulum klasörü otomatik bulunur. Gerekirse klasörü seç. Ekipman değiştiğinde karakteri PoB’ye tekrar aktar ve aynı XML dosyasına kaydet.",
+  'pob.compareHelp': "Eşyanın üzerindeyken fiyat kontrolü kısayoluna (varsayılan Alt+E) bas. Can ve hasar gibi değerleri karşılaştırmak için yuva ve beceri seç.",
+  'pob.guideHelp': "Yapı rehberinde “{0}” seçeneğiyle pasifleri ve cevherleri görüntüle.",
   'pob.hovered': "İmlecin altındaki eşya",
   'pob.equipped': "Kuşanılmış eşya",
   'pob.emptySlot': "Boş yuva",

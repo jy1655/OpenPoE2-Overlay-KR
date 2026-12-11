@@ -1,4 +1,8 @@
 export default {
+  'general.createFilter': "Create my filter",
+  'general.gameFilter': "Filter selected in game · {0}",
+  'general.fallbackFilter': "Selection unavailable",
+  'general.outputFile': "Output file: {0}. Select this file in game to apply the overlay’s changes.",
   'startup.label': 'Run at Windows startup',
   'startup.hint': 'Starts in the system tray. Off by default.',
   'startup.settings': 'Windows startup settings',
@@ -11,7 +15,7 @@ export default {
   'edition.auto': "Automatic (Kakao first)",
   'edition.international': "International",
   'edition.kakao': "Kakao Games",
-  'edition.risk': "Paste POESESSID from poe.kakaogames.com. It grants access to your account. OpenPoE2 Overlay KR encrypts it on this PC and sends it only to poe.kakaogames.com.",
+  'edition.risk': "Use the POESESSID from your signed-in session on poe.kakaogames.com. It grants account access, so keep it private. It is encrypted on this PC and sent only to the Kakao trade site. Disconnect to remove the saved copy.",
   'edition.save': "Verify and save",
   'general.title': 'General',
   'general.language': 'Language',
@@ -21,9 +25,9 @@ export default {
   'general.leagueAutoNow': 'Automatic: {0}',
   'general.leagueUnlisted':
     'This league is no longer on the trade site\'s list, so it has probably ended. Your choice is kept; pick the current league or choose Automatic.',
-  'general.filterName': 'Filter name in game',
+  'general.filterName': "Output filter name",
   'general.filterNameChanged':
     'The filter is now written as {0}.filter, but the game may still have {1} selected. Pick {0} in Options → Item Filter, then Reload.',
-  'general.customBase': 'Custom base filter (NeverSink when empty)',
+  'general.customBase': "Override with another base filter file",
   'general.customBasePlaceholder': 'C:\\…\\myfilter.filter',
 }

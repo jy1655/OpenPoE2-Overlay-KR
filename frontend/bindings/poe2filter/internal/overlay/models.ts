@@ -339,6 +339,7 @@ export interface Settings {
      * MarketHotkey opens the full market window with a fresh search.
      */
     "market_hotkey": string;
+    "screenshot_hotkey": string;
     "craft_hotkey": string;
 
     /**
@@ -353,6 +354,11 @@ export interface Settings {
      * the screen once and writes each reward's price beside it.
      */
     "expedition_hotkey": string;
+
+    /**
+     * ExpeditionManualOnly disables the temporary input listener and reward click history.
+     */
+    "expedition_manual_only"?: boolean;
 
     /**
      * RitualHotkey reads the Ritual reward window off the screen once and

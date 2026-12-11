@@ -15,7 +15,7 @@ const keyFields: [keyof Settings, string][] = [
   ['hide_hotkey', 'hk.hide'], ['db_hotkey', 'links.dbAction'], ['links_hotkey', 'links.title'], ['ai_hotkey', 'ai.ask'],
   ['seller_hotkey', 'hk.seller'], ['guide_hotkey', 'hk.guide'], ['sheet_hotkey', 'sheet.key'], ['expedition_hotkey', 'hk.read'],
   ['tracker_hotkey', 'hk.trackerKey'], ['stash_hotkey', 'stash.title'], ['inventory_scan_hotkey', 'invscan.hotkey'],
-  ['speedrun_hotkey', 'hk.speedrunKey'], ['panel_hotkey', 'chat.panel'],
+  ['speedrun_hotkey', 'hk.speedrunKey'], ['panel_hotkey', 'chat.panel'], ['screenshot_hotkey', 'fb.shotKey'],
 ]
 
 /** The app's shortcuts that have a key, then the chat commands. */

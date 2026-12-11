@@ -6,7 +6,7 @@ export default {
   'threshold.use': '使用價值門檻',
   'threshold.offHint': '關閉：不會因價格而突顯或隱藏任何物品。只有你的價值群組依價格判斷，其餘由 NeverSink 決定。',
   'mode.offHint': '門檻已關閉，此設定沒有作用。',
-  'base.title': 'NeverSink 基礎',
+  'base.title': "無可用基底篩選器時的 NeverSink 嚴格度",
   'base.soft': 'Soft',
   'base.strict': 'Strict',
   'base.uber': 'Uber+',

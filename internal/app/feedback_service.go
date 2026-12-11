@@ -3,13 +3,17 @@ package app
 import (
 	"errors"
 	"fmt"
+	"image"
 	"image/png"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"poe2filter/internal/edition"
 	"poe2filter/internal/feedback"
@@ -208,28 +212,27 @@ func (s *FeedbackService) screenshotDir() string {
 	return filepath.Join(s.meta.DataDir, "screenshots")
 }
 
-// SaveGameScreenshot saves the game window's picture as a PNG for the
-// player to attach to the issue by hand. The app's own windows over the
-// game are left out of the picture.
-func (s *FeedbackService) SaveGameScreenshot() (ScreenshotResult, error) {
+// reportPicture captures the composed game area while gameplay overlays are visible.
+func (s *FeedbackService) reportPicture() (*image.RGBA, error) {
 	frame, err := s.capture()
 	if err != nil {
-		return ScreenshotResult{}, err
+		return nil, err
 	}
 	defer frame.close()
-	img, err := frame.picture(frame.client, func() func() {
-		var excluded []uintptr
-		for _, hwnd := range s.feedbackWindows() {
-			if hwnd != 0 && overlay.ExcludeFromCapture(hwnd, true) {
-				excluded = append(excluded, hwnd)
-			}
+	frame.layers.Lock()
+	defer frame.layers.Unlock()
+	for _, hwnd := range s.feedbackWindows() {
+		if !overlay.ExcludeFromCapture(hwnd, true) {
+			return nil, errors.New(i18n.T("feedback.maskFailed"))
 		}
-		return func() {
-			for _, hwnd := range excluded {
-				overlay.ExcludeFromCapture(hwnd, false)
-			}
-		}
-	})
+		defer overlay.ExcludeFromCapture(hwnd, false)
+	}
+	return frame.source.capture(frame.client, true)
+}
+
+// SaveGameScreenshot saves a local PNG for manual attachment to a report.
+func (s *FeedbackService) SaveGameScreenshot() (ScreenshotResult, error) {
+	img, err := s.reportPicture()
 	if err != nil {
 		return ScreenshotResult{}, err
 	}
@@ -237,17 +240,18 @@ func (s *FeedbackService) SaveGameScreenshot() (ScreenshotResult, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return ScreenshotResult{}, err
 	}
-	path := filepath.Join(dir, "openpoe2-overlay-kr-"+time.Now().Format("20060102-150405")+".png")
-	f, err := os.Create(path)
+	f, err := os.CreateTemp(dir, "openpoe2-overlay-kr-"+time.Now().Format("20060102-150405")+"-*.png")
 	if err != nil {
 		return ScreenshotResult{}, err
 	}
+	path := f.Name()
 	if err := png.Encode(f, img); err != nil {
 		f.Close()
 		os.Remove(path)
 		return ScreenshotResult{}, err
 	}
 	if err := f.Close(); err != nil {
+		os.Remove(path)
 		return ScreenshotResult{}, err
 	}
 	red := feedback.Redactor{}
@@ -257,17 +261,38 @@ func (s *FeedbackService) SaveGameScreenshot() (ScreenshotResult, error) {
 	return ScreenshotResult{Path: path, Shown: red.Redact(path)}, nil
 }
 
-// feedbackWindows are the app's windows a screenshot leaves out: the
-// settings window and the panel, which can lie over the game.
+// feedbackWindows lists the ordinary app windows, separate from in-game overlays.
 func (s *AppService) feedbackWindows() []uintptr {
-	var out []uintptr
-	if s.settingsWindow != nil && s.settingsWindow.IsVisible() {
-		out = append(out, uintptr(s.settingsWindow.NativeWindow()))
+	windows := []application.Window{s.settingsWindow, s.panel, s.marketWindow, s.craftWindow}
+	if s.sales != nil {
+		windows = append(windows, s.sales.trackerWindow)
 	}
-	if s.panel != nil && s.panel.IsVisible() {
-		out = append(out, uintptr(s.panel.NativeWindow()))
+	var out []uintptr
+	for _, w := range windows {
+		if w != nil && w.IsVisible() {
+			out = append(out, uintptr(w.NativeWindow()))
+		}
 	}
 	return out
+}
+
+func (s *AppService) reportScreenshotFromHotkey() {
+	hwnd := overlay.ForegroundWindow()
+	if hwnd == 0 || (!overlay.IsGameWindow(hwnd) && !s.overGame(hwnd) && !slices.Contains(s.feedbackWindows(), hwnd)) {
+		return
+	}
+	shot, err := s.feedback.SaveGameScreenshot()
+	if err != nil {
+		if !errors.Is(err, errReadSkipped) {
+			message := err.Error()
+			if errors.Is(err, errNoGame) {
+				message = i18n.T("feedback.noGame")
+			}
+			s.notify("report-screenshot-error", i18n.T("feedback.shotFailed"), message)
+		}
+		return
+	}
+	s.notify("report-screenshot", i18n.T("feedback.shotSaved"), filepath.Base(shot.Path))
 }
 
 // OpenScreenshotFolder shows the screenshots' folder in Explorer.

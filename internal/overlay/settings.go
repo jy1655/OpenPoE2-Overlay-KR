@@ -40,8 +40,9 @@ type Settings struct {
 	Enabled           bool   `json:"enabled"`
 	Hotkey            string `json:"hotkey"`
 	// MarketHotkey opens the full market window with a fresh search.
-	MarketHotkey string `json:"market_hotkey"`
-	CraftHotkey  string `json:"craft_hotkey"`
+	MarketHotkey     string `json:"market_hotkey"`
+	ScreenshotHotkey string `json:"screenshot_hotkey"`
+	CraftHotkey      string `json:"craft_hotkey"`
 	// HideHotkey reads the item under the cursor and offers to add it to the
 	// loot filter's "hidden by me" list.
 	HideHotkey        string `json:"hide_hotkey"`
@@ -49,6 +50,8 @@ type Settings struct {
 	// ExpeditionHotkey reads Expedition's Runeshape Combinations panel off
 	// the screen once and writes each reward's price beside it.
 	ExpeditionHotkey string `json:"expedition_hotkey"`
+	// ExpeditionManualOnly disables the temporary input listener and reward click history.
+	ExpeditionManualOnly bool `json:"expedition_manual_only,omitempty"`
 	// RitualHotkey reads the Ritual reward window off the screen once and
 	// writes each item's price and its rank for the tribute beside it.
 	RitualHotkey string `json:"ritual_hotkey"`

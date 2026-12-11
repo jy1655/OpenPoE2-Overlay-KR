@@ -1,4 +1,8 @@
 export default {
+  'general.createFilter': "나만의 필터 만들기",
+  'general.gameFilter': "게임에서 사용 중인 필터 · {0}",
+  'general.fallbackFilter': "선택 정보 없음",
+  'general.outputFile': "결과 파일은 {0}입니다. 앱의 수정을 게임에 적용하려면 게임 설정에서 이 파일을 선택하세요.",
   'startup.label': "Windows 시작 시 실행",
   'startup.hint': "시스템 트레이에서 시작해요. 기본값은 꺼짐이에요.",
   'startup.settings': "Windows 시작 앱 설정",
@@ -11,7 +15,7 @@ export default {
   'edition.auto': "자동 (카카오 우선)",
   'edition.international': "국제판",
   'edition.kakao': "카카오게임즈판",
-  'edition.risk': "poe.kakaogames.com에서 복사한 POESESSID를 입력하세요. 계정에 접근할 수 있는 세션이므로 공유하지 마세요. OpenPoE2 Overlay KR은 이 PC에 암호화해 저장하며 poe.kakaogames.com에만 전송합니다.",
+  'edition.risk': "로그인한 poe.kakaogames.com의 POESESSID를 입력하세요. 계정에 접근할 수 있는 값이니 공유하지 마세요. 이 PC에 암호화해 저장하고 카카오 거래소에만 전송해요. ‘연결 해제’를 누르면 저장본을 삭제해요.",
   'edition.save': "확인 후 저장",
   'general.title': "일반",
   'general.language': "언어",
@@ -21,9 +25,9 @@ export default {
   'general.leagueAutoNow': "자동: {0}",
   'general.leagueUnlisted':
     "거래소 목록에 이 리그가 없어 이미 종료됐을 수 있어요. 선택한 리그는 유지돼요. 현재 리그나 ‘자동’을 선택할 수 있어요.",
-  'general.filterName': "게임에 표시할 필터 이름",
+  'general.filterName': "앱이 저장할 필터 이름",
   'general.filterNameChanged':
     "새 필터는 {0}.filter로 저장됐어요. 게임에서는 아직 {1}을 사용 중일 수 있어요. 설정 → 아이템 필터에서 {0}을 선택하고 다시 불러오세요.",
-  'general.customBase': "사용자 지정 기본 필터 (비워 두면 NeverSink 사용)",
+  'general.customBase': "다른 기본 필터 파일 직접 지정",
   'general.customBasePlaceholder': "C:\\…\\myfilter.filter",
 }

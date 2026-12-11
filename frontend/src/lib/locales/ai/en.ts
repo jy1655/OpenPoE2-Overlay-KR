@@ -1,4 +1,9 @@
 export default {
+  'ai.setupTitle': "AI connection",
+  'ai.setupIntro': "Choose how to send a question from the game. For an AI client to read overlay data, also set up MCP below.",
+  'ai.clipboardHelp': "Send a question to copy it, then paste it into your AI chat.",
+  'ai.cliHelp': "Install {0} on this PC, run {1} in a terminal and sign in. Sending a question opens that CLI in a terminal.",
+  'ai.try': "Open question window",
   'ai.ask': "Ask AI",
   'ai.hint': "Ask about the current game context.",
   'ai.delivery': "Question delivery",

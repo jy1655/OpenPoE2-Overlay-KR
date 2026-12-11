@@ -33,7 +33,7 @@ func (s *storedScreen) atHome(uintptr) bool             { return s.home }
 func (s *storedScreen) cursor() (int, int, bool)        { return s.origin.X, s.origin.Y, true }
 func (*storedScreen) moveCursor(int, int) bool          { return true }
 func (*storedScreen) mouseDown() bool                   { return false }
-func (s *storedScreen) capture(area image.Rectangle) (*image.RGBA, error) {
+func (s *storedScreen) capture(area image.Rectangle, _ bool) (*image.RGBA, error) {
 	s.calls++
 	if s.onCapture != nil {
 		if err := s.onCapture(area); err != nil {
@@ -252,7 +252,15 @@ func TestScreenManualInventory(t *testing.T) {
 func TestScreenFeedback(t *testing.T) {
 	s, src := featureScreen(t)
 	src.hwnd = 0
-	src.pixels.Set(20, 30, color.White)
+	bounds, _ := src.client()
+	box := s.boxes["loot"]
+	box.show(bounds)
+	src.onCapture = func(image.Rectangle) error {
+		if box.window.visible() {
+			src.pixels.Set(20, 30, color.White)
+		}
+		return nil
+	}
 	result, err := s.feedback.SaveGameScreenshot()
 	if err != nil {
 		t.Fatal(err)
@@ -267,7 +275,7 @@ func TestScreenFeedback(t *testing.T) {
 		t.Fatal(err)
 	}
 	r, _, _, _ := img.At(20, 30).RGBA()
-	if r != 65535 || img.Bounds() != src.pixels.Bounds() {
-		t.Fatal("PNG differs from client")
+	if r != 65535 || img.Bounds() != src.pixels.Bounds() || src.calls != 1 {
+		t.Fatal("report PNG must contain the visible overlay in one client capture")
 	}
 }

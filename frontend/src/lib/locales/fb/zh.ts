@@ -1,4 +1,6 @@
 export default {
+  'fb.shotKeyHint': "在遊戲或浮層內按一下即可儲存畫面。",
+  'fb.shotKey': "回報用截圖",
   'fb.nav': "回報問題與建議",
   'fb.kind': "類型",
   'fb.bug': "問題",
@@ -21,7 +23,7 @@ export default {
   'fb.sent': "已開啟 GitHub。登入後按「Create」即可送出。",
   'fb.sentCopied': "已開啟 GitHub 並複製內容。請貼到內文欄（Ctrl+V）後按「Create」。",
   'fb.shotTitle': "截圖",
-  'fb.shotHint': "把遊戲視窗畫面存成檔案。不會自動上傳，請自行把檔案拖到 GitHub 頁面。程式自己的視窗不會被拍到。",
+  'fb.shotHint': "將遊戲及畫面上的浮層儲存為 PNG，排除設定等管理視窗。請自行將檔案附加到 GitHub 回報。",
   'fb.shot': "儲存遊戲畫面",
   'fb.shotFolder': "開啟資料夾",
   'fb.shotSaved': "已儲存：{0}",

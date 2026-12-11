@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Browser } from '@wailsio/runtime'
   import { AppService } from '../../../bindings/poe2filter/internal/app'
   import { t } from '../i18n.svelte'
   import { catalog, dangerIds, dangerKey, presetsKey, readArray, type Preset } from './catalog'
@@ -80,6 +81,9 @@
   <div class="bar">
     {#each tabs as tab}<button class:active={category === tab} onclick={() => {category = tab; filter = ''; feedback = ''}}>{t('rx.' + tab)}</button>{/each}
     <select aria-label={t('rx.client')} bind:value={lang}><option value="ko">{t('rx.ko')}</option><option value="en">{t('rx.en')}</option></select>
+    <button onclick={() => Browser.OpenURL(`https://www.poe2way.com/${category}${lang === 'ko' ? '/ko' : ''}`).catch(() => { feedback = t('links.failed') })}>
+      POE2WAY · {t('rx.' + category)} ↗
+    </button>
   </div>
   <div class="bar">
     <select aria-label={t('rx.mode')} bind:value={mode}>

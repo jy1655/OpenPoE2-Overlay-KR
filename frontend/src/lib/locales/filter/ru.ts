@@ -9,7 +9,7 @@ export default {
   'mode.offHint': 'Порог выключен, поэтому этот выбор ни на что не влияет.',
 
   // Base filter
-  'base.title': 'База NeverSink',
+  'base.title': "Строгость NeverSink при отсутствии базового фильтра",
   'base.soft': 'Soft',
   'base.strict': 'Strict',
   'base.uber': 'Uber+',

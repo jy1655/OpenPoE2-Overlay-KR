@@ -36,5 +36,5 @@ export default {
   'exoticAdd.add': "특수 아이템 그룹에 추가",
   'exoticAdd.present': "이미 특수 아이템 그룹에 있어요",
   'exoticAdd.done': "추가했어요. 필터를 다시 작성하고 있으니 게임에서 다시 불러오세요.",
-  'exoticAdd.doneLater': "추가했어요. 진행 중인 업데이트에 함께 적용돼요.",
+  'exoticAdd.doneLater': "규칙을 추가했어요. 나만의 필터를 만들면 파일에 적용됩니다.",
 }

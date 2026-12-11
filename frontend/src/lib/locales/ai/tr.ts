@@ -1,4 +1,9 @@
 export default {
+  'ai.setupTitle': "Yapay zekâ bağlantısı",
+  'ai.setupIntro': "Oyundan soru gönderme yöntemini seç. Yapay zekânın katman verilerini okuması için aşağıdaki MCP bağlantısını da kur.",
+  'ai.clipboardHelp': "Soruyu göndererek kopyala, ardından yapay zekâ sohbetine yapıştır.",
+  'ai.cliHelp': "Bu bilgisayara {0} kur, terminalde {1} çalıştır ve giriş yap. Soruyu gönderdiğinde bu istemci terminalde açılır.",
+  'ai.try': "Soru penceresini aç",
   'ai.ask': "Ask AI",
   'ai.hint': "Ask about the current game context.",
   'ai.delivery': "Question delivery",

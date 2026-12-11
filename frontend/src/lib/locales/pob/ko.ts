@@ -1,4 +1,10 @@
 export default {
+  'pob.setupTitle': "PoB 연결 및 기능",
+  'pob.setupIntro': "저장한 Path of Building 2 빌드로 장비 비교, 빌드 가이드와 맞춤 필터를 사용할 수 있어요.",
+  'pob.connect': "내 빌드 연결",
+  'pob.updateHelp': "설치 폴더는 자동으로 찾아요. 찾지 못하면 직접 지정하세요. 캐릭터 장비가 바뀌면 PoB에서 다시 가져와 같은 XML에 저장하세요.",
+  'pob.compareHelp': "아이템 위에서 시세 조회 단축키(기본 Alt+E)를 누르세요. 장착 부위와 스킬을 선택하면 현재 장비 대비 생명력과 피해량 등 능력치 변화를 볼 수 있어요.",
+  'pob.guideHelp': "빌드 가이드에서 ‘{0}’를 누르면 이 빌드의 패시브와 젬을 확인할 수 있어요.",
   'pob.hovered': "조회한 아이템",
   'pob.equipped': "장착 중인 아이템",
   'pob.emptySlot': "빈 슬롯",

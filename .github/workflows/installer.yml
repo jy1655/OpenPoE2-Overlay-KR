@@ -17,5 +17,7 @@ jobs:
       - name: Compile the installer with a fixture payload
         run: |
           echo fixture > openpoe2-overlay-kr-windows-amd64.exe
-          makensis -NOCD -INPUTCHARSET UTF8 -V3 build/windows/setup.nsi
+          mkdir -p frontend/dist/release-docs
+          for doc in START-HERE-ko LICENSE NOTICE THIRD-PARTY; do echo fixture > "frontend/dist/release-docs/$doc.txt"; done
+          makensis -DAPP_VERSION=0.0.0 -DWEBVIEW2_BOOTSTRAPPER=openpoe2-overlay-kr-windows-amd64.exe -NOCD -INPUTCHARSET UTF8 -V3 build/windows/setup.nsi
           test -s OpenPoE2-Overlay-KR-Setup.exe

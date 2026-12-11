@@ -161,7 +161,7 @@ func ReadGameText() ([]OcrLine, int, int, error) {
 	if !ok || area.width() <= 0 || area.height() <= 0 {
 		return nil, 0, 0, errors.New("game window has no area")
 	}
-	pixels, err := captureScreen(area)
+	pixels, err := captureScreen(area, srcCopy)
 	if err != nil {
 		return nil, 0, 0, err
 	}
@@ -188,7 +188,9 @@ type bitmapInfo struct {
 }
 
 // captureScreen copies the screen area as top-down BGRA with opaque alpha.
-func captureScreen(area rect) ([]byte, error) {
+func captureScreen(area rect, rasterOp uintptr) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	w, h := area.width(), area.height()
 	screen, _, _ := procGetDC.Call(0)
 	if screen == 0 {
@@ -206,7 +208,7 @@ func captureScreen(area rect) ([]byte, error) {
 	}
 	defer procDeleteObject.Call(bmp)
 	old, _, _ := procSelectObject.Call(mem, bmp)
-	ok, _, _ := procBitBlt.Call(mem, 0, 0, uintptr(w), uintptr(h), screen, uintptr(area.Left), uintptr(area.Top), srcCopy)
+	ok, _, _ := procBitBlt.Call(mem, 0, 0, uintptr(w), uintptr(h), screen, uintptr(area.Left), uintptr(area.Top), rasterOp)
 	procSelectObject.Call(mem, old)
 	if ok == 0 {
 		return nil, errors.New("BitBlt failed")
@@ -548,8 +550,7 @@ var runePanelWidths = []float64{0.5, 0.6, 0.7}
 // failing that for Expedition's Runeshape Combinations panel. It returns the
 // client area's place on the screen. No panel on screen is no error: the
 // result comes back empty.
-func ReadGamePanels(currencyNames []string) (GamePanels, image.Rectangle, error) {
-	hwnd := gameWindow()
+func ReadGamePanels(hwnd uintptr, currencyNames []string) (GamePanels, image.Rectangle, error) {
 	if hwnd == 0 {
 		return GamePanels{}, image.Rectangle{}, errors.New("game window not found")
 	}
@@ -562,7 +563,7 @@ func ReadGamePanels(currencyNames []string) (GamePanels, image.Rectangle, error)
 	captured := int(float64(w) * runePanelWidths[len(runePanelWidths)-1])
 	shot := area
 	shot.Right = shot.Left + int32(captured)
-	pixels, err := captureScreen(shot)
+	pixels, err := captureScreen(shot, srcCopy)
 	if err != nil {
 		return GamePanels{}, client, err
 	}

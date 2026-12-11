@@ -281,7 +281,7 @@ func (s *AppService) AddExotic(entry filter.ExoticEntry) (HideResult, error) {
 	if err != nil {
 		return HideResult{}, err
 	}
-	return HideResult{Hidden: saved.HiddenItems, Updating: s.eng.UpdateNow() == nil}, nil
+	return HideResult{Hidden: saved.HiddenItems}, nil
 }
 
 // replacedExotic drops the player's entries a modifier added again (from

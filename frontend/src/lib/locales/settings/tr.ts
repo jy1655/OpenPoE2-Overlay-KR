@@ -1,4 +1,8 @@
 export default {
+  'general.createFilter': "Kendi filtremi oluştur",
+  'general.gameFilter': "Oyunda seçili filtre · {0}",
+  'general.fallbackFilter': "Seçim bilgisi yok",
+  'general.outputFile': "Çıktı dosyası: {0}. Değişiklikleri uygulamak için oyun ayarlarında bu dosyayı seç.",
   'startup.label': 'Windows başlangıcında çalıştır',
   'startup.hint': 'Sistem tepsisinde açılır. Varsayılan kapalıdır.',
   'startup.settings': 'Windows başlangıç ayarları',
@@ -11,7 +15,7 @@ export default {
   'edition.auto': "Automatic (Kakao first)",
   'edition.international': "International",
   'edition.kakao': "Kakao Games",
-  'edition.risk': "Paste POESESSID from poe.kakaogames.com. It grants access to your account. OpenPoE2 Overlay KR encrypts it on this PC and sends it only to poe.kakaogames.com.",
+  'edition.risk': "poe.kakaogames.com oturumundaki POESESSID değerini gir. Hesaba erişim sağladığı için gizli tut. Bu bilgisayarda şifrelenir ve yalnızca Kakao ticaret sitesine gönderilir. Kaydedilen kopyayı silmek için bağlantıyı kes.",
   'edition.save': "Verify and save",
   'general.title': 'Genel',
   'general.language': 'Dil',
@@ -21,9 +25,9 @@ export default {
   'general.leagueAutoNow': 'Otomatik: {0}',
   'general.leagueUnlisted':
     'Bu lig artık trade sitesinin listesinde yok, büyük ihtimalle bitti. Seçimin korunuyor; güncel ligi ya da Otomatik\'i seç.',
-  'general.filterName': 'Oyundaki filtre adı',
+  'general.filterName': "Çıktı filtresinin adı",
   'general.filterNameChanged':
     'Filtre artık {0}.filter olarak yazılıyor, ama oyunda hâlâ {1} seçili olabilir. Oyunda Options → Item Filter listesinden {0} filtresini seç, sonra Reload.',
-  'general.customBase': 'Özel temel filtre (boşsa NeverSink)',
+  'general.customBase': "Farklı bir temel filtre dosyası seç",
   'general.customBasePlaceholder': 'C:\\…\\filtre.filter',
 }

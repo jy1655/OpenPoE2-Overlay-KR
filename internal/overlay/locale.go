@@ -59,6 +59,7 @@ type Locale struct {
 	gems     map[string]localName
 	// the names as written, by their lowercase key
 	itemNames, gemNames map[string]string
+	itemByEnglish       map[string]string
 	gemByEnglish        map[string]string
 	// item names longest first, to find the base inside a magic item's name
 	itemsByLength []string
@@ -101,7 +102,7 @@ func Locales() []*Locale {
 func newLocale(f localeFile) *Locale {
 	l := &Locale{Lang: f.Lang, en: map[string]string{}, local: map[string]string{}, patterns: map[string]*regexp.Regexp{},
 		items: map[string]localName{}, uniques: map[string]localName{}, gems: map[string]localName{},
-		itemNames: map[string]string{}, gemNames: map[string]string{}, gemByEnglish: map[string]string{}}
+		itemNames: map[string]string{}, gemNames: map[string]string{}, gemByEnglish: map[string]string{}, itemByEnglish: map[string]string{}}
 	for k, v := range f.Texts {
 		l.en[k], l.local[k] = v[0], v[1]
 	}
@@ -126,6 +127,9 @@ func newLocale(f localeFile) *Locale {
 		}
 	}
 	for _, r := range f.Names.Item {
+		if l.itemByEnglish[r[1]] == "" {
+			l.itemByEnglish[r[1]] = r[0]
+		}
 		key := strings.ToLower(r[0])
 		if _, ok := l.items[key]; !ok {
 			l.items[key] = localName{r[1], r[2]}
@@ -135,6 +139,9 @@ func newLocale(f localeFile) *Locale {
 	}
 	sort.Slice(l.itemsByLength, func(i, j int) bool { return len(l.itemsByLength[i]) > len(l.itemsByLength[j]) })
 	for _, r := range f.Names.Unique {
+		if l.itemByEnglish[r[1]] == "" {
+			l.itemByEnglish[r[1]] = r[0]
+		}
 		if _, ok := l.uniques[strings.ToLower(r[0])]; !ok {
 			l.uniques[strings.ToLower(r[0])] = localName{r[1], r[2]}
 		}

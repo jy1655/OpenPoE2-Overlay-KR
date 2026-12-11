@@ -51,15 +51,12 @@ func MainLeagueCandidate(league string) bool {
 // (listed before or after the current one) never takes over, because it was
 // already on the previous list when the next check runs. The pick moves only
 // to a league that is new since the previous list (known) and listed first,
-// which is how a new main league shows up at launch. When the current league
-// has left the list and nothing new has arrived, it is kept: an ended league
-// is not swapped for Standard or an older event league (unless there is no
-// history at all, see below).
+// which is how a new main league shows up at launch. Between seasons,
+// Standard is the softcore market when the previous pick has closed.
 //
 // prev is the league picked last time ("" when none). known is the list seen
 // at that time; nil means there is no history, so no league counts as new.
-// It returns prev when the list offers nothing better, and "" only when prev
-// is "" and the list has no candidate.
+// With no usable market in the list it keeps the previous pick.
 func AutoLeague(list, known []string, prev string) string {
 	has := func(l []string, name string) bool {
 		for _, x := range l {
@@ -78,6 +75,9 @@ func AutoLeague(list, known []string, prev string) string {
 	}
 	switch {
 	case first == "":
+		if has(list, "Standard") {
+			return "Standard"
+		}
 		return prev
 	case prev == "":
 		return first
@@ -95,6 +95,9 @@ func AutoLeague(list, known []string, prev string) string {
 	}
 	if !has(known, first) {
 		return first // a league launched since the last check
+	}
+	if !has(list, prev) && has(list, "Standard") {
+		return "Standard"
 	}
 	return prev
 }

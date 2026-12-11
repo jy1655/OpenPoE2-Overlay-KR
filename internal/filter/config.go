@@ -203,8 +203,7 @@ type Config struct {
 	AutoUpdateEnabled bool `json:"auto_update_enabled"`
 	AutoUpdateHours   int  `json:"auto_update_hours"`
 	NotifyEnabled     bool `json:"notify_enabled"`
-	// ReloadInGame has the game reload a newly written filter by itself
-	// (the /reloaditemfilter chat line, after the next loading screen).
+	// Retained for older versions that use this profile's reload preference.
 	ReloadInGame bool `json:"reload_in_game"`
 
 	// Legacy fields, read once for migration and never written back.

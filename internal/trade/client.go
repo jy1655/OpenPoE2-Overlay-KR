@@ -23,11 +23,13 @@ type Client struct {
 	Observe func(host, lang string, project func() []Observation)
 	// KakaoBaseClass translates a Korean listing base into its English filter class for the scanner.
 	KakaoBaseClass func(string) string
-	http           *http.Client
-	leagueMu       sync.RWMutex
-	league         string
-	Search         *Limiter
-	Fetch          *Limiter
+	// KakaoSearchName maps canonical item types and unique names to the Korean trade catalog.
+	KakaoSearchName func(string) string
+	http            *http.Client
+	leagueMu        sync.RWMutex
+	league          string
+	Search          *Limiter
+	Fetch           *Limiter
 	// History paces the sales history, whose quota is per account.
 	History *Limiter
 
@@ -294,11 +296,14 @@ func (c *Client) doOnce(ctx context.Context, lim *Limiter, req *http.Request, ou
 
 // RunSearch executes a search and returns listing ids (cheapest first).
 func (c *Client) RunSearch(ctx context.Context, q *Query) (*SearchResult, error) {
-	body, err := json.Marshal(q)
+	ed := c.Edition()
+	wire := *q
+	wire.Query.Type = c.searchName(ed, q.Query.Type)
+	body, err := json.Marshal(wire)
 	if err != nil {
 		return nil, err
 	}
-	u := fmt.Sprintf("%s/search/poe2/%s", c.apiBase(), url.PathEscape(c.League()))
+	u := fmt.Sprintf("%s/search/poe2/%s", ed.APIBase(), url.PathEscape(c.League()))
 	req, err := http.NewRequest(http.MethodPost, u, bytes.NewReader(body))
 	if err != nil {
 		return nil, err
@@ -309,6 +314,13 @@ func (c *Client) RunSearch(ctx context.Context, q *Query) (*SearchResult, error)
 		return nil, err
 	}
 	return &res, nil
+}
+
+func (c *Client) searchName(ed edition.Edition, name string) string {
+	if name != "" && ed.TradeLanguage("") == "ko" && c.KakaoSearchName != nil {
+		return c.KakaoSearchName(name)
+	}
+	return name
 }
 
 type fetchResponse struct {

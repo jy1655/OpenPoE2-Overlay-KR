@@ -19,8 +19,7 @@ export interface EvaluateRequest {
     "sortDir"?: string;
 
     /**
-     * Lang is the game language of the item searched for ("" English): the
-     * search runs on the English site, the listings come in that language.
+     * Lang is the copied item's language. The edition sets the search site's language.
      */
     "lang"?: string;
 }

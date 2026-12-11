@@ -1104,6 +1104,9 @@ func hasWeightGroup(in trade.EvaluateRequest) bool {
 
 func (s *AppService) subscribeWindows(store settingsAccess) {
 	store.Subscribe(func(old, next overlay.Settings) {
+		if old.ExpeditionManualOnly != next.ExpeditionManualOnly || old.Enabled && !next.Enabled {
+			go s.closeExpedition(s.GetExpeditionView().Seq, overlay.PanelDismissal{})
+		}
 		if old.MainScale != next.MainScale {
 			s.applyMainScale(next.MainScale)
 		}

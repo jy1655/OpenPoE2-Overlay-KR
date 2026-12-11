@@ -580,8 +580,7 @@ export interface HideResult {
     "hidden": filter$0.HiddenItem[] | null;
 
     /**
-     * Updating is true when the filter is being rewritten now; false when an
-     * update was already running (the entry applies with the next one).
+     * Older clients use this field to distinguish saved rules from a file write.
      */
     "updating": boolean;
 }

@@ -35,5 +35,5 @@ export default {
   'exoticAdd.add': "加入稀有群組",
   'exoticAdd.present': "已在稀有群組中",
   'exoticAdd.done': "已加入。過濾器正在重寫；請在遊戲中重新載入。",
-  'exoticAdd.doneLater': "已加入；將隨正在進行的更新套用。",
+  'exoticAdd.doneLater': "已新增規則。建立篩選器即可套用。",
 }

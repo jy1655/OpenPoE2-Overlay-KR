@@ -1,35 +1,31 @@
 package overlay
 
-import "sync"
-
-// itemDisplay caches, per locale, the local names of English base types and
-// unique items (English -> local as the game writes it).
-var itemDisplay sync.Map // *Locale -> map[string]string
+import glossary "poe2filter/docs/ko"
 
 // ItemDisplayName is this language's name of an English base type or unique
 // item name, or the English name when the tables lack it.
 func (l *Locale) ItemDisplayName(english string) string {
-	if l == nil || english == "" {
-		return english
-	}
-	names, ok := itemDisplay.Load(l)
-	if !ok {
-		m := make(map[string]string, len(l.items)+len(l.uniques))
-		for local, n := range l.uniques {
-			if _, seen := m[n.en]; !seen {
-				m[n.en] = local
-			}
-		}
-		// Base types win over a unique of the same English name.
-		for local, n := range l.items {
-			m[n.en] = l.itemNames[local]
-		}
-		names, _ = itemDisplay.LoadOrStore(l, m)
-	}
-	if local := names.(map[string]string)[english]; local != "" {
-		return local
+	if l != nil && l.itemByEnglish[english] != "" {
+		return l.itemByEnglish[english]
 	}
 	return english
+}
+
+// KakaoSearchName uses the trade site's Korean spelling, then the game's tables
+// for names absent from the paired trade catalogs.
+func KakaoSearchName(name string) string {
+	terms := glossary.Load()
+	if ko := terms.Items[name].KO; ko != "" {
+		return ko
+	}
+	if ko := terms.Currency[name].KO; ko != "" {
+		return ko
+	}
+	l := LocaleByLang("ko")
+	if ko := l.ItemDisplayName(name); ko != name {
+		return ko
+	}
+	return l.GemDisplayName(name)
 }
 
 // GemEnglishNames maps every gem's local name to its English name and tells

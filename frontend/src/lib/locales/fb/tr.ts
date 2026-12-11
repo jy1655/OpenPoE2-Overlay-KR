@@ -1,4 +1,6 @@
 export default {
+  'fb.shotKeyHint': "Görüntüyü kaydetmek için oyunda veya kaplamada bir kez basın.",
+  'fb.shotKey': "Bildirim için ekran görüntüsü",
   'fb.nav': "Hata ve öneri",
   'fb.kind': "Tür",
   'fb.bug': "Hata",
@@ -21,7 +23,7 @@ export default {
   'fb.sent': "GitHub açıldı. Göndermek için giriş yapıp \"Create\"e basın.",
   'fb.sentCopied': "GitHub açıldı ve metin kopyalandı. Metin kutusuna yapıştırıp (Ctrl+V) \"Create\"e basın.",
   'fb.shotTitle': "Ekran görüntüsü",
-  'fb.shotHint': "Oyun penceresinin görüntüsünü dosyaya kaydeder. Hiçbir şey yüklenmez: dosyayı GitHub sayfasına kendiniz sürükleyin. Uygulamanın pencereleri görüntüye girmez.",
+  'fb.shotHint': "Oyunu ve görünen kaplamaları PNG olarak kaydeder. Uygulamanın yönetim pencereleri görüntü dışında kalır. Dosyayı GitHub bildiriminize ekleyin.",
   'fb.shot': "Oyun görüntüsünü kaydet",
   'fb.shotFolder': "Klasörü aç",
   'fb.shotSaved': "Kaydedildi: {0}",
