@@ -337,6 +337,8 @@ func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
 		var static response[staticGroup]
 		if json.Unmarshal(staticRaw, &static) == nil {
 			currencies = currenciesFrom(static.Result)
+		} else {
+			staticAt = time.Time{} // not a list: nothing to settle a key on
 		}
 		if staticAt.Before(oldest) {
 			oldest = staticAt

@@ -53,7 +53,7 @@
   const classes = $derived([...gameClasses, ...new Set(rows.filter((r) => r.kind === 'mod').flatMap((r) => r.classes ?? []).filter((c) => !gameClasses.includes(c)))])
   // Classes the game no longer has (1.0 split Shields): their tabs only list and remove rows.
   const retiredClasses = ['Shields']
-  const retired = $derived(retiredClasses.includes(pick))
+  const retired = $derived(retiredClasses.some((c) => c.toLowerCase() === pick.toLowerCase()))
   // Its last row removed, a retired class's tab is gone: back to the bases.
   $effect(() => {
     if (pick !== 'bases' && !classes.includes(pick)) pick = 'bases'
