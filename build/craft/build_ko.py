@@ -16,20 +16,29 @@ Sources, in order of preference: the Korean trade site's static data
 essences, omens, runes and rune texts; PoE2DB's Korean pages
 (https://poe2db.tw/kr/<page>) for modifier texts and affix names, matched to
 the English rows through PoE2DB's English pages fetched at the same time (the
-two editions list the same rows in the same order); the game-language table
-internal/overlay/data/locale/ko.json (Exiled Exchange 2's game strings) for
-base names, checked against the Korean trade site's base list, and the item
-card's fixed words.
+two editions list the same rows in the same order) by pool, family, level,
+English text and affix name: the craft data's ids (game file ids since 1.0)
+never equal PoE2DB's. A row PoE2DB lists with other words, or a page PoE2DB
+does not have, takes the Korean wording of PoE2DB rows whose English reads
+the same apart from the numbers; a modifier PoE2DB does not list takes the
+Korean trade site's stat texts (see mod_texts). The game-language table
+internal/overlay/data/locale/ko.json (Exiled Exchange 2's game strings) and
+PoE2DB's Korean base lists give base names, checked against the Korean trade
+site's base list; the table also gives the item card's fixed words.
 
-    python build/craft/scrape_poe2db.py --lang us --pages-only --pages <manifest scope> --output %TEMP%/openpoe2-overlay-kr-craft-kr/us
-    python build/craft/scrape_poe2db.py --lang kr --pages <manifest scope> --output %TEMP%/openpoe2-overlay-kr-craft-kr/kr
+<pages> are the pages classes.json lists that PoE2DB has (1.0's shield
+classes have no modifier page there: their item list pages are fetched
+instead, for the class titles and base names):
+
+    python build/craft/scrape_poe2db.py --lang us --pages-only --pages <pages> --item-pages Tower_Shields Targes Crest_Shields --output %TEMP%/openpoe2-overlay-kr-craft-kr/us
+    python build/craft/scrape_poe2db.py --lang kr --pages <pages> --item-pages Tower_Shields Targes Crest_Shields --output %TEMP%/openpoe2-overlay-kr-craft-kr/kr
     python build/craft/scrape_poe2db.py --lang kr --pages --trade-data --output %TEMP%/openpoe2-overlay-kr-craft-kr/trade
     python build/craft/build_ko.py --us %TEMP%/openpoe2-overlay-kr-craft-kr/us --kr %TEMP%/openpoe2-overlay-kr-craft-kr/kr \
         --trade %TEMP%/openpoe2-overlay-kr-craft-kr/trade
 
 Rows it cannot translate keep English in the window (one entry at a time);
-they are listed in the summary it prints. A Korean text is used only when its
-numbers are the English text's numbers.
+they are listed in the summary it prints and in ko-gaps.json. A Korean text
+is used only when its numbers are the English text's numbers.
 """
 import argparse
 import collections
@@ -44,8 +53,6 @@ OUT = ROOT / 'frontend' / 'public' / 'craft' / 'data'
 LOCALE = ROOT / 'internal' / 'overlay' / 'data' / 'locale' / 'ko.json'
 # build_data.py drops these internal stat lines from jewel liquid rows.
 INTERNAL_LINE = re.compile(r'[a-z_ ]+\[[^\]]*\]')
-NUMBER = re.compile(r'-?\d+(?:\.\d+)?')
-RANGE = re.compile(r'\((-?\d+(?:\.\d+)?)[—–](-?\d+(?:\.\d+)?)\)')
 SIDES = {'접두어': 'Prefix', '접미어': 'Suffix'}
 
 
@@ -64,14 +71,6 @@ def plain(markup):
 
 # A number as the line shows it: sign, range or value, percent.
 TOKEN = re.compile(r'[+-]?(?:\(-?\d+(?:\.\d+)?[\u2014\u2013]-?\d+(?:\.\d+)?\)|\d+(?:\.\d+)?)%?')
-
-
-def numbers(text):
-    """The ranges and the other numbers of a text, order left out: Korean puts
-    the value after the stat ("힘 +(5—8)")."""
-    ranges = sorted(RANGE.findall(text))
-    rest = sorted(NUMBER.findall(RANGE.sub(' ', text)))
-    return ranges, rest
 
 
 def tokens(text):
@@ -99,24 +98,125 @@ def row_key(row):
     return (row['pool'], tuple(row['families']), row['required_ilvl'])
 
 
-def mod_texts(out_dir, pages, us_dir, kr_dir):
-    """source_id -> (text, name) per page, and the rows left English."""
-    per_page, gaps, fuzzy = {}, [], []
+# The value of a number as a line shows it, without its sign and percent sign:
+# a range or a plain number.
+VALUE = re.compile(r'\(-?\d+(?:\.\d+)?[—–]-?\d+(?:\.\d+)?\)|\d+(?:\.\d+)?')
+
+
+def wording(text):
+    """A text with its values taken out, and the values in order."""
+    return VALUE.sub('\x00', text), VALUE.findall(text)
+
+
+def korean_wording(en, ko):
+    """The Korean text of a pair with each English value replaced by its
+    position ("{0}"), or None when the values do not pair one to one. Korean
+    numbers English writes in words stay as they are."""
+    _, values = wording(en)
+    if len(set(values)) != len(values):
+        return None
+    found = [m for m in VALUE.finditer(ko)]
+    out, last = [], 0
+    for m in found:
+        out.append(ko[last:m.start()].replace('{', '{{').replace('}', '}}'))
+        if m[0] in values:
+            if sum(1 for x in found if x[0] == m[0]) != 1:
+                return None
+            out.append('{%d}' % values.index(m[0]))
+        else:
+            out.append(m[0])
+        last = m.end()
+    out.append(ko[last:].replace('{', '{{').replace('}', '}}'))
+    template = ''.join(out)
+    if any('{%d}' % i not in template for i in range(len(values))):
+        return None
+    return template
+
+
+HANGUL = re.compile('[\uac00-\ud7a3]')
+
+
+def trade_lines(trade_dir):
+    """English stat line -> Korean lines, from the explicit and desecrated
+    stat lists of the trade sites ("#" stands for a value)."""
+    kr = {e['id']: e['text'] for g in read(trade_dir / 'trade-stats.kr.json')['result'] for e in g['entries']}
+    out = collections.defaultdict(set)
+    for g in read(trade_dir / 'trade-stats.en.json')['result']:
+        if g['id'] in ('explicit', 'desecrated'):
+            for e in g['entries']:
+                if e['id'] in kr:
+                    out[e['text']].add(kr[e['id']])
+    return out
+
+
+def trade_text(text, lines):
+    """The Korean text of an English modifier text, line by line from the
+    trade sites' stat texts, or None. A line is used when its English reads
+    the same as one stat text, as it is or with its one value as "#", and
+    that stat text has one Korean text, in Korean: with two values the
+    Korean order is not known."""
+    out = []
+    for line in text.split('\n'):
+        values = VALUE.findall(line)
+        korean = lines.get(line)
+        if korean is None and len(values) == 1:
+            korean = {k.replace('#', values[0], 1) for k in lines.get(VALUE.sub('#', line), ()) if k.count('#') == 1}
+        if not korean or len(korean) != 1 or not HANGUL.search(next(iter(korean))):
+            return None
+        out.append(next(iter(korean)))
+    return '\n'.join(out)
+
+
+def mod_texts(out_dir, pages, us_dir, kr_dir, lines):
+    """source_id -> (text, name) per page, the rows left English, and the rows
+    whose Korean text came from another row with the same English wording or
+    from the trade sites' stat texts (with how).
+
+    The craft data's rows come from the game files (1.0) and PoE2DB's from its
+    own pages, so the ids never pair: a row is matched by pool, family, level,
+    English text and affix name. PoE2DB still lists some rows with their
+    previous wording (essences that became one row per attribute or defence,
+    desecrated rows it does not list yet); such a row takes the Korean wording
+    of a PoE2DB row, on any page, whose English text reads the same apart
+    from its numbers, with the row's own numbers put in, and the Korean affix
+    name of a PoE2DB row with the same English name. A page PoE2DB does not
+    have is matched that way only. A modifier PoE2DB does not list at all
+    (new in 1.0) takes the Korean trade site's stat texts (trade_text). The
+    affix name is then PoE2DB's Korean name of the same English name, else the
+    English name (the Korean trade data has no affix names)."""
+    per_page, gaps, borrowed = {}, [], []
+    loaded = {}
+    wordings = collections.defaultdict(set)
+    names = collections.defaultdict(set)
+    for page in pages:
+        if not (us_dir / f'{page}.mods.json').exists() and not (kr_dir / f'{page}.mods.json').exists():
+            # PoE2DB has no modifier page for this class (1.0's shields):
+            # every row takes the wording of the same rows on other pages.
+            loaded[page] = [], []
+            continue
+        us, kr = read(us_dir / f'{page}.mods.json')['mods'], read(kr_dir / f'{page}.mods.json')['mods']
+        loaded[page] = us, kr
+        if len(us) != len(kr):
+            continue
+        for a, b in zip(us, kr):
+            if row_key(a) != row_key(b):
+                continue
+            en, ko = clean(a['text']), clean(b['text'])
+            if same_numbers(en, ko):
+                wordings[wording(en)[0]].add(korean_wording(en, ko))
+            if HANGUL.search(plain(b['name'])):
+                names[plain(a['name'])].add(plain(b['name']))
     for page in pages:
         built = read(out_dir / f'{page}.mods.json')
-        us, kr = read(us_dir / f'{page}.mods.json')['mods'], read(kr_dir / f'{page}.mods.json')['mods']
-        # The ids are no help here (some are language-specific hover hashes,
-        # rows without one get a content hash): each pair must have the same
-        # pool, family and level. A pair whose numbers differ is caught below.
+        us, kr = loaded[page]
+        # Each pair must have the same pool, family and level. A pair whose
+        # numbers differ is caught below.
         aligned = len(us) == len(kr) and all(row_key(a) == row_key(b) for a, b in zip(us, kr))
         if not aligned:
             raise SystemExit(f'{page}: the English and Korean pages list different rows; fetch them again together')
         pairs = collections.defaultdict(list)
         for a, b in zip(us, kr):
             pairs[row_key(a)].append((a, b))
-        by_numbers = collections.defaultdict(list)
-        for b in kr:
-            by_numbers[row_key(b) + (repr(numbers(clean(b['text']))),)].append(b)
         out = per_page[page] = {}
         for row in built['mods']:
             key = row_key(row)
@@ -135,15 +235,24 @@ def mod_texts(out_dir, pages, us_dir, kr_dir):
                             and len(set(have)) == len(have) == len(local)):
                         found.add(('\n'.join(local[have.index(line)] for line in want), plain(b['name'])))
             if not found:
-                # The page changed since the English data was built: accept a
-                # row with the same family, level and numbers if all such rows
-                # read the same in Korean.
-                found = {(clean(b['text']), plain(b['name']))
-                         for b in by_numbers.get(key + (repr(numbers(text)),), [])}
-                if len({t for t, _ in found}) == 1:
-                    fuzzy.append((page, row['source_id'], text))
+                # PoE2DB lists this row with other words: the same English
+                # wording elsewhere, with this row's numbers.
+                template, values = wording(text)
+                korean = wordings.get(template, set())
+                ko_names = names.get(row['name'], set())
+                name = next(iter(ko_names)) if len(ko_names) == 1 else None
+                if len(korean) == 1 and None not in korean and HANGUL.search(next(iter(korean))):
+                    found = {(next(iter(korean)).format(*values), name or row['name'])}
+                    how = 'PoE2DB wording'
+                elif trade_text(text, lines):
+                    found = {(trade_text(text, lines), name or row['name'])}
+                    how = 'trade stat text'
                 else:
-                    found = set()
+                    gaps.append((page, row['source_id'], text,
+                                 'PoE2DB rows that read the same differ in Korean' if korean else
+                                 'neither PoE2DB nor the trade stat texts have it'))
+                    continue
+                borrowed.append((page, row['source_id'], text, how, name is None))
             texts = {t for t, _ in found}
             if len(texts) != 1:
                 gaps.append((page, row['source_id'], text, 'ambiguous' if texts else 'missing'))
@@ -152,9 +261,8 @@ def mod_texts(out_dir, pages, us_dir, kr_dir):
             if not same_numbers(text, ko):
                 gaps.append((page, row['source_id'], text, 'numbers differ: ' + ko))
                 continue
-            names = sorted({n for t, n in found})
-            out[row['source_id']] = [ko, names[0]]
-    return per_page, gaps, fuzzy
+            out[row['source_id']] = [ko, sorted({n for t, n in found})[0]]
+    return per_page, gaps, borrowed
 
 
 def split_shared(out_dir, per_page):
@@ -278,8 +386,12 @@ def main():
     args = parser.parse_args()
     out_dir = args.out
     manifest = read(out_dir / 'manifest.json')
-    pages = manifest['scope']
-    per_page, mod_gaps, fuzzy = mod_texts(out_dir, pages, args.us, args.kr)
+    # The pages the window lists (classes.json), which may be more than the
+    # pages manifest.json's scope names.
+    pages = list(manifest['scope'])
+    pages += [v['page'] for c in read(out_dir / 'classes.json')['classes'] for v in c['variants']
+              if v['page'] not in pages]
+    per_page, mod_gaps, borrowed = mod_texts(out_dir, pages, args.us, args.kr, trade_lines(args.trade))
     shared, by_page = split_shared(out_dir, per_page)
     by_id, by_name = trade_names(args.trade)
     special = read(out_dir / 'special-currencies.json')
@@ -312,8 +424,20 @@ def main():
             for v in cls['variants']:
                 variants[v['attr']] = base_names.get(v['attr'], v['attr'])
             continue
-        title = plain(read(args.kr / f'{page}.source.json')['baseitem']['link_name'])
-        if title:
+        source = args.kr / f'{page}.source.json'
+        if source.exists():
+            title = plain(read(source)['baseitem']['link_name'])
+        else:
+            # No modifier page: the class link on the class's item list page
+            # (scrape_poe2db.py --item-pages), as link_name is on a modifier
+            # page, else the page title ("<name> - PoE2DB, ...").
+            slug = cls['itemClass'].replace(' ', '_')
+            item_page = args.kr / 'raw' / f'{slug}.html'
+            text = item_page.read_text(encoding='utf-8') if item_page.exists() else ''
+            found = [m for m in (re.search(r'<a class="ItemClasses[^"]*"[^>]*href="' + re.escape(slug) + r'"[^>]*>([^<]+)</a>', text),
+                                 re.search(r'<title>([^<]+?) - PoE2DB', text)) if m and HANGUL.search(m[1])]
+            title = html.unescape(found[0][1]).strip() if found else ''
+        if title and re.search('[\uac00-\ud7a3]', title):
             classes[cls['itemClass']] = title
     variants.update({'str': word('ARMOUR'), 'dex': word('EVASION'), 'int': word('ENERGY_SHIELD')})
     for pair in ('str_dex', 'str_int', 'dex_int'):
@@ -354,7 +478,9 @@ def main():
         'us_fetched_at_utc': us_manifest['fetched_at_utc'],
         'trade_fetched_at_utc': trade_manifest['fetched_at_utc'],
         'note': 'Korean modifier texts come from the Korean pages; the English pages fetched with them only '
-                'pair each Korean row with the English row of the craft data.',
+                'pair each Korean row with the English row of the craft data (by pool, family, level, text and '
+                'name, or by the same English wording on another row). Modifiers PoE2DB does not list take the '
+                'Korean trade site\'s stat texts.',
         'sources': [s for m in (kr_manifest, us_manifest, trade_manifest) for s in m['sources']
                     if 'ModsView' not in s['url'] and 'ModsCurrency' not in s['url']],
         'base_names': 'the Korean pages\' base lists, else ' + f'{LOCALE.relative_to(ROOT).as_posix()} (Exiled Exchange 2, MIT); '
@@ -374,7 +500,10 @@ def main():
     total = len({r['source_id'] for p in pages for r in read(out_dir / f'{p}.mods.json')['mods']})
     done = len(set(shared) | {sid for rows in by_page.values() for sid in rows})
     print(json.dumps({
-        'mods': f'{done}/{total} ids ({len(fuzzy)} matched by numbers only)', 'mod_gaps': len({g[1] for g in mod_gaps}),
+        'mods': f'{done}/{total} ids', 'mods_by_poe2db_wording': len({b[1] for b in borrowed if b[3] == 'PoE2DB wording'}),
+        'mods_by_trade_stats': len({b[1] for b in borrowed if b[3] == 'trade stat text'}),
+        'mods_with_english_affix_name': len({b[1] for b in borrowed if b[4]}),
+        'mod_gaps': len({g[1] for g in mod_gaps}),
         'currencies': len(names), 'currency_gaps': currency_gaps, 'bases': len(base_names), 'base_gaps': base_gaps,
         'bases_not_on_trade_site': base_unverified,
         'runes': len(runes), 'classes': len(classes),

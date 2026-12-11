@@ -83,6 +83,39 @@ class ScrapeTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, 'without --skip-fetch'):
             refresh.build(self.out)
 
+    def test_row_without_family(self):
+        # 1.0's Daggers page lists a desecrated row with no family; it is its own tier group.
+        self.data['normal'].append({'Name': 'of Amanamu', 'str': '+(20—30) Maximum Impales', 'Level': 65,
+                                    'DropChance': 1, 'ModGenerationTypeID': 1, 'ModFamilyList': []})
+        self.run_scraper()
+        rows = json.loads((self.out / 'Rings.mods.json').read_text(encoding='utf-8'))['mods']
+        self.assertEqual([(r['families'], r['tier']) for r in rows], [(['Life'], 1), ([], 1)])
+
+    def test_row_without_drop_weight(self):
+        # 1.0's jewel pages list Liquid Emotion rows without DropChance.
+        self.data['config']['liquid'] = {}
+        self.data['liquid'] = [{'Name': 'Potent Liquid', 'str': '+1 Prefix Modifier allowed', 'Level': 1,
+                                'ModGenerationTypeID': 1, 'ModFamilyList': ['MaxPrefixMaxSuffix']}]
+        self.run_scraper()
+        rows = json.loads((self.out / 'Rings.mods.json').read_text(encoding='utf-8'))['mods']
+        self.assertEqual([(r['pool'], r['weight']) for r in rows], [('normal', 10), ('liquid', 0)])
+
+    def test_item_pages_are_kept_unparsed(self):
+        url = 'https://poe2db.tw/us/Tower_Shields'
+        body = '<title>Tower Shields</title><a class="whiteitem TowerShield" href="Painted_Tower_Shield">Painted Tower Shield</a>'
+        def download(link, path):
+            self.assertEqual(link, url)
+            path.write_text(body, encoding='utf-8')
+            return body, {'url': link}
+
+        with patch.object(scrape, 'download', download), contextlib.redirect_stdout(io.StringIO()), \
+                patch.object(sys, 'argv', ['scraper', '--output', str(self.out), '--pages',
+                                           '--item-pages', 'Tower_Shields', '--delay', '0']):
+            scrape.main()
+        self.assertEqual((self.out / 'raw' / 'Tower_Shields.html').read_text(encoding='utf-8'), body)
+        manifest = json.loads((self.out / 'manifest.json').read_text(encoding='utf-8'))
+        self.assertEqual([s['url'] for s in manifest['sources']], [url])
+
     def test_empty_normal_pool(self):
         self.data['normal'] = []
         with self.assertRaisesRegex(ValueError, 'Rings.*empty normal modifier pool'):

@@ -5,6 +5,221 @@
    "Belts",
    "AlloyRecoverRunicWardOnCharmUse1",
    "Recover (32—45) Runic Ward when a Charm is used"
+  ],
+  [
+   "Bows",
+   "2b556d40057e61902486333e9edfc49dfe0991a25fb9b574c691297664dc0a13",
+   "(5—10)% chance to Blind Enemies on hit"
+  ],
+  [
+   "Bows",
+   "b4c24314d36d03670edf392a85354c5a7ab10e62e065ff6a39b1ef25a72a5fc3",
+   "+(40—60)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Crossbows",
+   "2b556d40057e61902486333e9edfc49dfe0991a25fb9b574c691297664dc0a13",
+   "(5—10)% chance to Blind Enemies on hit"
+  ],
+  [
+   "Daggers",
+   "game:AbyssModGenWeaponAmanamuSuffixSpiritReservationEfficiency",
+   "(5—10)% increased Spirit Reservation Efficiency"
+  ],
+  [
+   "Diamond",
+   "232c11b1f8108c89262e757a38f6051020b98708efe84fb99b244c2a55a8be08",
+   "+(12—18)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Emerald",
+   "232c11b1f8108c89262e757a38f6051020b98708efe84fb99b244c2a55a8be08",
+   "+(12—18)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_dex",
+   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
+   "(10—20)% chance to Daze on Hit"
+  ],
+  [
+   "Gloves_dex",
+   "MarksmanInfluenceChanceToPierce1",
+   "+(25—50)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_dex",
+   "MarksmanInfluenceChanceToPierce2",
+   "+(51—100)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_dex_int",
+   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
+   "(10—20)% chance to Daze on Hit"
+  ],
+  [
+   "Gloves_dex_int",
+   "MarksmanInfluenceChanceToPierce1",
+   "+(25—50)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_dex_int",
+   "MarksmanInfluenceChanceToPierce2",
+   "+(51—100)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_dex_int",
+   "c65af046cdfdd8c0828a4a8925d82e8a5b76027ed264f2640bcb6b469dbc2a93",
+   "(15—25)% chance for Attack Hits to apply Incision"
+  ],
+  [
+   "Gloves_int",
+   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
+   "(10—20)% chance to Daze on Hit"
+  ],
+  [
+   "Gloves_int",
+   "MarksmanInfluenceChanceToPierce1",
+   "+(25—50)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_int",
+   "MarksmanInfluenceChanceToPierce2",
+   "+(51—100)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_int",
+   "c65af046cdfdd8c0828a4a8925d82e8a5b76027ed264f2640bcb6b469dbc2a93",
+   "(15—25)% chance for Attack Hits to apply Incision"
+  ],
+  [
+   "Gloves_str",
+   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
+   "(10—20)% chance to Daze on Hit"
+  ],
+  [
+   "Gloves_str",
+   "MarksmanInfluenceChanceToPierce1",
+   "+(25—50)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_str",
+   "MarksmanInfluenceChanceToPierce2",
+   "+(51—100)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_str_dex",
+   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
+   "(10—20)% chance to Daze on Hit"
+  ],
+  [
+   "Gloves_str_dex",
+   "MarksmanInfluenceChanceToPierce1",
+   "+(25—50)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_str_dex",
+   "MarksmanInfluenceChanceToPierce2",
+   "+(51—100)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_str_int",
+   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
+   "(10—20)% chance to Daze on Hit"
+  ],
+  [
+   "Gloves_str_int",
+   "MarksmanInfluenceChanceToPierce1",
+   "+(25—50)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_str_int",
+   "MarksmanInfluenceChanceToPierce2",
+   "+(51—100)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Gloves_str_int",
+   "c65af046cdfdd8c0828a4a8925d82e8a5b76027ed264f2640bcb6b469dbc2a93",
+   "(15—25)% chance for Attack Hits to apply Incision"
+  ],
+  [
+   "One_Hand_Swords",
+   "game:AbyssModGenWeaponAmanamuSuffixSpiritReservationEfficiency",
+   "(5—10)% increased Spirit Reservation Efficiency"
+  ],
+  [
+   "Quivers",
+   "06315127038cde529730413345ade88851a0a3832309769eb1a4bd8d79085a26",
+   "+(18—20)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Quivers",
+   "2c0510bf533be7db3a6f5a80eb02197feff5ec1ecb8aa06eb7714a4be500f6fc",
+   "+(21—23)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Quivers",
+   "743c91672feb14ebcba7267732abd29123b4328930d418b17f4fc1e85d20b7a8",
+   "+(20—30)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Quivers",
+   "b77e5a72e23a99e9497ccb85625ac741e6f3fe90805fe1f6adf5524bb3acb602",
+   "+(24—26)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Quivers",
+   "bb6364fdff83eb9b050cf1f3f559b27e27e9b47c912c1a5f5d8ec14d85130974",
+   "+(12—14)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Quivers",
+   "dad1226c1f892ca20ac365763da309558a43f31a9fb61bef3f1d5bc6c178b3bc",
+   "+(15—17)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Shields_str",
+   "380867eec7670810d21b1d3ccb958582b7001cb21d3bebb5d464a6aafa19d5b3",
+   "(30—40)% of Physical damage taken as Lightning damage while Blocking\nYou take +(8—15)% of damage from Blocked Hits while Blocking"
+  ],
+  [
+   "Shields_str_dex",
+   "380867eec7670810d21b1d3ccb958582b7001cb21d3bebb5d464a6aafa19d5b3",
+   "(30—40)% of Physical damage taken as Lightning damage while Blocking\nYou take +(8—15)% of damage from Blocked Hits while Blocking"
+  ],
+  [
+   "Shields_str_int",
+   "380867eec7670810d21b1d3ccb958582b7001cb21d3bebb5d464a6aafa19d5b3",
+   "(30—40)% of Physical damage taken as Lightning damage while Blocking\nYou take +(8—15)% of damage from Blocked Hits while Blocking"
+  ],
+  [
+   "Spears",
+   "b4c24314d36d03670edf392a85354c5a7ab10e62e065ff6a39b1ef25a72a5fc3",
+   "+(40—60)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Time-Lost_Diamond",
+   "bed6ebd8b508a99a2cffe449e1302680aafbc192d7d843a7891a89dbe9b1e37f",
+   "Notable Passive Skills in Radius also grant +(6—9)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Time-Lost_Emerald",
+   "bed6ebd8b508a99a2cffe449e1302680aafbc192d7d843a7891a89dbe9b1e37f",
+   "Notable Passive Skills in Radius also grant +(6—9)% Surpassing chance to Pierce a target"
+  ],
+  [
+   "Traps",
+   "game:AbyssModGenWeaponAmanamuSuffixSpiritReservationEfficiency",
+   "(5—10)% increased Spirit Reservation Efficiency"
+  ],
+  [
+   "Traps",
+   "game:AbyssModTrapKurgalPrefixAdditionalTrapCooldown",
+   "Skills which Throw Traps have +1 Cooldown Use"
+  ],
+  [
+   "Two_Hand_Swords",
+   "game:AbyssModGenWeaponAmanamuSuffixSpiritReservationEfficiency",
+   "(5—10)% increased Spirit Reservation Efficiency"
   ]
  ],
  "currencies": [
@@ -17,9 +232,6 @@
   "perfect-essences"
  ],
  "bases": [
-  "Fists of Stone",
-  "[DNT] Cragbreaker Staff",
-  "[DNT] Driftwood Oar",
-  "[DNT] Venerable Defender"
+  "Fists of Stone"
  ]
 }

@@ -60,17 +60,25 @@ def plain_text(markup):
     return html_module.unescape(re.sub(r'<[^>]+>', '', markup))
 
 
+def family_group(row):
+    """The tier group of a row: its affix side and first family. A few game
+    rows have no family (1.0's Daggers desecrated "Maximum Impales"); each of
+    those is a group of its own."""
+    family = row['ModFamilyList'][0] if row['ModFamilyList'] else ('', row['Name'], row['str'])
+    return (str(row['ModGenerationTypeID']), family)
+
+
 def normalize(data):
     result = []
     for pool in data['config']:
         rows = data.get(pool, [])
         levels = {}
         for row in rows:
-            group = (str(row['ModGenerationTypeID']), row['ModFamilyList'][0])
+            group = family_group(row)
             levels.setdefault(group, set()).add(int(row['Level']))
         levels = {group: sorted(values, reverse=True) for group, values in levels.items()}
         for row in rows:
-            group = (str(row['ModGenerationTypeID']), row['ModFamilyList'][0])
+            group = family_group(row)
             text = plain_text(row['str'])
             source_id = row.get('Code') or row.get('hover', '').rsplit('/', 1)[-1]
             id_origin = 'source code or hover identifier'
@@ -85,7 +93,8 @@ def normalize(data):
                 'name': plain_text(row['Name']), 'families': row['ModFamilyList'],
                 'tier': levels[group].index(int(row['Level'])) + 1,
                 'tier_origin': 'derived with PoE2DB family/level ordering',
-                'required_ilvl': int(row['Level']), 'weight': int(row['DropChance']),
+                # 1.0's Liquid Emotion rows (pool "liquid") have no drop weight.
+                'required_ilvl': int(row['Level']), 'weight': int(row.get('DropChance', 0)),
                 'text': text, 'ranges': ranges,
                 'tags': row.get('fossil_no', []), 'spawn_tags': row.get('spawn_no', []),
                 'adds_tags': row.get('adds_no', []),
@@ -98,13 +107,12 @@ def pool_totals(mods, minimum=1, maximum=100):
     # Mirror the site's minimum-level filter: retain the highest tier of a
     # family even when that family's highest level is below the minimum.
     rows = [r for r in mods if r['pool'] == 'normal']
+    group = lambda r: (r['affix'], r['families'][0] if r['families'] else r['source_id'])
     highest = {}
     for row in rows:
-        key = (row['affix'], row['families'][0])
-        highest[key] = max(highest.get(key, 0), row['required_ilvl'])
+        highest[group(row)] = max(highest.get(group(row), 0), row['required_ilvl'])
     allowed = [r for r in rows if r['required_ilvl'] <= maximum and
-               (r['required_ilvl'] >= minimum or
-                r['required_ilvl'] == highest[(r['affix'], r['families'][0])])]
+               (r['required_ilvl'] >= minimum or r['required_ilvl'] == highest[group(r)])]
     return {affix: {'count': sum(1 for r in allowed if r['affix'] == affix and r['weight'] > 0),
                     'weight': sum(r['weight'] for r in allowed if r['affix'] == affix)}
             for affix in ['Prefix', 'Suffix']}
@@ -121,7 +129,8 @@ def parse_mod_page(html, url):
         if 'normal' not in data['config'] or not data.get('normal'):
             raise ValueError('missing or empty normal modifier pool')
         normalized = normalize(data)
-        if any(not row['source_id'] or not row['families'] or row['required_ilvl'] < 0 or row['weight'] < 0
+        if any(not row['source_id'] or not isinstance(row['families'], list)
+               or row['required_ilvl'] < 0 or row['weight'] < 0
                for row in normalized['mods']):
             raise ValueError('invalid modifier row')
         if not any(row['weight'] > 0 for row in normalized['mods'] if row['pool'] == 'normal'):
@@ -171,11 +180,14 @@ def main():
     parser.add_argument('--delay', type=float, default=3, help='seconds between requests')
     parser.add_argument('--pages-only', action='store_true',
                         help='skip the ModsCurrency script (build_ko.py needs only the pages)')
+    parser.add_argument('--item-pages', nargs='*', default=[],
+                        help='item list pages (e.g. Tower_Shields) to keep in raw/ unparsed: build_ko.py reads '
+                             'their base names and title for a class PoE2DB has no modifier page for')
     parser.add_argument('--trade-data', action='store_true',
                         help='also download the trade sites\' static, item and stat data (TRADE_DATA) for build_ko.py')
     args = parser.parse_args()
-    if not args.pages and not args.trade_data:
-        parser.error('--pages must include at least one modifier page unless --trade-data is selected')
+    if not args.pages and not args.trade_data and not args.item_pages:
+        parser.error('--pages must include at least one modifier page unless --trade-data or --item-pages is selected')
     args.output.mkdir(parents=True, exist_ok=True)
     # A failed retry may have overwritten some of the previous generation.
     # Only a completed scrape may advertise those files for reuse.
@@ -227,9 +239,16 @@ def main():
             summary['validation'].append('Str gloves weight totals at minimum levels 1/50/70 '
                                          + ('match the September 2026 totals.' if same else
                                             'differ from the September 2026 totals (patch?).'))
+    for index, page in enumerate(args.item_pages):
+        if not re.fullmatch(r'[A-Za-z0-9_-]+', page):
+            raise ValueError('Invalid page name')
+        if index or args.pages:
+            time.sleep(args.delay)
+        _, provenance = download(f'https://poe2db.tw/{args.lang}/{page}', raw_dir / f'{page}.html')
+        manifest['sources'].append(provenance)
     if args.trade_data:
         for index, (name, url) in enumerate(TRADE_DATA.items()):
-            if index or args.pages:
+            if index or args.pages or args.item_pages:
                 time.sleep(args.delay)
             _, provenance = download(url, args.output / name)
             manifest['sources'].append(provenance)
