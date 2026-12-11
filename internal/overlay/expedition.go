@@ -30,13 +30,29 @@ type RuneRecipe struct {
 	Runes  []string `json:"runes"`
 }
 
-var runeRecipes = sync.OnceValue(func() []RuneRecipe {
+var embeddedRecipes = sync.OnceValue(func() []RuneRecipe {
+	recipes, _ := parseRuneshape(runeshapeJSON)
+	return recipes
+})
+
+func parseRuneshape(raw []byte) ([]RuneRecipe, error) {
 	var table struct {
 		Recipes []RuneRecipe `json:"recipes"`
 	}
-	_ = json.Unmarshal(runeshapeJSON, &table)
-	return table.Recipes
-})
+	if err := json.Unmarshal(raw, &table); err != nil {
+		return nil, err
+	}
+	return table.Recipes, nil
+}
+
+// runeRecipes is the recipe table in use: a game-data pack's when newer than
+// the built-in one (UseRuneshape), otherwise the built-in one.
+func runeRecipes() []RuneRecipe {
+	if r := downloadedRecipes.Load(); r != nil {
+		return *r
+	}
+	return embeddedRecipes()
+}
 
 var tierRE = regexp.MustCompile(`^Lv(\d+)(?:-(\d+)|\+)$`)
 

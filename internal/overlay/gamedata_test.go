@@ -1,0 +1,79 @@
+package overlay
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+)
+
+func TestPackLanguageTableAddsAGameLanguage(t *testing.T) {
+	t.Cleanup(func() { UseLocaleFiles(nil) })
+	tr := map[string]any{
+		"lang": "tr", "built": "2026-12-11", "trade_host": "tr.example.org", "ocr_tag": "tr-TR",
+		"texts": map[string][2]string{"ITEM_CLASS": {"Item Class: ", "Eşya Sınıfı: "}, "RARITY": {"Rarity: ", "Nadirlik: "},
+			"RARITY_RARE": {"Rare", "Nadir"}},
+		"patterns": map[string][2]string{},
+	}
+	raw, _ := json.Marshal(tr)
+	if DetectLocale("Eşya Sınıfı: Kasklar\nNadirlik: Nadir\n") != nil {
+		t.Fatal("Turkish known before its table came")
+	}
+	used, err := UseLocaleFiles([][]byte{raw})
+	if err != nil || len(used) != 1 || used[0] != "tr" {
+		t.Fatalf("used %v, %v", used, err)
+	}
+	if l := DetectLocale("Eşya Sınıfı: Kasklar\nNadirlik: Nadir\n"); l == nil || l.Lang != "tr" {
+		t.Fatalf("Turkish item text not recognised: %v", l)
+	}
+	if TradeHostFor("tr") != "tr.example.org" || OCRTagFor("tr") != "tr-TR" {
+		t.Errorf("table's site and recognizer language: %q %q", TradeHostFor("tr"), OCRTagFor("tr"))
+	}
+	if LocaleByLang("de") == nil || TradeHostFor("de") != "de.pathofexile.com" {
+		t.Error("the built-in languages must stay")
+	}
+	UseLocaleFiles(nil)
+	if LocaleByLang("tr") != nil {
+		t.Error("Turkish still there after the pack went away")
+	}
+}
+
+func TestPackLanguageTableReplacesOnlyWhenNewer(t *testing.T) {
+	t.Cleanup(func() { UseLocaleFiles(nil) })
+	builtIn := embeddedLocaleFiles()["de"]
+	old := builtIn
+	old.Texts = map[string][2]string{"ITEM_CLASS": {"Item Class: ", "ALTE KLASSE: "}}
+	raw, _ := json.Marshal(old)
+	if used, _ := UseLocaleFiles([][]byte{raw}); len(used) != 0 {
+		t.Errorf("a table as old as the built-in one was used: %v", used)
+	}
+	newer := old
+	newer.Built = "2030-01-01"
+	raw, _ = json.Marshal(newer)
+	if used, _ := UseLocaleFiles([][]byte{raw}); len(used) != 1 {
+		t.Fatalf("a newer table was not used: %v", used)
+	}
+	if l := DetectLocale("ALTE KLASSE: Helme\n"); l == nil || l.Lang != "de" {
+		t.Error("the newer German table is not in use")
+	}
+	if _, err := UseLocaleFiles([][]byte{[]byte(`{"lang":"xx"}`)}); err == nil {
+		t.Error("a table without texts was accepted")
+	}
+}
+
+func TestPackRuneshapeReplacesOnlyWhenNewer(t *testing.T) {
+	t.Cleanup(func() { UseRuneshape(nil) })
+	builtIn := len(runeRecipes())
+	if used, _ := UseRuneshape([]byte(`{"built":"2000-01-01","recipes":[{"reward":"Old","count":1,"tier":"Lv1+","runes":["a"]}]}`)); used {
+		t.Error("an older table was used")
+	}
+	used, err := UseRuneshape([]byte(`{"built":"2030-01-01","recipes":[{"reward":"New Reward","count":2,"tier":"Lv1+","runes":["a","b"]}]}`))
+	if err != nil || !used || len(runeRecipes()) != 1 || runeRecipes()[0].Reward != "New Reward" {
+		t.Fatalf("newer table: used %v, %v, %d recipes", used, err, len(runeRecipes()))
+	}
+	if _, err := UseRuneshape([]byte(`{"built":"2030-01-01","recipes":[]}`)); err == nil || len(runeRecipes()) != builtIn {
+		t.Errorf("an empty table must be refused and the built-in one used: %v", err)
+	}
+	if !strings.Contains(string(runeshapeJSON), `"built"`) {
+		t.Error("the built-in table must carry its build time")
+	}
+}

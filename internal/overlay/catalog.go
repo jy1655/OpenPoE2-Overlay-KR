@@ -153,7 +153,7 @@ func NewCatalogStore(dataDir string) *CatalogStore {
 // (TradeHosts): its stats share the English ids, in that language's words.
 func NewLocaleCatalogStore(dataDir, lang string) *CatalogStore {
 	s := NewCatalogStore(dataDir)
-	s.base = "https://" + TradeHosts[lang] + "/api/trade2/data"
+	s.base = "https://" + TradeHostFor(lang) + "/api/trade2/data"
 	s.suffix = "." + lang
 	s.statsOnly = true
 	return s

@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"time"
 
 	"poe2filter/internal/filter"
+	"poe2filter/internal/gamedata"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/trade"
 )
@@ -31,15 +33,7 @@ func (s *AppService) setupGameLanguages() {
 		defer cancel()
 		return store.Load(ctx)
 	}
-	for _, l := range overlay.Locales() {
-		// pathofexile.tw is its own realm: a search made on the international
-		// site cannot be fetched there, so those listings stay in English.
-		if l.Lang == "zh-Hant" {
-			continue
-		}
-		trade.FetchHosts[l.Lang] = overlay.TradeHosts[l.Lang]
-		trade.PropertyNames[l.Lang] = l.PropertyNames()
-	}
+	registerTradeLanguages()
 	// The game's language is known from its config before any item is
 	// copied: its catalog (a download when missing or a day old) and lookup
 	// tables are made ready now, not on the first price check.
@@ -60,6 +54,24 @@ func (s *AppService) setupGameLanguages() {
 		}
 		loc.Warm(local, english)
 	}()
+}
+
+// registerTradeLanguages gives the trade results each game language's site
+// and property names; called again when a game-data pack changes the tables.
+func registerTradeLanguages() {
+	hosts, properties := map[string]string{}, map[string]map[string]string{}
+	for _, l := range overlay.Locales() {
+		// pathofexile.tw is its own realm: a search made on the international
+		// site cannot be fetched there, so those listings stay in English.
+		if l.Lang == "zh-Hant" {
+			continue
+		}
+		if host := overlay.TradeHostFor(l.Lang); host != "" {
+			hosts[l.Lang] = host
+		}
+		properties[l.Lang] = l.PropertyNames()
+	}
+	trade.SetLanguages(hosts, properties)
 }
 
 // searchLang remembers the game language of a search, so its next pages
@@ -133,7 +145,7 @@ func screenLocale() *overlay.Locale {
 		overlay.SetOCRLanguage("")
 		return nil
 	}
-	overlay.SetOCRLanguage(overlay.OCRTags[loc.Lang])
+	overlay.SetOCRLanguage(overlay.OCRTagFor(loc.Lang))
 	return loc
 }
 
@@ -153,4 +165,28 @@ func englishScreenItem(loc *overlay.Locale, text string) (string, string) {
 		}
 	}
 	return strings.Join(lines, "\n"), shown
+}
+
+// useGameDataTables puts a game-data pack's Runeshape and language tables in
+// place (each only when newer than the app's own; nil goes back to the
+// app's) and tells the trade results about the languages.
+func useGameDataTables(p *gamedata.Pack) {
+	var runeshape []byte
+	var langs [][]byte
+	if p != nil {
+		runeshape, langs = p.Expedition(), p.Locales()
+	}
+	if used, err := overlay.UseRuneshape(runeshape); err != nil {
+		log.Printf("gamedata: %v", err)
+	} else if used {
+		log.Printf("gamedata: Runeshape table from the pack")
+	}
+	used, err := overlay.UseLocaleFiles(langs)
+	if err != nil {
+		log.Printf("gamedata: %v", err)
+	}
+	if len(used) > 0 {
+		log.Printf("gamedata: language tables from the pack: %v", used)
+	}
+	registerTradeLanguages()
 }

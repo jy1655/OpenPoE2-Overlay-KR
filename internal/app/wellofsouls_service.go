@@ -43,32 +43,49 @@ func (s *AppService) recentItemClass() string {
 	return s.lastItem.class
 }
 
-// wellState holds the modifier tables, loaded at the first read, and the
-// table of the game's language made from them.
+// wellState holds the modifier tables, loaded at the first read and again
+// when the game data in use changes, and the table of the game's language
+// made from them.
 type wellState struct {
-	once  sync.Once
-	table *wellofsouls.Table
-	err   error
+	loadMu sync.Mutex
+	loaded bool
+	gen    int // the game-data generation the table was made from
+	table  *wellofsouls.Table
+	err    error
 
 	mu     sync.Mutex
 	lang   string
 	langAt int64
+	from   *wellofsouls.Table // the table inLang was made from
 	inLang *wellofsouls.Table
 }
 
-// wellTable loads the craft page's tables from the embedded frontend.
+// wellTable loads the craft page's tables: a game-data pack's when one is in
+// use, otherwise the embedded frontend's.
 func (s *AppService) wellTable() (*wellofsouls.Table, error) {
-	s.well.once.Do(func() {
-		if s.frontendFS == nil {
-			s.well.err = errors.New("no frontend files")
-			return
+	s.well.loadMu.Lock()
+	defer s.well.loadMu.Unlock()
+	gen := 0
+	if s.gamedata != nil {
+		gen = s.gamedata.Generation()
+	}
+	if s.well.loaded && s.well.gen == gen {
+		return s.well.table, s.well.err
+	}
+	s.well.loaded, s.well.gen = true, gen
+	if s.frontendFS == nil {
+		s.well.table, s.well.err = nil, errors.New("no frontend files")
+		return nil, s.well.err
+	}
+	for _, dir := range []string{"frontend/dist/craft/data", "craft/data"} {
+		fsys := s.frontendFS
+		if s.gamedata != nil {
+			fsys = s.gamedata.CraftFS(fsys, dir)
 		}
-		for _, dir := range []string{"frontend/dist/craft/data", "craft/data"} {
-			if s.well.table, s.well.err = wellofsouls.Load(s.frontendFS, dir); s.well.err == nil {
-				return
-			}
+		if s.well.table, s.well.err = wellofsouls.Load(fsys, dir); s.well.err == nil {
+			break
 		}
-	})
+	}
 	return s.well.table, s.well.err
 }
 
@@ -89,7 +106,7 @@ func (s *AppService) wellTableIn(loc *overlay.Locale) (*wellofsouls.Table, error
 	}
 	s.well.mu.Lock()
 	defer s.well.mu.Unlock()
-	if s.well.inLang != nil && s.well.lang == loc.Lang && s.well.langAt == local.UpdatedAtMs {
+	if s.well.inLang != nil && s.well.lang == loc.Lang && s.well.langAt == local.UpdatedAtMs && s.well.from == table {
 		return s.well.inLang, nil
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
@@ -99,7 +116,7 @@ func (s *AppService) wellTableIn(loc *overlay.Locale) (*wellofsouls.Table, error
 		return nil, err
 	}
 	s.well.inLang = table.InLanguage(wellWordings(local, english))
-	s.well.lang, s.well.langAt = loc.Lang, local.UpdatedAtMs
+	s.well.lang, s.well.langAt, s.well.from = loc.Lang, local.UpdatedAtMs, table
 	return s.well.inLang, nil
 }
 

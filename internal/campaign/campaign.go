@@ -5,7 +5,11 @@ package campaign
 import (
 	_ "embed"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"sync"
+	"sync/atomic"
+	"time"
 )
 
 // The kinds of note, as the box and the tracker mark them.
@@ -41,9 +45,12 @@ type Act struct {
 }
 
 // Guide is the whole campaign. Credit is the notice of the notes' source.
+// Built is when the guide was written; a downloaded guide is used only when
+// it is newer than the one built into the app.
 type Guide struct {
-	Acts   []Act  `json:"acts"`
-	Credit string `json:"credit"`
+	Built  time.Time `json:"built"`
+	Acts   []Act     `json:"acts"`
+	Credit string    `json:"credit"`
 }
 
 //go:embed guide.json
@@ -52,15 +59,55 @@ var guideJSON []byte
 //go:embed LICENSE.path-of-levelling-2
 var credit string
 
-// Load returns the guide; callers must not change it.
-var Load = sync.OnceValue(func() *Guide {
-	g := &Guide{}
-	if err := json.Unmarshal(guideJSON, g); err != nil {
+// embedded is the guide built into the app.
+var embedded = sync.OnceValue(func() *Guide {
+	g, err := Parse(guideJSON)
+	if err != nil {
 		panic("campaign: guide.json: " + err.Error())
 	}
-	g.Credit = credit
 	return g
 })
+
+// downloaded is a newer guide from a game-data pack, or nil.
+var downloaded atomic.Pointer[Guide]
+
+// Parse reads a guide file and checks it can drive the box and the tracker.
+func Parse(raw []byte) (*Guide, error) {
+	g := &Guide{}
+	if err := json.Unmarshal(raw, g); err != nil {
+		return nil, err
+	}
+	if len(g.Acts) == 0 {
+		return nil, errors.New("no acts")
+	}
+	for _, act := range g.Acts {
+		if act.ID == "" || len(act.Areas) == 0 {
+			return nil, fmt.Errorf("act %q has no areas", act.ID)
+		}
+		for _, a := range act.Areas {
+			if a.ID == "" || a.Name == "" {
+				return nil, fmt.Errorf("act %s: an area without id or name", act.ID)
+			}
+		}
+	}
+	g.Credit = credit
+	return g, nil
+}
+
+// Load returns the guide in use; callers must not change it.
+func Load() *Guide {
+	if g := downloaded.Load(); g != nil {
+		return g
+	}
+	return embedded()
+}
+
+// EmbeddedBuilt is when the guide built into the app was written.
+func EmbeddedBuilt() time.Time { return embedded().Built }
+
+// Use puts a downloaded guide in place of the built-in one; nil goes back
+// to the built-in guide.
+func Use(g *Guide) { downloaded.Store(g) }
 
 // Find returns the area the game logs as id, with its act.
 func Find(id string) (Area, Act, bool) {

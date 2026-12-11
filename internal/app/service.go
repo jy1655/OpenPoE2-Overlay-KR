@@ -20,6 +20,7 @@ import (
 	"poe2filter/internal/engine"
 	"poe2filter/internal/expeditionhistory"
 	"poe2filter/internal/filter"
+	"poe2filter/internal/gamedata"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/insights"
 	"poe2filter/internal/lootlog"
@@ -155,8 +156,11 @@ type AppService struct {
 	// from the craft page's tables in the embedded frontend (frontendFS),
 	// and the item's kind from the last item copied (lastItem).
 	frontendFS fs.FS
-	well       wellState
-	lastItem   copiedItem
+	// gamedata is the downloaded game-data pack (craft tables, campaign
+	// guide); nil in tests.
+	gamedata *gamedata.Store
+	well     wellState
+	lastItem copiedItem
 
 	// The tracker window (kept open beside the game) and the earnings
 	// overlay; history is the trade history they show.

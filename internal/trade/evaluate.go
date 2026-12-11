@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 type SelectedStat struct {
@@ -59,14 +60,27 @@ type EvaluateRequest struct {
 // FetchHosts are the trade site editions per game language, and
 // PropertyNames each language's listing property names in English ("Physischer
 // Schaden" -> "Physical Damage"); the app fills both from the language tables.
+// They can change while the app runs (a game-data pack brings a language),
+// so they are set with SetLanguages and read under languagesMu.
 var (
+	languagesMu   sync.RWMutex
 	FetchHosts    = map[string]string{}
 	PropertyNames = map[string]map[string]string{}
 )
 
+// SetLanguages replaces both tables at once.
+func SetLanguages(hosts map[string]string, properties map[string]map[string]string) {
+	languagesMu.Lock()
+	FetchHosts, PropertyNames = hosts, properties
+	languagesMu.Unlock()
+}
+
 // fetchBase is the API a language's listings are fetched from.
 func fetchBase(lang string) string {
-	if host := FetchHosts[lang]; host != "" {
+	languagesMu.RLock()
+	host := FetchHosts[lang]
+	languagesMu.RUnlock()
+	if host != "" {
 		return "https://" + host + "/api/trade2"
 	}
 	return apiBase
@@ -393,7 +407,9 @@ func (c *Client) FetchLiveToken(ctx context.Context, token string) ([]EvaluatedL
 }
 
 func evaluatedListings(fetched evaluatedFetchResponse, lang string) []EvaluatedListing {
+	languagesMu.RLock()
 	english := PropertyNames[lang]
+	languagesMu.RUnlock()
 	listings := []EvaluatedListing{}
 	for _, row := range fetched.Result {
 		if row.Listing.Price == nil {

@@ -236,6 +236,9 @@ def build(work):
         '--base-items', work / 'base_items.min.json', '--out', staging / 'craft',
         '--overrides', staging / 'weight-overrides.json', '--special-weights', staging / 'special-weights.json',
         '--weight-notes', staging / 'weight-notes.json')
+    # craft-rules.json is written by hand, not built: it goes along unchanged.
+    if (APP_CRAFT / 'craft-rules.json').exists():
+        shutil.copy2(APP_CRAFT / 'craft-rules.json', staging / 'craft' / 'craft-rules.json')
     run(sys.executable, ROOT / 'build' / 'expedition' / 'build_recipes.py', '--page', work / 'runeshape.html',
         '--out', staging / 'runeshape.json')
     # The game-language tables the app already has, rebuilt from Exiled Exchange 2.

@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"io/fs"
 	"log"
+	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -16,6 +18,7 @@ import (
 	"poe2filter/internal/assets"
 	"poe2filter/internal/engine"
 	"poe2filter/internal/filter"
+	"poe2filter/internal/gamedata"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/platform"
@@ -52,6 +55,9 @@ type Options struct {
 	ApplyUpdate   string
 	WaitPID       int
 	CleanupUpdate string
+	// GameDataDir, for testing, is a folder laid out like a game-data pack
+	// (craft/data/…, campaign/guide.json) used instead of the download.
+	GameDataDir string
 }
 
 // Run starts the desktop application, or runs the requested headless/update mode.
@@ -93,6 +99,15 @@ func Run(opt Options) {
 		TestMode: opt.OutPath != "",
 	})
 	svc.frontendFS = opt.Frontend
+	svc.gamedata = gamedata.New(filepath.Join(opt.DataDir, "gamedata"), opt.Version, builtInCraftTime(opt.Frontend))
+	svc.gamedata.OnChange = useGameDataTables
+	if opt.GameDataDir != "" {
+		if err := svc.gamedata.UseDir(opt.GameDataDir); err != nil {
+			log.Printf("gamedata: %s: %v", opt.GameDataDir, err)
+		}
+	} else {
+		svc.gamedata.Open()
+	}
 	notifier := notifications.New()
 	svc.updater = appupdate.New(appupdate.Options{
 		CurrentVersion: opt.Version,
@@ -141,7 +156,9 @@ func Run(opt Options) {
 			application.NewService(svc),
 			application.NewService(notifier),
 		},
-		Assets: application.AssetOptions{Handler: application.AssetFileServerFS(opt.Frontend), Middleware: sameOriginRuntime},
+		Assets: application.AssetOptions{Handler: application.AssetFileServerFS(opt.Frontend), Middleware: func(next http.Handler) http.Handler {
+			return sameOriginRuntime(svc.gamedata.Middleware(next))
+		}},
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID: "com.kadir.poe2filter",
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
@@ -510,6 +527,9 @@ func Run(opt Options) {
 		}
 	}
 	go svc.watchGameFocus()
+	if opt.GameDataDir == "" {
+		go svc.gamedata.Run(context.Background())
+	}
 	svc.eng = engine.New(engine.Options{
 		Dir:      opt.DataDir,
 		OutPath:  opt.OutPath,
@@ -528,4 +548,19 @@ func Run(opt Options) {
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+// builtInCraftTime is when the craft tables and rules built into the app
+// were made; a game-data pack's craft part is used only when newer.
+func builtInCraftTime(frontend fs.FS) time.Time {
+	if frontend == nil {
+		return time.Time{}
+	}
+	for _, dir := range []string{"frontend/dist/craft/data", "craft/data"} {
+		t, err := gamedata.CraftTime(func(name string) ([]byte, error) { return fs.ReadFile(frontend, dir+"/"+name) })
+		if err == nil {
+			return t
+		}
+	}
+	return time.Time{}
 }
