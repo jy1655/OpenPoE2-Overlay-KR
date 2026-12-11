@@ -9,31 +9,31 @@ import (
 func TestPackLanguageTableAddsAGameLanguage(t *testing.T) {
 	t.Cleanup(func() { UseLocaleFiles(nil) })
 	tr := map[string]any{
-		"lang": "tr", "built": "2026-12-11", "trade_host": "tr.example.org", "ocr_tag": "tr-TR",
-		"texts": map[string][2]string{"ITEM_CLASS": {"Item Class: ", "Eşya Sınıfı: "}, "RARITY": {"Rarity: ", "Nadirlik: "},
+		"lang": "pl", "built": "2026-12-11", "trade_host": "pl.example.org", "ocr_tag": "pl-PL",
+		"texts": map[string][2]string{"ITEM_CLASS": {"Item Class: ", "Klasa przedmiotu: "}, "RARITY": {"Rarity: ", "Rzadkość: "},
 			"RARITY_RARE": {"Rare", "Nadir"}},
 		"patterns": map[string][2]string{},
 	}
 	raw, _ := json.Marshal(tr)
-	if DetectLocale("Eşya Sınıfı: Kasklar\nNadirlik: Nadir\n") != nil {
-		t.Fatal("Turkish known before its table came")
+	if DetectLocale("Klasa przedmiotu: Hełmy\nRzadkość: Rzadki\n") != nil {
+		t.Fatal("Polish known before its table came")
 	}
 	used, err := UseLocaleFiles([][]byte{raw})
-	if err != nil || len(used) != 1 || used[0] != "tr" {
+	if err != nil || len(used) != 1 || used[0] != "pl" {
 		t.Fatalf("used %v, %v", used, err)
 	}
-	if l := DetectLocale("Eşya Sınıfı: Kasklar\nNadirlik: Nadir\n"); l == nil || l.Lang != "tr" {
-		t.Fatalf("Turkish item text not recognised: %v", l)
+	if l := DetectLocale("Klasa przedmiotu: Hełmy\nRzadkość: Rzadki\n"); l == nil || l.Lang != "pl" {
+		t.Fatalf("Polish item text not recognised: %v", l)
 	}
-	if TradeHostFor("tr") != "tr.example.org" || OCRTagFor("tr") != "tr-TR" {
-		t.Errorf("table's site and recognizer language: %q %q", TradeHostFor("tr"), OCRTagFor("tr"))
+	if TradeHostFor("pl") != "pl.example.org" || OCRTagFor("pl") != "pl-PL" {
+		t.Errorf("table's site and recognizer language: %q %q", TradeHostFor("pl"), OCRTagFor("pl"))
 	}
 	if LocaleByLang("de") == nil || TradeHostFor("de") != "de.pathofexile.com" {
 		t.Error("the built-in languages must stay")
 	}
 	UseLocaleFiles(nil)
-	if LocaleByLang("tr") != nil {
-		t.Error("Turkish still there after the pack went away")
+	if LocaleByLang("pl") != nil {
+		t.Error("Polish still there after the pack went away")
 	}
 }
 

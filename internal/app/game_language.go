@@ -22,6 +22,20 @@ func (s *AppService) setupGameLanguages() {
 	var mu sync.Mutex
 	stores := map[string]*overlay.CatalogStore{}
 	overlay.LocaleCatalog = func(lang string) (overlay.Catalog, error) {
+		// A language with no trade site edition: its table words the
+		// modifiers itself, over the English catalog; nothing is fetched.
+		if loc := overlay.LocaleByLang(lang); loc != nil && overlay.TradeHostFor(lang) == "" {
+			if !loc.HasOwnStats() {
+				return overlay.Catalog{}, nil
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			defer cancel()
+			english, err := s.overlayCatalog.Load(ctx)
+			if err != nil {
+				return overlay.Catalog{}, err
+			}
+			return loc.OwnCatalog(english), nil
+		}
 		mu.Lock()
 		store := stores[lang]
 		if store == nil {
@@ -130,6 +144,8 @@ func gameLanguageCode(value string) string {
 		return "pt"
 	case strings.HasPrefix(v, "zh") || v == "tw" || v == "cht":
 		return "zh-Hant"
+	case v == "turkish" || v == "tur":
+		return "tr"
 	}
 	if i := strings.IndexByte(v, '-'); i > 0 {
 		v = v[:i]

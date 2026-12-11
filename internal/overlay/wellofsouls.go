@@ -61,6 +61,7 @@ var wellWords = func() []wellWord {
 		{"魂の井戸", "確認", ""},
 		{"혼의 우물", "확인", ""},
 		{"靈魂之井", "確認", ""},
+		{"Ruhlar Çukuru", "Onayla", "Açığa Çıkar"},
 	}
 	for i, w := range words {
 		words[i] = wellWord{ocrKey(w.title), ocrKey(w.confirm), ocrKey(w.reveal)}

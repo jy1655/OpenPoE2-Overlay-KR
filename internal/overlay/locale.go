@@ -50,6 +50,10 @@ type localeFile struct {
 		Unique [][3]string `json:"unique"` // local, English, base
 		Gem    [][3]string `json:"gem"`    // local, English, category
 	} `json:"names"`
+	// Stats is the language's own modifier wording, [local, English] with #
+	// for the numbers: for a language the trade site has no edition of, so no
+	// catalog in its words can be fetched.
+	Stats [][2]string `json:"stats,omitempty"`
 }
 
 type localName struct{ en, category string }
@@ -79,6 +83,16 @@ type Locale struct {
 	statsMu  sync.Mutex
 	statsFor int64               // UpdatedAtMs of the catalog the index was built from
 	stats    map[string][]string // normalized local wording -> stat ids
+
+	// The table's own wording (localeFile.Stats): normalized local wording ->
+	// keys of ownEnglish, and normalized English wording -> local wording.
+	ownIndex   map[string][]string
+	ownEnglish map[string]string
+	ownLocal   map[string]string
+	ownMu      sync.Mutex
+	ownFor     *StatGroup // the English catalog ownCatalog was made from
+	ownAt      int64
+	ownCatalog Catalog
 }
 
 var (
@@ -178,7 +192,65 @@ func newLocale(f localeFile) *Locale {
 			l.gemNames[strings.ToLower(r[0])] = r[0]
 		}
 	}
+	if len(f.Stats) > 0 {
+		l.ownIndex, l.ownEnglish, l.ownLocal = map[string][]string{}, map[string]string{}, map[string]string{}
+		for i, pair := range f.Stats {
+			id := "table." + strconv.Itoa(i)
+			key := normalizeStat(pair[0])
+			l.ownIndex[key] = append(l.ownIndex[key], id)
+			l.ownEnglish[id] = pair[1]
+			if en := normalizeStat(pair[1]); l.ownLocal[en] == "" {
+				l.ownLocal[en] = pair[0]
+			}
+		}
+	}
 	return l
+}
+
+// HasOwnStats says whether the table carries its own modifier wording.
+func (l *Locale) HasOwnStats() bool { return len(l.ownIndex) > 0 }
+
+// OwnCatalog is the trade catalog in this language for a table that carries
+// its own modifier wording: the English catalog with every wording the table
+// has put in its place (the same stat ids, as a trade site edition has). A
+// stat the table does not word stays in English, as the game shows it.
+func (l *Locale) OwnCatalog(english Catalog) Catalog {
+	if !l.HasOwnStats() || len(english.Stats) == 0 {
+		return Catalog{}
+	}
+	l.ownMu.Lock()
+	defer l.ownMu.Unlock()
+	if l.ownFor == &english.Stats[0] && l.ownAt == english.UpdatedAtMs && len(l.ownCatalog.Stats) == len(english.Stats) {
+		return l.ownCatalog
+	}
+	out := english
+	out.Stats = make([]StatGroup, len(english.Stats))
+	for i, g := range english.Stats {
+		out.Stats[i] = g
+		out.Stats[i].Entries = make([]StatEntry, len(g.Entries))
+		for j, e := range g.Entries {
+			if local := l.ownLocal[normalizeStat(e.Text)]; local != "" {
+				e.Text = local
+			}
+			out.Stats[i].Entries[j] = e
+		}
+	}
+	l.ownFor, l.ownAt, l.ownCatalog = &english.Stats[0], english.UpdatedAtMs, out
+	return out
+}
+
+// englishLine is englishStat with the catalog in this language, then with
+// the table's own wording: a line the catalog cannot tie to a stat (the
+// English catalog words it otherwise, or it is a variant the catalog does
+// not list) still becomes the line the English game writes.
+func (l *Locale) englishLine(line string, index map[string][]string, english map[string]string) (string, bool) {
+	if text, ok := englishStat(line, index, english); ok {
+		return text, true
+	}
+	if len(l.ownIndex) > 0 {
+		return englishStat(line, l.ownIndex, l.ownEnglish)
+	}
+	return line, false
 }
 
 // DetectLocale returns the language of a copied item from its first lines
@@ -520,7 +592,7 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 		// mark in English.
 		if !inMod {
 			if body, ok := strings.CutSuffix(line, " (rune)"); ok {
-				if text, ok := englishStat(body, index, enStats); ok {
+				if text, ok := l.englishLine(body, index, enStats); ok {
 					lines[i] = text + " (rune)"
 				}
 			}
@@ -531,7 +603,7 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 			if i+1 < len(lines) {
 				next := strings.TrimSpace(lines[i+1])
 				if next != "" && !isSeparator(next) && !strings.HasPrefix(next, "{") {
-					if text, ok := englishStat(line+"\n"+next, index, enStats); ok {
+					if text, ok := l.englishLine(line+"\n"+next, index, enStats); ok {
 						parts := strings.SplitN(text, "\n", 2)
 						lines[i] = parts[0]
 						if len(parts) == 2 {
@@ -548,7 +620,7 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 			if cut, _, ok := strings.Cut(line, l.local["UNSCALABLE_VALUE"]); ok && l.local["UNSCALABLE_VALUE"] != "" {
 				body, unscalable = cut, " — Unscalable Value"
 			}
-			if text, ok := englishStat(body, index, enStats); ok {
+			if text, ok := l.englishLine(body, index, enStats); ok {
 				lines[i] = text + unscalable
 			}
 		}

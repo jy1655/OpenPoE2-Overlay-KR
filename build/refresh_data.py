@@ -242,7 +242,10 @@ def build(work):
     run(sys.executable, ROOT / 'build' / 'expedition' / 'build_recipes.py', '--page', work / 'runeshape.html',
         '--out', staging / 'runeshape.json')
     # The game-language tables the app already has, rebuilt from Exiled Exchange 2.
-    langs = sorted(p.stem for p in APP_LOCALE.glob('*.json'))
+    # A table that words the modifiers itself ("stats") is made from the game
+    # files instead and is left as it is.
+    langs = sorted(p.stem for p in APP_LOCALE.glob('*.json')
+                   if 'stats' not in json.loads(p.read_text(encoding='utf-8')))
     if langs:
         run(sys.executable, ROOT / 'build' / 'locale' / 'build_locale.py', '--out', staging / 'locale', *langs)
     return weights, True

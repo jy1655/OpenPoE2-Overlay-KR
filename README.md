@@ -15,7 +15,7 @@ Price check, trade, live search, a crafting sim, Expedition prices, map loot tra
   <a href="https://discord.gg/835k5r4k8k"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
   <a href="https://www.youtube.com/@MrWOverlay"><img src="https://img.shields.io/badge/YouTube-watch-FF0000?logo=youtube&logoColor=white" alt="YouTube"></a>
   <img src="https://img.shields.io/badge/languages-EN%20%7C%20TR%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20RU-555" alt="English, Turkish, Traditional Chinese, Russian">
-  <img src="https://img.shields.io/badge/game_languages-9-555" alt="Works with the game in 9 languages">
+  <img src="https://img.shields.io/badge/game_languages-10-555" alt="Works with the game in 10 languages">
 </p>
 
 <p align="center"><a href="README.tr.md">Türkçe</a> · <a href="https://poe2.mrwproject.com">Website</a></p>
@@ -26,7 +26,7 @@ Price check, trade, live search, a crafting sim, Expedition prices, map loot tra
 
 - **One app instead of seven.** Loot filter, price check, trade and live search, crafting sim, Expedition prices, sales and map loot tracking, game hotkeys. No more alt-tabbing between a dozen tools and websites.
 - **Your filter follows the market.** You set a value, say 50 ex. Drops worth more get a strong highlight, cheap ones get hidden or dimmed. As prices move, the filter keeps up, and you never edit a list by hand mid-league.
-- **Plays in your game's language.** English, Deutsch, Français, Español, Português, Русский, 日本語, 한국어 or 繁體中文: the price check, trade and Expedition prices read items the way your game writes them, show them in that language, and bring listings back in it. Every language the game offers works except Thai, which is not supported.
+- **Plays in your game's language.** English, Deutsch, Français, Español, Português, Русский, 日本語, 한국어, 繁體中文 or Türkçe: the price check, trade and Expedition prices read items the way your game writes them, show them in that language, and bring listings back in it. Turkish is new in the game: its listings come back in English, and a modifier the game has not translated yet is read in English. Every language the game offers works except Thai, which is not supported.
 - **Approved everywhere it ships.** Microsoft Store, Chrome Web Store, Edge Add-ons and Firefox Add-ons have all reviewed and approved it.
 - **Free.** No paywall, no "premium" features. Everyone gets the same app.
 
@@ -141,7 +141,7 @@ The app's own look is up to you: pick MrW Default, Dark or Light, or copy one an
 
 ### And the small things
 - **Game hotkeys:** F5 /hideout, F6 /dnd, F7 invites your last whisperer, F8 sends a canned reply. All editable.
-- **App in four languages, game in nine:** the app itself speaks English, Türkçe, 繁體中文 and Русский. The price check, trade, Expedition and Well of Souls labels follow your game instead: English, German, French, Spanish, Portuguese, Russian, Japanese, Korean or Traditional Chinese. Item names inside the loot filter stay in English, because that is what the game's filter matches in every language.
+- **App in four languages, game in ten:** the app itself speaks English, Türkçe, 繁體中文 and Русский. The price check, trade, Expedition and Well of Souls labels follow your game instead: English, German, French, Spanish, Portuguese, Russian, Japanese, Korean, Traditional Chinese or Turkish. Item names inside the loot filter stay in English, because that is what the game's filter matches in every language.
 - **Threshold on or off:** turn the value threshold off and nothing is highlighted or hidden for its price. Only your value groups go by price, and NeverSink decides the rest.
 - **Profiles as files:** export a profile and hand it to a friend, or export just the finished filter.
 
