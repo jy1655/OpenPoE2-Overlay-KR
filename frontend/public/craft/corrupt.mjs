@@ -47,7 +47,9 @@ export function scaleValues(mod, factor, up = false) {
   if (level) {
     const scaled = Number(level[1]) * factor;
     const value = up ? Math.ceil(scaled - 1e-9) : Math.round(scaled);
-    return { ...mod, values, text: `+${value}${level[2]}` };
+    // tableText is the row's wording in the tables: the game-language text is
+    // looked up by it and gets the scaled number (gametext.mjs rolledLocal).
+    return { ...mod, values, text: `+${value}${level[2]}`, tableText: mod.tableText ?? mod.text };
   }
   return { ...mod, values };
 }

@@ -77,3 +77,20 @@ func TestPackRuneshapeReplacesOnlyWhenNewer(t *testing.T) {
 		t.Error("the built-in table must carry its build time")
 	}
 }
+
+// The fork's signed data pack may bring a Runeshape table newer than the
+// embedded one: a game-data pack's table must be newer than that one.
+func TestPackRuneshapeMustBeNewerThanTheSignedDataPacks(t *testing.T) {
+	t.Cleanup(func() { UseRuneshape(nil) })
+	saved := runeshapeBuiltIn
+	t.Cleanup(func() { runeshapeBuiltIn = saved })
+	runeshapeBuiltIn = func() []byte {
+		return []byte(`{"built":"2031-01-01","recipes":[{"reward":"Signed","count":1,"tier":"Lv1+","runes":["a"]}]}`)
+	}
+	if used, _ := UseRuneshape([]byte(`{"built":"2030-01-01","recipes":[{"reward":"Pack","count":1,"tier":"Lv1+","runes":["a"]}]}`)); used {
+		t.Error("a pack table older than the signed data pack's was used")
+	}
+	if used, _ := UseRuneshape([]byte(`{"built":"2032-01-01","recipes":[{"reward":"Pack","count":1,"tier":"Lv1+","runes":["a"]}]}`)); !used {
+		t.Error("a pack table newer than the signed data pack's was not used")
+	}
+}

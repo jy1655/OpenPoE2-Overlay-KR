@@ -32,6 +32,12 @@ import (
 // ignored.
 const Schema = 1
 
+// MergedUpstream is the version of upstream MrW Overlay whose game-data code
+// this fork has merged. A pack's min_app names an upstream version, so it is
+// compared with this, never with the fork's own version (0.x): raise it when
+// a newer upstream release is merged.
+const MergedUpstream = "2.27.2"
+
 const (
 	manifestName = "gamedata.json"
 	maxPack      = 64 << 20
@@ -87,7 +93,9 @@ func (p *Pack) HasCraft() bool { return !p.craftBuilt.IsZero() }
 // CraftBuilt is when the pack's craft tables were built.
 func (p *Pack) CraftBuilt() time.Time { return p.craftBuilt }
 
-// Guide is the pack's campaign guide, or nil.
+// Guide is the pack's campaign guide, or nil. This fork never puts it in
+// use: its own guide carries the Korean area names and notes (ko fields)
+// that upstream's does not have (see Store.use).
 func (p *Pack) Guide() *campaign.Guide { return p.guide }
 
 // CraftFile returns a file of the craft tables by its name in craft/data.

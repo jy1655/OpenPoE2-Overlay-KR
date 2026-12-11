@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"poe2filter/internal/datapack"
@@ -51,8 +50,7 @@ type Act struct {
 }
 
 // Guide is the whole campaign. Credit is the notice of the notes' source.
-// Built is when the guide was written; a downloaded guide is used only when
-// it is newer than the one built into the app.
+// Built is when the guide was written.
 type Guide struct {
 	Built  time.Time `json:"built"`
 	Acts   []Act     `json:"acts"`
@@ -80,9 +78,6 @@ var embedded = sync.OnceValue(func() *Guide {
 	return g
 })
 
-// downloaded is a newer guide from a game-data pack, or nil.
-var downloaded atomic.Pointer[Guide]
-
 // Parse reads a guide file and checks it can drive the box and the tracker.
 func Parse(raw []byte) (*Guide, error) {
 	g := &Guide{}
@@ -106,20 +101,11 @@ func Parse(raw []byte) (*Guide, error) {
 	return g, nil
 }
 
-// Load returns the guide in use; callers must not change it.
-func Load() *Guide {
-	if g := downloaded.Load(); g != nil {
-		return g
-	}
-	return embedded()
-}
-
-// EmbeddedBuilt is when the guide built into the app was written.
-func EmbeddedBuilt() time.Time { return embedded().Built }
-
-// Use puts a downloaded guide in place of the built-in one; nil goes back
-// to the built-in guide.
-func Use(g *Guide) { downloaded.Store(g) }
+// Load returns the guide in use; callers must not change it. It is always
+// this fork's guide (a signed data pack's, else the built-in one): upstream's
+// game-data pack may carry a guide too, but without the Korean names and
+// notes, so nothing here can put one in place (internal/gamedata leaves it).
+func Load() *Guide { return embedded() }
 
 // Find returns the area the game logs as id, with its act.
 func Find(id string) (Area, Act, bool) {

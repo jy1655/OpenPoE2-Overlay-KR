@@ -12,9 +12,41 @@ let table = null;
 export function setGameText(data) { table = data && typeof data === 'object' ? data : null; }
 export const gameText = () => table;
 
+// A Korean text is built for the app's own row (build_ko.py keeps it only
+// when it has the English text's numbers). A game-data pack newer than the
+// app may change a row under the same source_id, so a text is used only while
+// it still has the shown row's numbers, by the rule craft-ko.test.mjs checks
+// the built file with: the same ranges, and every other English number, each
+// with its sign and percent sign (Korean may have more numbers). Otherwise
+// the text stays English; the affix name, which has no numbers, stays Korean.
+const token = /[+-]?(?:\(-?\d+(?:\.\d+)?[—–]-?\d+(?:\.\d+)?\)|\d+(?:\.\d+)?)%?/g;
+// build_data.py keeps a few internal stat lines ("local jewel effect base radius [150]") in jewel rows.
+const internal = /^[a-z_ ]+\[[^\]]*\]$/;
+const checked = new Map();
+function sameNumbers(en, local) {
+  const key = en + '\u0000' + local;
+  let ok = checked.get(key);
+  if (ok === undefined) {
+    const shown = en.split('\n').filter(line => !internal.test(line.trim())).join('\n');
+    const tokens = text => (text.match(token) || []).sort();
+    const ranges = text => tokens(text).filter(t => t.includes('('));
+    const left = tokens(local).filter(t => !t.includes('('));
+    ok = ranges(shown).join() === ranges(local).join() &&
+      tokens(shown).filter(t => !t.includes('(')).every(t => { const i = left.indexOf(t); if (i < 0) return false; left.splice(i, 1); return true; });
+    checked.set(key, ok);
+  }
+  return ok;
+}
+
 function entry(row, page, from = table) {
   if (!from || !row?.source_id) return null;
   return from.pageMods?.[page]?.[row.source_id] || from.mods?.[row.source_id] || null;
+}
+
+// A row's Korean text when it has the row's numbers, else undefined.
+function textOf(row, page, from = table) {
+  const text = entry(row, page, from)?.[0];
+  return typeof text === 'string' && typeof row.text === 'string' && !sameNumbers(row.text, text) ? undefined : text;
 }
 
 /**
@@ -22,7 +54,7 @@ function entry(row, page, from = table) {
  * language: import.mjs reads a Korean client's affix names with it.
  */
 export const localTexts = (data, page) => data ? {
-  text: row => entry(row, page, data)?.[0] ?? row.text,
+  text: row => textOf(row, page, data) ?? row.text,
   name: row => entry(row, page, data)?.[1] ?? row.name,
 } : null;
 /** English names of a loaded file's base and class names, to read a copied item back. */
@@ -30,7 +62,7 @@ export const englishName = (data, kind, local) =>
   Object.entries(data?.[kind] || {}).find(([, value]) => value === local)?.[0] ?? null;
 
 /** A modifier row's text with its ranges ("힘 +(5—8)"), English when untranslated. */
-export const modText = (row, page) => entry(row, page)?.[0] ?? row.text;
+export const modText = (row, page) => textOf(row, page) ?? row.text;
 /** A modifier row's affix name ("- 짐승"), English when untranslated. */
 export const modName = (row, page) => entry(row, page)?.[1] ?? row.name;
 
@@ -69,8 +101,12 @@ function fill(mod, text, withRange) {
  * number in place of the old one.
  */
 export function rolledLocal(mod, page, { withRange = false, original = null } = {}) {
+  // A fixed skill level scaled by corruption or Sanctify keeps the table's
+  // wording beside its own (corrupt.mjs): that row is its original.
+  const tableText = (original || mod).tableText;
+  if (tableText && tableText !== (original || mod).text) original = { ...(original || mod), text: tableText };
   const source = original || mod;
-  const text = entry(source, page)?.[0];
+  const text = textOf(source, page);
   if (!text) return null;
   if (original && original.text !== mod.text) {
     const from = /-?\d+(?:\.\d+)?/.exec(original.text)?.[0], to = /-?\d+(?:\.\d+)?/.exec(mod.text)?.[0];

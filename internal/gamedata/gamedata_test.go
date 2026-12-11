@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"poe2filter/internal/campaign"
@@ -224,7 +225,6 @@ func get(t *testing.T, h http.Handler, path string) (int, string) {
 }
 
 func TestStoreDownloadsUsesAndServesThePack(t *testing.T) {
-	t.Cleanup(func() { campaign.Use(nil) })
 	pack := packOf(t, sampleFiles(newCraft), nil)
 	sum := sha256.Sum256(pack)
 	rel := &release{pack: pack, stamp: time.Now(), digest: "sha256:" + hex.EncodeToString(sum[:])}
@@ -235,11 +235,8 @@ func TestStoreDownloadsUsesAndServesThePack(t *testing.T) {
 		t.Fatal(err)
 	}
 	st := s.Status()
-	if !st.Craft || !st.Campaign {
+	if !st.Craft {
 		t.Fatalf("status %+v", st)
-	}
-	if _, _, ok := campaign.Find("G9_1"); !ok {
-		t.Error("the downloaded guide is not in use")
 	}
 	builtIn := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("built-in")) })
 	h := s.Middleware(builtIn)
@@ -262,7 +259,6 @@ func TestStoreDownloadsUsesAndServesThePack(t *testing.T) {
 		t.Fatalf("second refresh: %v, downloads %d", err, rel.gets)
 	}
 	// A restart reads the stored pack.
-	campaign.Use(nil)
 	again := newStore(t, srv, dir)
 	again.Open()
 	if !again.Status().Craft {
@@ -273,31 +269,26 @@ func TestStoreDownloadsUsesAndServesThePack(t *testing.T) {
 	if err := again.Refresh(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if st := again.Status(); st.Craft || st.Campaign {
+	if st := again.Status(); st.Craft {
 		t.Errorf("after the pack was taken away: %+v", st)
 	}
 	if code, body := get(t, again.Middleware(builtIn), "/craft/data/Rings.mods.json"); code != 200 || body != "built-in" {
 		t.Errorf("built-in tables not served: %d %s", code, body)
 	}
-	if _, _, ok := campaign.Find("G9_1"); ok {
-		t.Error("downloaded guide still in use")
-	}
 }
 
 func TestStoreKeepsTheAppsNewerTables(t *testing.T) {
-	t.Cleanup(func() { campaign.Use(nil) })
 	rel := &release{pack: packOf(t, sampleFiles(oldCraft.Add(-time.Hour)), nil), stamp: time.Now()}
 	s := newStore(t, rel.server(t), t.TempDir())
 	if err := s.Refresh(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if st := s.Status(); st.Craft || !st.Campaign {
+	if st := s.Status(); st.Craft {
 		t.Errorf("older craft tables must not replace the app's: %+v", st)
 	}
 }
 
 func TestStoreRefusesADigestMismatch(t *testing.T) {
-	t.Cleanup(func() { campaign.Use(nil) })
 	rel := &release{pack: packOf(t, sampleFiles(newCraft), nil), stamp: time.Now(), digest: "sha256:" + strings.Repeat("0", 64)}
 	s := newStore(t, rel.server(t), t.TempDir())
 	if err := s.Refresh(context.Background()); err == nil || s.Status().Craft {
@@ -318,7 +309,6 @@ func TestCraftRulesNewerThanTheTablesMakeThePackNewer(t *testing.T) {
 }
 
 func TestUseDirReadsAFolderWhateverItsTimes(t *testing.T) {
-	t.Cleanup(func() { campaign.Use(nil) })
 	dir := t.TempDir()
 	for name, data := range sampleFiles(oldCraft.Add(-time.Hour)) {
 		path := filepath.Join(dir, filepath.FromSlash(name))
@@ -334,7 +324,7 @@ func TestUseDirReadsAFolderWhateverItsTimes(t *testing.T) {
 	if err := s.UseDir(dir); err != nil {
 		t.Fatal(err)
 	}
-	if st := s.Status(); !st.Craft || !st.Campaign {
+	if st := s.Status(); !st.Craft {
 		t.Fatalf("folder not used: %+v", st)
 	}
 	if data, inUse := s.CraftFile("Rings.mods.json"); !inUse || data == nil {
@@ -367,5 +357,117 @@ func TestParseTakesExpeditionAndLanguageTables(t *testing.T) {
 		if _, err := Parse(packOf(t, bad, nil), "2.27.0"); err == nil {
 			t.Errorf("%s %s accepted", name, body)
 		}
+	}
+}
+
+// The fork's campaign guide carries Korean names and notes: a pack's guide,
+// however new, never replaces it.
+func TestAPacksGuideIsNeverUsed(t *testing.T) {
+	before := campaign.Load()
+	rel := &release{pack: packOf(t, sampleFiles(newCraft), nil), stamp: time.Now()}
+	s := newStore(t, rel.server(t), t.TempDir())
+	if err := s.Refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if campaign.Load() != before {
+		t.Error("a downloaded pack's guide replaced the app's own")
+	}
+	if _, _, ok := campaign.Find("G9_1"); ok {
+		t.Error("an area only the pack's guide has is found")
+	}
+	dir := t.TempDir()
+	for name, data := range sampleFiles(newCraft) {
+		p := filepath.Join(dir, filepath.FromSlash(name))
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		os.WriteFile(p, data, 0o644)
+	}
+	if err := New(t.TempDir(), MergedUpstream, oldCraft).UseDir(dir); err != nil {
+		t.Fatal(err)
+	}
+	if campaign.Load() != before {
+		t.Error("a --gamedata folder's guide replaced the app's own")
+	}
+}
+
+// i18n-ko.json is the fork's own: while a pack's craft tables are in use it
+// still comes from the app, even when the pack holds one too.
+func TestForkOnlyCraftFilesComeFromTheApp(t *testing.T) {
+	files := sampleFiles(newCraft)
+	files["craft/data/i18n-ko.json"] = []byte(`{"lang":"ko","from":"pack"}`)
+	rel := &release{pack: packOf(t, files, nil), stamp: time.Now()}
+	s := newStore(t, rel.server(t), t.TempDir())
+	if err := s.Refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if !s.Status().Craft {
+		t.Fatal("pack craft tables not in use")
+	}
+	builtIn := http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Write([]byte("built-in " + req.URL.Path))
+	})
+	h := s.Middleware(builtIn)
+	if code, body := get(t, h, "/craft/data/i18n-ko.json"); code != 200 || body != "built-in /craft/data/i18n-ko.json" {
+		t.Errorf("Korean texts: %d %s", code, body)
+	}
+	if code, _ := get(t, h, "/craft/data/Amulets.mods.json"); code != 404 {
+		t.Errorf("a page the pack lacks must still not come from the app: %d", code)
+	}
+}
+
+// The pack's manifest.json is served with the "ko" entry the fork adds to its
+// own, and the craft FS (Well of Souls) gets the fork-only files too.
+func TestThePacksManifestKeepsTheAppsKoreanEntry(t *testing.T) {
+	own := fstest.MapFS{
+		"craft/data/manifest.json": {Data: []byte(`{"built_at_utc":"2026-10-08T12:00:00Z","ko":{"file":"i18n-ko.json"}}`)},
+		"craft/data/i18n-ko.json":  {Data: []byte(`{"lang":"ko","from":"app"}`)},
+	}
+	rel := &release{pack: packOf(t, sampleFiles(newCraft), nil), stamp: time.Now()}
+	s := newStore(t, rel.server(t), t.TempDir())
+	s.Own = func(name string) ([]byte, error) { return fs.ReadFile(own, "craft/data/"+name) }
+	if err := s.Refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	check := func(where string, raw []byte) {
+		var m struct {
+			Built string          `json:"built_at_utc"`
+			KO    json.RawMessage `json:"ko"`
+		}
+		if err := json.Unmarshal(raw, &m); err != nil {
+			t.Fatalf("%s: %v", where, err)
+		}
+		if m.Built != newCraft.Format(time.RFC3339Nano) || string(m.KO) != `{"file":"i18n-ko.json"}` {
+			t.Errorf("%s: %s", where, raw)
+		}
+	}
+	_, body := get(t, s.Middleware(http.NotFoundHandler()), "/craft/data/manifest.json")
+	check("served", []byte(body))
+	fsys := s.CraftFS(own, "craft/data")
+	raw, err := fs.ReadFile(fsys, "craft/data/manifest.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	check("craft FS", raw)
+	if raw, err := fs.ReadFile(fsys, "craft/data/i18n-ko.json"); err != nil || !strings.Contains(string(raw), `"app"`) {
+		t.Errorf("craft FS Korean texts: %s %v", raw, err)
+	}
+	// An app manifest without the entry leaves the pack's as it is.
+	if got := withOwnEntry([]byte(`{"a":1}`), []byte(`{"b":2}`)); string(got) != `{"a":1}` {
+		t.Errorf("without an own entry: %s", got)
+	}
+}
+
+// A pack's min_app is an upstream version: it is compared with the upstream
+// release this fork merged, not with the fork's own 0.x version.
+func TestMinAppIsComparedWithTheMergedUpstream(t *testing.T) {
+	published := packOf(t, sampleFiles(newCraft), func(m *Manifest) { m.MinApp = "2.27.0" })
+	if _, err := Parse(published, MergedUpstream); err != nil {
+		t.Fatalf("the published pack is refused: %v", err)
+	}
+	if _, err := Parse(published, "0.2.0"); err == nil {
+		t.Error("the fork's own version would accept a pack it should refuse; the test's premise is wrong")
+	}
+	newer := packOf(t, sampleFiles(newCraft), func(m *Manifest) { m.MinApp = "2.28.0" })
+	if _, err := Parse(newer, MergedUpstream); err == nil {
+		t.Error("a pack for a newer upstream than the merged one is read")
 	}
 }

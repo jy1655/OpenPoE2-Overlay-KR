@@ -7,6 +7,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"poe2filter/internal/datapack"
 )
 
 // Tables a game-data pack can bring without a new version of the app: the
@@ -18,6 +20,19 @@ import (
 // and the table may carry its trade site and Windows recognizer language.
 
 var downloadedRecipes atomic.Pointer[[]RuneRecipe]
+
+// runeshapeBuiltIn is the table a pack's Runeshape table must be newer than:
+// the fork's signed data pack's when it reads (as embeddedRecipes takes it),
+// otherwise the embedded one. The language tables get the same from
+// embeddedLocaleFiles. A variable for tests.
+var runeshapeBuiltIn = func() []byte {
+	if packed := datapack.Bytes("internal/overlay/data/runeshape.json", nil); packed != nil {
+		if recipes, err := parseRuneshape(packed); err == nil && len(recipes) > 0 {
+			return packed
+		}
+	}
+	return runeshapeJSON
+}
 
 // downloadedLocales are the pack's language tables (guarded by localesMu).
 var downloadedLocales map[string]localeFile
@@ -40,7 +55,7 @@ func builtTime(raw []byte) time.Time {
 
 // UseRuneshape puts a pack's Runeshape table in place when it is readable,
 // has recipes and is newer than the built-in one; nil goes back to the
-// built-in table. It tells whether the pack's table is in use.
+// built-in table (runeshapeBuiltIn). It tells whether the pack's table is in use.
 func UseRuneshape(raw []byte) (bool, error) {
 	if raw == nil {
 		downloadedRecipes.Store(nil)
@@ -55,7 +70,7 @@ func UseRuneshape(raw []byte) (bool, error) {
 		downloadedRecipes.Store(nil)
 		return false, fmt.Errorf("runeshape.json: no recipes")
 	}
-	if !builtTime(raw).After(builtTime(runeshapeJSON)) {
+	if !builtTime(raw).After(builtTime(runeshapeBuiltIn())) {
 		downloadedRecipes.Store(nil)
 		return false, nil
 	}

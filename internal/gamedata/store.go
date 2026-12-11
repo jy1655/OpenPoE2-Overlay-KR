@@ -21,7 +21,6 @@ import (
 	"testing/fstest"
 	"time"
 
-	"poe2filter/internal/campaign"
 	"poe2filter/internal/useragent"
 )
 
@@ -38,7 +37,6 @@ const (
 type Status struct {
 	BuiltMs   int64  `json:"builtMs,omitempty"` // the pack's build time; 0 without a pack
 	Craft     bool   `json:"craft"`             // the craft window reads the pack's tables
-	Campaign  bool   `json:"campaign"`          // the campaign guide is the pack's
 	CheckedMs int64  `json:"checkedMs,omitempty"`
 	Error     string `json:"error,omitempty"`
 }
@@ -55,6 +53,10 @@ type Store struct {
 	// changes, with the new one or nil: the Expedition and language tables
 	// are put in place by their own packages, which compare build times.
 	OnChange func(*Pack)
+	// Own reads a file of the app's own craft/data (nil: none). While the
+	// pack's craft tables are in use, the files only this fork has still
+	// come from there (forkOnly, and manifest.json's "ko" entry).
+	Own func(name string) ([]byte, error)
 
 	appVersion   string
 	craftBuiltIn time.Time
@@ -62,13 +64,14 @@ type Store struct {
 	mu      sync.RWMutex
 	pack    *Pack
 	craftOn bool
-	guideOn bool
 	gen     int
 	status  Status
 }
 
 // New makes a store; craftBuiltIn is when the app's own craft tables were
 // built (zero when unknown: a pack's tables are then always newer).
+// appVersion is what a pack's min_app is compared with: in this fork,
+// MergedUpstream.
 func New(dir, appVersion string, craftBuiltIn time.Time) *Store {
 	return &Store{Dir: dir, Repo: DefaultRepo, Tag: DefaultTag, API: "https://api.github.com",
 		HTTP: &http.Client{Timeout: 2 * time.Minute}, appVersion: appVersion, craftBuiltIn: craftBuiltIn}
@@ -188,8 +191,8 @@ func (s *Store) Refresh(ctx context.Context) (err error) {
 	}
 	_ = os.WriteFile(s.stampPath(), []byte(stamp), 0o644)
 	s.use(p)
-	log.Printf("gamedata: pack built %s in use (craft %v, campaign %v)",
-		p.Manifest.Built.UTC().Format(time.RFC3339), s.Status().Craft, s.Status().Campaign)
+	log.Printf("gamedata: pack built %s in use (craft %v)",
+		p.Manifest.Built.UTC().Format(time.RFC3339), s.Status().Craft)
 	return nil
 }
 
@@ -247,17 +250,14 @@ func (s *Store) current() *Pack {
 }
 
 // use puts p (or nothing) in place; each part only when newer than the app's.
+// A pack's campaign guide is never used: the fork's guide (built in, or from
+// its signed data pack) carries the Korean names and notes upstream's lacks.
 func (s *Store) use(p *Pack) {
 	craftOn := p != nil && p.HasCraft() && p.CraftBuilt().After(s.craftBuiltIn)
-	var guide *campaign.Guide
-	if p != nil && p.Guide() != nil && p.Guide().Built.After(campaign.EmbeddedBuilt()) {
-		guide = p.Guide()
-	}
-	campaign.Use(guide)
 	s.mu.Lock()
-	s.pack, s.craftOn, s.guideOn = p, craftOn, guide != nil
+	s.pack, s.craftOn = p, craftOn
 	s.gen++
-	s.status.Craft, s.status.Campaign, s.status.BuiltMs = craftOn, guide != nil, 0
+	s.status.Craft, s.status.BuiltMs = craftOn, 0
 	if p != nil {
 		s.status.BuiltMs = p.Manifest.Built.UnixMilli()
 	}
@@ -293,29 +293,76 @@ func (s *Store) CraftFile(name string) (data []byte, inUse bool) {
 	return data, true
 }
 
+// forkOnly are the craft files only this fork has (the Korean texts, built
+// by build/craft/build_ko.py): they always come from the app's own data,
+// whatever a pack holds. The craft window checks each Korean modifier text
+// against the row it is shown for (gametext.mjs), so a pack's changed row
+// falls back to its English text.
+var forkOnly = map[string]bool{"i18n-ko.json": true}
+
+// ownKey is the entry this fork adds to the craft manifest.json (the Korean
+// texts' provenance); a pack's manifest is served with the app's one.
+const ownKey = "ko"
+
+// withOwnEntry is a pack's manifest.json with the app's own "ko" entry put
+// in; the pack's manifest as it is when either one does not read.
+func withOwnEntry(pack, own []byte) []byte {
+	var o map[string]json.RawMessage
+	if json.Unmarshal(own, &o) != nil || o[ownKey] == nil {
+		return pack
+	}
+	var m map[string]json.RawMessage
+	if json.Unmarshal(pack, &m) != nil || m == nil {
+		return pack
+	}
+	m[ownKey] = o[ownKey]
+	out, err := json.Marshal(m)
+	if err != nil {
+		return pack
+	}
+	return out
+}
+
 // CraftFS gives the craft tables in use under dir: the pack's when it is in
-// use, otherwise base's own.
+// use, with base's fork-only files and manifest entry; otherwise base's own.
 func (s *Store) CraftFS(base fs.FS, dir string) fs.FS {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	if !s.craftOn {
 		return base
 	}
+	own := func(name string) ([]byte, error) {
+		if base == nil {
+			return nil, fs.ErrNotExist
+		}
+		return fs.ReadFile(base, path.Join(dir, name))
+	}
 	m := fstest.MapFS{}
 	for name, data := range s.pack.files {
-		if rest, ok := strings.CutPrefix(name, craftDir); ok {
+		if rest, ok := strings.CutPrefix(name, craftDir); ok && !forkOnly[rest] {
+			if rest == "manifest.json" {
+				if mine, err := own(rest); err == nil {
+					data = withOwnEntry(data, mine)
+				}
+			}
 			m[path.Join(dir, rest)] = &fstest.MapFile{Data: data, Mode: 0o444}
+		}
+	}
+	for name := range forkOnly {
+		if data, err := own(name); err == nil {
+			m[path.Join(dir, name)] = &fstest.MapFile{Data: data, Mode: 0o444}
 		}
 	}
 	return m
 }
 
 // Middleware answers the craft window's requests for its tables from the
-// pack while the pack's tables are in use; everything else passes on.
+// pack while the pack's tables are in use; everything else passes on, the
+// fork-only files too. A table the pack lacks is not taken from the app.
 func (s *Store) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
 		name, ok := strings.CutPrefix(req.URL.Path, "/craft/data/")
-		if !ok || name == "" || strings.Contains(name, "/") || (req.Method != http.MethodGet && req.Method != http.MethodHead) {
+		if !ok || name == "" || strings.Contains(name, "/") || forkOnly[name] || (req.Method != http.MethodGet && req.Method != http.MethodHead) {
 			next.ServeHTTP(rw, req)
 			return
 		}
@@ -327,6 +374,11 @@ func (s *Store) Middleware(next http.Handler) http.Handler {
 		if data == nil {
 			http.NotFound(rw, req)
 			return
+		}
+		if name == "manifest.json" && s.Own != nil {
+			if mine, err := s.Own(name); err == nil {
+				data = withOwnEntry(data, mine)
+			}
 		}
 		ctype := "application/json"
 		if strings.HasSuffix(name, ".txt") {
@@ -343,7 +395,8 @@ func (s *Store) Middleware(next http.Handler) http.Handler {
 
 // UseDir reads a folder laid out like a pack (craft/data/…,
 // campaign/guide.json) and uses it whatever its build times, for trying out
-// data before it is published. The folder gets the same checks as a pack.
+// data before it is published. The folder gets the same checks as a pack;
+// its campaign guide is not used either (see use).
 func (s *Store) UseDir(dir string) error {
 	files := map[string][]byte{}
 	sums := map[string]string{}
@@ -381,14 +434,11 @@ func (s *Store) UseDir(dir string) error {
 	if err != nil {
 		return err
 	}
-	if g := p.Guide(); g != nil {
-		campaign.Use(g)
-	}
 	s.mu.Lock()
-	s.pack, s.craftOn, s.guideOn = p, p.HasCraft(), p.Guide() != nil
+	s.pack, s.craftOn = p, p.HasCraft()
 	s.gen++
-	s.status = Status{BuiltMs: p.Manifest.Built.UnixMilli(), Craft: s.craftOn, Campaign: s.guideOn}
-	log.Printf("gamedata: using folder %s (craft %v, campaign %v)", dir, s.craftOn, s.guideOn)
+	s.status = Status{BuiltMs: p.Manifest.Built.UnixMilli(), Craft: s.craftOn}
+	log.Printf("gamedata: using folder %s (craft %v)", dir, s.craftOn)
 	s.mu.Unlock()
 	if s.OnChange != nil {
 		s.OnChange(p)
