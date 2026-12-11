@@ -2,6 +2,8 @@ package overlay
 
 import (
 	"embed"
+	"encoding/json"
+	"fmt"
 	"path"
 	"regexp"
 	"sort"
@@ -36,27 +38,39 @@ var TradeHosts = map[string]string{
 }
 
 type localeFile struct {
-	Lang     string               `json:"lang"`
-	Texts    map[string][2]string `json:"texts"`    // key -> [English, local]
-	Patterns map[string][2]string `json:"patterns"` // key -> [English, local] (Go regexp)
-	Names    struct {
+	Lang  string `json:"lang"`
+	Built string `json:"built"`
+	// TradeHost and OCRTag, when given, name the language's trade site and
+	// Windows recognizer language (for a language the app has no entry for
+	// in TradeHosts / OCRTags).
+	TradeHost string               `json:"trade_host,omitempty"`
+	OCRTag    string               `json:"ocr_tag,omitempty"`
+	Texts     map[string][2]string `json:"texts"`    // key -> [English, local]
+	Patterns  map[string][2]string `json:"patterns"` // key -> [English, local] (Go regexp)
+	Names     struct {
 		Item   [][3]string `json:"item"`   // local, English, category
 		Unique [][3]string `json:"unique"` // local, English, base
 		Gem    [][3]string `json:"gem"`    // local, English, category
 	} `json:"names"`
+	// Stats is the language's own modifier wording, [local, English] with #
+	// for the numbers: for a language the trade site has no edition of, so no
+	// catalog in its words can be fetched.
+	Stats [][2]string `json:"stats,omitempty"`
 }
 
 type localName struct{ en, category string }
 
 // Locale is one game language's tables.
 type Locale struct {
-	Lang     string
-	en       map[string]string // key -> English text
-	local    map[string]string // key -> local text
-	patterns map[string]*regexp.Regexp
-	items    map[string]localName // lower local -> English
-	uniques  map[string]localName
-	gems     map[string]localName
+	Lang      string
+	tradeHost string
+	ocrTag    string
+	en        map[string]string // key -> English text
+	local     map[string]string // key -> local text
+	patterns  map[string]*regexp.Regexp
+	items     map[string]localName // lower local -> English
+	uniques   map[string]localName
+	gems      map[string]localName
 	// the names as written, by their lowercase key
 	itemNames, gemNames map[string]string
 	itemByEnglish       map[string]string
@@ -73,34 +87,77 @@ type Locale struct {
 	statsMu  sync.Mutex
 	statsFor int64               // UpdatedAtMs of the catalog the index was built from
 	stats    map[string][]string // normalized local wording -> stat ids
+
+	// The table's own wording (localeFile.Stats): normalized local wording ->
+	// keys of ownEnglish, and normalized English wording -> local wording.
+	ownIndex   map[string][]string
+	ownEnglish map[string]string
+	ownLocal   map[string]string
+	ownMu      sync.Mutex
+	ownFor     *StatGroup // the English catalog ownCatalog was made from
+	ownAt      int64
+	ownCatalog Catalog
 }
 
 var (
-	localesOnce sync.Once
-	locales     []*Locale
+	localesMu sync.RWMutex
+	locales   []*Locale // nil until first asked for
 )
 
-// Locales returns the embedded game languages.
-func Locales() []*Locale {
-	localesOnce.Do(func() {
-		entries, _ := localeFiles.ReadDir("data/locale")
-		for _, e := range entries {
-			raw, err := localeFiles.ReadFile(path.Join("data/locale", e.Name()))
-			if err != nil {
-				continue
-			}
-			var f localeFile
-			if datapack.Decode("internal/overlay/data/locale/"+e.Name(), raw, &f) != nil || f.Lang == "" {
-				continue
-			}
-			locales = append(locales, newLocale(f))
+// embeddedLocaleFiles are the built-in tables by language.
+var embeddedLocaleFiles = sync.OnceValue(func() map[string]localeFile {
+	out := map[string]localeFile{}
+	entries, _ := localeFiles.ReadDir("data/locale")
+	for _, e := range entries {
+		raw, err := localeFiles.ReadFile(path.Join("data/locale", e.Name()))
+		if err != nil {
+			continue
 		}
-	})
+		// A signed data pack's table stands in for the built-in one when it reads.
+		if packed := datapack.Bytes("internal/overlay/data/locale/"+e.Name(), nil); packed != nil {
+			if f, err := parseLocaleFile(packed); err == nil {
+				out[f.Lang] = f
+				continue
+			}
+		}
+		if f, err := parseLocaleFile(raw); err == nil {
+			out[f.Lang] = f
+		}
+	}
+	return out
+})
+
+func parseLocaleFile(raw []byte) (localeFile, error) {
+	var f localeFile
+	if err := json.Unmarshal(raw, &f); err != nil {
+		return f, err
+	}
+	if f.Lang == "" || len(f.Texts) == 0 {
+		return f, fmt.Errorf("no language or no texts")
+	}
+	return f, nil
+}
+
+// Locales returns the game languages in use: the built-in tables, each
+// replaced by a game-data pack's when that one is newer, and the languages
+// only a pack has (UseLocaleFiles).
+func Locales() []*Locale {
+	localesMu.RLock()
+	l := locales
+	localesMu.RUnlock()
+	if l != nil {
+		return l
+	}
+	localesMu.Lock()
+	defer localesMu.Unlock()
+	if locales == nil {
+		locales = buildLocales(downloadedLocales)
+	}
 	return locales
 }
 
 func newLocale(f localeFile) *Locale {
-	l := &Locale{Lang: f.Lang, en: map[string]string{}, local: map[string]string{}, patterns: map[string]*regexp.Regexp{},
+	l := &Locale{Lang: f.Lang, tradeHost: f.TradeHost, ocrTag: f.OCRTag, en: map[string]string{}, local: map[string]string{}, patterns: map[string]*regexp.Regexp{},
 		items: map[string]localName{}, uniques: map[string]localName{}, gems: map[string]localName{},
 		itemNames: map[string]string{}, gemNames: map[string]string{}, gemByEnglish: map[string]string{}, itemByEnglish: map[string]string{}}
 	for k, v := range f.Texts {
@@ -155,7 +212,65 @@ func newLocale(f localeFile) *Locale {
 			l.gemNames[strings.ToLower(r[0])] = r[0]
 		}
 	}
+	if len(f.Stats) > 0 {
+		l.ownIndex, l.ownEnglish, l.ownLocal = map[string][]string{}, map[string]string{}, map[string]string{}
+		for i, pair := range f.Stats {
+			id := "table." + strconv.Itoa(i)
+			key := normalizeStat(pair[0])
+			l.ownIndex[key] = append(l.ownIndex[key], id)
+			l.ownEnglish[id] = pair[1]
+			if en := normalizeStat(pair[1]); l.ownLocal[en] == "" {
+				l.ownLocal[en] = pair[0]
+			}
+		}
+	}
 	return l
+}
+
+// HasOwnStats says whether the table carries its own modifier wording.
+func (l *Locale) HasOwnStats() bool { return len(l.ownIndex) > 0 }
+
+// OwnCatalog is the trade catalog in this language for a table that carries
+// its own modifier wording: the English catalog with every wording the table
+// has put in its place (the same stat ids, as a trade site edition has). A
+// stat the table does not word stays in English, as the game shows it.
+func (l *Locale) OwnCatalog(english Catalog) Catalog {
+	if !l.HasOwnStats() || len(english.Stats) == 0 {
+		return Catalog{}
+	}
+	l.ownMu.Lock()
+	defer l.ownMu.Unlock()
+	if l.ownFor == &english.Stats[0] && l.ownAt == english.UpdatedAtMs && len(l.ownCatalog.Stats) == len(english.Stats) {
+		return l.ownCatalog
+	}
+	out := english
+	out.Stats = make([]StatGroup, len(english.Stats))
+	for i, g := range english.Stats {
+		out.Stats[i] = g
+		out.Stats[i].Entries = make([]StatEntry, len(g.Entries))
+		for j, e := range g.Entries {
+			if local := l.ownLocal[normalizeStat(e.Text)]; local != "" {
+				e.Text = local
+			}
+			out.Stats[i].Entries[j] = e
+		}
+	}
+	l.ownFor, l.ownAt, l.ownCatalog = &english.Stats[0], english.UpdatedAtMs, out
+	return out
+}
+
+// englishLine is englishStat with the catalog in this language, then with
+// the table's own wording: a line the catalog cannot tie to a stat (the
+// English catalog words it otherwise, or it is a variant the catalog does
+// not list) still becomes the line the English game writes.
+func (l *Locale) englishLine(line string, index map[string][]string, english map[string]string) (string, bool) {
+	if text, ok := englishStat(line, index, english); ok {
+		return text, true
+	}
+	if len(l.ownIndex) > 0 {
+		return englishStat(line, l.ownIndex, l.ownEnglish)
+	}
+	return line, false
 }
 
 // DetectLocale returns the language of a copied item from its first lines
@@ -328,6 +443,8 @@ var flagKeys = []string{"CORRUPTED", "DOUBLE_CORRUPTED", "MIRRORED", "SANCTIFIED
 // text's "Item Class" (the names the filter and the reader use).
 var categoryClasses = map[string]string{
 	"Body Armour": "Body Armours", "Helmet": "Helmets", "Gloves": "Gloves", "Boots": "Boots", "Shield": "Shields",
+	"TowerShield": "Tower Shields", "Targe": "Targes", "CrestShield": "Crest Shields",
+	"TrapTool": "Traps", "Trap": "Traps",
 	"Buckler": "Bucklers", "Focus": "Foci", "One Hand Mace": "One Hand Maces", "Two Hand Mace": "Two Hand Maces",
 	"Warstaff": "Quarterstaves", "Spear": "Spears", "Bow": "Bows", "Crossbow": "Crossbows", "Ring": "Rings",
 	"Talisman": "Talismans", "Amulet": "Amulets", "Belt": "Belts", "Wand": "Wands", "Staff": "Staves",
@@ -544,7 +661,7 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 		// mark in English.
 		if !inMod {
 			if body, ok := strings.CutSuffix(line, " (rune)"); ok {
-				if text, ok := englishStat(body, index, enStats); ok {
+				if text, ok := l.englishLine(body, index, enStats); ok {
 					lines[i] = text + " (rune)"
 				}
 			}
@@ -555,7 +672,7 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 			if i+1 < len(lines) {
 				next := strings.TrimSpace(lines[i+1])
 				if next != "" && !isSeparator(next) && !strings.HasPrefix(next, "{") {
-					if text, ok := englishStat(line+"\n"+next, index, enStats); ok {
+					if text, ok := l.englishLine(line+"\n"+next, index, enStats); ok {
 						parts := strings.SplitN(text, "\n", 2)
 						lines[i] = parts[0]
 						if len(parts) == 2 {
@@ -572,7 +689,7 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 			if cut, _, ok := strings.Cut(line, l.local["UNSCALABLE_VALUE"]); ok && l.local["UNSCALABLE_VALUE"] != "" {
 				body, unscalable = cut, " — Unscalable Value"
 			}
-			if text, ok := englishStat(body, index, enStats); ok {
+			if text, ok := l.englishLine(body, index, enStats); ok {
 				lines[i] = text + unscalable
 			}
 		}
@@ -942,5 +1059,24 @@ func (l *Locale) title(title []string, rarity string) string {
 	if c := flaskClass(found.en); c != "" {
 		return c
 	}
+	if found.category == "Shield" {
+		return shieldClass(found.en)
+	}
 	return categoryClasses[found.category]
+}
+
+// shieldClass is a shield base's item class since 1.0 split Shields into
+// three, by its English name: "… Tower Shield" and "… Fortress" are Tower
+// Shields, "… Targe" and "… Defender" Targes, "… Crest Shield" Crest
+// Shields. The name tables still give one "Shield" category.
+func shieldClass(en string) string {
+	switch {
+	case strings.HasSuffix(en, "Tower Shield"), strings.HasSuffix(en, "Fortress"):
+		return "Tower Shields"
+	case strings.HasSuffix(en, "Targe"), strings.HasSuffix(en, "Defender"):
+		return "Targes"
+	case strings.HasSuffix(en, "Crest Shield"):
+		return "Crest Shields"
+	}
+	return "Shields"
 }

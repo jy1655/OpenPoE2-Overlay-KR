@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"poe2filter/internal/trade"
 )
 
 type ItemProperty struct {
@@ -642,21 +644,28 @@ func exactStat(text, modType string, catalog Catalog) string {
 	return ""
 }
 
-// magicBase finds the catalog base type inside a magic item's name; the
-// longest one wins, so "Time-Lost Emerald" beats "Emerald". Without a match
-// the whole line is kept, as before.
+// magicBase finds the base type inside a magic item's name; the longest one
+// wins, so "Time-Lost Emerald" beats "Emerald". The trade site's item list
+// leaves out some bases the game has, though its search knows them, so the
+// game's own base table is looked at as well. Without a match the whole line
+// is kept, as before.
 func magicBase(line string, catalog Catalog) string {
 	best := ""
 	padded := " " + line + " "
+	try := func(base string) {
+		if len(base) > len(best) && strings.Contains(padded, " "+base+" ") {
+			best = base
+		}
+	}
 	for _, group := range catalog.Items {
 		for _, e := range group.Entries {
-			if e.Name != "" || len(e.Type) <= len(best) {
-				continue
-			}
-			if strings.Contains(padded, " "+e.Type+" ") {
-				best = e.Type
+			if e.Name == "" {
+				try(e.Type)
 			}
 		}
+	}
+	for _, base := range trade.BaseNames() {
+		try(base)
 	}
 	if best == "" {
 		return line
@@ -776,7 +785,8 @@ var localStatClasses = map[string]bool{
 	"Spears": true, "Flails": true, "Two Hand Swords": true, "Two Hand Axes": true, "Two Hand Maces": true,
 	"Quarterstaves": true, "Talismans": true, "Bows": true, "Crossbows": true, "Wands": true, "Sceptres": true,
 	"Staves": true, "Helmets": true, "Body Armours": true, "Gloves": true, "Boots": true, "Shields": true,
-	"Foci": true, "Bucklers": true,
+	"Tower Shields": true, "Targes": true, "Crest Shields": true, "Foci": true, "Bucklers": true,
+	"Traps": true,
 }
 
 func normalizeStat(s string) string {
@@ -904,7 +914,9 @@ func stripExceptional(base string, catalog Catalog) string {
 				}
 			}
 		}
-		return false
+		// A base of the game the trade site's list leaves out.
+		_, ok := trade.BaseLevel(name)
+		return ok
 	}
 	if known(base) || !known(plain) {
 		return base

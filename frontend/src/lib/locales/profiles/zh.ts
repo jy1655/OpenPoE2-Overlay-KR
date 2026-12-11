@@ -21,15 +21,16 @@ export default {
   'profile.created': '已以預設值建立設定檔 {0}。',
   'profile.templates': '從範本開始',
   'profile.templatesDesc':
-    '每個範本都會建立一個已設定好 NeverSink 基底、價值門檻與價值群組的新設定檔。Campaign 適合章節階段；Mapping 系列適合終局，越往後隱藏越多。目前的設定檔維持原樣，新設定檔可以自由修改。',
+    '每個範本都會建立一個已設定好 NeverSink 基底、價值門檻與價值群組的新設定檔。Campaign 適合章節階段；Endgame Start 與 Endgame Middle 適合剛開始跑地圖；之後再用 Mapping 系列，越往後隱藏越多。目前的設定檔維持原樣，新設定檔可以自由修改。',
   'profile.tplThreshold': 'NeverSink {0} 基底。價值低於 {1} ex 的掉落物會被隱藏。',
+  'profile.tplWaystones': '低於 T{0} 的 Waystone 會被隱藏。',
   'profile.tplNoThreshold': 'NeverSink {0} 基底。價值門檻關閉：不會因價格而隱藏任何物品。',
   'profile.tplCreate': '以 {0} 範本建立新設定檔',
   'profile.tplGroups': '價值群組：{0}。',
   'profile.tplExamples': '另附一個空的「顯示」群組與一個空的「隱藏」群組，供你自行填入。',
   'start.title': '你目前玩到哪個階段？',
   'start.body':
-    '選一個範本開始：章節階段用 Campaign，終局用 Mapping 系列。每個範本都會設定 NeverSink 基底、價值門檻，以及一組各有顏色與音效的價值群組。它會以新設定檔開啟，之後可以自由修改。',
+    '選一個範本開始：章節階段用 Campaign，剛開始跑地圖用 Endgame Start 或 Endgame Middle，之後用 Mapping 系列。每個範本都會設定 NeverSink 基底、價值門檻，以及一組各有顏色與音效的價值群組。它會以新設定檔開啟，之後可以自由修改。',
   'start.note': '範本之後仍可在「設定 → 設定檔」找到。',
   'start.hideHint': '隱藏這張卡片，沿用預設值',
   'profile.createdFrom': '已以 {1} 範本建立設定檔 {0}。',

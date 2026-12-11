@@ -523,7 +523,8 @@
   // What a template sets, in one line; its value groups in another.
   function templateLine(tpl: ProfileTemplate): string {
     const base = strictnessNames[tpl.strictness] ?? ''
-    return tpl.threshold_off ? t('profile.tplNoThreshold', base) : t('profile.tplThreshold', base, tpl.min_value)
+    const line = tpl.threshold_off ? t('profile.tplNoThreshold', base) : t('profile.tplThreshold', base, tpl.min_value)
+    return tpl.waystone_tier > 0 ? line + ' ' + t('profile.tplWaystones', tpl.waystone_tier) : line
   }
   function templateGroups(tpl: ProfileTemplate): string {
     const all = tpl.groups ?? []

@@ -372,6 +372,12 @@ export interface ProfileTemplate {
     "low_level_exceptional": boolean;
 
     /**
+     * WaystoneTier shows waystones from this tier up and hides the lower ones;
+     * 0 leaves waystones to NeverSink, as a new profile does.
+     */
+    "waystone_tier": number;
+
+    /**
      * Groups are the groups the profile starts with: an empty hide group and
      * an empty show group to fill in, then its value groups.
      */

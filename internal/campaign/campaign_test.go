@@ -6,16 +6,24 @@ import (
 	"testing"
 )
 
-// The ids the game logs for the campaign's areas (from a character's whole
-// campaign, interludes and side areas included).
+// The ids the game logs for the campaign's areas: Acts 1–4 from a character's
+// whole campaign (side areas included), Acts 5–6 from the 1.0 area table.
 var loggedAreas = []string{
 	"G1_1", "G1_town", "G1_2", "G1_3", "G1_4", "G1_5", "G1_6", "G1_7", "G1_8", "G1_9", "G1_11", "G1_12", "G1_13_1", "G1_13_2", "G1_14", "G1_15",
 	"G2_1", "G2_town", "G2_10_1", "G2_10_2", "G2_2", "G2_13", "G2_3", "G2_3a", "G2_4_1", "G2_4_2", "G2_4_3", "G2_5_1", "Abyss_Intro", "G2_5_2", "G2_6", "G2_7", "G2_8", "G2_9_1", "G2_9_2", "G2_12",
 	"G3_1", "G3_town", "G3_3", "G3_2_1", "G3_7", "G3_4", "G3_5", "G3_10_Airlock", "G3_10", "G3_6_1", "G3_6_2", "G3_2_2", "G3_8", "G3_9", "G3_11", "G3_12", "G3_14", "G3_16", "G3_17",
 	"G4_town", "G4_2_1", "G4_2_2", "G4_3_1", "G4_3_2", "G4_5_1", "G4_5_2", "G4_1_1", "G4_1_2", "G4_7", "G4_4_1", "G4_4_2", "G4_4_3", "G4_8b", "G4_10", "G4_11_1b", "G4_11_2", "G4_13",
-	"P1_Town", "P1_1", "P1_2", "P1_3", "P1_4", "P1_5", "P1_6",
-	"P2_Town", "P2_1", "P2_2", "P2_3", "P2_5", "P2_6", "P2_7",
-	"P3_Town", "P3_1", "P3_2", "P3_3", "P3_4", "P3_5", "P3_6", "P3_7",
+	"G5_1", "G5_town", "G5_2", "G5_3_1", "G5_5", "G5_6", "G5_7", "G5_8_1", "G5_8_2", "G5_9", "G5_10", "G5_4", "G5_11", "G5_12", "G5_13", "G5_14", "G5_15", "G5_16",
+	"G6_town", "G6_1", "G6_2", "G6_3", "G6_4", "G6_5", "G6_6_1", "G6_6_2",
+}
+
+// 1.0 took the Interludes out; their areas are no longer in the guide.
+func TestInterludesAreGone(t *testing.T) {
+	for _, id := range []string{"P1_Town", "P2_1", "P3_7"} {
+		if _, _, ok := Find(id); ok {
+			t.Errorf("%s is still in the guide", id)
+		}
+	}
 }
 
 func TestEveryLoggedAreaIsInTheGuide(t *testing.T) {

@@ -102,6 +102,31 @@ func AutoLeague(list, known []string, prev string) string {
 	return prev
 }
 
+// AppLeague is the app's "Automatic" league: AutoLeague, except that a league
+// which has left the list is not kept. When the current league has ended and
+// no new one has arrived yet, it falls back to Standard (as the list spells
+// it), so price checks and the market keep working between leagues. The next
+// main league is new against a list that held only Standard and the like, so
+// AutoLeague moves to it on launch. Without history (known is nil) Standard
+// counts as no pick at all, so the head of the list wins as usual.
+func AppLeague(list, known []string, prev string) string {
+	if known == nil && !MainLeagueCandidate(prev) {
+		prev = ""
+	}
+	pick := AutoLeague(list, known, prev)
+	for _, l := range list {
+		if pick != "" && strings.EqualFold(l, pick) {
+			return pick
+		}
+	}
+	for _, l := range list {
+		if strings.EqualFold(l, "Standard") {
+			return l
+		}
+	}
+	return pick
+}
+
 // FetchLeagues returns the leagues currently offered by the trade API, in the
 // order the API lists them. The response shape is read leniently: an upstream
 // change costs the list, never the app, because the caller keeps its previous

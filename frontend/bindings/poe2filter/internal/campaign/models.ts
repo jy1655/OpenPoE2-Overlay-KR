@@ -27,8 +27,11 @@ export interface Area {
 
 /**
  * Guide is the whole campaign. Credit is the notice of the notes' source.
+ * Built is when the guide was written; a downloaded guide is used only when
+ * it is newer than the one built into the app.
  */
 export interface Guide {
+    "built": string;
     "acts": Act[] | null;
     "credit": string;
 }

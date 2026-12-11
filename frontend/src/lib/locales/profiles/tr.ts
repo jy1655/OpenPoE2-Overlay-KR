@@ -23,15 +23,16 @@ export default {
   'profile.created': '{0} profili varsayılan ayarlarla açıldı.',
   'profile.templates': 'Şablondan başla',
   'profile.templatesDesc':
-    'Her biri, NeverSink tabanı, değer eşiği ve değer grupları hazır yeni bir profil açar. Campaign act\'ler için; Mapping olanlar endgame için, her biri bir öncekinden fazlasını gizler. Şimdiki profil ayarlarını korur, yeni profili dilediğin gibi değiştirirsin.',
+    'Her biri, NeverSink tabanı, değer eşiği ve değer grupları hazır yeni bir profil açar. Campaign act\'ler için; Endgame Start ve Endgame Middle ilk map\'ler için; Mapping olanlar onlardan sonra gelir, her biri bir öncekinden fazlasını gizler. Şimdiki profil ayarlarını korur, yeni profili dilediğin gibi değiştirirsin.',
   'profile.tplThreshold': 'NeverSink {0} tabanı. {1} ex\'ten ucuz düşenler gizlenir.',
+  'profile.tplWaystones': "T{0} altındaki waystone'lar gizlenir.",
   'profile.tplNoThreshold': 'NeverSink {0} tabanı. Değer eşiği kapalı: hiçbir şey fiyatı yüzünden gizlenmez.',
   'profile.tplCreate': '{0} şablonundan yeni profil aç',
   'profile.tplGroups': 'Değer grupları: {0}.',
   'profile.tplExamples': 'Ayrıca doldurman için boş bir Göster grubu ve boş bir Gizle grubu.',
   'start.title': 'Oyunun neresindesin?',
   'start.body':
-    'Başlamak için bir şablon seç: act\'ler için Campaign, endgame için Mapping olanlardan biri. Her biri NeverSink tabanını, değer eşiğini ve kendi rengi ve sesi olan bir dizi değer grubunu ayarlar. Değiştirebileceğin yeni bir profil olarak açılır.',
+    'Başlamak için bir şablon seç: act\'ler için Campaign, ilk map\'ler için Endgame Start ya da Endgame Middle, sonrası için Mapping olanlardan biri. Her biri NeverSink tabanını, değer eşiğini ve kendi rengi ve sesi olan bir dizi değer grubunu ayarlar. Değiştirebileceğin yeni bir profil olarak açılır.',
   'start.note': 'Şablonlar Ayarlar → Profiller\'de durur.',
   'start.hideHint': 'Bu kartı gizle, varsayılan ayarlarla devam et',
   'profile.createdFrom': '{0} profili {1} şablonundan açıldı.',

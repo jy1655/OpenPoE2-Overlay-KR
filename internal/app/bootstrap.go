@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"io/fs"
 	"log"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -19,6 +21,7 @@ import (
 	"poe2filter/internal/edition"
 	"poe2filter/internal/engine"
 	"poe2filter/internal/filter"
+	"poe2filter/internal/gamedata"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/platform"
@@ -56,6 +59,9 @@ type Options struct {
 	ApplyUpdate   string
 	WaitPID       int
 	CleanupUpdate string
+	// GameDataDir, for testing, is a folder laid out like a game-data pack
+	// (craft/data/…, campaign/guide.json) used instead of the download.
+	GameDataDir string
 }
 
 // Run starts the desktop application, or runs the requested headless/update mode.
@@ -103,6 +109,17 @@ func Run(opt Options) {
 	svc.updates.initPatch()
 	svc.frontendFS = opt.Frontend
 	svc.itemInfo.frontendFS = opt.Frontend
+	svc.overlayCatalog.FetchAgainFor(opt.Version)
+	// MrW's game-data release is not followed here: its campaign guide and
+	// tables are not the Korean ones, and this fork's data arrives as signed
+	// data packs (internal/datapack). The store stays for --gamedata.
+	svc.gamedata = gamedata.New(filepath.Join(opt.DataDir, "gamedata"), opt.Version, builtInCraftTime(opt.Frontend))
+	svc.gamedata.OnChange = useGameDataTables
+	if opt.GameDataDir != "" {
+		if err := svc.gamedata.UseDir(opt.GameDataDir); err != nil {
+			log.Printf("gamedata: %s: %v", opt.GameDataDir, err)
+		}
+	}
 	notifier := notifications.New()
 	notifier.OnNotificationResponse(func(result notifications.NotificationResult) {
 		if result.Error == nil && result.Response.ID == "game-patch" {
@@ -177,7 +194,9 @@ func Run(opt Options) {
 			application.NewService(notifier),
 			application.NewService(svc.updates.guides),
 		},
-		Assets: application.AssetOptions{Handler: application.AssetFileServerFS(opt.Frontend), Middleware: sameOriginRuntime},
+		Assets: application.AssetOptions{Handler: application.AssetFileServerFS(opt.Frontend), Middleware: func(next http.Handler) http.Handler {
+			return sameOriginRuntime(svc.gamedata.Middleware(next))
+		}},
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID: "io.github.jy1655.openpoe2-overlay-kr",
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
@@ -487,4 +506,19 @@ func (svc *AppService) hotkeyActions() map[string]func() {
 		"inventory_scan":   func() { go svc.captureInventory() },
 		"screenshot":       func() { go svc.reportScreenshotFromHotkey() },
 	}
+}
+
+// builtInCraftTime is when the craft tables and rules built into the app
+// were made; a game-data pack's craft part is used only when newer.
+func builtInCraftTime(frontend fs.FS) time.Time {
+	if frontend == nil {
+		return time.Time{}
+	}
+	for _, dir := range []string{"frontend/dist/craft/data", "craft/data"} {
+		t, err := gamedata.CraftTime(func(name string) ([]byte, error) { return fs.ReadFile(frontend, dir+"/"+name) })
+		if err == nil {
+			return t
+		}
+	}
+	return time.Time{}
 }

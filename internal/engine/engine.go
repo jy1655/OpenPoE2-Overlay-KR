@@ -127,7 +127,7 @@ type Engine struct {
 	// leaguesTried is the last fetch attempt; a failed one waits
 	// leagueRetryDelay before the next.
 	leaguesTried time.Time
-	// autoLeague is the last collector.AutoLeague pick, the league an
+	// autoLeague is the last collector.AppLeague pick, the league an
 	// automatic config follows. goneNotified is the hand-picked league whose
 	// leaving the list was already announced. leagueSwitched names the league
 	// just switched to, for the next "filter updated" notification.
@@ -261,6 +261,11 @@ func (e *Engine) loadLeagues() {
 	e.leagueMu.Lock()
 	e.leagues, e.leaguesAt = lc.Leagues, lc.FetchedAt
 	e.autoLeague, e.goneNotified = lc.Auto, lc.GoneNotified
+	if lc.Auto != "" && !containsFold(lc.Leagues, lc.Auto) {
+		// Saved by a version that kept an ended league: fetch again at once,
+		// so the automatic league moves on without waiting for the TTL.
+		e.leaguesAt = time.Time{}
+	}
 	e.leagueMu.Unlock()
 }
 
@@ -299,7 +304,7 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 	if prev == "" && cfg.LeagueAuto {
 		prev = cfg.LeagueName
 	}
-	e.autoLeague = collector.AutoLeague(list, known, prev)
+	e.autoLeague = collector.AppLeague(list, known, prev)
 	e.leagues, e.leaguesAt = list, now
 	pick := e.autoLeague
 	gone := !cfg.LeagueAuto && !containsFold(list, cfg.LeagueName) && !strings.EqualFold(e.goneNotified, cfg.LeagueName)
@@ -359,7 +364,7 @@ func (e *Engine) currentAutoLeague() string {
 	e.leagueMu.Lock()
 	defer e.leagueMu.Unlock()
 	if e.autoLeague == "" {
-		e.autoLeague = collector.AutoLeague(e.leagues, nil, "")
+		e.autoLeague = collector.AppLeague(e.leagues, nil, "")
 	}
 	return e.autoLeague
 }
@@ -632,11 +637,23 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	e.refreshLeagues(ctx) // first: it may move an automatic config to a new league
 	cfg := e.Config()
 	e.setStep(0.1, i18n.T("step.neversink"))
-	basePath, baseContent, err := e.readBase(ctx, cfg, createFilter)
+	basePath, baseRaw, err := e.readBase(ctx, cfg, createFilter)
 	if err != nil {
 		return err
 	}
-	validBases := neversink.BaseTypes(string(baseContent))
+	// A base filter older than the game's last big patch still names what the
+	// patch renamed; those names are brought up to date before anything reads
+	// them (see filter.GameNames).
+	names := filter.BuiltInGameNames()
+	baseContent, adapted := names.AdaptBase(string(baseRaw))
+	if len(adapted.Changed) > 0 {
+		list := adapted.Changed
+		if len(list) > 8 {
+			list = append(list[:8:8], "…")
+		}
+		e.logf("%s", i18n.T("log.baseAdapted", len(adapted.Changed), strings.Join(list, ", "), adapted.Dropped))
+	}
+	validBases := neversink.BaseTypes(baseContent)
 
 	e.setStep(0.3, i18n.T("step.prices"))
 	e.scanMu.Lock()
@@ -663,8 +680,12 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 
 	// The shared prices (or the last download of them), then the last prices
 	// at hand, while either is recent; past that the prices are collected
-	// here, the exchange included; the last prices of any age stay the final
-	// fallback so the filter is never written without prices.
+	// here, the exchange included, and after that come the league's own last
+	// prices of any age. A league that has only just opened has prices
+	// nowhere yet: the stand-in league's are used then, collected here and
+	// kept while recent, rather than those of a league that has ended. The
+	// last prices at hand, whatever their league, stay the final fallback so
+	// the filter is never written without prices.
 	var chain provider.Chain
 	if cfg.SharedScan {
 		chain = append(chain,
@@ -680,11 +701,23 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	if exceptional != nil {
 		local.Exceptional = exceptional
 	}
-	chain = append(chain, local, provider.Cache{Path: e.snapshotPath()})
+	chain = append(chain, local, provider.Cache{Path: e.snapshotPath(), League: cfg.LeagueName})
+	if standIn := standInLeague(cfg.LeagueName); standIn != "" {
+		chain = append(chain,
+			provider.Cache{Path: e.snapshotPath(), MaxAge: recentPrices, League: standIn},
+			provider.Named{As: "stand-in league", Provider: provider.Local{
+				Options:   collector.Options{League: standIn, Log: local.Options.Log, CX: local.Options.CX},
+				CachePath: e.snapshotPath(),
+			}})
+	}
+	chain = append(chain, provider.Cache{Path: e.snapshotPath()})
 
 	snap, source, err := chain.Get(ctx)
 	if err != nil {
 		return err
+	}
+	if snap.League != "" && !strings.EqualFold(strings.TrimSpace(snap.League), strings.TrimSpace(cfg.LeagueName)) {
+		e.logf("%s", i18n.T("log.otherLeaguePrices", cfg.LeagueName, snap.League))
 	}
 	// The base filter is one source of valid base names, the trade item list is
 	// the other and it is complete: a base NeverSink never mentions used to be
@@ -699,9 +732,10 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 			validBases[strings.ToLower(b)] = b
 		}
 	}
+	names.DropGone(validBases) // the trade list can lag behind the game
 
 	var ex trade.Exceptions
-	ex.Valuable, ex.Chance = neversink.ExceptionalBaseLists(string(baseContent))
+	ex.Valuable, ex.Chance = neversink.ExceptionalBaseLists(baseContent)
 	var lowLevel []string
 	if len(tradeBases) > 0 {
 		lowLevel = trade.LowLevelBases(tradeBases, ex)
@@ -749,15 +783,17 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	}
 
 	e.setStep(0.7, i18n.T("step.rules"))
-	ns := e.ns.set(basePath, string(baseContent))
-	cfg.Stacked = filter.StackedBases(neversink.StackedBases(string(baseContent)))
-	cfg.Exotics = neversink.ExoticBlocks(string(baseContent))
+	ns := e.ns.set(basePath, baseContent)
+	cfg.Stacked = filter.StackedBases(neversink.StackedBases(baseContent))
+	cfg.Exotics = neversink.ExoticBlocks(baseContent)
 	cfg.LowLevelExceptional = lowLevel
 	block, st := filter.GenerateDynamicFilterBlock(cfg, snap, validBases, ns)
 	// A value the game does not know makes it refuse the whole filter; one a
 	// patch removed is taken out here instead (see filter.SelfCheck).
-	block, check := filter.SelfCheck(block, neversink.Classes(string(baseContent)), validBases,
-		neversink.LooseBaseTypes(string(baseContent)))
+	// Known classes: the base filter's own and the game's (the base filter
+	// names only the classes its rules need).
+	block, check := filter.SelfCheck(block, names.AddClasses(neversink.Classes(baseContent)), validBases,
+		neversink.LooseBaseTypes(baseContent))
 	if len(check.Unknown) > 0 {
 		names := check.Unknown
 		if len(names) > 8 {
@@ -770,7 +806,7 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 
 	if createFilter {
 		e.setStep(0.85, i18n.T("step.writing"))
-		if err := filter.WriteFilterSnapshot(basePath, baseContent, block, dest); err != nil {
+		if err := filter.WriteFilterSnapshot(basePath, []byte(baseContent), block, dest); err != nil {
 			return err
 		}
 		key := cfg.FilterKey()
@@ -939,4 +975,14 @@ func (e *Engine) outputPath(cfg filter.Config, source string) (string, error) {
 		return filter.OutputPath(e.opt.GameDir, cfg.FilterName, source)
 	}
 	return filter.FilterPath(cfg.FilterName, source)
+}
+
+// standInLeague is the league whose prices stand in while a league has none
+// of its own: Standard, which always has a market. Standard itself has no
+// stand-in.
+func standInLeague(league string) string {
+	if strings.EqualFold(strings.TrimSpace(league), "Standard") {
+		return ""
+	}
+	return "Standard"
 }

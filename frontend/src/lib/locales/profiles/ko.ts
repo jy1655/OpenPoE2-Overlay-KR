@@ -25,15 +25,16 @@ export default {
   'profile.created': "기본 설정으로 새 프로필 {0}을 만들었어요.",
   'profile.templates': "템플릿으로 시작",
   'profile.templatesDesc':
-    "템플릿마다 NeverSink 기본 필터, 기준 가격, 가격 그룹이 미리 설정돼 있어요. 각 장을 진행할 때는 캠페인을, 엔드게임에서는 매핑을 선택하세요. 매핑 단계가 높을수록 더 많은 아이템을 숨겨요. 현재 프로필은 유지되고 새 프로필은 자유롭게 바꿀 수 있어요.",
+    "템플릿마다 NeverSink 기본 필터, 기준 가격, 가격 그룹이 미리 설정돼 있어요. 각 장을 진행할 때는 캠페인을, 첫 지도를 돌 때는 Endgame Start나 Endgame Middle을, 그 뒤에는 매핑을 선택하세요. 매핑 단계가 높을수록 더 많은 아이템을 숨겨요. 현재 프로필은 유지되고 새 프로필은 자유롭게 바꿀 수 있어요.",
   'profile.tplThreshold': "NeverSink {0} 기반이에요. 엑잘티드 오브 {1}개보다 저렴한 아이템은 숨겨요.",
+  'profile.tplWaystones': "T{0} 미만 경로석은 숨겨요.",
   'profile.tplNoThreshold': "NeverSink {0} 기반이에요. 기준 가격이 꺼져 있어 가격을 이유로 아이템을 숨기지 않아요.",
   'profile.tplCreate': "{0} 템플릿으로 새 프로필 열기",
   'profile.tplGroups': "가격 그룹: {0}.",
   'profile.tplExamples': "직접 채울 수 있는 빈 표시 그룹과 빈 숨김 그룹도 하나씩 있어요.",
   'start.title': "지금 어디까지 진행했나요?",
   'start.body':
-    "각 장을 진행 중이면 캠페인, 엔드게임이면 매핑 템플릿을 고르세요. 각 템플릿에는 NeverSink 기본 필터, 기준 가격, 색상과 소리가 지정된 가격 그룹이 있어요. 선택하면 직접 수정할 수 있는 새 프로필이 열려요.",
+    "각 장을 진행 중이면 캠페인, 첫 지도를 돌고 있으면 Endgame Start나 Endgame Middle, 그 뒤에는 매핑 템플릿을 고르세요. 각 템플릿에는 NeverSink 기본 필터, 기준 가격, 색상과 소리가 지정된 가격 그룹이 있어요. 선택하면 직접 수정할 수 있는 새 프로필이 열려요.",
   'start.note': "템플릿은 설정 → 프로필에서 언제든 찾을 수 있어요.",
   'start.hideHint': "이 카드 숨기고 기본 설정 유지",
   'profile.createdFrom': "{1} 템플릿으로 새 프로필 {0}을 만들었어요.",

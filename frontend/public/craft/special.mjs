@@ -91,14 +91,14 @@ export function applySpecial(item, data, rule, random = Math.random, effects=noO
     const rows = liquidOutcomes(next, data, rule), row = rows[indexOfDraw(random, rows.length)];
     const options = removable(next, { side: row.affix }).filter(i => !isCrafted(next.mods[i]));
     if (options.length) next = removeMod(next, options[indexOfDraw(random, options.length)]);
-    next.mods.push(roll(row, random));
+    next.mods.push(asResult(roll(row, random), rule));
     return next;
   }
   if (rule.operation === 'essence') {
     if (rule.removes) { const options = removable(next,effects.removal || {}); next = removeMod(next,options[indexOfDraw(random, options.length)]); }
     const rows = availableEssences(next,data,rule);
     // Multiple guaranteed attribute variants are equiprobable in this prototype.
-    next.mods.push(roll(rows[indexOfDraw(random, rows.length)],random));
+    next.mods.push(asResult(roll(rows[indexOfDraw(random, rows.length)],random),rule));
     next.rarity = 'Rare'; return next;
   }
   if (isFull(next)) {
@@ -114,6 +114,15 @@ export function applySpecial(item, data, rule, random = Math.random, effects=noO
     unrevealed:true,revealWith:{effects:structuredClone(effects),minimum:rule.minimum || 1}});
   return next;
 }
+
+// fracturedResult (set in craft-rules.json): the modifier the currency adds
+// comes fractured, like Essence of the Breach's quality in 1.0.
+const asResult = (mod, rule) => rule.fracturedResult ? { ...mod, fractured: true } : mod;
+// comesFractured: whether a data row is the modifier of such a currency (an
+// essence's rows carry its name and pool, a liquid's its name), so that one
+// put on the item by hand is fractured like one crafted.
+export const comesFractured = (row, specials) => Object.values(specials || {}).some(rule => rule.fracturedResult &&
+  row.name === rule.name && (rule.operation === 'liquid' ? row.pool === 'liquid' : row.pool === rule.pool));
 
 export const unrevealedIndex = item => item.mods.findIndex(m => m.unrevealed);
 

@@ -17,6 +17,9 @@ type ProfileTemplate struct {
 	ThresholdOff bool    `json:"threshold_off"`
 	// LowLevelExceptional keeps exceptional drops of low-level bases visible.
 	LowLevelExceptional bool `json:"low_level_exceptional"`
+	// WaystoneTier shows waystones from this tier up and hides the lower ones;
+	// 0 leaves waystones to NeverSink, as a new profile does.
+	WaystoneTier int `json:"waystone_tier"`
 	// Groups are the groups the profile starts with: an empty hide group and
 	// an empty show group to fill in, then its value groups.
 	Groups []TemplateGroup `json:"groups"`
@@ -54,8 +57,8 @@ func withExamples(value []TemplateGroup) []TemplateGroup {
 // The value groups of the templates, listed the way the filter writes them:
 // the highest first (the list's order does not change the filter, which
 // sorts value groups by threshold and puts hide groups ahead of everything).
-// The acts start at a Chaos Orb; the endgame starts at a Divine Orb and goes
-// on to a hundred.
+// The acts and the first maps start at a Chaos Orb; later the endgame starts
+// at a Divine Orb and goes on to a hundred.
 var (
 	campaignGroups = withExamples([]TemplateGroup{
 		{Name: "5 Divine", Value: 5, Unit: "divine", Theme: "neon_red", Sound: "8"},
@@ -74,9 +77,13 @@ var (
 
 // profileTemplates are the built-in templates, in the order they are offered.
 // Campaign is for the acts: nothing is hidden for its price while prices are
-// still settling. The Mapping ones are for the endgame, each hiding more.
+// still settling. Endgame Start and Endgame Middle are for the first maps,
+// Middle leaving the lowest waystones behind; the Mapping ones come after,
+// each hiding more.
 var profileTemplates = []ProfileTemplate{
 	{ID: "campaign", Name: "Campaign", Strictness: 1, MinValue: 10, MinValueUnit: "exalted", ThresholdOff: true, LowLevelExceptional: true, Groups: campaignGroups},
+	{ID: "endgame_start", Name: "Endgame Start", Strictness: 1, MinValue: 1, MinValueUnit: "exalted", Groups: campaignGroups},
+	{ID: "endgame_middle", Name: "Endgame Middle", Strictness: 2, MinValue: 3, MinValueUnit: "exalted", WaystoneTier: 6, Groups: mappingGroups},
 	{ID: "mapping_soft", Name: "Mapping Soft", Strictness: 2, MinValue: 5, MinValueUnit: "exalted", Groups: mappingGroups},
 	{ID: "mapping_strict", Name: "Mapping Strict", Strictness: 3, MinValue: 10, MinValueUnit: "exalted", Groups: mappingGroups},
 	{ID: "mapping_uber_strict", Name: "Mapping Uber Strict", Strictness: 5, MinValue: 50, MinValueUnit: "exalted", Groups: mappingGroups},
@@ -104,14 +111,17 @@ func FindProfileTemplate(id string) (ProfileTemplate, bool) {
 
 // Apply returns the settings of a new profile made from the template: the
 // defaults (see ResetRules, which keeps what belongs to the machine and the
-// app) with the template's base filter, threshold and groups. Cheap items are
-// hidden, never dimmed.
+// app) with the template's base filter, threshold, waystone tier and groups.
+// Cheap items are hidden, never dimmed.
 func (t ProfileTemplate) Apply(cur Config) Config {
 	c := ResetRules(cur)
 	c.Strictness = t.Strictness
 	c.MinValue, c.MinValueUnit, c.ThresholdOff = t.MinValue, t.MinValueUnit, t.ThresholdOff
 	c.FilterMode = "hide"
 	c.ShowLowLevelExceptional = t.LowLevelExceptional
+	if t.WaystoneTier > 0 {
+		c.WaystoneTier = t.WaystoneTier
+	}
 	if c.Styles == nil {
 		c.Styles = map[string]string{}
 	}

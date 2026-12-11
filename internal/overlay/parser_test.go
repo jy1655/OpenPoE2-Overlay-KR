@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"poe2filter/internal/trade"
 )
 
 func testCatalog() Catalog {
@@ -974,6 +976,47 @@ Map has 76(70-100)% increased chance to contain Rogue Exiles`
 	}
 	for text := range want {
 		t.Errorf("line %q not parsed", text)
+	}
+}
+
+// An exceptional item of a base the trade site's list leaves out loses the
+// "Exceptional" of its name all the same.
+func TestExceptionalItemOfABaseTheTradeListLacks(t *testing.T) {
+	raw := "Item Class: Two Hand Swords\nRarity: Normal\nExceptional Greatsword\n--------\nItem Level: 80"
+	item, err := ParseItem(raw, Catalog{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if item.BaseType != "Greatsword" {
+		t.Errorf("base %q, want Greatsword", item.BaseType)
+	}
+}
+
+// The trade site's item list leaves out some bases the game has; a magic
+// item of one is read with the game's own base table.
+func TestMagicItemOfABaseTheTradeListLacks(t *testing.T) {
+	catalog := Catalog{Items: []ItemGroup{
+		{ID: "weapon", Entries: []ItemEntry{{Type: "Arming Longsword"}, {Type: "Longsword"}}},
+	}}
+	cases := []struct{ class, name, want string }{
+		{"Two Hand Swords", "Burning Greatsword of the Whale", "Greatsword"},
+		{"Two Hand Swords", "Holy Longsword of Skill", "Holy Longsword"}, // not the list's shorter "Longsword"
+		{"Traps", "Heavy Trap of the Fox", "Heavy Trap"},
+		{"Daggers", "Humming Crescent Dagger", "Crescent Dagger"},
+		{"One Hand Swords", "Arming Longsword of the Lynx", "Arming Longsword"},
+	}
+	for _, c := range cases {
+		if _, ok := trade.BaseLevel(c.want); !ok {
+			t.Fatalf("%s is not in the base table any more: pick another base for this test", c.want)
+		}
+		raw := "Item Class: " + c.class + "\nRarity: Magic\n" + c.name + "\n--------\nItem Level: 80"
+		item, err := ParseItem(raw, catalog)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if item.BaseType != c.want || item.Name != c.name {
+			t.Errorf("%q: base %q name %q, want base %q", c.name, item.BaseType, item.Name, c.want)
+		}
 	}
 }
 

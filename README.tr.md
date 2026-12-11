@@ -15,7 +15,7 @@ Fiyat sorgulama, trade, canlı arama, craft simülatörü, Expedition fiyatları
   <a href="https://discord.gg/835k5r4k8k"><img src="https://img.shields.io/badge/Discord-kat%C4%B1l-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
   <a href="https://www.youtube.com/@MrWOverlay"><img src="https://img.shields.io/badge/YouTube-izle-FF0000?logo=youtube&logoColor=white" alt="YouTube"></a>
   <img src="https://img.shields.io/badge/diller-EN%20%7C%20TR%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20RU-555" alt="İngilizce, Türkçe, Geleneksel Çince, Rusça">
-  <img src="https://img.shields.io/badge/oyun_dili-9-555" alt="Oyunla 9 dilde çalışır">
+  <img src="https://img.shields.io/badge/oyun_dili-10-555" alt="Oyunla 10 dilde çalışır">
 </p>
 
 <p align="center"><a href="README.md">English</a> · <a href="https://poe2.mrwproject.com/tr/">Web sitesi</a></p>
@@ -26,7 +26,7 @@ Fiyat sorgulama, trade, canlı arama, craft simülatörü, Expedition fiyatları
 
 - **Yedi araç yerine tek uygulama.** Loot filtresi, fiyat sorgulama, trade ve canlı arama, craft simülatörü, Expedition fiyatları, satış ve map kazancı takibi, oyun kısayolları. Bir sürü araç ve site arasında alt-tab yapmaya son.
 - **Filtren piyasayla birlikte güncellenir.** Bir değer belirlersin, diyelim 50 ex. Üstündeki drop'lar parlar, ucuzlar gizlenir ya da soluklaşır. Fiyatlar değiştikçe filtre de değişir; lig ortasında listeleri elle düzeltmezsin.
-- **Oyunun hangi dildeyse o dilde.** English, Deutsch, Français, Español, Português, Русский, 日本語, 한국어 ya da 繁體中文: fiyat sorgusu, trade ve Expedition fiyatları eşyayı oyunun yazdığı gibi okur, o dilde gösterir, ilanları da o dilde getirir. Oyunun sunduğu dillerin hepsi çalışıyor; yalnız Tayca desteklenmiyor.
+- **Oyunun hangi dildeyse o dilde.** English, Deutsch, Français, Español, Português, Русский, 日本語, 한국어, 繁體中文 ya da Türkçe: fiyat sorgusu, trade ve Expedition fiyatları eşyayı oyunun yazdığı gibi okur, o dilde gösterir, ilanları da o dilde getirir. Türkçe oyunda yeni: ilanları İngilizce gelir, oyunun henüz çevirmediği affix'ler İngilizce okunur. Oyunun sunduğu dillerin hepsi çalışıyor; yalnız Tayca desteklenmiyor.
 - **Çıktığı her platformda onaylı.** Microsoft Store, Chrome Web Store, Edge Add-ons ve Firefox Add-ons inceleyip onayladı.
 - **Ücretsiz.** Ücretli sürüm ya da "premium" özellik yok, herkes aynı uygulamayı kullanır.
 
@@ -126,7 +126,7 @@ Her karakterin Campaign'i oyunun log dosyasından Act Act ölçülür: bölgeler
 <p align="center"><img src="docs/speedrun-times.png" alt="Takip penceresinde Campaign koşu süreleri" width="480"> <img src="docs/speedrun-box.png" alt="Oyunun üstünde speedrun kutusu, her Act'in split'iyle" width="320"></p>
 
 ### Filtre profilleri: şablonlar ve paylaşılan profiller
-League start, Expedition farmı ya da sıkı bir endgame filtresi için ayrı ayarlar tut, tek tıkla aralarında geçiş yap; hangisinin etkin olduğu panelin başlığında yazar. Yeni profili bir şablondan başlatabilirsin: act'ler için Campaign, endgame için Mapping Soft, Strict ya da Uber Strict; her biri NeverSink tabanı, değer eşiği ve değer grupları hazır gelir. Yeni kurulumda panel oyunun neresinde olduğunu sorar ve aynı şablonları sunar.
+League start, Expedition farmı ya da sıkı bir endgame filtresi için ayrı ayarlar tut, tek tıkla aralarında geçiş yap; hangisinin etkin olduğu panelin başlığında yazar. Yeni profili bir şablondan başlatabilirsin: act'ler için Campaign, ilk map'ler için Endgame Start ya da Endgame Middle (Middle T6 altındaki waystone'ları gizler), sonrası için Mapping Soft, Strict ya da Uber Strict; her biri NeverSink tabanı, değer eşiği ve değer grupları hazır gelir. Yeni kurulumda panel oyunun neresinde olduğunu sorar ve aynı şablonları sunar.
 
 <p align="center"><img src="docs/start-card.png" alt="Yeni kurulumda başlangıç kartı" width="330"> <img src="docs/profile-templates.png" alt="Ayarlar'da profil şablonları" width="560"></p>
 
@@ -141,7 +141,7 @@ Uygulamanın görünümü de sana kalmış: MrW Default, Dark ya da Light'tan bi
 
 ### Ve küçük ama işe yarayan şeyler
 - **Oyun kısayolları:** F5 /hideout, F6 /dnd, F7 sana son whisper atanı partiye çağırır, F8 hazır bir cevap yollar. Hepsi değiştirilebilir.
-- **Uygulama dört dilde, oyun dokuz dilde:** uygulamanın kendisi English, Türkçe, 繁體中文 ve Русский konuşur. Fiyat sorgusu, trade, Expedition ve Well of Souls etiketleri ise oyununun dilini izler: İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, Rusça, Japonca, Korece ya da Geleneksel Çince. Loot filtresinin içindeki eşya adları İngilizce kalır, çünkü oyunun filtresi her dilde eşyaları İngilizce adlarıyla tanır.
+- **Uygulama dört dilde, oyun on dilde:** uygulamanın kendisi English, Türkçe, 繁體中文 ve Русский konuşur. Fiyat sorgusu, trade, Expedition ve Well of Souls etiketleri ise oyununun dilini izler: İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, Rusça, Japonca, Korece, Geleneksel Çince ya da Türkçe. Loot filtresinin içindeki eşya adları İngilizce kalır, çünkü oyunun filtresi her dilde eşyaları İngilizce adlarıyla tanır.
 - **Eşik açık ya da kapalı:** değer eşiğini kapatırsan hiçbir eşya fiyatı yüzünden öne çıkarılmaz ya da gizlenmez. Fiyata göre yalnız kendi değer grupların çalışır, gerisine NeverSink karar verir.
 - **Dosya olarak profil:** profilini dışa aktarıp arkadaşına ver, ya da yalnız hazır filtre dosyasını paylaş.
 

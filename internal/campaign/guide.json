@@ -1,4 +1,5 @@
 {
+  "built": "2026-12-11T08:48:36Z",
   "acts": [
     {
       "id": "act1",
@@ -731,218 +732,225 @@
       ]
     },
     {
-      "id": "interlude1",
-      "en": "Interlude: The Curse of Holten",
-      "tr": "Interlude: The Curse of Holten",
-      "ko": "막간 1",
+      "id": "act5",
+      "en": "Act 5",
+      "tr": "Act 5",
+      "ko": "5장",
       "areas": [
         {
-          "id": "P1_Town",
-          "name": "The Refuge",
-          "ko": "피난처",
+          "id": "G5_1",
+          "name": "Oriath Harbour",
+          "ko": "오리아스 항구",
           "notes": [
-            {"kind": "must", "en": "Wolvenhold: Oswin, 2 weapon set passive points", "tr": "Wolvenhold: Oswin, 2 silah seti pasif puanı", "ko": "울븐홀드: 죽음의 간수 오스윈, 무기 세트 패시브 스킬 포인트 2"},
-            {"kind": "must", "en": "Holten: The Ferryman, cheap Greater Runes", "tr": "Holten: The Ferryman, ucuz Greater Rune", "ko": "홀튼: 뱃사공, 저렴한 상위 룬"},
-            {"kind": "optional", "en": "Runesmithing: Stones of Serle gives Exalted, Holten Estate Artificer's Orbs.", "tr": "Runesmithing: Stones of Serle Exalted, Holten Estate Artificer's Orb verir.", "ko": "룬 세공(Runesmithing): 세를의 두름돌은 엑잘티드 오브, 홀튼 영지는 숙련공의 오브"},
-            {"kind": "tip", "en": "Finishing all interludes gives 2 more passive points. Boots with up to 25% movement speed now.", "tr": "Tüm Interlude'lar 2 pasif puan daha verir. Hızlı bot artık %25'e kadar.", "ko": "막간을 모두 마치면 패시브 스킬 포인트 2 추가. 이제 이동 속도 최대 25% 증가 장화"}
+            {"kind": "next", "en": "Boss: Odyg, the Watch Sergeant. Then on to The Hideaway.", "tr": "Boss: Odyg, the Watch Sergeant. Sonra: The Hideaway.", "ko": "보스: 경계 담당관 오디그. 다음: 은신처"}
           ]
         },
         {
-          "id": "P1_1",
-          "name": "Scorched Farmlands",
-          "ko": "그을린 농지",
+          "id": "G5_town",
+          "name": "The Hideaway",
+          "ko": "은신처",
           "notes": [
-            {"kind": "tip", "en": "Bosses: Heldra and Isolde.", "tr": "Boss'lar: Heldra ve Isolde.", "ko": "보스: 검은 화염의 헬드라, 하얀 수의의 이졸데"}
+            {"kind": "next", "en": "Act 5 town, with a waypoint. Then on to Slums of Theopolis.", "tr": "Act 5 kasabası, waypoint var. Sonra: Slums of Theopolis.", "ko": "5장 마을, 웨이포인트 있음. 다음: 테오폴리스의 빈민가"}
           ]
         },
         {
-          "id": "P1_2",
-          "name": "Stones of Serle",
-          "ko": "세를의 두름돌",
+          "id": "G5_2",
+          "name": "Slums of Theopolis",
+          "ko": "테오폴리스의 빈민가",
           "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir.", "ko": "여기서 룬 세공(Runesmithing)하면 엑잘티드 오브"},
-            {"kind": "tip", "en": "Boss: Siora.", "tr": "Boss: Siora.", "ko": "보스: 연무의 칼날 시오라"}
+            {"kind": "next", "en": "Boss: Ursea, Matron of the Slumborn. Then on to The Cisterns.", "tr": "Boss: Ursea, Matron of the Slumborn. Sonra: The Cisterns.", "ko": "보스: 빈민층의 대모 우르시. 다음: 수로"}
           ]
         },
         {
-          "id": "P1_3",
-          "name": "The Blackwood",
-          "ko": "검은 숲",
+          "id": "G5_3_1",
+          "name": "The Cisterns",
+          "ko": "수로",
           "notes": [
-            {"kind": "tip", "en": "Look out for the Dark Omens.", "tr": "Dark Omens'e dikkat et.", "ko": "어두운 징조(Dark Omens)를 놓치지 말 것"}
+            {"kind": "next", "en": "Boss: The Vermin Lord. Then on to Plaza of Patrons.", "tr": "Boss: The Vermin Lord. Sonra: Plaza of Patrons.", "ko": "보스: 역병동물 군주. 다음: 후원자들의 대광장"}
           ]
         },
         {
-          "id": "P1_4",
-          "name": "Holten",
-          "ko": "홀튼",
+          "id": "G5_5",
+          "name": "Plaza of Patrons",
+          "ko": "후원자들의 대광장",
           "notes": [
-            {"kind": "must", "en": "The Ferryman's camp: cheap Greater Runes", "tr": "The Ferryman kampı: ucuz Greater Rune", "ko": "뱃사공의 야영지: 저렴한 상위 룬"},
-            {"kind": "tip", "en": "Bosses: Sigbert and Godwin.", "tr": "Boss'lar: Sigbert ve Godwin.", "ko": "보스: 더럽혀진 서약의 시그버트, 산산이 조각난 신념의 고드윈"}
+            {"kind": "next", "en": "Boss: The Profane Colossus. Then on to Eternal Pantheon.", "tr": "Boss: The Profane Colossus. Sonra: Eternal Pantheon.", "ko": "보스: 부정한 거상. 다음: 영원한 판테온"}
           ]
         },
         {
-          "id": "P1_5",
-          "name": "Wolvenhold",
-          "ko": "울븐홀드",
+          "id": "G5_6",
+          "name": "The Grand Arena",
+          "ko": "대 투기장",
           "notes": [
-            {"kind": "must", "en": "Oswin, the Dread Warden: 2 weapon set passive points", "tr": "Oswin, the Dread Warden: 2 silah seti pasif puanı", "ko": "죽음의 간수 오스윈: 무기 세트 패시브 스킬 포인트 2"}
+            {"kind": "tip", "en": "Entered from Plaza of Patrons. Boss: Thrax, Cyclops of Trarthus.", "tr": "Plaza of Patrons üzerinden girilir. Boss: Thrax, Cyclops of Trarthus.", "ko": "후원자들의 대광장에서 진입. 보스: 트라투스의 키클롭스 스락스"}
           ]
         },
         {
-          "id": "P1_6",
-          "name": "Holten Estate",
-          "ko": "홀튼 영지",
+          "id": "G5_7",
+          "name": "Eternal Pantheon",
+          "ko": "영원한 판테온",
           "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Artificer's Orbs.", "tr": "Buradaki Runesmithing Artificer's Orb verir.", "ko": "여기서 룬 세공(Runesmithing)하면 숙련공의 오브"},
-            {"kind": "tip", "en": "Bosses: Thane Wulfric and Lady Elswyth.", "tr": "Boss'lar: Thane Wulfric ve Lady Elswyth.", "ko": "보스: 테인 울프릭, 여인 엘스위트"}
+            {"kind": "next", "en": "Boss: Phanos, Last Disciple of Auria. Then on to The Hallowed Tombs.", "tr": "Boss: Phanos, Last Disciple of Auria. Sonra: The Hallowed Tombs.", "ko": "보스: 아우리아의 마지막 신봉자 파노스. 다음: 거룩한 무덤"}
+          ]
+        },
+        {
+          "id": "G5_8_1",
+          "name": "The Hallowed Tombs",
+          "ko": "거룩한 무덤",
+          "notes": [
+            {"kind": "next", "en": "Boss: Caelus, Blighted Knight. Then on to Gardens of Cecilia.", "tr": "Boss: Caelus, Blighted Knight. Sonra: Gardens of Cecilia.", "ko": "보스: 역병 걸린 기사 카일루스. 다음: 세실리아의 정원"}
+          ]
+        },
+        {
+          "id": "G5_8_2",
+          "name": "Blighted Crypt",
+          "ko": "역병 걸린 지하실",
+          "notes": [
+            {"kind": "tip", "en": "Entered from The Hallowed Tombs. Boss: Heart of the Blight.", "tr": "The Hallowed Tombs üzerinden girilir. Boss: Heart of the Blight.", "ko": "거룩한 무덤에서 진입. 보스: 역병의 심장"}
+          ]
+        },
+        {
+          "id": "G5_9",
+          "name": "Gardens of Cecilia",
+          "ko": "세실리아의 정원",
+          "notes": [
+            {"kind": "next", "en": "Then on to Fallen Estates.", "tr": "Sonra: Fallen Estates.", "ko": "다음: 몰락한 영지"}
+          ]
+        },
+        {
+          "id": "G5_10",
+          "name": "Fallen Estates",
+          "ko": "몰락한 영지",
+          "notes": [
+            {"kind": "next", "en": "Then on to Estate of the High Templar.", "tr": "Sonra: Estate of the High Templar.", "ko": "다음: 고위 템플러의 영지"}
+          ]
+        },
+        {
+          "id": "G5_4",
+          "name": "Den of Pleasure",
+          "ko": "쾌락의 굴",
+          "notes": [
+            {"kind": "tip", "en": "Entered from Fallen Estates or The Undercroft. Boss: Armando, the Showman.", "tr": "Fallen Estates ya da The Undercroft üzerinden girilir. Boss: Armando, the Showman.", "ko": "몰락한 영지 또는 둥근 지하실에서 진입. 보스: 흥행사 아르만도"}
+          ]
+        },
+        {
+          "id": "G5_11",
+          "name": "Estate of the High Templar",
+          "ko": "고위 템플러의 영지",
+          "notes": [
+            {"kind": "next", "en": "Boss: Siro, the Tortured Beast. Then on to The Undercroft.", "tr": "Boss: Siro, the Tortured Beast. Sonra: The Undercroft.", "ko": "보스: 고통받는 야수 시로. 다음: 둥근 지하실"}
+          ]
+        },
+        {
+          "id": "G5_12",
+          "name": "The Undercroft",
+          "ko": "둥근 지하실",
+          "notes": [
+            {"kind": "next", "en": "Then on to Cradle of the Nine.", "tr": "Sonra: Cradle of the Nine.", "ko": "다음: 아홉의 요람"}
+          ]
+        },
+        {
+          "id": "G5_13",
+          "name": "Cradle of the Nine",
+          "ko": "아홉의 요람",
+          "notes": [
+            {"kind": "next", "en": "Boss: Paulius, Protector of the Nine. Then on to The Procession Hall.", "tr": "Boss: Paulius, Protector of the Nine. Sonra: The Procession Hall.", "ko": "보스: 아홉의 보호자 파울리우스. 다음: 행진의 전당"}
+          ]
+        },
+        {
+          "id": "G5_14",
+          "name": "The Procession Hall",
+          "ko": "행진의 전당",
+          "notes": [
+            {"kind": "next", "en": "Boss: Nero, Pontifex of Utopia. Then on to Noble Terraces.", "tr": "Boss: Nero, Pontifex of Utopia. Sonra: Noble Terraces.", "ko": "보스: 유토피아의 대제사장 네로. 다음: 고귀한 테라스"}
+          ]
+        },
+        {
+          "id": "G5_15",
+          "name": "Noble Terraces",
+          "ko": "고귀한 테라스",
+          "notes": [
+            {"kind": "next", "en": "Boss: Magnus, Gavel of the Saviour. Then on to Square of the Saviour.", "tr": "Boss: Magnus, Gavel of the Saviour. Sonra: Square of the Saviour.", "ko": "보스: 구원자의 의사봉 마그누스. 다음: 구원자의 광장"}
+          ]
+        },
+        {
+          "id": "G5_16",
+          "name": "Square of the Saviour",
+          "ko": "구원자의 광장",
+          "notes": [
+            {"kind": "next", "en": "Boss: Lumerius, the Saviour. Then on to All That Remains.", "tr": "Boss: Lumerius, the Saviour. Sonra: All That Remains.", "ko": "보스: 구원자 루메리우스. 다음: 남은 모든 것"}
           ]
         }
       ]
     },
     {
-      "id": "interlude2",
-      "en": "Interlude: The Stolen Barya",
-      "tr": "Interlude: The Stolen Barya",
-      "ko": "막간 2",
+      "id": "act6",
+      "en": "Act 6",
+      "tr": "Act 6",
+      "ko": "6장",
       "areas": [
         {
-          "id": "P2_Town",
-          "name": "The Khari Bazaar",
-          "ko": "카리 장터",
+          "id": "G6_town",
+          "name": "All That Remains",
+          "ko": "남은 모든 것",
           "notes": [
-            {"kind": "must", "en": "The Khari Crossing: Skullmaw Stairway +5% max Life; Worm and Scorpion 2 weapon set passive points", "tr": "The Khari Crossing: Skullmaw Stairway +%5 max Life; Worm and Scorpion 2 silah seti pasif puanı", "ko": "카리 교차로: 해골아귀 계단(Skullmaw Stairway) 최대 생명력 5% 증가, 아크티와 아눈드르 무기 세트 패시브 스킬 포인트 2"},
-            {"kind": "must", "en": "Qimah: choose one of the seven pillars' effects", "tr": "Qimah: yedi sütunun etkisinden birini seç", "ko": "키마: 일곱 기둥(Seven Pillars)의 효과 중 하나 선택"},
-            {"kind": "optional", "en": "Runesmithing: Pools of Khatal gives Alchemy, Qimah Exalted Orbs.", "tr": "Runesmithing: Pools of Khatal Alchemy, Qimah Exalted Orb verir.", "ko": "룬 세공(Runesmithing): 카탈의 웅덩이는 연금술의 오브, 키마는 엑잘티드 오브"}
+            {"kind": "next", "en": "Act 6 town, with a waypoint. Then on to Corrupted Expanse.", "tr": "Act 6 kasabası, waypoint var. Sonra: Corrupted Expanse.", "ko": "6장 마을, 웨이포인트 있음. 다음: 타락한 광야"}
           ]
         },
         {
-          "id": "P2_1",
-          "name": "The Khari Crossing",
-          "ko": "카리 교차로",
+          "id": "G6_1",
+          "name": "Corrupted Expanse",
+          "ko": "타락한 광야",
           "notes": [
-            {"kind": "must", "en": "Skullmaw Stairway, Molten Shrine: +5% max Life", "tr": "Skullmaw Stairway, Molten Shrine: +%5 max Life", "ko": "해골아귀 계단(Skullmaw Stairway), 용암 성소(Molten Shrine): 최대 생명력 5% 증가"},
-            {"kind": "must", "en": "Worm and Scorpion (Akthi and Anundr): 2 weapon set passive points", "tr": "Worm and Scorpion (Akthi ve Anundr): 2 silah seti pasif puanı", "ko": "마지막 독침 아크티와 모래벌레 아눈드르: 무기 세트 패시브 스킬 포인트 2"},
-            {"kind": "optional", "en": "A Travelling Merchant may be here.", "tr": "Burada bir Travelling Merchant olabilir.", "ko": "떠돌이 상인(Travelling Merchant)이 있을 수 있음"}
+            {"kind": "next", "en": "Then on to Oriana's Dream.", "tr": "Sonra: Oriana's Dream.", "ko": "다음: 오리아나의 꿈"}
           ]
         },
         {
-          "id": "P2_2",
-          "name": "Pools of Khatal",
-          "ko": "카탈의 웅덩이",
+          "id": "G6_2",
+          "name": "Asala's Dream",
+          "ko": "아살라의 꿈",
           "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Orbs of Alchemy.", "tr": "Buradaki Runesmithing Orb of Alchemy verir.", "ko": "여기서 룬 세공(Runesmithing)하면 연금술의 오브"}
+            {"kind": "tip", "en": "Entered from Corrupted Expanse. Boss: Asala, the Divine Sekhema.", "tr": "Corrupted Expanse üzerinden girilir. Boss: Asala, the Divine Sekhema.", "ko": "타락한 광야에서 진입. 보스: 신성의 세케마 아살라"}
           ]
         },
         {
-          "id": "P2_3",
-          "name": "Sel Khari Sanctuary",
-          "ko": "셀 카리 성역",
+          "id": "G6_3",
+          "name": "Doryani's Dream",
+          "ko": "도리아니의 꿈",
           "notes": [
-            {"kind": "tip", "en": "Boss: Elzarah. Look out for Two Wishes.", "tr": "Boss: Elzarah. Two Wishes'a dikkat et.", "ko": "보스: 코브라 군주 엘자라. 두 가지 소원(Two Wishes)을 놓치지 말 것"}
+            {"kind": "tip", "en": "Entered from Corrupted Expanse. Boss: Doryani, the Prodigium.", "tr": "Corrupted Expanse üzerinden girilir. Boss: Doryani, the Prodigium.", "ko": "타락한 광야에서 진입. 보스: 비범한 자 도리아니"}
           ]
         },
         {
-          "id": "P2_5",
-          "name": "The Galai Gates",
-          "ko": "갈라이 문",
+          "id": "G6_4",
+          "name": "Tavakai's Dream",
+          "ko": "타바카이의 꿈",
           "notes": [
-            {"kind": "tip", "en": "Boss: Vornas.", "tr": "Boss: Vornas.", "ko": "보스: 타락한 불길 보르나스"}
+            {"kind": "tip", "en": "Entered from Corrupted Expanse. Boss: Tavakai, the Ngakuramakoi.", "tr": "Corrupted Expanse üzerinden girilir. Boss: Tavakai, the Ngakuramakoi.", "ko": "타락한 광야에서 진입. 보스: 나쿠라마코이 타바카이"}
           ]
         },
         {
-          "id": "P2_6",
-          "name": "Qimah",
-          "ko": "키마",
+          "id": "G6_5",
+          "name": "Oriana's Dream",
+          "ko": "오리아나의 꿈",
           "notes": [
-            {"kind": "must", "en": "The Seven Pillars: pick one effect; you can change it later. Alima's Pillar brings penalties.", "tr": "The Seven Pillars: bir etki seç, sonra değiştirebilirsin. Alima's Pillar ceza verir.", "ko": "일곱 기둥(Seven Pillars): 효과 하나 선택, 나중에 변경 가능. 알리마의 기둥(Alima's Pillar)은 불이익이 있음"},
-            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir.", "ko": "여기서 룬 세공(Runesmithing)하면 엑잘티드 오브"}
+            {"kind": "next", "en": "Boss: Oriana, the Fractured. Then on to Domain of the Beast.", "tr": "Boss: Oriana, the Fractured. Sonra: Domain of the Beast.", "ko": "보스: 분열된 자 오리아나. 다음: 짐승의 영역"}
           ]
         },
         {
-          "id": "P2_7",
-          "name": "Qimah Reservoir",
-          "ko": "키마 저수지",
+          "id": "G6_6_1",
+          "name": "Domain of the Beast",
+          "ko": "짐승의 영역",
           "notes": [
-            {"kind": "tip", "en": "Boss: Azmadi. Look out for the Sacred Well.", "tr": "Boss: Azmadi. Sacred Well'e dikkat et.", "ko": "보스: 파리둔 왕자 아즈마디. 신성한 우물(Sacred Well)을 놓치지 말 것"}
-          ]
-        }
-      ]
-    },
-    {
-      "id": "interlude3",
-      "en": "Interlude: Doryani's Contingency",
-      "tr": "Interlude: Doryani's Contingency",
-      "ko": "막간 3",
-      "areas": [
-        {
-          "id": "P3_Town",
-          "name": "The Glade",
-          "ko": "풀숲",
-          "notes": [
-            {"kind": "must", "en": "Kriar Village: +40 max Spirit", "tr": "Kriar Village: +40 max Spirit", "ko": "크리아 마을: 정신력 +40"},
-            {"kind": "must", "en": "Howling Caves: Abominable Yeti, 2 weapon set passive points", "tr": "Howling Caves: Abominable Yeti, 2 silah seti pasif puanı", "ko": "울부짖는 동굴: 흉물스러운 설인, 무기 세트 패시브 스킬 포인트 2"},
-            {"kind": "optional", "en": "Kriar Peaks: Elder Madox, a unique item.", "tr": "Kriar Peaks: Elder Madox, unique eşya.", "ko": "크리아 봉우리: 장로 매덕스, 고유 아이템"},
-            {"kind": "optional", "en": "Runesmithing: Howling Caves gives Chaos, Etched Ravine Exalted Orbs.", "tr": "Runesmithing: Howling Caves Chaos, Etched Ravine Exalted Orb verir.", "ko": "룬 세공(Runesmithing): 울부짖는 동굴은 카오스 오브, 아로새겨진 심곡은 엑잘티드 오브"}
+            {"kind": "next", "en": "Then on to Nexus of Nightmare.", "tr": "Sonra: Nexus of Nightmare.", "ko": "다음: 악몽의 연결부"}
           ]
         },
         {
-          "id": "P3_1",
-          "name": "Ashen Forest",
-          "ko": "잿빛 수림",
+          "id": "G6_6_2",
+          "name": "Nexus of Nightmare",
+          "ko": "악몽의 연결부",
           "notes": [
-            {"kind": "tip", "en": "Look out for the Ancient Monument.", "tr": "Ancient Monument'e dikkat et.", "ko": "고대 기념물을 놓치지 말 것"}
-          ]
-        },
-        {
-          "id": "P3_2",
-          "name": "Kriar Village",
-          "ko": "크리아 마을",
-          "notes": [
-            {"kind": "must", "en": "+40 max Spirit", "tr": "+40 max Spirit", "ko": "정신력 +40"},
-            {"kind": "tip", "en": "Boss: Lythara.", "tr": "Boss: Lythara.", "ko": "보스: 방황하는 창 라이타라"}
-          ]
-        },
-        {
-          "id": "P3_3",
-          "name": "Glacial Tarn",
-          "ko": "빙하 호수",
-          "notes": [
-            {"kind": "tip", "en": "Boss: Rakkar.", "tr": "Boss: Rakkar.", "ko": "보스: 얼어붙은 발톱 라카르"}
-          ]
-        },
-        {
-          "id": "P3_4",
-          "name": "Howling Caves",
-          "ko": "울부짖는 동굴",
-          "notes": [
-            {"kind": "must", "en": "The Abominable Yeti: 2 weapon set passive points", "tr": "The Abominable Yeti: 2 silah seti pasif puanı", "ko": "흉물스러운 설인: 무기 세트 패시브 스킬 포인트 2"},
-            {"kind": "optional", "en": "Runesmithing here gives Chaos Orbs.", "tr": "Buradaki Runesmithing Chaos Orb verir.", "ko": "여기서 룬 세공(Runesmithing)하면 카오스 오브"}
-          ]
-        },
-        {
-          "id": "P3_5",
-          "name": "Kriar Peaks",
-          "ko": "크리아 봉우리",
-          "notes": [
-            {"kind": "optional", "en": "Elder Madox gives a unique item.", "tr": "Elder Madox unique eşya verir.", "ko": "장로 매덕스가 고유 아이템을 줌"}
-          ]
-        },
-        {
-          "id": "P3_6",
-          "name": "Etched Ravine",
-          "ko": "아로새겨진 심곡",
-          "notes": [
-            {"kind": "optional", "en": "Runesmithing here gives Exalted Orbs.", "tr": "Buradaki Runesmithing Exalted Orb verir.", "ko": "여기서 룬 세공(Runesmithing)하면 엑잘티드 오브"},
-            {"kind": "tip", "en": "Boss: Stormgore.", "tr": "Boss: Stormgore.", "ko": "보스: 수호자 폭풍선혈"}
-          ]
-        },
-        {
-          "id": "P3_7",
-          "name": "The Cuachic Vault",
-          "ko": "쿠아식 금고실",
-          "notes": [
-            {"kind": "tip", "en": "Bosses: Zolin and Zelina. Look out for the Ancient Treasures.", "tr": "Boss'lar: Zolin ve Zelina. Ancient Treasures'a dikkat et.", "ko": "보스: 피의 사제 졸린, 피의 여사제 젤리나. 고대 보물(Ancient Treasures)을 놓치지 말 것"}
+            {"kind": "next", "en": "Boss: The Beast. Then on to The Ziggurat Refuge.", "tr": "Boss: The Beast. Sonra: The Ziggurat Refuge.", "ko": "보스: 짐승. 다음: 지구라트 피난처"}
           ]
         }
       ]

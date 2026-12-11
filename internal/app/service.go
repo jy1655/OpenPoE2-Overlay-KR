@@ -21,6 +21,7 @@ import (
 	"poe2filter/internal/engine"
 
 	"poe2filter/internal/filter"
+	"poe2filter/internal/gamedata"
 	"poe2filter/internal/i18n"
 	"poe2filter/internal/insights"
 
@@ -162,8 +163,11 @@ type AppService struct {
 	// from the craft page's tables in the embedded frontend (frontendFS),
 	// and the item's kind from the last item copied (lastItem).
 	frontendFS fs.FS
-	well       wellState
-	lastItem   copiedItem
+	// gamedata is the downloaded game-data pack (craft tables, campaign
+	// guide); nil in tests.
+	gamedata *gamedata.Store
+	well     wellState
+	lastItem copiedItem
 	// itemInfo holds the item info card's tables and the item alert rules
 	// (iteminfo_service.go); sheets the cheat sheets over the game
 	// (cheatsheet_service.go).

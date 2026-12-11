@@ -35,10 +35,12 @@ var ko = map[string]string{
 	"log.scheduled":         "예약 업데이트 (%d시간마다)",
 	"log.scanStopped":       "특출난 아이템 시세 조사를 중지했어요.",
 	"log.scanShared":        "이 리그의 특출난 아이템은 공유 시세를 사용해요. 이 PC의 조사를 일시 중지해 거래 검색 한도를 아껴요.",
+	"log.otherLeaguePrices": "%s 리그에는 아직 시세가 없어요. 리그 시세가 생길 때까지 %s 시세로 필터를 만들어요.",
 	"log.sharedFailed":      "특출난 아이템의 공유 시세를 가져오지 못했어요 (%v). 기존 시세를 사용해요.",
 	"log.customBaseMissing": "[경고] 사용자 기본 필터를 찾을 수 없어 NeverSink를 사용해요.",
 	"log.basesFailed":       "[경고] 특출난 기본 유형 목록을 가져오지 못했어요: %v",
 	"log.soundMissing":      "[경고] 필터 폴더에서 소리 파일을 찾을 수 없어 기본 소리를 사용해요: %s",
+	"log.baseAdapted":       "기본 필터: 현재 게임 버전 이전의 이름 %d개를 최신 이름으로 바꿨어요 (%s). 규칙 %d개는 제외했어요.",
 	"log.written":           "필터를 저장했어요: 고가 화폐 %d종, 고유 기본 유형 %d종, 특출난 아이템 %d종",
 
 	// Notification

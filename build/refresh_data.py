@@ -243,10 +243,16 @@ def build(work):
         '--base-levels', staging / 'base_levels.json',
         '--overrides', staging / 'weight-overrides.json', '--special-weights', staging / 'special-weights.json',
         '--weight-notes', staging / 'weight-notes.json')
+    # craft-rules.json is written by hand, not built: it goes along unchanged.
+    if (APP_CRAFT / 'craft-rules.json').exists():
+        shutil.copy2(APP_CRAFT / 'craft-rules.json', staging / 'craft' / 'craft-rules.json')
     run(sys.executable, ROOT / 'build' / 'expedition' / 'build_recipes.py', '--page', work / 'runeshape.html',
         '--out', staging / 'runeshape.json')
     # The game-language tables the app already has, rebuilt from Exiled Exchange 2.
-    langs = sorted(p.stem for p in APP_LOCALE.glob('*.json'))
+    # A table that words the modifiers itself ("stats") is made from the game
+    # files instead and is left as it is.
+    langs = sorted(p.stem for p in APP_LOCALE.glob('*.json')
+                   if 'stats' not in json.loads(p.read_text(encoding='utf-8')))
     if langs:
         run(sys.executable, ROOT / 'build' / 'locale' / 'build_locale.py', '--out', staging / 'locale', *langs)
     return weights, True

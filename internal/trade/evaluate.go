@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 
 	"poe2filter/internal/edition"
 )
@@ -60,10 +61,20 @@ type EvaluateRequest struct {
 // FetchHosts are the trade site editions per game language, and
 // PropertyNames each language's listing property names in English ("Physischer
 // Schaden" -> "Physical Damage"); the app fills both from the language tables.
+// They can change while the app runs (a game-data pack brings a language),
+// so they are set with SetLanguages and read under languagesMu.
 var (
+	languagesMu   sync.RWMutex
 	FetchHosts    = map[string]string{}
 	PropertyNames = map[string]map[string]string{}
 )
+
+// SetLanguages replaces both tables at once.
+func SetLanguages(hosts map[string]string, properties map[string]map[string]string) {
+	languagesMu.Lock()
+	FetchHosts, PropertyNames = hosts, properties
+	languagesMu.Unlock()
+}
 
 // fetchBase is the API a language's listings are fetched from.
 func (c *Client) fetchBase(lang string) string {
@@ -72,7 +83,10 @@ func (c *Client) fetchBase(lang string) string {
 
 // ListingHost identifies the market that serves listings in the given language.
 func (c *Client) ListingHost(lang string) string {
-	return c.Edition().ListingHost(FetchHosts[lang])
+	languagesMu.RLock()
+	host := FetchHosts[lang]
+	languagesMu.RUnlock()
+	return c.Edition().ListingHost(host)
 }
 
 type EvaluatedProperty struct {
@@ -422,7 +436,9 @@ func evaluatedListings(fetched evaluatedFetchResponse, lang string) []EvaluatedL
 }
 
 func decodeListings(fetched evaluatedFetchResponse, lang string, includeUnpriced bool) []EvaluatedListing {
+	languagesMu.RLock()
 	english := PropertyNames[lang]
+	languagesMu.RUnlock()
 	listings := []EvaluatedListing{}
 	for _, row := range fetched.Result {
 		if row.Listing.Price == nil && !includeUnpriced {

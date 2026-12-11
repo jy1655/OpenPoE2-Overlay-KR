@@ -9,11 +9,14 @@ func TestProfileTemplates(t *testing.T) {
 		strictness int
 		value      float64
 		off        bool
+		waystone   int
 	}{
-		{"campaign", "Campaign", 1, 10, true},
-		{"mapping_soft", "Mapping Soft", 2, 5, false},
-		{"mapping_strict", "Mapping Strict", 3, 10, false},
-		{"mapping_uber_strict", "Mapping Uber Strict", 5, 50, false},
+		{"campaign", "Campaign", 1, 10, true, 0},
+		{"endgame_start", "Endgame Start", 1, 1, false, 0},
+		{"endgame_middle", "Endgame Middle", 2, 3, false, 6},
+		{"mapping_soft", "Mapping Soft", 2, 5, false, 0},
+		{"mapping_strict", "Mapping Strict", 3, 10, false, 0},
+		{"mapping_uber_strict", "Mapping Uber Strict", 5, 50, false, 0},
 	}
 	got := ProfileTemplates()
 	if len(got) != len(want) {
@@ -21,7 +24,7 @@ func TestProfileTemplates(t *testing.T) {
 	}
 	for i, w := range want {
 		g := got[i]
-		if g.ID != w.id || g.Name != w.name || g.Strictness != w.strictness || g.MinValue != w.value || g.ThresholdOff != w.off {
+		if g.ID != w.id || g.Name != w.name || g.Strictness != w.strictness || g.MinValue != w.value || g.ThresholdOff != w.off || g.WaystoneTier != w.waystone {
 			t.Errorf("template %d = %+v, want %+v", i, g, w)
 		}
 		if g.MinValueUnit != "exalted" {
@@ -60,8 +63,17 @@ func TestProfileTemplateApply(t *testing.T) {
 		if c.ShowLowLevelExceptional != tpl.LowLevelExceptional {
 			t.Errorf("%s: low-level exceptional = %v", tpl.ID, c.ShowLowLevelExceptional)
 		}
+		// A template without a waystone tier leaves waystones to NeverSink,
+		// whatever the current profile had.
+		wantWaystone := TierOff
+		if tpl.WaystoneTier > 0 {
+			wantWaystone = tpl.WaystoneTier
+		}
+		if c.WaystoneTier != wantWaystone {
+			t.Errorf("%s: waystone tier = %d, want %d", tpl.ID, c.WaystoneTier, wantWaystone)
+		}
 		// The rest is the defaults, and what belongs to the app stays.
-		if c.WaystoneTier != TierOff || len(c.Whitelist) != len(DefaultConfig().Whitelist) {
+		if len(c.Whitelist) != len(DefaultConfig().Whitelist) {
 			t.Errorf("%s: filter settings were not reset", tpl.ID)
 		}
 		if c.FilterName != "mine" || c.LeagueName != "Some League" || c.LeagueAuto || c.Language != "tr" {
@@ -100,7 +112,7 @@ func TestProfileTemplateGroups(t *testing.T) {
 
 	for _, tpl := range ProfileTemplates() {
 		wants := mapping
-		if tpl.ID == "campaign" {
+		if tpl.ID == "campaign" || tpl.ID == "endgame_start" {
 			wants = campaign
 		}
 		c := tpl.Apply(cur)
@@ -138,6 +150,25 @@ func TestProfileTemplateGroups(t *testing.T) {
 		}
 		if _, left := c.Styles["user:g9"]; left {
 			t.Errorf("%s: the old group's style was kept", tpl.ID)
+		}
+	}
+}
+
+// Endgame Middle leaves the lowest waystones behind: T6 and up are shown,
+// everything below is hidden right after. The others write no waystone rule.
+func TestProfileTemplateWaystones(t *testing.T) {
+	for _, tpl := range ProfileTemplates() {
+		out, _ := GenerateDynamicFilterBlock(tpl.Apply(DefaultConfig()), testSnapshot(), testBases, nil)
+		show := blockContaining(t, out, "Show", `Class == "Waystones"`, "WaystoneTier >= 6")
+		hide := blockContaining(t, out, "Hide", `Class == "Waystones"`)
+		if tpl.ID != "endgame_middle" {
+			if show >= 0 || hide >= 0 {
+				t.Errorf("%s: wrote a waystone rule (show %d, hide %d)", tpl.ID, show, hide)
+			}
+			continue
+		}
+		if show < 0 || hide != show+1 {
+			t.Errorf("%s: want a show rule from T6 and the hide rule right after it (show %d, hide %d)", tpl.ID, show, hide)
 		}
 	}
 }

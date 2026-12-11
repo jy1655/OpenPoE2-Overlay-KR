@@ -4,7 +4,35 @@ import { isCatalyst, catalystReason, applyCatalyst } from './catalyst.mjs';
 import { isInfuser, infuseReason, applyInfuser } from './infuser.mjs';
 // The craft state is independent of the UI. Rarity is never inferred on removal.
 export const limits = { Normal: 0, Magic: 1, Rare: 3 };
-export const supported = id => isCatalyst(id) || isInfuser(id) || /^(transmute|aug|regal|exalted|chaos|annu|divine|fracturing-orb|vaal-orb|(?:greater|perfect)-(?:orb-of-transmutation|orb-of-augmentation|regal-orb|exalted-orb|chaos-orb))$/.test(id);
+// Rules that change with the game's patches come with the data
+// (data/craft-rules.json, also in a downloaded game-data pack) instead of
+// being written here: what Fracturing needs, and currencies defined there.
+// setCraftRules is called once the data is read; the defaults are 1.0's.
+export const defaultCraftRules = Object.freeze({
+  fracture: Object.freeze({
+    minFracturable: 4,              // affixes that can be fractured, at least
+    desecratedFracturable: false,   // a revealed Desecrated affix can be fractured (and so counts)
+    unrevealedCounts: false,        // an unrevealed Desecrated affix counts toward the minimum (never locked)
+    desecratedCounts: false,        // a revealed Desecrated affix counts toward the minimum, even when it cannot be locked
+    allowIfFractured: false,        // the item may already have a fractured affix
+    fracturedCount: false,          // fractured affixes count toward the minimum
+  }),
+});
+let craftRules = defaultCraftRules, dataCurrencies = new Set();
+export function setCraftRules(loaded = {}) {
+  craftRules = { ...defaultCraftRules, ...loaded, fracture: { ...defaultCraftRules.fracture, ...(loaded.fracture || {}) } };
+  dataCurrencies = new Set(Object.keys(loaded.currencies || {}));
+}
+export const fractureRules = () => craftRules.fracture;
+// mergeRules adds the currencies of craft-rules.json to a rule table: a known
+// id takes the fields given, a new id comes in whole.
+export function mergeRules(table, extra = {}) {
+  const out = { ...table };
+  for (const [id, rule] of Object.entries(extra || {})) out[id] = { ...(out[id] || {}), ...rule };
+  return out;
+}
+
+export const supported = id => isCatalyst(id) || isInfuser(id) || dataCurrencies.has(id) || /^(transmute|aug|regal|exalted|chaos|annu|divine|fracturing-orb|vaal-orb|(?:greater|perfect)-(?:orb-of-transmutation|orb-of-augmentation|regal-orb|exalted-orb|chaos-orb))$/.test(id);
 export const createItem = (base = 'Gloves_str') => ({ base, rarity: 'Normal', ilvl: 81, mods: [] });
 export const count = (item, side) => item.mods.filter(m => m.affix === side).length;
 export const overlaps = (a, b) => a.affix === b.affix && a.families.some(f => b.families.includes(f));
@@ -168,12 +196,63 @@ export function replaceTier(item, index, row, random = Math.random) {
       ...(previous.fractured ? {fractured:true} : {}) } : mod) };
 }
 
-// Fracturing needs a Rare with at least four affixes and none fractured yet;
-// each affix is equally likely to be the one locked. An unrevealed Desecrated
-// modifier counts toward the four but cannot be locked, so the others share
-// its chance (three affixes + an unrevealed one: 1/3 each).
-export const fractureMinimum = 4;
-export const fracturable = item => item.mods.map((m, i) => i).filter(i => !item.mods[i].unrevealed);
+// Fracturing locks one random affix. Which affixes it may pick and how many
+// the item needs come from craft-rules.json (fractureRules): in 1.0 a Rare
+// needs four affixes that can be fractured, a Desecrated one (revealed or
+// not) is not one of them, and an already fractured affix never is.
+export const fracturable = item => item.mods.map((m, i) => i).filter(i => {
+  const mod = item.mods[i];
+  return !mod.unrevealed && !mod.fractured && (fractureRules().desecratedFracturable || !isDesecrated(mod));
+});
+export const fractureMinimum = () => fractureRules().minFracturable;
+// fractureCount is how many affixes count toward the minimum: those that can
+// be locked, and those the rules count without letting them be locked
+// (before 1.0: three affixes + an unrevealed one made four, 1/3 each).
+export function fractureCount(item) {
+  const rule = fractureRules(), options = new Set(fracturable(item));
+  return item.mods.filter((mod, i) => options.has(i) ||
+    (mod.fractured && rule.fracturedCount) ||
+    (!mod.fractured && mod.unrevealed && rule.unrevealedCounts) ||
+    (!mod.fractured && !mod.unrevealed && isDesecrated(mod) && rule.desecratedCounts)).length;
+}
+function fractureReason(item) {
+  const rule = fractureRules();
+  const fractured = item.mods.filter(m => m.fractured).length;
+  if (fractured && !rule.allowIfFractured) return t('err.alreadyFractured');
+  const options = fracturable(item).length;
+  if (fractureCount(item) < rule.minFracturable) return t('err.fractureNeedsMods', rule.minFracturable);
+  if (!options) return t('err.noMods');
+  return '';
+}
+
+// A currency defined in craft-rules.json with afterTrigger "replace" removes
+// affixes at random and adds new ones by weight, which may come fractured:
+//   remove: { count, side, desecrated, lowest }   (like the omens' removal)
+//   add:    { count, pool, minimum, fractured }
+const replaceRemoval = rule => ({ count: 1, ...(rule.remove || {}) });
+const replaceAdd = (rule, removal) => ({ count: removal.count, minimum: 1, ...(rule.add || {}) });
+function replaceReason(item, data, rule) {
+  const removal = replaceRemoval(rule), add = replaceAdd(rule, removal);
+  const reason = removal.count > 0 ? removalReason(item, removal) : '';
+  if (reason) return reason;
+  // With every removal possible, the first removal must leave room to add.
+  const options = removal.count > 0 ? removable(item, removal) : [-1];
+  const fits = options.some(index => candidates(index < 0 ? item : removeMod(item, index), data, {
+    pool: add.pool || rollPools(item), minimum: add.minimum,
+  }).length);
+  return fits ? '' : t('err.noPoolAfterRemove');
+}
+function applyReplace(item, data, rule, random) {
+  const removal = replaceRemoval(rule), add = replaceAdd(rule, removal);
+  let next = removal.count > 0 ? removeRandom(item, removal, random) : item;
+  for (let i = 0; i < add.count; i++) {
+    const rows = candidates(next, data, { pool: add.pool || rollPools(next), minimum: add.minimum });
+    if (!rows.length) break;
+    const mod = roll(chooseWeighted(rows, random), random);
+    next = { ...next, mods: [...next.mods, add.fractured ? { ...mod, fractured: true } : mod] };
+  }
+  return next;
+}
 
 // removal carries the omens that steer a removal (see removable).
 export function currencyReason(item, data, id, rule, removal = {}) {
@@ -185,12 +264,8 @@ export function currencyReason(item, data, id, rule, removal = {}) {
   if (!rule.beforeRarity.includes(item.rarity)) return t('err.needRarity', rule.beforeRarity.join(' / '));
   if (rule.afterTrigger === 'catalyst') return catalystReason(item, data, id);
   if (rule.afterTrigger === 'infuse') return infuseReason(item, data, id);
-  if (rule.afterTrigger === 'fracture') {
-    if (item.mods.some(m => m.fractured)) return t('err.alreadyFractured');
-    if (item.mods.length < fractureMinimum) return t('err.fractureNeedsMods', fractureMinimum);
-    if (!fracturable(item).length) return t('err.noMods');
-    return '';
-  }
+  if (rule.afterTrigger === 'fracture') return fractureReason(item);
+  if (rule.afterTrigger === 'replace') return replaceReason(item, data, rule);
   if (rule.afterTrigger === 'divine' && !item.mods.some(m => !m.fractured)) return item.mods.length ? t('err.onlyFractured') : t('err.noMods');
   const lock = { removal: rule.afterTrigger === 'del_add' ? { ...removal, skipOverfull: true } : removal };
   if (['del', 'del_add'].includes(rule.afterTrigger)) {
@@ -222,6 +297,7 @@ export function applyCurrency(item, data, id, rule, random = Math.random, remova
     next.mods[index] = { ...next.mods[index], fractured: true };
     return next;
   }
+  if (rule.afterTrigger === 'replace') return applyReplace(next, data, rule, random);
   // A fractured affix keeps its values as well as its place.
   if (rule.afterTrigger === 'divine') return { ...next, mods: next.mods.map(m => m.fractured ? m : roll(m, random)) };
   const lock = { removal: rule.afterTrigger === 'del_add' ? { ...removal, skipOverfull: true } : removal };

@@ -1,9 +1,130 @@
 package overlay
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path"
+	"path/filepath"
 	"testing"
+	"time"
+
+	"poe2filter/internal/trade"
 )
+
+func catalogHasBase(c Catalog, group, base string) bool {
+	for _, g := range c.Items {
+		for _, e := range g.Entries {
+			if e.Name == "" && e.Type == base && (group == "" || g.ID == group) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// The trade site's item list leaves out bases the game has. The catalog
+// carries them in a group of their own, and never one the site lists.
+func TestCatalogAddsTheGameBasesTheListLacks(t *testing.T) {
+	for _, base := range []string{"Greatsword", "Heavy Trap"} {
+		if _, ok := trade.BaseLevel(base); !ok {
+			t.Fatalf("%s is not in the base table any more: pick another base for this test", base)
+		}
+	}
+	listed := []ItemGroup{{ID: "weapon", Entries: []ItemEntry{
+		{Type: "greatsword"},                      // the site's own spelling wins
+		{Type: "Heavy Trap", Name: "Some Unique"}, // a unique on the base does not list the base
+	}}}
+	got := Catalog{Items: withGameBases(listed)}
+	if len(got.Items) != 2 || len(got.Items[0].Entries) != 2 || got.Items[1].ID != GameBasesGroup {
+		t.Fatalf("groups: %+v", got.Items)
+	}
+	if !catalogHasBase(got, GameBasesGroup, "Heavy Trap") || catalogHasBase(got, GameBasesGroup, "Greatsword") {
+		t.Errorf("Heavy Trap added %v, Greatsword added again %v", catalogHasBase(got, GameBasesGroup, "Heavy Trap"), catalogHasBase(got, GameBasesGroup, "Greatsword"))
+	}
+	if n := len(got.Items[1].Entries); n != len(trade.BaseNames())-1 {
+		t.Errorf("%d bases added, want %d", n, len(trade.BaseNames())-1)
+	}
+	if len(listed) != 1 {
+		t.Errorf("the list given was changed: %d groups", len(listed))
+	}
+	// A list that has every base gets no extra group.
+	var all []ItemEntry
+	for _, base := range trade.BaseNames() {
+		all = append(all, ItemEntry{Type: base})
+	}
+	if groups := withGameBases([]ItemGroup{{ID: "all", Entries: all}}); len(groups) != 1 {
+		t.Errorf("complete list: %d groups", len(groups))
+	}
+}
+
+// The files are fetched once a day; a refresh asked for by hand fetches them
+// again, leaving alone a file that is under a minute old.
+func TestRefreshFetchesTheCatalogAgain(t *testing.T) {
+	version, hits := "one", 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		if path.Base(r.URL.Path) == "items" {
+			fmt.Fprintf(w, `{"result":[{"id":"weapon","label":"Weapons","entries":[{"type":"Base %s"}]}]}`, version)
+			return
+		}
+		_, _ = io.WriteString(w, `{"result":[]}`)
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	open := func() *CatalogStore {
+		s := NewCatalogStore(dir)
+		s.base = srv.URL
+		return s
+	}
+	s := open()
+	c, err := s.Load(context.Background())
+	if err != nil || !catalogHasBase(c, "weapon", "Base one") || hits != 4 {
+		t.Fatalf("first load: %v, base one %v, %d requests", err, catalogHasBase(c, "weapon", "Base one"), hits)
+	}
+	if !catalogHasBase(c, GameBasesGroup, "Heavy Trap") {
+		t.Errorf("the loaded catalog lacks the game's bases")
+	}
+	version = "two"
+	// Another start within the day reads the stored files.
+	if c, err = open().Load(context.Background()); err != nil || !catalogHasBase(c, "weapon", "Base one") || hits != 4 {
+		t.Fatalf("second start: %v, %d requests", err, hits)
+	}
+	// A refresh right after a fetch asks for nothing.
+	if c, err = s.Refresh(context.Background()); err != nil || !catalogHasBase(c, "weapon", "Base one") || hits != 4 {
+		t.Fatalf("refresh of fresh files: %v, %d requests", err, hits)
+	}
+	old := time.Now().Add(-2 * time.Minute)
+	files, _ := filepath.Glob(filepath.Join(dir, "data", "*.json"))
+	if len(files) != 4 {
+		t.Fatalf("stored files: %v", files)
+	}
+	for _, f := range files {
+		if err := os.Chtimes(f, old, old); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// A plain load still reads them (they are not a day old)...
+	if c, err = open().Load(context.Background()); err != nil || !catalogHasBase(c, "weapon", "Base one") || hits != 4 {
+		t.Fatalf("load of two minute old files: %v, %d requests", err, hits)
+	}
+	// ...a refresh fetches them.
+	if c, err = s.Refresh(context.Background()); err != nil || !catalogHasBase(c, "weapon", "Base two") || hits != 8 {
+		t.Fatalf("refresh: %v, base two %v, %d requests", err, catalogHasBase(c, "weapon", "Base two"), hits)
+	}
+	// With the site unreachable a refresh keeps the stored copy.
+	srv.Close()
+	for _, f := range files {
+		_ = os.Chtimes(f, old, old)
+	}
+	if c, err = s.Refresh(context.Background()); err != nil || !catalogHasBase(c, "weapon", "Base two") {
+		t.Fatalf("refresh without the site: %v", err)
+	}
+}
 
 func TestCurrenciesFromStaticData(t *testing.T) {
 	raw := `{"result":[{"id":"Currency","entries":[
@@ -18,5 +139,65 @@ func TestCurrenciesFromStaticData(t *testing.T) {
 	got := currenciesFrom(static.Result)
 	if len(got) != 2 || got[0].Image != "https://web.poecdn.com/gen/image/abc/CurrencyModValues.png" || got[0].Text != "Divine Orb" || got[1].Image != "https://example.test/ex.png" {
 		t.Fatalf("currencies = %+v", got)
+	}
+}
+
+// The first start of a new app version fetches the lists again, once; a
+// start that could not reach the site tries again the next time.
+func TestCatalogIsFetchedAgainForANewAppVersion(t *testing.T) {
+	version, hits, down := "one", 0, false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if down {
+			http.Error(w, "down", http.StatusServiceUnavailable)
+			return
+		}
+		hits++
+		if path.Base(r.URL.Path) == "items" {
+			fmt.Fprintf(w, `{"result":[{"id":"weapon","label":"Weapons","entries":[{"type":"Base %s"}]}]}`, version)
+			return
+		}
+		_, _ = io.WriteString(w, `{"result":[]}`)
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	start := func(app string) (Catalog, error) {
+		s := NewCatalogStore(dir)
+		s.base = srv.URL
+		s.FetchAgainFor(app)
+		return s.Load(context.Background())
+	}
+	age := func() {
+		old := time.Now().Add(-3 * time.Hour)
+		files, _ := filepath.Glob(filepath.Join(dir, "data", "*.json"))
+		for _, f := range files {
+			if err := os.Chtimes(f, old, old); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if c, err := start("1.0.0"); err != nil || !catalogHasBase(c, "weapon", "Base one") || hits != 4 {
+		t.Fatalf("first start: %v, %d requests", err, hits)
+	}
+	version = "two"
+	age()
+	// The same version again: the stored lists of the day.
+	if c, err := start("1.0.0"); err != nil || !catalogHasBase(c, "weapon", "Base one") || hits != 4 {
+		t.Fatalf("same version: %v, %d requests", err, hits)
+	}
+	// A new version without the site: the stored lists, and no settled key.
+	down = true
+	if c, err := start("1.0.1"); err != nil || !catalogHasBase(c, "weapon", "Base one") {
+		t.Fatalf("new version, site down: %v", err)
+	}
+	// The next start reaches the site and fetches.
+	down = false
+	if c, err := start("1.0.1"); err != nil || !catalogHasBase(c, "weapon", "Base two") || hits != 8 {
+		t.Fatalf("new version: %v, base two %v, %d requests", err, catalogHasBase(c, "weapon", "Base two"), hits)
+	}
+	version = "three"
+	age()
+	// And then no more for this version.
+	if c, err := start("1.0.1"); err != nil || !catalogHasBase(c, "weapon", "Base two") || hits != 8 {
+		t.Fatalf("new version, later start: %v, %d requests", err, hits)
 	}
 }

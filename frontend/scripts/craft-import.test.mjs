@@ -66,3 +66,36 @@ test('an unknown base still opens the class, flagged as a guess', () => {
   const where = pageFor({ class: 'Gloves', rarity: 'magic', baseType: 'Nonexistent Mitts' }, classData);
   assert.equal(where.page, 'Gloves_str'); assert.equal(where.guessed, true);
 });
+
+// 1.0: Essence of the Breach's quality and Contempt's extra affix are both
+// Crafted and Fractured; the copied item names both marks in the header.
+test('an affix marked both fractured and crafted is imported with both marks', async () => {
+  for (const marks of ['Fractured Crafted', 'Crafted Fractured']) {
+    const ring = {
+      class: 'Rings', rarity: 'rare', baseType: 'Breach Ring', itemLevel: 82,
+      raw: `{ ${marks} Prefix Modifier "Breachlord's" }
++20% to Maximum Quality (fractured) (crafted)
+{ Suffix Modifier "of the Brute" (Tier: 8) }
++7(5-8) to Strength`,
+    };
+    const where = pageFor(ring, classData);
+    const { item, unmatched } = importItem(ring, where.page, await json('Rings.mods.json'));
+    assert.deepEqual(unmatched, [], marks);
+    const quality = item.mods.find(m => m.text === '+20% to Maximum Quality');
+    assert.ok(quality && quality.fractured && quality.crafted, `${marks}: both marks kept`);
+    assert.equal(quality.pool, 'perfect_essence');
+    const strength = item.mods.find(m => m.name === 'of the Brute');
+    assert.ok(strength && !strength.fractured && !strength.crafted, 'the next affix is its own block');
+    assert.deepEqual(strength.values, [7]);
+  }
+  const jewel = {
+    class: 'Jewels', rarity: 'rare', baseType: 'Ruby', itemLevel: 82,
+    raw: `{ Fractured Crafted Prefix Modifier "Delirious" }
++1 Suffix Modifier allowed (fractured) (crafted)`,
+  };
+  const where = pageFor(jewel, classData);
+  assert.equal(where.page, 'Ruby');
+  const { item } = importItem(jewel, where.page, await json('Ruby.mods.json'));
+  const extra = item.mods.find(m => m.text === '+1 Suffix Modifier allowed');
+  assert.ok(extra && extra.fractured && extra.crafted && extra.pool === 'liquid', 'Contempt on a jewel');
+});

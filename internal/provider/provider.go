@@ -37,6 +37,15 @@ func (c Chain) Get(ctx context.Context) (*prices.Snapshot, string, error) {
 	return nil, "", errors.New(i18n.T("err.noPriceSource") + strings.Join(errs, "; "))
 }
 
+// Named is a provider under another name, so the chain's answer tells a last
+// resort apart from the same provider in its usual place.
+type Named struct {
+	Provider
+	As string
+}
+
+func (n Named) Name() string { return n.As }
+
 // Cache serves the last snapshot saved on disk. With MaxAge set it serves
 // it only while it is that recent, and with League only for that league.
 type Cache struct {

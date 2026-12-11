@@ -232,7 +232,8 @@ var NinjaUniqueTypes = []string{
 // EquipmentClasses subject to strict equipment filtering.
 var EquipmentClasses = []string{
 	"Amulets", "Belts", "Body Armours", "Boots", "Bows", "Bucklers", "Charms",
-	"Crossbows", "Foci", "Gloves", "Helmets", "Jewels", "Life Flasks", "Mana Flasks",
-	"One Hand Maces", "Quarterstaves", "Quivers", "Rings", "Sceptres", "Shields",
-	"Spears", "Staves", "Talismans", "Two Hand Maces", "Wands",
+	"Crest Shields", "Crossbows", "Daggers", "Foci", "Gloves", "Helmets", "Jewels", "Life Flasks",
+	"Mana Flasks", "One Hand Maces", "One Hand Swords", "Quarterstaves", "Quivers", "Rings", "Sceptres",
+	"Spears", "Staves", "Talismans", "Targes", "Tower Shields", "Traps", "Two Hand Maces",
+	"Two Hand Swords", "Wands",
 }

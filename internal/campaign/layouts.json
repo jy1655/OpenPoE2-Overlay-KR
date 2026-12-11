@@ -2,7 +2,7 @@
  "source": "https://github.com/Lailloken/Exile-UI/tree/31fd5da391e34dee8bbdbf144ab09895e4a166cb/img/GUI/act-decoder/zones 2/ (pictures); https://poe2db.tw/kr/<page>, https://www.poe2wiki.net/wiki/<wiki> (links)",
  "license": "Pictures: MIT (c) 2022 Lailloken (Exile-UI), game icons (c) Grinding Gear Games; links only to PoE2DB and poe2wiki",
  "commit": "31fd5da391e34dee8bbdbf144ab09895e4a166cb",
- "built": "2026-12-10",
+ "built": "2026-12-12",
  "maxSide": 320,
  "legend": "legend.jpg",
  "areas": {
@@ -725,160 +725,109 @@
    "poe2db": "Plunders_Point",
    "wiki": "Area:G4~13"
   },
-  "P1_Town": {
-   "poe2db": "The_Refuge",
-   "wiki": "Area:P1~Town"
+  "G5_1": {
+   "poe2db": "Oriath_Harbour",
+   "wiki": "Area:G5~1"
   },
-  "P1_1": {
-   "pictures": [
-    "1",
-    "x"
-   ],
-   "poe2db": "Scorched_Farmlands",
-   "wiki": "Area:P1~1"
+  "G5_town": {
+   "poe2db": "The_Hideaway",
+   "wiki": "Area:G5~town"
   },
-  "P1_2": {
-   "pictures": [
-    "1"
-   ],
-   "poe2db": "Stones_of_Serle",
-   "wiki": "Area:P1~2"
+  "G5_2": {
+   "poe2db": "Slums_of_Theopolis",
+   "wiki": "Area:G5~2"
   },
-  "P1_3": {
-   "pictures": [
-    "1"
-   ],
-   "poe2db": "The_Blackwood",
-   "wiki": "Area:P1~3"
+  "G5_3_1": {
+   "poe2db": "The_Cisterns",
+   "wiki": "Area:G5~3~1"
   },
-  "P1_4": {
-   "pictures": [
-    "1",
-    "x"
-   ],
-   "poe2db": "Holten",
-   "wiki": "Area:P1~4"
+  "G5_5": {
+   "poe2db": "Plaza_of_Patrons",
+   "wiki": "Area:G5~5"
   },
-  "P1_5": {
-   "pictures": [
-    "1"
-   ],
-   "poe2db": "Wolvenhold",
-   "wiki": "Area:P1~5"
+  "G5_6": {
+   "poe2db": "The_Grand_Arena",
+   "wiki": "Area:G5~6"
   },
-  "P1_6": {
-   "pictures": [
-    "1",
-    "2",
-    "x"
-   ],
-   "poe2db": "Holten_Estate",
-   "wiki": "Area:P1~6"
+  "G5_7": {
+   "poe2db": "Eternal_Pantheon",
+   "wiki": "Area:G5~7"
   },
-  "P2_Town": {
-   "poe2db": "The_Khari_Bazaar",
-   "wiki": "Area:P2~Town"
+  "G5_8_1": {
+   "poe2db": "The_Hallowed_Tombs",
+   "wiki": "Area:G5~8~1"
   },
-  "P2_1": {
-   "pictures": [
-    "1",
-    "x"
-   ],
-   "poe2db": "The_Khari_Crossing",
-   "wiki": "Area:P2~1"
+  "G5_8_2": {
+   "poe2db": "Blighted_Crypt",
+   "wiki": "Area:G5~8~2"
   },
-  "P2_2": {
-   "pictures": [
-    "1"
-   ],
-   "poe2db": "Pools_of_Khatal",
-   "wiki": "Area:P2~2"
+  "G5_9": {
+   "poe2db": "Gardens_of_Cecilia",
+   "wiki": "Area:G5~9"
   },
-  "P2_3": {
-   "pictures": [
-    "1",
-    "x"
-   ],
-   "wiki": "Area:P2~3"
+  "G5_10": {
+   "poe2db": "Fallen_Estates",
+   "wiki": "Area:G5~10"
   },
-  "P2_5": {
-   "pictures": [
-    "1"
-   ],
-   "poe2db": "The_Galai_Gates",
-   "wiki": "Area:P2~5"
+  "G5_4": {
+   "poe2db": "Den_of_Pleasure",
+   "wiki": "Area:G5~4"
   },
-  "P2_6": {
-   "pictures": [
-    "1",
-    "x"
-   ],
-   "poe2db": "Qimah",
-   "wiki": "Area:P2~6"
+  "G5_11": {
+   "poe2db": "Estate_of_the_High_Templar",
+   "wiki": "Area:G5~11"
   },
-  "P2_7": {
-   "pictures": [
-    "1"
-   ],
-   "poe2db": "Qimah_Reservoir",
-   "wiki": "Area:P2~7"
+  "G5_12": {
+   "poe2db": "The_Undercroft",
+   "wiki": "Area:G5~12"
   },
-  "P3_Town": {
-   "poe2db": "The_Glade",
-   "wiki": "Area:P3~Town"
+  "G5_13": {
+   "poe2db": "Cradle_of_the_Nine",
+   "wiki": "Area:G5~13"
   },
-  "P3_1": {
-   "pictures": [
-    "1",
-    "2",
-    "3"
-   ],
-   "poe2db": "Ashen_Forest",
-   "wiki": "Area:P3~1"
+  "G5_14": {
+   "poe2db": "The_Procession_Hall",
+   "wiki": "Area:G5~14"
   },
-  "P3_2": {
-   "pictures": [
-    "1"
-   ],
-   "poe2db": "Kriar_Village",
-   "wiki": "Area:P3~2"
+  "G5_15": {
+   "poe2db": "Noble_Terraces",
+   "wiki": "Area:G5~15"
   },
-  "P3_3": {
-   "pictures": [
-    "1",
-    "x"
-   ],
-   "poe2db": "Glacial_Tarn",
-   "wiki": "Area:P3~3"
+  "G5_16": {
+   "poe2db": "Square_of_the_Saviour",
+   "wiki": "Area:G5~16"
   },
-  "P3_4": {
-   "pictures": [
-    "1"
-   ],
-   "poe2db": "Howling_Caves",
-   "wiki": "Area:P3~4"
+  "G6_town": {
+   "poe2db": "All_That_Remains",
+   "wiki": "Area:G6~town"
   },
-  "P3_5": {
-   "pictures": [
-    "1",
-    "x"
-   ],
-   "poe2db": "Kriar_Peaks",
-   "wiki": "Area:P3~5"
+  "G6_1": {
+   "poe2db": "Corrupted_Expanse",
+   "wiki": "Area:G6~1"
   },
-  "P3_6": {
-   "pictures": [
-    "1"
-   ],
-   "poe2db": "Etched_Ravine",
-   "wiki": "Area:P3~6"
+  "G6_2": {
+   "poe2db": "Asalas_Dream",
+   "wiki": "Area:G6~2"
   },
-  "P3_7": {
-   "pictures": [
-    "1"
-   ],
-   "poe2db": "The_Cuachic_Vault",
-   "wiki": "Area:P3~7"
+  "G6_3": {
+   "poe2db": "Doryanis_Dream",
+   "wiki": "Area:G6~3"
+  },
+  "G6_4": {
+   "poe2db": "Tavakais_Dream",
+   "wiki": "Area:G6~4"
+  },
+  "G6_5": {
+   "poe2db": "Orianas_Dream",
+   "wiki": "Area:G6~5"
+  },
+  "G6_6_1": {
+   "poe2db": "Domain_of_the_Beast",
+   "wiki": "Area:G6~6~1"
+  },
+  "G6_6_2": {
+   "poe2db": "Nexus_of_Nightmare",
+   "wiki": "Area:G6~6~2"
   }
  }
 }

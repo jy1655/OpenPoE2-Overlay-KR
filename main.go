@@ -38,6 +38,7 @@ func main() {
 	cleanupUpdate := flag.String("cleanup-update", "", "remove staged updater after a successful start (internal)")
 	mcpMode := flag.Bool("mcp", false, "connect an MCP stdio client to the running overlay")
 	enableStartup := flag.Bool("enable-startup", false, "enable startup for this installation")
+	gameData := flag.String("gamedata", "", "read craft data and the campaign guide from this folder instead of downloading them (testing)")
 	flag.Parse()
 	if *enableStartup {
 		st, err := platform.Startup(enableStartup)
@@ -58,6 +59,6 @@ func main() {
 		DataDir: *dataDir, OutPath: *outPath,
 		Headless: *headless, Show: *show, ShowCraft: *showCraft,
 		DebugPort: *debugPort, ApplyUpdate: *applyUpdate,
-		WaitPID: *waitPID, CleanupUpdate: *cleanupUpdate,
+		WaitPID: *waitPID, CleanupUpdate: *cleanupUpdate, GameDataDir: *gameData,
 	})
 }

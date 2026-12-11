@@ -82,7 +82,7 @@ const (
 
 // configVersion marks the meaning of the stored fields, not the app version.
 // Version 2 split the old "off" into TierHide and TierOff.
-const configVersion = 4
+const configVersion = 5
 
 // LegacyWaystoneDefault was the waystone slider's default while it only
 // highlighted the tiers above it. Since version 4 the slider also hides the
@@ -249,7 +249,7 @@ func DefaultConfig() Config {
 		Strictness:        3,
 		ConfigVersion:     configVersion,
 		Language:          string(i18n.Auto),
-		ExceptionalScan:   true,
+		ExceptionalScan:   false,
 		SharedScan:        true,
 		ScanBudgetPct:     40,
 		AutoUpdateEnabled: true,
@@ -620,6 +620,10 @@ func (c *Config) clampTiers() {
 // highlighting the ones above. The old default (LegacyWaystoneDefault) goes to
 // TierOff so nobody loses waystones they never chose to hide; any other tier
 // was picked on purpose and keeps its value under the new meaning.
+//
+// Version 5: scanning on the player's own PC is off by default, and was on
+// before; it is turned off once everywhere, so it runs only where the player
+// turns it on again.
 func (c *Config) migrateTierMeaning() {
 	if c.ConfigVersion >= configVersion {
 		c.ConfigVersion = configVersion
@@ -640,6 +644,9 @@ func (c *Config) migrateTierMeaning() {
 	}
 	if c.ConfigVersion < 4 && c.WaystoneTier == LegacyWaystoneDefault {
 		c.WaystoneTier = TierOff
+	}
+	if c.ConfigVersion < 5 {
+		c.ExceptionalScan = false
 	}
 	c.ConfigVersion = configVersion
 }

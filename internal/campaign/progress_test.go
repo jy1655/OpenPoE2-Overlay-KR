@@ -9,7 +9,9 @@ import (
 
 func TestRewardsSkipTownsAndAreUnique(t *testing.T) {
 	rewards := Rewards(Load())
-	if len(rewards) < 30 {
+	// Acts 1-4 have 26; 1.0 took the Interludes' rewards out and the notes of
+	// Acts 5-6 name none yet.
+	if len(rewards) < 26 {
 		t.Fatalf("only %d rewards", len(rewards))
 	}
 	seen := map[string]bool{}

@@ -173,3 +173,19 @@ func TestConfigPendingFollowsTheWrittenFilter(t *testing.T) {
 		t.Fatal("an app-only setting asks for a filter update")
 	}
 }
+
+// Standard stands in for a league without prices of its own, and has no
+// stand-in itself.
+func TestStandInLeague(t *testing.T) {
+	for league, want := range map[string]string{
+		"Conquerors of Wraeclast":    "Standard",
+		"HC Conquerors of Wraeclast": "Standard",
+		"Hardcore":                   "Standard",
+		"Standard":                   "",
+		" standard ":                 "",
+	} {
+		if got := standInLeague(league); got != want {
+			t.Errorf("%q: %q, want %q", league, got, want)
+		}
+	}
+}

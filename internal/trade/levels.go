@@ -9,8 +9,9 @@ import (
 
 // MinScanLevel is the lowest required level of a base the exceptional scan
 // prices. Exceptional items that are worth something are endgame bases; the
-// low ones took most of the searches and next to none of the value.
-const MinScanLevel = 65
+// low ones took most of the searches and next to none of the value. Game
+// version 1.0 lowered many endgame bases from 65 to 61.
+const MinScanLevel = 61
 
 // base_levels.json is written by build/craft/build_data.py next to the craft
 // data, from the same RePoE base list.
@@ -34,6 +35,20 @@ func BaseLevel(base string) (level int, ok bool) {
 	level, ok = baseLevels()[base]
 	return level, ok
 }
+
+var baseNames = sync.OnceValue(func() []string {
+	names := make([]string, 0, len(baseLevels()))
+	for name := range baseLevels() {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
+})
+
+// BaseNames lists the bases of the table, the game's own list: the trade
+// site's item list leaves some of them out. The slice is shared; do not
+// change it.
+func BaseNames() []string { return baseNames() }
 
 // Exceptions are the low-level bases scanned and shown anyway: NeverSink's
 // valuable exceptional bases (a caster weapon's implicit can carry it), its

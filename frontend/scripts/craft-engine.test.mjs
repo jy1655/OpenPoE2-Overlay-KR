@@ -5,7 +5,9 @@ import { createItem, setRarity, manualAdd, removeMod, clearMods, candidates, app
 import { setLang } from '../public/craft/i18n.mjs';
 // The assertions below match the Turkish messages.
 setLang('tr');
-const data = JSON.parse(await readFile(new URL('../public/craft/data/Gloves_str.mods.json', import.meta.url)));
+// Gloves_str as of game version 0.5: the weight totals below are hand-checked
+// against that data, so the test reads a frozen copy.
+const data = JSON.parse(await readFile(new URL('./fixtures/craft-0.5/Gloves_str.mods.json', import.meta.url)));
 const rules = JSON.parse(await readFile(new URL('../public/craft/data/currency-rules.source.json', import.meta.url)));
 const zero = () => 0;
 

@@ -7,7 +7,10 @@ import { lineKey, targetOf, isHit, targetReason, runOnce, fastRunner, simData, s
 import { setLang } from '../public/craft/i18n.mjs';
 setLang('en');
 const json = async name => JSON.parse(await readFile(new URL('../public/craft/data/' + name, import.meta.url)));
-const wands = await json('Wands.mods.json'), rules = await json('currency-rules.source.json'), omens = omenDefinitions(rules);
+// Modifier pages as of game version 0.5: these tests check the engine against
+// numbers worked out by hand on that data, so they read a frozen copy.
+const fixture = async name => JSON.parse(await readFile(new URL('./fixtures/craft-0.5/' + name, import.meta.url)));
+const wands = await fixture('Wands.mods.json'), rules = await json('currency-rules.source.json'), omens = omenDefinitions(rules);
 const row = text => wands.mods.find(m => m.pool === 'normal' && m.text === text);
 const effects = (ids = [], id = 'chaos') => omenEffects(omens, ids, id, rules[id], wands);
 // A small deterministic generator (mulberry32), so the comparison does not

@@ -7,8 +7,11 @@ import { catalystRules, catalystBoost, augmentedValues, augmentedMod, catalystFr
 import { setLang } from '../public/craft/i18n.mjs';
 setLang('tr');
 const json = async name => JSON.parse(await readFile(new URL('../public/craft/data/' + name, import.meta.url)));
-const ring = await json('Rings.mods.json'), gloves = await json('Gloves_str.mods.json');
-const amulet = await json('Amulets.mods.json');
+// Modifier pages as of game version 0.5: these tests check the engine against
+// numbers worked out by hand on that data, so they read a frozen copy.
+const fixture = async name => JSON.parse(await readFile(new URL('./fixtures/craft-0.5/' + name, import.meta.url)));
+const ring = await fixture('Rings.mods.json'), gloves = await fixture('Gloves_str.mods.json');
+const amulet = await fixture('Amulets.mods.json');
 const rules = { ...(await json('currency-rules.source.json')), ...catalystRules() };
 const omens = omenDefinitions(rules);
 const rareRing = () => ({ ...setRarity(createItem('Rings'), 'Rare'), ilvl: 82 });

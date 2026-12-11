@@ -97,7 +97,9 @@ func (e *Engine) NeverSinkExotics() []string {
 	if err != nil {
 		return nil
 	}
-	return neversink.ExoticBlocks(string(content))
+	// The same names the written filter gets (see filter.GameNames).
+	adapted, _ := filter.BuiltInGameNames().AdaptBase(string(content))
+	return neversink.ExoticBlocks(adapted)
 }
 
 // NeverSinkStyles maps the current base filter's style tags to their colours,

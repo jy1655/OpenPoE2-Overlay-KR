@@ -19,25 +19,35 @@ import (
 var (
 	threeSocketClasses = map[string]bool{
 		"Body Armours": true, "Bows": true, "Crossbows": true, "Quarterstaves": true,
-		"Staves": true, "Talismans": true, "Two Hand Maces": true,
+		"Staves": true, "Talismans": true, "Traps": true, "Two Hand Maces": true,
+		"Two Hand Swords": true,
 	}
 	twoSocketClasses = map[string]bool{
-		"Boots": true, "Bucklers": true, "Foci": true, "Gloves": true, "Helmets": true,
-		"One Hand Maces": true, "Sceptres": true, "Shields": true, "Spears": true, "Wands": true,
+		"Boots": true, "Bucklers": true, "Crest Shields": true, "Daggers": true, "Foci": true,
+		"Gloves": true, "Helmets": true, "One Hand Maces": true, "One Hand Swords": true,
+		"Sceptres": true, "Spears": true, "Targes": true, "Tower Shields": true, "Wands": true,
 	}
 )
+
+// legacyShields is the one Shield class from before 1.0, which split it into
+// Tower Shields, Targes and Crest Shields with the same socket rule. A trade
+// listing or an older file can still name it; it is left out of the tables
+// above because the loot filter must not name a class the game lacks.
+const legacyShields = "Shields"
 
 // tradeClassNames maps the item class a trade listing names in its first
 // property to the class the game (and the loot filter) uses. The listing
 // says "Body Armour", "Helmet", "[Shield]", "[Mace|Two Hand Mace]"; the
-// socket tables above are keyed by "Body Armours", "Helmets", "Shields".
+// socket tables above are keyed by "Body Armours", "Helmets", "Tower Shields".
 var tradeClassNames = map[string]string{
 	"Body Armour": "Body Armours", "Helmet": "Helmets", "Boot": "Boots", "Glove": "Gloves",
-	"Shield": "Shields", "Buckler": "Bucklers", "Focus": "Foci", "Quiver": "Quivers",
+	"Shield": legacyShields, "Tower Shield": "Tower Shields", "Targe": "Targes", "Crest Shield": "Crest Shields",
+	"Buckler": "Bucklers", "Focus": "Foci", "Quiver": "Quivers",
 	"Bow": "Bows", "Crossbow": "Crossbows", "Quarterstaff": "Quarterstaves", "Staff": "Staves",
 	"Talisman": "Talismans", "Two Hand Mace": "Two Hand Maces", "One Hand Mace": "One Hand Maces",
 	"Spear": "Spears", "Sceptre": "Sceptres", "Wand": "Wands", "Claw": "Claws", "Dagger": "Daggers",
 	"Flail": "Flails", "One Hand Sword": "One Hand Swords", "Two Hand Sword": "Two Hand Swords",
+	"Trap":         "Traps",
 	"One Hand Axe": "One Hand Axes", "Two Hand Axe": "Two Hand Axes",
 }
 
@@ -67,7 +77,7 @@ func ExceptionalSocketMin(class string) int {
 	switch {
 	case threeSocketClasses[class]:
 		return 3
-	case twoSocketClasses[class]:
+	case twoSocketClasses[class], class == legacyShields:
 		return 2
 	}
 	return 0

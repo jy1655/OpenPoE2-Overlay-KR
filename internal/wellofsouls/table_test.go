@@ -73,8 +73,10 @@ func TestWandOptions(t *testing.T) {
 	if o := got[1]; o.Lord != "Kurgal" || o.Min != 4 || o.Max != 7 {
 		t.Errorf("hindered = %+v, want Kurgal 4–7", o)
 	}
-	if o := got[2]; o.TierLo != 8 || o.TierHi != 8 || o.OfLo != 8 {
-		t.Errorf("+1 lightning = %+v, want T8, the worst", o)
+	// The worst tier is the highest number shown, not the number of tiers
+	// (0.5: T8 of tiers T8, T6, T4, T3, T1).
+	if o := got[2]; o.TierLo != o.TierHi || o.TierLo != o.OfLo {
+		t.Errorf("+1 lightning = %+v, want the worst tier", o)
 	}
 }
 
@@ -86,8 +88,8 @@ func TestLifeNeedsTheItem(t *testing.T) {
 	if o := tab.Options(life, "")[0]; o.TierLo == o.TierHi {
 		t.Fatalf("without the item = %+v, want a span", o)
 	}
-	if o := tab.Options(life, "Rings")[0]; o.TierLo != 1 || o.TierHi != 1 || o.OfLo != 8 {
-		t.Fatalf("on a ring = %+v, want T1 of 8", o)
+	if o := tab.Options(life, "Rings")[0]; o.TierLo != o.TierHi || o.Min > 110 || o.Max < 110 {
+		t.Fatalf("on a ring = %+v, want the one ring tier holding 110", o)
 	}
 	if o := tab.Options(life, "Wands")[0]; o.TierLo == o.TierHi {
 		t.Fatalf("with a wand that cannot roll life = %+v, want the span", o)

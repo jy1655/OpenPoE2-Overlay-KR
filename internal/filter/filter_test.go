@@ -286,7 +286,7 @@ func TestLegacyConfigMigration(t *testing.T) {
 	if !c.HideExalt || len(c.ItemGroups) != 1 || len(c.ItemGroups[0].Items) != 2 || c.AutoUpdateEnabled {
 		t.Errorf("user choices not kept: %+v", c)
 	}
-	if c.AutoUpdateHours != 1 || c.T5RareTier != TierOff || !c.ExceptionalScan || !c.ReloadInGame {
+	if c.AutoUpdateHours != 1 || c.T5RareTier != TierOff || c.ExceptionalScan || !c.ReloadInGame {
 		t.Errorf("new defaults: hours=%d t5=%d scan=%v reload=%v", c.AutoUpdateHours, c.T5RareTier, c.ExceptionalScan, c.ReloadInGame)
 	}
 	if err := c.Save(p); err != nil {
@@ -570,6 +570,36 @@ func TestWaystoneLegacyDefaultMigration(t *testing.T) {
 		if got := load(tc.body).WaystoneTier; got != tc.want {
 			t.Errorf("%s: waystone tier %d, want %d", tc.body, got, tc.want)
 		}
+	}
+}
+
+// Scanning on the player's PC was on by default; version 5 turns it off once
+// everywhere, and a choice made after that stays.
+func TestPCScanTurnedOffOnce(t *testing.T) {
+	load := func(body string) Config {
+		t.Helper()
+		p := filepath.Join(t.TempDir(), "cfg.json")
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return LoadConfig(p)
+	}
+	if load(`{"config_version": 4, "exceptional_scan": true}`).ExceptionalScan {
+		t.Error("an older config kept scanning on")
+	}
+	if load(`{"exceptional_scan": true}`).ExceptionalScan {
+		t.Error("a config without a version kept scanning on")
+	}
+	c := load(`{"config_version": 5, "exceptional_scan": true}`)
+	if !c.ExceptionalScan || c.ConfigVersion != configVersion {
+		t.Errorf("a choice made after the change was undone: %v v%d", c.ExceptionalScan, c.ConfigVersion)
+	}
+	// A saved profile from before the change is migrated when applied.
+	old := DefaultConfig()
+	old.ExceptionalScan, old.ConfigVersion = true, 4
+	old.Normalize()
+	if old.ExceptionalScan {
+		t.Error("a profile saved before the change turned scanning back on")
 	}
 }
 

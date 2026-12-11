@@ -79,3 +79,33 @@ func TestAutoLeague(t *testing.T) {
 		})
 	}
 }
+
+func TestAppLeague(t *testing.T) {
+	now := []string{"Forbidden Rites", "HC Forbidden Rites", "Runes of Aldur", "Standard", "Hardcore"}
+	ended := []string{"Runes of Aldur", "Standard", "Hardcore"}
+	between := []string{"Standard", "Hardcore"}
+	launch := []string{"Next League", "HC Next League", "Standard", "Hardcore"}
+	for _, tc := range []struct {
+		name        string
+		list, known []string
+		prev, want  string
+	}{
+		{"lig sürüyor, değişmez", now, now, "Forbidden Rites", "Forbidden Rites"},
+		{"lig bitti, yenisi yok: Standard", between, now, "Forbidden Rites", "Standard"},
+		{"lig bitti, eski event lig seçilmez: Standard", ended, now, "Forbidden Rites", "Standard"},
+		{"Standard'dayken event lig seçilmez", ended, ended, "Standard", "Standard"},
+		{"Standard'dayken yeni lig açılır", launch, between, "Standard", "Next League"},
+		{"Standard'da kalır, liste aynı", between, between, "Standard", "Standard"},
+		{"geçmiş yok, Standard'dan listenin başına", launch, nil, "Standard", "Next League"},
+		{"geçmiş yok, aday yok: Standard", between, nil, "Forbidden Rites", "Standard"},
+		{"hiç seçim yok, aday yok: Standard", between, nil, "", "Standard"},
+		{"liste boş: önceki kalır", nil, nil, "Forbidden Rites", "Forbidden Rites"},
+		{"Standard listede yoksa önceki kalır", []string{"Hardcore"}, now, "Forbidden Rites", "Forbidden Rites"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := AppLeague(tc.list, tc.known, tc.prev); got != tc.want {
+				t.Errorf("AppLeague = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
