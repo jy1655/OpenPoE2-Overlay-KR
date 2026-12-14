@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {atLeast, compose, dangerMatches, fragment, movedChoices, movedIds, tradeSearch} from '../src/lib/regex/generator.ts'
+import {atLeast, compose, dangerMatches, fragment, movedChoices, movedIds, movedPreset, tradeSearch} from '../src/lib/regex/generator.ts'
 
 const data = JSON.parse(readFileSync(new URL('../src/lib/regex/modifiers.json', import.meta.url)))
 const movement = data.find(r => r.en === '#% increased Movement Speed' && r.category === 'core')
@@ -112,4 +112,18 @@ test('ids of merged rows lead to rows of the table', () => {
   }
   const moved = movedChoices({'tablet-264c5ac1a276': {state: 'include', min: 2}, 'tablet-82489c72a9fd': {state: 'exclude'}, 'core-x': {state: 'include'}})
   assert.deepEqual(moved, {'tablet-f6c976c6cce6': {state: 'include', min: 2}, 'core-x': {state: 'include'}})
+})
+
+// A favourite that asked for both rows of a merged pair ("at least 2 of")
+// must still make a regex once they are one row.
+test('a count favourite over merged rows still generates', () => {
+  const saved = {name: 'boxes', category: 'tablet', lang: 'ko', mode: 'count', count: 2,
+    choices: {'tablet-264c5ac1a276': {state: 'include'}, 'tablet-82489c72a9fd': {state: 'include'}}}
+  const preset = movedPreset(saved)
+  assert.equal(preset.count, 1)
+  const rows = data.filter(r => preset.choices[r.id]?.state === 'include')
+  assert.equal(rows.length, 1)
+  const regex = compose(rows.map(r => fragment(r, 'ko')), [], preset.mode, preset.count)
+  assert.ok(!regex.invalid && regex.text.length > 0, 'no regex')
+  assert.equal(movedPreset({...saved, count: 5, choices: {a: {state: 'include'}, b: {state: 'include'}, c: {state: 'exclude'}}}).count, 2)
 })

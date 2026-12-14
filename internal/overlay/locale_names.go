@@ -3,7 +3,6 @@ package overlay
 import (
 	"sort"
 	"strings"
-	"sync"
 
 	glossary "poe2filter/docs/ko"
 )
@@ -34,6 +33,9 @@ func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
 	added := false
 	for en, e := range items {
 		key := strings.ToLower(e.KO)
+		if e.Kind == "base" && e.Group != "gem" {
+			l.englishBases = append(l.englishBases, en)
+		}
 		if e.KO == "" || e.Group == "gem" || l.itemByEnglish[en] != "" {
 			continue
 		}
@@ -72,20 +74,15 @@ func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
 	}
 }
 
-// englishBases are the English base names the Korean table knows, the trade
-// sites' newer ones included (addTradeNames): what magicBase can still find
+// englishBases are the English base names the Korean table and the trade
+// sites' pairs know (Locale.englishBases): what magicBase can still find
 // when the trade item list on disk is older than the game.
-var englishBases = sync.OnceValue(func() []string {
-	l := LocaleByLang("ko")
-	if l == nil {
-		return nil
+func englishBases() []string {
+	if l := LocaleByLang("ko"); l != nil {
+		return l.englishBases
 	}
-	out := make([]string, 0, len(l.items))
-	for _, n := range l.items {
-		out = append(out, n.en)
-	}
-	return out
-})
+	return nil
+}
 
 // ItemDisplayName is this language's name of an English base type or unique
 // item name, or the English name when the tables lack it.

@@ -320,18 +320,13 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 
 	// A hand-picked league from before this season moves first: one that
 	// moved has not "left the list" for the player to be told about.
-	switched := false
+	switched, unsaved := false, false
 	if !cfg.LeagueAuto {
 		moved, err := e.adoptCurrentLeague()
 		if err != nil {
-			// The schedule's retry runs the update again, which tries the
-			// move again and backs off like any failed run.
 			e.logf("[HATA] %v", err)
-			e.stMu.Lock()
-			if e.retryAt.IsZero() {
-				e.retryAt = time.Now().Add(retryFirstDelay)
-			}
-			e.stMu.Unlock()
+			e.retrySoon()
+			unsaved = true
 		}
 		if moved {
 			switched = true
@@ -342,7 +337,9 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 	if e.goneNotified != "" && containsFold(list, e.goneNotified) {
 		e.goneNotified = "" // back on the list: its next leaving is news again
 	}
-	gone := !cfg.LeagueAuto && !containsFold(list, cfg.LeagueName) && !strings.EqualFold(e.goneNotified, cfg.LeagueName)
+	// A league whose move could not be saved is not "gone": the retry moves
+	// it and says so.
+	gone := !unsaved && !cfg.LeagueAuto && !containsFold(list, cfg.LeagueName) && !strings.EqualFold(e.goneNotified, cfg.LeagueName)
 	if gone {
 		e.goneNotified = cfg.LeagueName
 	}
@@ -365,7 +362,10 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 		})
 		switch {
 		case err != nil:
+			// The run that follows the retry puts the pick in
+			// (adoptCurrentLeague) though the list is fresh by then.
 			e.logf("[HATA] %v", err)
+			e.retrySoon()
 		case still:
 			switched = true
 			e.leagueMu.Lock()
@@ -424,6 +424,16 @@ func (e *Engine) Leagues() []string {
 
 func (e *Engine) SetConfig(c filter.Config) (filter.Config, error) {
 	return e.commitConfig(func(filter.Config) (filter.Config, bool) { return c, true })
+}
+
+// SetConfigKeepLeague is SetConfig for a save that must not change the
+// league (a settings window, a filter edit): c takes the league in force at
+// the commit, whatever league it was built on.
+func (e *Engine) SetConfigKeepLeague(c filter.Config) (filter.Config, error) {
+	return e.commitConfig(func(cur filter.Config) (filter.Config, bool) {
+		c.LeagueName, c.LeagueAuto, c.LeagueSeason = cur.LeagueName, cur.LeagueAuto, cur.LeagueSeason
+		return c, true
+	})
 }
 
 // EditConfig saves and applies edit's change to the settings in force. Use
@@ -530,6 +540,16 @@ const (
 	retryFirstDelay = 5 * time.Minute
 	retryMaxDelay   = 30 * time.Minute
 )
+
+// retrySoon makes the schedule run the update again in a few minutes, when
+// something outside a run could not be saved.
+func (e *Engine) retrySoon() {
+	e.stMu.Lock()
+	if e.retryAt.IsZero() {
+		e.retryAt = time.Now().Add(retryFirstDelay)
+	}
+	e.stMu.Unlock()
+}
 
 // retryDelay backs off 5, 10, 20 then 30 minutes.
 func retryDelay(fails int) time.Duration {
@@ -720,7 +740,10 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	if _, err := e.adoptCurrentLeague(); err != nil {
 		return err
 	}
-	e.moveProfileLeagues() // again for a profile store that could not be written
+	// Again on every run, for a profile store that could not be written.
+	if err := e.moveProfileLeagues(); err != nil {
+		return err
+	}
 	cfg := e.Config()
 	e.setStep(0.1, i18n.T("step.neversink"))
 	basePath, baseRaw, err := e.readBase(ctx, cfg, createFilter)

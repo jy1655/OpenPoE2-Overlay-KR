@@ -77,6 +77,7 @@ type AppService struct {
 	screen        screenReads
 	updates       *UpdateService
 	filterEditMu  sync.Mutex
+	publishMu     sync.Mutex // orders configChanged
 	mcpState      mcpState
 	uiThemes      *uitheme.Store
 	uiThemeMu     sync.Mutex // serializes persisted changes and window broadcasts
@@ -370,8 +371,6 @@ func (s *AppService) SaveConfig(c filter.Config) (filter.Config, error) {
 	// edit landed. Only the dedicated controls write these fields.
 	current := s.eng.Config()
 	c.BuildMatch = current.BuildMatch
-	// The league is changed by PickLeague alone.
-	c.LeagueName, c.LeagueAuto, c.LeagueSeason = current.LeagueName, current.LeagueAuto, current.LeagueSeason
 	var quick *filter.ItemGroup
 	for i := range current.ItemGroups {
 		if current.ItemGroups[i].ID == filter.QuickGroupID {
@@ -402,7 +401,11 @@ func (s *AppService) SaveConfig(c filter.Config) (filter.Config, error) {
 
 func (s *AppService) saveConfig(c filter.Config) (filter.Config, error) {
 	before := i18n.Current()
-	saved, err := s.eng.SetConfig(c)
+	// A settings save and a filter edit never change the league: that is
+	// PickLeague's, and a profile's when it is switched to. The league in
+	// force at the commit is kept, so a save built on settings read before a
+	// league pick or a profile switch cannot put the older league back.
+	saved, err := s.eng.SetConfigKeepLeague(c)
 	if err != nil {
 		return saved, err
 	}
@@ -411,10 +414,19 @@ func (s *AppService) saveConfig(c filter.Config) (filter.Config, error) {
 	return saved, nil
 }
 
-// configChanged tells every window about settings that just landed: the tray
+// configChanged tells every window about the settings in force: the tray
 // panel and the settings window each hold their own copy, and either can be
-// the one that changed it.
-func (s *AppService) configChanged(cfg filter.Config) {
+// the one that changed it. Whatever settings the caller just saved, the ones
+// in force are read here, one caller at a time: two saves that publish in the
+// other order than they landed still leave the windows and the live search
+// with the later one.
+func (s *AppService) configChanged(filter.Config) {
+	if s.eng == nil {
+		return
+	}
+	s.publishMu.Lock()
+	defer s.publishMu.Unlock()
+	cfg := s.eng.Config()
 	if s.overlayClient != nil {
 		s.overlayClient.SetLeague(cfg.LeagueName) // live searches name no league
 	}
@@ -547,7 +559,7 @@ func (s *AppService) PickLeague(league string, auto bool) (filter.Config, error)
 	if err != nil {
 		return saved, err
 	}
-	s.configChanged(s.eng.Config()) // the settings in force now
+	s.configChanged(saved)
 	return saved, nil
 }
 

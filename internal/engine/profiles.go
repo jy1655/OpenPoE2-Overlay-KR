@@ -66,16 +66,22 @@ func (e *Engine) loadProfiles() profileStore {
 		_ = json.Unmarshal(data, &st)
 	}
 	if st.Version != ProfileShareVersion || len(st.Profiles) == 0 {
-		st = profileStore{
-			Version:  ProfileShareVersion,
-			Active:   i18n.T("profile.default"),
-			Profiles: []Profile{{Name: i18n.T("profile.default"), Config: e.Config()}},
-		}
+		st = e.firstProfiles()
 	}
 	if st.indexOf(st.Active) < 0 {
 		st.Active = st.Profiles[0].Name
 	}
 	return st
+}
+
+// firstProfiles is the store of an install with no profiles yet: one active
+// profile holding the settings in force.
+func (e *Engine) firstProfiles() profileStore {
+	return profileStore{
+		Version:  ProfileShareVersion,
+		Active:   i18n.T("profile.default"),
+		Profiles: []Profile{{Name: i18n.T("profile.default"), Config: e.Config()}},
+	}
 }
 
 func (s profileStore) indexOf(name string) int {
@@ -98,26 +104,42 @@ func (e *Engine) saveProfiles(st profileStore) error {
 // readProfiles reads the store as it is on disk; ok is false when there is
 // no file or it does not read as a store.
 func (e *Engine) readProfiles() (st profileStore, ok bool) {
+	st, _, ok = e.readProfileFile()
+	return st, ok
+}
+
+// readProfileFile is one read of the store: ok when it reads as one, missing
+// when there is no file at all.
+func (e *Engine) readProfileFile() (st profileStore, missing, ok bool) {
 	data, err := os.ReadFile(e.profilesPath())
-	if err != nil || json.Unmarshal(data, &st) != nil || st.Version != ProfileShareVersion || len(st.Profiles) == 0 {
-		return profileStore{}, false
+	if err != nil {
+		return profileStore{}, errors.Is(err, os.ErrNotExist), false
 	}
-	return st, true
+	if json.Unmarshal(data, &st) != nil || st.Version != ProfileShareVersion || len(st.Profiles) == 0 {
+		return profileStore{}, false, false
+	}
+	if st.indexOf(st.Active) < 0 {
+		st.Active = st.Profiles[0].Name
+	}
+	return st, false, true
 }
 
 // syncActiveProfile copies the live config into the active profile, so the
-// profile always reflects what the user last changed. A store on disk that
-// does not read is left as it is: a settings save, which the app also makes
-// by itself, must not replace it with a fresh one.
+// profile always reflects what the user last changed. The store is created
+// only when there is no file; one that is there but cannot be read, now or
+// at all, is left as it is: a settings save, which the app also makes by
+// itself, must not replace the player's profiles with a fresh store.
 func (e *Engine) syncActiveProfile() {
 	e.profileMu.Lock()
 	defer e.profileMu.Unlock()
-	if _, err := os.Stat(e.profilesPath()); err == nil {
-		if _, ok := e.readProfiles(); !ok {
-			return
-		}
+	st, missing, ok := e.readProfileFile()
+	switch {
+	case ok:
+	case missing:
+		st = e.firstProfiles()
+	default:
+		return
 	}
-	st := e.loadProfiles()
 	if i := st.indexOf(st.Active); i >= 0 {
 		st.Profiles[i].Config = e.Config()
 		_ = e.saveProfiles(st)

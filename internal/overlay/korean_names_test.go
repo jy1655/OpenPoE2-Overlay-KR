@@ -103,7 +103,9 @@ func TestAddTradeNames(t *testing.T) {
 // another item.
 func TestMagicBaseKeepsABaseTheItemListLacks(t *testing.T) {
 	stale := Catalog{Items: []ItemGroup{{ID: "armour", Entries: []ItemEntry{{Type: "Adorned Coat"}, {Type: "Aegis Buckler"}}}}}
-	for _, base := range []string{"Runeforged Adorned Coat", "Runeforged Aegis Buckler", "Runeforged Corsair Coat"} {
+	// The last two share their Korean spelling with another base.
+	for _, base := range []string{"Runeforged Adorned Coat", "Runeforged Aegis Buckler", "Runeforged Corsair Coat",
+		"Runeforged Bulwark Tower Shield", "Runeforged Barricade Tower Shield"} {
 		if got := magicBase(base, stale); got != base {
 			t.Errorf("%s read as %q", base, got)
 		}

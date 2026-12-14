@@ -91,8 +91,11 @@ func (e *Engine) confirmedLeague() (current string, list []string, ok bool) {
 	e.leagueMu.Lock()
 	defer e.leagueMu.Unlock()
 	current, list = e.autoLeague, append([]string(nil), e.leagues...)
+	// A softcore trade league by this file's reading of the name too, which
+	// knows a mode word wherever it stands ("Foo HC").
+	_, hardcore, solo := leagueSeason(current)
 	ok = current != "" && !e.leaguesAt.IsZero() && time.Since(e.leaguesAt) < leagueListTrust &&
-		containsFold(list, current) && collector.MainLeagueCandidate(current)
+		containsFold(list, current) && collector.MainLeagueCandidate(current) && !hardcore && !solo
 	return current, list, ok
 }
 
@@ -160,22 +163,27 @@ type leagueMove struct {
 	Listed   bool
 }
 
-// adoptCurrentLeague moves the league in force when it is a hand-picked one
-// left over from before this season (resolveLeague); nothing is saved when it
-// is not. It reports whether the league changed; an error means the settings
-// could not be saved.
+// adoptCurrentLeague brings the league in force up to date: a hand-picked
+// one left over from before this season moves (resolveLeague), and an
+// automatic one takes the current league when an earlier switch could not be
+// saved. Nothing is saved when neither applies. It reports whether the
+// league changed; an error means the settings could not be saved.
 func (e *Engine) adoptCurrentLeague() (bool, error) {
-	moved := false
+	changed := false
 	_, err := e.commitConfig(func(c filter.Config) (filter.Config, bool) {
-		_, from := e.resolveLeague(c)
-		moved = from != ""
-		return c, moved // the commit itself resolves the league
+		if c.LeagueAuto {
+			current := e.currentAutoLeague()
+			changed = current != "" && !strings.EqualFold(current, c.LeagueName)
+		} else {
+			_, from := e.resolveLeague(c)
+			changed = from != ""
+		}
+		return c, changed // the commit itself puts the league in
 	})
-	if err != nil || !moved {
+	if err != nil || !changed {
 		return false, err
 	}
 	if e.opt.OnConfig != nil {
-		// The settings in force now: a later choice may already have landed.
 		e.opt.OnConfig(e.Config())
 	}
 	return true, nil
@@ -183,15 +191,29 @@ func (e *Engine) adoptCurrentLeague() (bool, error) {
 
 // leagueMovedBy records that a commit moved a hand-picked league, whoever
 // asked for the commit (a run, a profile being switched to, a window saving
-// older settings): the saved profiles in the same state move with it, and
-// the next run announces it once.
+// older settings): the saved profiles in the same state move with it and the
+// move is announced once, with the filter notification of the run in
+// progress, or at once when no run is.
 func (e *Engine) leagueMovedBy(from, to string) {
-	e.moveProfileLeagues()
+	if err := e.moveProfileLeagues(); err != nil {
+		e.logf("[HATA] %v", err)
+		e.retrySoon() // the next run tries the profiles again
+	}
 	_, list, _ := e.confirmedLeague()
-	e.leagueMu.Lock()
-	e.leagueMoved = &leagueMove{From: from, To: to, Listed: containsFold(list, from)}
-	e.leagueMu.Unlock()
+	move := &leagueMove{From: from, To: to, Listed: containsFold(list, from)}
 	e.logf("%s", i18n.T("log.leagueOff", from, to))
+	e.stMu.Lock()
+	running := e.st.Running
+	e.stMu.Unlock()
+	if running {
+		e.leagueMu.Lock()
+		e.leagueMoved = move
+		e.leagueMu.Unlock()
+		return
+	}
+	if e.Config().NotifyEnabled && e.opt.Notify != nil {
+		e.opt.Notify(i18n.T("notify.leagueOffTitle", move.To), leagueMoveBody(move))
+	}
 }
 
 // moveProfileLeagues applies resolveLeague to every saved profile: a profile
@@ -199,12 +221,12 @@ func (e *Engine) leagueMovedBy(from, to string) {
 // league back for a moment. Every run calls it, so a store that could not be
 // written is tried again. The store is written only when it reads as one: a
 // file that does not decode is left alone rather than replaced.
-func (e *Engine) moveProfileLeagues() {
+func (e *Engine) moveProfileLeagues() error {
 	e.profileMu.Lock()
 	defer e.profileMu.Unlock()
 	st, ok := e.readProfiles()
 	if !ok {
-		return
+		return nil
 	}
 	touched := false
 	for i := range st.Profiles {
@@ -212,11 +234,10 @@ func (e *Engine) moveProfileLeagues() {
 			st.Profiles[i].Config, touched = c, true
 		}
 	}
-	if touched {
-		if err := e.saveProfiles(st); err != nil {
-			e.logf("[HATA] %v", err)
-		}
+	if !touched {
+		return nil
 	}
+	return e.saveProfiles(st)
 }
 
 // takeLeagueMove returns the move still to be announced, once.

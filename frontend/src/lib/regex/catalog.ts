@@ -1,5 +1,5 @@
 import modifiers from './modifiers.json'
-import { movedChoices, movedIds } from './generator'
+import { movedIds, movedPreset } from './generator'
 import type { Category, Choices, Language, Mode, Modifier } from './generator'
 
 export let catalog: Modifier[] = modifiers
@@ -22,7 +22,7 @@ export interface Preset {
 }
 
 export function readPresets(): Preset[] {
-  return readArray<Preset>(presetsKey, []).map(p => ({ ...p, choices: movedChoices(p.choices) }))
+  return readArray<Preset>(presetsKey, []).map(movedPreset)
 }
 
 export function readArray<T>(key: string, fallback: T[]): T[] {

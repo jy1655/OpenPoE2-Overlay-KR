@@ -69,8 +69,12 @@ type Locale struct {
 	local     map[string]string // key -> local text
 	patterns  map[string]*regexp.Regexp
 	items     map[string]localName // lower local -> English
-	uniques   map[string]localName
-	gems      map[string]localName
+	// englishBases are the English names of every item row and of every base
+	// the trade sites pair (addTradeNames), also those whose local spelling
+	// another item took in items.
+	englishBases []string
+	uniques      map[string]localName
+	gems         map[string]localName
 	// the names as written, by their lowercase key
 	itemNames, gemNames map[string]string
 	itemByEnglish       map[string]string
@@ -184,6 +188,7 @@ func newLocale(f localeFile) *Locale {
 		}
 	}
 	for _, r := range f.Names.Item {
+		l.englishBases = append(l.englishBases, r[1])
 		if l.itemByEnglish[r[1]] == "" {
 			l.itemByEnglish[r[1]] = r[0]
 		}

@@ -33,6 +33,11 @@ func TestGuideLinksSkipAKoreanNameTwoItemsShare(t *testing.T) {
 		if en, ok := linked[ko]; ok {
 			t.Errorf("%s is two items (%v) and links to %s", ko, names, en)
 		}
+		for _, en := range names {
+			if linked[en] != en {
+				t.Errorf("%s no longer links by its English name", en)
+			}
+		}
 	}
 	t.Logf("%d Korean names shared by two items", shared)
 }

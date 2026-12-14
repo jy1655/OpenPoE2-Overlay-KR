@@ -497,6 +497,97 @@ func TestLeagueGoneTwiceIsAnnouncedTwice(t *testing.T) {
 	}
 }
 
+// A settings save or a filter edit built on settings read before a league
+// pick keeps the league in force at the commit.
+func TestSaveKeepsTheLeagueInForce(t *testing.T) {
+	e := newTestEngine(t)
+	serveLeagues(t, e, "Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore")
+	e.refreshLeagues(context.Background())
+	window := e.Config() // a window's copy, on Automatic
+	window.MinValue = 77
+	if _, err := e.PickLeague("HC Conquerors of Wraeclast", false); err != nil {
+		t.Fatal(err)
+	}
+	saved, err := e.SetConfigKeepLeague(window)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.LeagueName != "HC Conquerors of Wraeclast" || saved.LeagueAuto || saved.MinValue != 77 {
+		t.Errorf("saved league %q auto=%v min=%v", saved.LeagueName, saved.LeagueAuto, saved.MinValue)
+	}
+}
+
+// An automatic league whose switch could not be saved is switched by the
+// next run, though the league list is fresh by then.
+func TestAutomaticLeagueSwitchIsRetriedByTheRun(t *testing.T) {
+	e := newTestEngine(t)
+	serveLeagues(t, e, "Old League", "Standard")
+	e.refreshLeagues(context.Background())
+	// The new league arrives while the settings cannot be saved.
+	if err := os.Remove(e.configPath()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(e.configPath(), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	serveLeagues(t, e, "Next League", "HC Next League", "Standard")
+	if e.refreshLeagues(context.Background()) || e.Config().LeagueName != "Old League" {
+		t.Fatalf("league = %q", e.Config().LeagueName)
+	}
+	e.stMu.Lock()
+	retry := !e.retryAt.IsZero()
+	e.stMu.Unlock()
+	if !retry {
+		t.Error("no retry scheduled after the failed switch")
+	}
+	if err := os.Remove(e.configPath()); err != nil {
+		t.Fatal(err)
+	}
+	if moved, err := e.adoptCurrentLeague(); !moved || err != nil || e.Config().LeagueName != "Next League" {
+		t.Fatalf("moved=%v err=%v league=%q", moved, err, e.Config().LeagueName)
+	}
+}
+
+// A hardcore league listed first, whatever way its name says so, is no
+// league to move a softcore pick to.
+func TestHardcoreLeagueListedFirstMovesNothing(t *testing.T) {
+	e := newTestEngine(t)
+	serveLeagues(t, e, "Foo HC", "Standard")
+	e.refreshLeagues(context.Background())
+	e.cfgMu.Lock()
+	e.cfg.LeagueName, e.cfg.LeagueAuto, e.cfg.LeagueSeason = "Standard", false, ""
+	e.cfgMu.Unlock()
+	if moved, _ := e.adoptCurrentLeague(); moved || e.Config().LeagueName != "Standard" {
+		t.Fatalf("a softcore pick moved to %q", e.Config().LeagueName)
+	}
+}
+
+// The profile store is created by a settings save only when there is none.
+func TestSyncActiveProfileCreatesOnlyAMissingStore(t *testing.T) {
+	e := newTestEngine(t)
+	if _, err := os.Stat(e.profilesPath()); err == nil {
+		if err := os.Remove(e.profilesPath()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := e.SetConfig(e.Config()); err != nil {
+		t.Fatal(err)
+	}
+	if st, ok := e.readProfiles(); !ok || len(st.Profiles) != 1 {
+		t.Fatalf("no store created for a fresh install: %+v", st)
+	}
+	broken := []byte("{")
+	if err := os.WriteFile(e.profilesPath(), broken, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.SetConfig(e.Config()); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(e.profilesPath()); string(got) != string(broken) {
+		t.Error("an unreadable store was replaced")
+	}
+}
+
 func TestSeasonLeague(t *testing.T) {
 	list := []string{"Conquerors of Wraeclast", "HC SSF Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore"}
 	for _, tc := range []struct {

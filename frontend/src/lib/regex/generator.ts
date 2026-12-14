@@ -174,3 +174,12 @@ export function movedChoices(choices: Choices): Choices {
   }
   return out
 }
+
+// movedPreset is a saved favourite on the rows in use. "At least N of" counts
+// the included rows: when two of them became one row, N cannot stay above
+// the rows that are left, or the favourite would match nothing.
+export function movedPreset<P extends { choices: Choices; count: number }>(preset: P): P {
+  const choices = movedChoices(preset.choices)
+  const included = Object.values(choices).filter(c => c.state === 'include').length
+  return { ...preset, choices, count: Math.max(1, Math.min(preset.count, included || 1)) }
+}

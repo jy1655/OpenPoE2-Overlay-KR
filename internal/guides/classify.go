@@ -178,19 +178,37 @@ func guideMatcher(english map[string]string, support map[string]bool) *GemMatche
 	// A Korean name two English items share (the Korean client writes
 	// Ashbark Talisman and Cinderbark Talisman alike) links to neither:
 	// picking one would differ from start to start.
-	items, shared := map[string]string{}, map[string]bool{}
+	byKorean := map[string][]string{}
 	for en, it := range glossary.Load().Items {
-		if it.Group == "gem" || shared[it.KO] {
-			continue
+		if it.Group != "gem" {
+			byKorean[it.KO] = append(byKorean[it.KO], en)
 		}
-		if other, ok := items[it.KO]; ok && other != en {
-			delete(items, it.KO)
-			shared[it.KO] = true
-			continue
-		}
-		items[it.KO] = en
 	}
-	return newMatcher(english, support, items, passives)
+	items := map[string]string{}
+	var shared [][2]string // English name, Korean name
+	for ko, names := range byKorean {
+		if len(names) == 1 {
+			items[ko] = names[0]
+			continue
+		}
+		for _, en := range names {
+			shared = append(shared, [2]string{en, ko})
+		}
+	}
+	m := newMatcher(english, support, items, passives)
+	// Their English names are told apart and still link.
+	seen := map[string]bool{}
+	for _, n := range m.names {
+		seen[n.text] = true
+	}
+	for _, s := range shared {
+		if en := s[0]; !seen[en] && utf8.RuneCountInString(en) >= 6 {
+			seen[en] = true
+			m.names = append(m.names, gemName{kind: "item", text: en, ko: s[1], en: en, latin: true})
+		}
+	}
+	sortNames(m.names)
+	return m
 }
 
 func newMatcher(english map[string]string, support map[string]bool, items, passives map[string]string) *GemMatcher {
@@ -212,13 +230,18 @@ func newMatcher(english map[string]string, support map[string]bool, items, passi
 			add(en, ko, en, kind)
 		}
 	}
-	sort.Slice(m.names, func(i, j int) bool {
-		if len(m.names[i].text) != len(m.names[j].text) {
-			return len(m.names[i].text) > len(m.names[j].text)
-		}
-		return m.names[i].text < m.names[j].text
-	})
+	sortNames(m.names)
 	return m
+}
+
+// sortNames puts the longest name first, so it is the one found.
+func sortNames(names []gemName) {
+	sort.Slice(names, func(i, j int) bool {
+		if len(names[i].text) != len(names[j].text) {
+			return len(names[i].text) > len(names[j].text)
+		}
+		return names[i].text < names[j].text
+	})
 }
 
 func isLatin(s string) bool {
