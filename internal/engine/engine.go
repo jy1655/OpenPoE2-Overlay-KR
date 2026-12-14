@@ -355,12 +355,13 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 	switch {
 	case switched:
 	case cfg.LeagueAuto && pick != "" && !strings.EqualFold(pick, cfg.LeagueName):
-		old := cfg.LeagueName
 		// The commit puts the pick in. A league picked by hand since cfg was
-		// read stays: the edit looks at the settings in force.
-		still := false
+		// read stays, and a switch another run has already made is not made
+		// (or logged) again: the edit looks at the settings in force.
+		old, still := cfg.LeagueName, false
 		saved, err := e.commitConfig(func(c filter.Config) (filter.Config, bool) {
-			still = c.LeagueAuto
+			old = c.LeagueName
+			still = c.LeagueAuto && !strings.EqualFold(c.LeagueName, e.currentAutoLeague())
 			return c, still
 		})
 		switch {
@@ -748,14 +749,25 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 		e.changed()
 	}()
 	// A profile store that could not be written does not stop the prices
-	// of the league in force from being fetched: the run goes on and fails
-	// at its end, to be tried again.
+	// of the league in force from being fetched: the run goes on and is
+	// tried again. A run that was asked to write the filter and did so is
+	// not reported as failed for it; the retry is asked for instead.
 	var profilesErr error
 	defer func() {
-		if err == nil {
+		switch {
+		case err != nil || profilesErr == nil:
+		case createFilter:
+			e.logf("[HATA] %v", profilesErr)
+			e.retrySoon()
+		default:
 			err = profilesErr
 		}
 	}()
+
+	// Retries asked for from here on are not this run's to clear.
+	e.stMu.Lock()
+	servedRetry = e.retrySeq
+	e.stMu.Unlock()
 
 	e.refreshLeagues(ctx) // first: it may move an automatic config to a new league
 	// And a hand-picked league left over from before this season, which the
@@ -764,9 +776,6 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 		return err
 	}
 	// Again on every run, for a profile store that could not be written.
-	e.stMu.Lock()
-	servedRetry = e.retrySeq
-	e.stMu.Unlock()
 	profilesErr = e.moveProfileLeagues()
 	cfg := e.Config()
 	e.setStep(0.1, i18n.T("step.neversink"))

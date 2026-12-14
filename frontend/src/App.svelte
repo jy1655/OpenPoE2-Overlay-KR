@@ -252,6 +252,8 @@
   // The league is the engine's (PickLeague, a profile, the season moving on):
   // the latest one an event brought is kept apart, so it reaches the picker
   // while this window is saving and outlives a save's older reply.
+  // (The event of a commit is sent before that commit's reply, so the latest
+  // event is never older than a reply in hand.)
   let eventLeague: Pick<Config, 'league_name' | 'league_auto' | 'league_season'> | null = null
   function withEventLeague(c: Config): Config {
     return eventLeague ? { ...c, ...eventLeague } : c
@@ -292,7 +294,7 @@
       hotkeys = (await AppService.GetHotkeyTable()) ?? []
       acceptOverlay(await AppService.GetOverlaySettings())
       community = (await AppService.CommunityLinks()) ?? []
-      cfg = await AppService.GetConfig()
+      cfg = withEventLeague(await AppService.GetConfig())
       applyLanguage(cfg.language)
       await refresh()
       AppService.GetTradeCatalog().then(setCatalogSummary).catch(() => {})
@@ -466,7 +468,7 @@
   }
 
   async function afterProfileChange(saved: Config, before: Config | null, msg: string) {
-    cfg = saved
+    cfg = withEventLeague(saved)
     applyLanguage(saved.language)
     profiles = (await AppService.Profiles()) ?? profiles
     themes = (await AppService.Themes()) ?? themes
@@ -837,9 +839,11 @@
     try {
       const saved = await AppService.PickLeague(value === AUTO_LEAGUE ? '' : value, value === AUTO_LEAGUE)
       if (!cfg) return false
-      cfg.league_name = saved.league_name
-      cfg.league_auto = saved.league_auto
-      cfg.league_season = saved.league_season
+      // The event of a commit is sent before its reply: the latest event's
+      // league is never older than this reply's.
+      Object.assign(cfg, {
+        league_name: saved.league_name, league_auto: saved.league_auto, league_season: saved.league_season,
+      }, eventLeague ?? {})
       return true
     } catch {
       saveState = 'error'
@@ -861,7 +865,7 @@
     try {
       const saved = await AppService.SaveConfig($state.snapshot(cfg) as Config)
       if (seq !== saveSeq) return
-      cfg = saved
+      cfg = withEventLeague(saved)
       dirty = false
       saveState = 'idle'
       await updateNow()
