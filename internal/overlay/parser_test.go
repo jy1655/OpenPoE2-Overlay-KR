@@ -1075,3 +1075,51 @@ func TestRelicModsAreSearchedAsSanctumStats(t *testing.T) {
 		}
 	}
 }
+
+// A line with no value must not fall back to a stat that takes one: a unique's
+// "Possessed by Spirit Of The Boar" is not a charm's "Possessed by Spirit Of
+// The Boar for # seconds on use", and a search for that finds nothing.
+func TestValuelessLineDoesNotFallBackToAStatWithAValue(t *testing.T) {
+	raw := `Item Class: Body Armours
+Rarity: Unique
+Edyrn's Tusks
+Iron Cuirass
+--------
+Armour: 276 (augmented)
+--------
+Requires: Level 11, 21 Str
+--------
+Item Level: 17
+--------
+{ Unique Modifier — Armour }
+140(120-160)% increased Armour
+{ Unique Modifier }
+Cannot be Heavy Stunned while Sprinting — Unscalable Value
+{ Unique Modifier }
+Possessed by Spirit Of The Boar — Unscalable Value
+{ Unique Modifier — Damage, Physical }
+19(15-20) to 29(25-30) Physical Thorns damage`
+	charm := StatEntry{ID: "explicit.stat_1685559578", Text: "Possessed by Spirit Of The Boar for # seconds on use", Type: "explicit"}
+	own := StatEntry{ID: "explicit.stat_3712175671", Text: "Possessed by Spirit Of The Boar", Type: "explicit"}
+
+	line := func(entries ...StatEntry) ItemMod {
+		t.Helper()
+		item, err := ParseItem(raw, Catalog{Stats: []StatGroup{{ID: "explicit", Entries: entries}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range item.Mods {
+			if m.Text == "Possessed by Spirit Of The Boar" {
+				return m
+			}
+		}
+		t.Fatalf("line not read: %+v", item.Mods)
+		return ItemMod{}
+	}
+	if m := line(charm); m.StatID != "" || m.Selected {
+		t.Errorf("matched the charm's stat: %+v", m)
+	}
+	if m := line(charm, own); m.StatID != own.ID || len(m.Values) != 0 || !m.Selected {
+		t.Errorf("want the stat without a value, selected: %+v", m)
+	}
+}

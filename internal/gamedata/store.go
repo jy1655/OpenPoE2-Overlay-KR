@@ -249,6 +249,15 @@ func (s *Store) current() *Pack {
 	return s.pack
 }
 
+// TradeLists is the time the pack in use wants the trade site's lists to be
+// newer than; zero without a pack, and when the pack asks for nothing.
+func (s *Store) TradeLists() time.Time {
+	if p := s.current(); p != nil {
+		return p.Manifest.TradeLists
+	}
+	return time.Time{}
+}
+
 // use puts p (or nothing) in place; each part only when newer than the app's.
 // A pack's campaign guide is never used: the fork's guide (built in, or from
 // its signed data pack) carries the Korean names and notes upstream's lacks.
@@ -428,7 +437,16 @@ func (s *Store) UseDir(dir string) error {
 	if len(files) == 0 {
 		return errors.New("no craft/data or campaign/guide.json files")
 	}
-	raw, err := zipFiles(Manifest{Schema: Schema, Built: time.Now().UTC(), Files: sums}, files)
+	m := Manifest{Schema: Schema, Built: time.Now().UTC(), Files: sums}
+	// The folder's own gamedata.json can ask for the trade site's lists,
+	// as a pack does; the rest of it is made anew.
+	if own, err := os.ReadFile(filepath.Join(dir, manifestName)); err == nil {
+		var asked Manifest
+		if json.Unmarshal(own, &asked) == nil {
+			m.TradeLists = asked.TradeLists
+		}
+	}
+	raw, err := zipFiles(m, files)
 	if err != nil {
 		return err
 	}

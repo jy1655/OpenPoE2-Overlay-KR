@@ -142,13 +142,75 @@ type EvaluatedItem struct {
 	PhysicalDPS  float64             `json:"physicalDps"`
 	ElementalDPS float64             `json:"elementalDps"`
 	Properties   []EvaluatedProperty `json:"properties"`
-	Mods         []EvaluatedMod      `json:"mods"`
+	// Requires is what the item needs to be equipped.
+	Requires ItemRequirements `json:"requires"`
+	Mods     []EvaluatedMod   `json:"mods"`
 	// StatHashes are the stat numbers ("stat_1050105434") GGG reports for the
 	// item. They do not line up with the mod lines, but they settle which of
 	// two stats with the same wording (local or global) a line is.
 	ExplicitStats []string `json:"-"`
 	StatHashes    []string `json:"-"`
 }
+
+// ItemRequirements are the level and attributes an item needs; zero where
+// the listing names none. A requirement is Changed when a modifier on the
+// item has changed it (reduced attribute requirements), which the game
+// shows in another colour.
+type ItemRequirements struct {
+	Level        int  `json:"level"`
+	Str          int  `json:"str"`
+	Dex          int  `json:"dex"`
+	Int          int  `json:"int"`
+	LevelChanged bool `json:"levelChanged"`
+	StrChanged   bool `json:"strChanged"`
+	DexChanged   bool `json:"dexChanged"`
+	IntChanged   bool `json:"intChanged"`
+}
+
+// set stores one requirement of a listing. The English site names them
+// ("Level", "Str", "Dex", "Int"); under another language's name the
+// number GGG gives each kind tells them apart.
+func (r *ItemRequirements) set(kind int, name string, value int, changed bool) {
+	name = strings.ToLower(name)
+	switch {
+	case strings.HasPrefix(name, "level"):
+		kind = requirementLevel
+	case strings.HasPrefix(name, "str"):
+		kind = requirementStr
+	case strings.HasPrefix(name, "dex"):
+		kind = requirementDex
+	case strings.HasPrefix(name, "int"):
+		kind = requirementInt
+	}
+	switch kind {
+	case requirementLevel:
+		r.Level, r.LevelChanged = value, changed
+	case requirementStr:
+		r.Str, r.StrChanged = value, changed
+	case requirementDex:
+		r.Dex, r.DexChanged = value, changed
+	case requirementInt:
+		r.Int, r.IntChanged = value, changed
+	}
+}
+
+// changedValue reports whether a listing marks a value as changed by the
+// item's modifiers: the 1 after it ([["46",1]]), the game's augmented colour.
+func changedValue(values [][]interface{}) bool {
+	if len(values) == 0 || len(values[0]) < 2 {
+		return false
+	}
+	mark, ok := values[0][1].(float64)
+	return ok && mark == 1
+}
+
+// The "type" of a requirement in a listing.
+const (
+	requirementLevel = 62
+	requirementStr   = 63
+	requirementDex   = 64
+	requirementInt   = 65
+)
 
 type EvaluatedListing struct {
 	Stash        StashPosition `json:"-"`
@@ -250,6 +312,11 @@ type evaluatedFetchResponse struct {
 				Name   string          `json:"name"`
 				Values [][]interface{} `json:"values"`
 			} `json:"grantedSkills"`
+			Requirements []struct {
+				Name   string          `json:"name"`
+				Values [][]interface{} `json:"values"`
+				Type   int             `json:"type"`
+			} `json:"requirements"`
 			ImplicitMods   []evaluatedModLine `json:"implicitMods"`
 			ExplicitMods   []evaluatedModLine `json:"explicitMods"`
 			CraftedMods    []evaluatedModLine `json:"craftedMods"`
@@ -502,6 +569,10 @@ func decodeListings(fetched evaluatedFetchResponse, lang string, includeUnpriced
 		for _, g := range row.Item.GrantedSkills {
 			name, value := formatTradeProperty(g.Name, g.Values)
 			entry.Item.Properties = append(entry.Item.Properties, EvaluatedProperty{Name: name, Value: cleanTradeDescription(value), key: name})
+		}
+		for _, r := range row.Item.Requirements {
+			name, value := formatTradeProperty(r.Name, r.Values)
+			entry.Item.Requires.set(r.Type, name, firstNumber(value), changedValue(r.Values))
 		}
 		addWeaponDPS(&entry.Item)
 		for domain, hashes := range row.Item.Extended.Hashes {

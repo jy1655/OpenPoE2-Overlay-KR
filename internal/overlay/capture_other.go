@@ -7,6 +7,8 @@ import (
 	"image"
 )
 
+func CopyItem() {}
+
 func CopyAdvancedItem(bool) error {
 	return errors.New("advanced item copy is only supported on Windows")
 }

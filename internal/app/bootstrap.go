@@ -122,6 +122,8 @@ func Run(opt Options) {
 			log.Printf("gamedata: %s: %v", opt.GameDataDir, err)
 		}
 	}
+	// Lists older than the pack asks for are fetched by their first load.
+	svc.overlayCatalog.Renew(context.Background(), svc.gamedata.TradeLists())
 	notifier := notifications.New()
 	notifier.OnNotificationResponse(func(result notifications.NotificationResult) {
 		if result.Error == nil && result.Response.ID == "game-patch" {
@@ -451,6 +453,7 @@ func Run(opt Options) {
 	svc.overlayClient.SetLeague(svc.eng.Config().LeagueName)
 	svc.profiles.eng = svc.eng
 	go svc.watchGameFocus()
+	go svc.keepTradeLists(context.Background())
 	err := app.Run()
 	log.Printf("app.Run returned: %v", err)
 	if err != nil {

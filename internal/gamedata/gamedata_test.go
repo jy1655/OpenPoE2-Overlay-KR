@@ -466,7 +466,7 @@ func TestMinAppIsComparedWithTheMergedUpstream(t *testing.T) {
 	if _, err := Parse(published, "0.2.0"); err == nil {
 		t.Error("the fork's own version would accept a pack it should refuse; the test's premise is wrong")
 	}
-	newer := packOf(t, sampleFiles(newCraft), func(m *Manifest) { m.MinApp = "2.28.0" })
+	newer := packOf(t, sampleFiles(newCraft), func(m *Manifest) { m.MinApp = "2.29.0" })
 	if _, err := Parse(newer, MergedUpstream); err == nil {
 		t.Error("a pack for a newer upstream than the merged one is read")
 	}
@@ -484,5 +484,39 @@ func TestAPacksKoreanManifestEntryIsDropped(t *testing.T) {
 	// The app's manifest could not be read: the pack's entry goes all the same.
 	if got := withOwnEntry([]byte(`{"a":1,"ko":{"file":"theirs.json"}}`), nil); string(got) != `{"a":1}` {
 		t.Errorf("without the app's manifest: %s", got)
+	}
+}
+
+// A pack can ask for the trade site's lists to be fetched again; one that
+// does not asks for nothing, and does not name the field.
+func TestPackAsksForTheTradeLists(t *testing.T) {
+	asked := time.Date(2026, 12, 12, 2, 0, 0, 0, time.UTC)
+	p, err := Parse(packOf(t, sampleFiles(newCraft), func(m *Manifest) { m.TradeLists = asked }), "2.27.0")
+	if err != nil || !p.Manifest.TradeLists.Equal(asked) {
+		t.Fatalf("asked %v, pack says %v (%v)", asked, p.Manifest.TradeLists, err)
+	}
+	if raw := manifestFor(sampleFiles(newCraft), nil); bytes.Contains(raw, []byte("trade_lists")) {
+		t.Errorf("a pack that asks for nothing names the field: %s", raw)
+	}
+
+	// A folder asks through its own gamedata.json. (The fork never uses a
+	// folder's guide, so there is none to put back.)
+	dir := t.TempDir()
+	for name, data := range sampleFiles(newCraft) {
+		path := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := New(t.TempDir(), "2.27.0", oldCraft)
+	if err := s.UseDir(dir); err != nil || !s.TradeLists().IsZero() {
+		t.Fatalf("a folder without gamedata.json: %v, asks %v", err, s.TradeLists())
+	}
+	os.WriteFile(filepath.Join(dir, manifestName), []byte(`{"trade_lists":"2026-12-12T02:00:00Z"}`), 0o644)
+	if err := s.UseDir(dir); err != nil || !s.TradeLists().Equal(asked) {
+		t.Fatalf("a folder with gamedata.json: %v, asks %v", err, s.TradeLists())
 	}
 }

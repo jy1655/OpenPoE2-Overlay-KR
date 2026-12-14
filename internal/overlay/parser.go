@@ -747,7 +747,9 @@ func setMatchedStat(mod *ItemMod, entry *StatEntry) {
 }
 
 // catalogMatches returns the stats worded exactly like want, and else the
-// first one whose wording contains it (or is contained in it).
+// first one whose wording contains it (or is contained in it) and has as many
+// values: a unique's "Possessed by Spirit Of The Boar" is not a charm's
+// "Possessed by Spirit Of The Boar for # seconds on use".
 func catalogMatches(want, wantType string, catalog Catalog) ([]*StatEntry, *StatEntry) {
 	var fallback *StatEntry
 	var exact []*StatEntry
@@ -764,7 +766,8 @@ func catalogMatches(want, wantType string, catalog Catalog) ([]*StatEntry, *Stat
 				}
 				continue
 			}
-			if fallback == nil && (strings.Contains(want, got) || strings.Contains(got, want)) {
+			if fallback == nil && strings.Count(got, "#") == strings.Count(want, "#") &&
+				(strings.Contains(want, got) || strings.Contains(got, want)) {
 				fallback = e
 			}
 		}

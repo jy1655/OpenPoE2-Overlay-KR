@@ -65,6 +65,11 @@ export interface EvaluatedItem {
     "physicalDps": number;
     "elementalDps": number;
     "properties": EvaluatedProperty[] | null;
+
+    /**
+     * Requires is what the item needs to be equipped.
+     */
+    "requires": ItemRequirements;
     "mods": EvaluatedMod[] | null;
 }
 
@@ -156,6 +161,23 @@ export interface ImportResult {
     "added": number;
     "updated": number;
     "skipped": number;
+}
+
+/**
+ * ItemRequirements are the level and attributes an item needs; zero where
+ * the listing names none. A requirement is Changed when a modifier on the
+ * item has changed it (reduced attribute requirements), which the game
+ * shows in another colour.
+ */
+export interface ItemRequirements {
+    "level": number;
+    "str": number;
+    "dex": number;
+    "int": number;
+    "levelChanged": boolean;
+    "strChanged": boolean;
+    "dexChanged": boolean;
+    "intChanged": boolean;
 }
 
 /**

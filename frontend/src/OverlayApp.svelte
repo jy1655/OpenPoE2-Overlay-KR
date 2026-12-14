@@ -314,10 +314,15 @@
     AppService.GetOverlaySettings().then((s) => { if (s?.hotkey) hotkey = s.hotkey }).catch(() => {})
     const openTrade = (event: Event) => AppService.OpenTradePage((event as CustomEvent<string>).detail)
     window.addEventListener('open-trade', openTrade)
+    // The trade site's lists are fetched again while the app stays open.
+    const offCatalog = Events.On('trade-catalog', () => {
+      AppService.GetTradeCatalog().then((c) => (catalog = c)).catch(() => {})
+    })
     return () => {
       off()
       offAI()
       offLang()
+      offCatalog()
       window.removeEventListener('open-trade', openTrade)
     }
   })

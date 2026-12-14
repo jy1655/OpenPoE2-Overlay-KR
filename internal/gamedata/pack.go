@@ -36,7 +36,7 @@ const Schema = 1
 // this fork has merged. A pack's min_app names an upstream version, so it is
 // compared with this, never with the fork's own version (0.x): raise it when
 // a newer upstream release is merged.
-const MergedUpstream = "2.27.2"
+const MergedUpstream = "2.28.0"
 
 const (
 	manifestName = "gamedata.json"
@@ -61,8 +61,13 @@ type Manifest struct {
 	Schema int       `json:"schema"`
 	Built  time.Time `json:"built"`
 	// MinApp is the oldest app version that can read the pack's files.
-	MinApp string            `json:"min_app,omitempty"`
-	Files  map[string]string `json:"files"` // path in the pack → SHA-256 (hex)
+	MinApp string `json:"min_app,omitempty"`
+	// TradeLists asks for the trade site's lists (modifiers, items, filters)
+	// to be fetched again where the stored copies are older than this time.
+	// The site adds a patch's new modifiers and bases over the hours after
+	// the patch; lists fetched before that would otherwise stay for a day.
+	TradeLists time.Time         `json:"trade_lists,omitzero"`
+	Files      map[string]string `json:"files"` // path in the pack → SHA-256 (hex)
 }
 
 // Pack is a checked pack.
