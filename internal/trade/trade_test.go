@@ -142,6 +142,33 @@ func TestFetchListingReadsGrantedSkill(t *testing.T) {
 	}
 }
 
+// What an item needs to be equipped comes in "requirements": by name on the
+// English site, by the kind's number under another language's names. A 1
+// after the value marks a requirement the item's modifiers have changed.
+func TestFetchListingReadsRequirements(t *testing.T) {
+	raw := []byte(`{"result":[
+		{"id":"vest","listing":{"price":{"amount":1,"currency":"exalted"}},"item":{"typeLine":"Slipstrike Vest","requirements":[
+			{"name":"Level","values":[["65",0]],"displayMode":0,"type":62},
+			{"name":"[Dexterity|Dex]","values":[["121",1]],"displayMode":1,"type":64}]}},
+		{"id":"wand","listing":{"price":{"amount":1,"currency":"exalted"}},"item":{"typeLine":"Driftwood Wand","requirements":[
+			{"name":"Level","values":[["2",0]],"displayMode":0,"type":62,"suffix":"(gem)"}]}},
+		{"id":"ru","listing":{"price":{"amount":1,"currency":"exalted"}},"item":{"typeLine":"x","requirements":[
+			{"name":"Уровень","values":[["70",0]],"type":62},{"name":"Сила","values":[["80",0]],"type":63},
+			{"name":"Интеллект","values":[["90",0]],"type":65}]}},
+		{"id":"ring","listing":{"price":{"amount":1,"currency":"exalted"}},"item":{"typeLine":"Gold Ring"}}]}`)
+	var response evaluatedFetchResponse
+	if err := json.Unmarshal(raw, &response); err != nil {
+		t.Fatal(err)
+	}
+	rows := evaluatedListings(response, "")
+	want := []ItemRequirements{{Level: 65, Dex: 121, DexChanged: true}, {Level: 2}, {Level: 70, Str: 80, Int: 90}, {}}
+	for i, w := range want {
+		if got := rows[i].Item.Requires; got != w {
+			t.Errorf("%s: requires %+v, want %+v", rows[i].ID, got, w)
+		}
+	}
+}
+
 // Gem listings come with "extended": [] (an empty array, not an object); that
 // used to fail the whole fetch.
 func TestFetchListingAcceptsArrayExtended(t *testing.T) {

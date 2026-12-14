@@ -562,25 +562,34 @@ func (s *AppService) captureItem(mode string) {
 	s.app.Clipboard.SetText(sentinel)
 	// The shortcut is global, so it also fires while our own window has focus;
 	// the copy keys go to the focused window and must reach the game instead.
-	switched, _ := overlay.FocusGame()
+	switched, inFront := overlay.FocusGame()
 	if err := overlay.CopyAdvancedItem(switched); err != nil {
 		s.showOverlaySnapshot(overlay.Snapshot{Error: err.Error(), Mode: mode})
 		return
 	}
-	var raw string
-	deadline := time.Now().Add(1200 * time.Millisecond)
-	for time.Now().Before(deadline) {
-		time.Sleep(35 * time.Millisecond)
-		if text, ok := s.app.Clipboard.Text(); ok && text != "" && text != sentinel {
-			raw = text
-			// Some gems copy without the "Item Class:" line.
-			if strings.Contains(text, "Rarity:") && (strings.Contains(text, "Item Class:") || strings.Contains(text, "Rarity: Gem")) {
-				break
-			}
-			if overlay.DetectLocale(text) != nil {
-				break // copied from a game client in another language
+	copied := func(wait time.Duration) string {
+		text := ""
+		deadline := time.Now().Add(wait)
+		for time.Now().Before(deadline) {
+			time.Sleep(35 * time.Millisecond)
+			if got, ok := s.app.Clipboard.Text(); ok && got != "" && got != sentinel {
+				text = got
+				// Some gems copy without the "Item Class:" line.
+				if strings.Contains(got, "Rarity:") && (strings.Contains(got, "Item Class:") || strings.Contains(got, "Rarity: Gem")) {
+					break
+				}
+				if overlay.DetectLocale(got) != nil {
+					break // copied from a game client in another language
+				}
 			}
 		}
+		return text
+	}
+	raw := copied(450 * time.Millisecond)
+	if raw == "" {
+		// The game copies currency only without Alt.
+		overlay.CopyItem()
+		raw = copied(750 * time.Millisecond)
 	}
 	catalog, err := s.overlayCatalog.Load(context.Background())
 	shown := ""
@@ -592,6 +601,7 @@ func (s *AppService) captureItem(mode string) {
 			text, shown, ok = s.itemFromScreen(catalog)
 		}
 		if !ok {
+			log.Printf("overlay: the game copied no item (focus moved to it: %t, in front: %t)", switched, inFront)
 			s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
 			return
 		}

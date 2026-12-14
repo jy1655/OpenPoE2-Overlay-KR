@@ -280,6 +280,17 @@ a { color: var(--gold); white-space: nowrap; }
 /* Holding Chaos / Annulment over the item: what it may remove, and what stays. */
 .item-mod.may-remove { box-shadow: inset 3px 0 var(--bad); background: linear-gradient(90deg, var(--ui-item-bg,oklch(55% .12 25 / .22)), transparent 70%); }
 .item-mod.kept { opacity: .42; }
+/* The last step: the lines it added or changed, and below them what it removed. */
+.mod-flag { display: block; margin-top: .1rem; color: var(--bright); font-size: .64rem; font-weight: 700; line-height: 1.2; }
+.item-mod.stepped .mod-value, .item-enchant.stepped .mod-value { border-radius: 4px; background: color-mix(in oklch, var(--gold) 20%, transparent); box-shadow: 0 0 0 1px color-mix(in oklch, var(--gold) 65%, transparent); }
+.mod-value.flash { animation: mod-flash .9s ease-out both; }
+@keyframes mod-flash { from { background: color-mix(in oklch, var(--bright) 60%, transparent); box-shadow: 0 0 0 1px var(--bright), 0 0 14px color-mix(in oklch, var(--bright) 70%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .mod-value.flash { animation: none; } }
+.item-gone { display: grid; grid-template-columns: 54px minmax(0,1fr) 34px; align-items: center; padding: .12rem .4rem; }
+.item-gone .mod-side { align-self: start; padding-top: .2rem; color: var(--ui-item-text,oklch(60% .01 260)); font-size: .7rem; }
+.item-gone .mod-flag { color: var(--bad); }
+.item-gone .mod-value { margin: 0; text-align: center; color: var(--ui-item-text,oklch(60% .01 260)); font-size: .9rem; line-height: 1.35; text-decoration: line-through; overflow-wrap: anywhere; white-space: pre-line; }
+.item-gone .mod-tier { text-align: right; color: var(--ui-item-text,oklch(60% .01 260)); font-size: .72rem; font-variant-numeric: tabular-nums; opacity: .7; }
 .item-mod .remove-odds { display: block; margin-top: .15rem; color: var(--bad); font-size: .68rem; font-variant-numeric: tabular-nums; }
 .mod-editor { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-xs);
   margin: .3rem 0 .4rem; padding: .45rem; border: 1px solid var(--line); background: var(--sunk); font-size: .8rem; color: var(--muted); cursor: default; }

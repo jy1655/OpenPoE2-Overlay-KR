@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-11T08:48:36Z",
+  "built": "2026-12-13T12:02:35Z",
   "acts": [
     {
       "id": "act1",
@@ -742,6 +742,7 @@
           "name": "Oriath Harbour",
           "ko": "오리아스 항구",
           "notes": [
+            {"kind": "tip", "en": "Free the crucified man (Cedrus) and speak to him: he knows the way to The Hideaway.", "tr": "Çarmıhtaki adamı (Cedrus) kurtar ve onunla konuş: The Hideaway'in yolunu o biliyor.", "ko": "십자가에 못 박힌 남자(세드루스)를 풀어 주고 대화: 은신처로 가는 길을 알려 줌"},
             {"kind": "next", "en": "Boss: Odyg, the Watch Sergeant. Then on to The Hideaway.", "tr": "Boss: Odyg, the Watch Sergeant. Sonra: The Hideaway.", "ko": "보스: 경계 담당관 오디그. 다음: 은신처"}
           ]
         },
@@ -750,6 +751,11 @@
           "name": "The Hideaway",
           "ko": "은신처",
           "notes": [
+            {"kind": "must", "en": "The Cisterns: Waterwheel, +5% max Life", "tr": "The Cisterns: Waterwheel, +%5 max Life", "ko": "수로: 물레방아, 생명력 최대치 +5%"},
+            {"kind": "must", "en": "The Grand Arena: Thrax, 2 weapon set passive points", "tr": "The Grand Arena: Thrax, 2 silah seti pasif puanı", "ko": "대 투기장: 트라투스의 키클롭스 스락스, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Blighted Crypt: Gemcrust Skull, +40 Spirit and a skill gem", "tr": "Blighted Crypt: Gemcrust Skull, +40 Spirit ve skill gem", "ko": "역병 걸린 지하실: 젬껍질 해골, 정신력 +40과 미가공 스킬 젬"},
+            {"kind": "must", "en": "Den of Pleasure: Armando, 2 weapon set passive points", "tr": "Den of Pleasure: Armando, 2 silah seti pasif puanı", "ko": "쾌락의 굴: 흥행사 아르만도, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "tip", "en": "Speak to Elwynian about the Well before The Cisterns. She and Cedrus hand over the side quest rewards here.", "tr": "The Cisterns'ten önce Elwynian'la Well hakkında konuş. Yan görev ödüllerini burada o ve Cedrus verir.", "ko": "수로에 가기 전에 엘위니언과 우물에 대해 대화. 부가 퀘스트 보상은 여기서 엘위니언과 세드루스가 줌"},
             {"kind": "next", "en": "Act 5 town, with a waypoint. Then on to Slums of Theopolis.", "tr": "Act 5 kasabası, waypoint var. Sonra: Slums of Theopolis.", "ko": "5장 마을, 웨이포인트 있음. 다음: 테오폴리스의 빈민가"}
           ]
         },
@@ -766,6 +772,8 @@
           "name": "The Cisterns",
           "ko": "수로",
           "notes": [
+            {"kind": "must", "en": "Waterwheel: destroy the Roach Nests, then take the Mysterious Vial from Elwynian in The Hideaway: +5% max Life", "tr": "Waterwheel: Roach Nest'leri yok et, sonra The Hideaway'de Elwynian'dan Mysterious Vial'ı al: +%5 max Life", "ko": "물레방아: 바퀴벌레 둥지를 파괴한 뒤 은신처의 엘위니언에게 수수께끼의 시약을 받음: 생명력 최대치 +5%"},
+            {"kind": "optional", "en": "The Forbidden Treasure of the quest The Rat Eater is in this area.", "tr": "The Rat Eater görevindeki Forbidden Treasure bu bölgede.", "ko": "쥐 포식자 퀘스트의 금단의 보물이 이 지역에 있음"},
             {"kind": "next", "en": "Boss: The Vermin Lord. Then on to Plaza of Patrons.", "tr": "Boss: The Vermin Lord. Sonra: Plaza of Patrons.", "ko": "보스: 역병동물 군주. 다음: 후원자들의 대광장"}
           ]
         },
@@ -774,6 +782,7 @@
           "name": "Plaza of Patrons",
           "ko": "후원자들의 대광장",
           "notes": [
+            {"kind": "must", "en": "Summon Cedrus, then find the entrance to The Grand Arena: Thrax, 2 weapon set passive points", "tr": "Cedrus'u çağır, sonra The Grand Arena girişini bul: Thrax, 2 silah seti pasif puanı", "ko": "세드루스를 소환한 뒤 대 투기장 입구를 찾음: 트라투스의 키클롭스 스락스, 무기 세트 패시브 스킬 포인트 2"},
             {"kind": "next", "en": "Boss: The Profane Colossus. Then on to Eternal Pantheon.", "tr": "Boss: The Profane Colossus. Sonra: Eternal Pantheon.", "ko": "보스: 부정한 거상. 다음: 영원한 판테온"}
           ]
         },
@@ -782,6 +791,7 @@
           "name": "The Grand Arena",
           "ko": "대 투기장",
           "notes": [
+            {"kind": "must", "en": "Thrax, Cyclops of Trarthus: pick up Veronica, then take the book from Cedrus or Elwynian in The Hideaway: 2 weapon set passive points", "tr": "Thrax, Cyclops of Trarthus: Veronica'yı yerden al, sonra The Hideaway'de Cedrus ya da Elwynian'dan kitabı al: 2 silah seti pasif puanı", "ko": "트라투스의 키클롭스 스락스: 베로니카를 챙긴 뒤 은신처의 세드루스나 엘위니언에게 특화의 서를 받음: 무기 세트 패시브 스킬 포인트 2"},
             {"kind": "tip", "en": "Entered from Plaza of Patrons. Boss: Thrax, Cyclops of Trarthus.", "tr": "Plaza of Patrons üzerinden girilir. Boss: Thrax, Cyclops of Trarthus.", "ko": "후원자들의 대광장에서 진입. 보스: 트라투스의 키클롭스 스락스"}
           ]
         },
@@ -790,6 +800,7 @@
           "name": "Eternal Pantheon",
           "ko": "영원한 판테온",
           "notes": [
+            {"kind": "tip", "en": "Find the Temple of Innocence, summon Cedrus and the Hooded One and follow them.", "tr": "Temple of Innocence'ı bul, Cedrus ve Hooded One'ı çağır, onları izle.", "ko": "이노센스의 사원을 찾아 세드루스와 두건 쓴 자를 소환하고 따라감"},
             {"kind": "next", "en": "Boss: Phanos, Last Disciple of Auria. Then on to The Hallowed Tombs.", "tr": "Boss: Phanos, Last Disciple of Auria. Sonra: The Hallowed Tombs.", "ko": "보스: 아우리아의 마지막 신봉자 파노스. 다음: 거룩한 무덤"}
           ]
         },
@@ -798,6 +809,7 @@
           "name": "The Hallowed Tombs",
           "ko": "거룩한 무덤",
           "notes": [
+            {"kind": "must", "en": "The entrance to the Blighted Crypt is here: Gemcrust Skull, +40 Spirit", "tr": "Blighted Crypt girişi burada: Gemcrust Skull, +40 Spirit", "ko": "역병 걸린 지하실 입구가 여기 있음: 젬껍질 해골, 정신력 +40"},
             {"kind": "next", "en": "Boss: Caelus, Blighted Knight. Then on to Gardens of Cecilia.", "tr": "Boss: Caelus, Blighted Knight. Sonra: Gardens of Cecilia.", "ko": "보스: 역병 걸린 기사 카일루스. 다음: 세실리아의 정원"}
           ]
         },
@@ -806,6 +818,8 @@
           "name": "Blighted Crypt",
           "ko": "역병 걸린 지하실",
           "notes": [
+            {"kind": "must", "en": "Summon Elwynian, destroy the Heart of the Blight and defeat the Blighted Revulsion: the Gemcrust Skull gives +40 Spirit", "tr": "Elwynian'ı çağır, Heart of the Blight'ı yok et, Blighted Revulsion'ı öldür: Gemcrust Skull +40 Spirit verir", "ko": "엘위니언을 소환하고 역병의 심장을 파괴한 뒤 역병 걸린 혐오감을 처치: 젬껍질 해골이 정신력 +40을 줌"},
+            {"kind": "tip", "en": "Afterwards take a skill gem from Elwynian in The Hideaway.", "tr": "Sonra The Hideaway'de Elwynian'dan skill gem al.", "ko": "그다음 은신처의 엘위니언에게 미가공 스킬 젬을 받음"},
             {"kind": "tip", "en": "Entered from The Hallowed Tombs. Boss: Heart of the Blight.", "tr": "The Hallowed Tombs üzerinden girilir. Boss: Heart of the Blight.", "ko": "거룩한 무덤에서 진입. 보스: 역병의 심장"}
           ]
         },
@@ -822,6 +836,8 @@
           "name": "Fallen Estates",
           "ko": "몰락한 영지",
           "notes": [
+            {"kind": "must", "en": "The Den of Pleasure can be entered from here or from The Undercroft: Armando, 2 weapon set passive points", "tr": "Den of Pleasure'a buradan ya da The Undercroft'tan girilir: Armando, 2 silah seti pasif puanı", "ko": "쾌락의 굴은 여기나 둥근 지하실에서 진입: 흥행사 아르만도, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "tip", "en": "Reach the Gate and summon Cedrus and Elwynian to get on to the Estate of the High Templar.", "tr": "Gate'e ulaş, Cedrus ve Elwynian'ı çağır: Estate of the High Templar'a böyle geçilir.", "ko": "문에 도달해 세드루스와 엘위니언을 소환하면 고위 템플러의 영지로 넘어감"},
             {"kind": "next", "en": "Then on to Estate of the High Templar.", "tr": "Sonra: Estate of the High Templar.", "ko": "다음: 고위 템플러의 영지"}
           ]
         },
@@ -830,6 +846,7 @@
           "name": "Den of Pleasure",
           "ko": "쾌락의 굴",
           "notes": [
+            {"kind": "must", "en": "Armando, the Showman: pick up the Book of Specialisation, 2 weapon set passive points", "tr": "Armando, the Showman: Book of Specialisation'ı yerden al, 2 silah seti pasif puanı", "ko": "흥행사 아르만도: 특화의 서를 챙김, 무기 세트 패시브 스킬 포인트 2"},
             {"kind": "tip", "en": "Entered from Fallen Estates or The Undercroft. Boss: Armando, the Showman.", "tr": "Fallen Estates ya da The Undercroft üzerinden girilir. Boss: Armando, the Showman.", "ko": "몰락한 영지 또는 둥근 지하실에서 진입. 보스: 흥행사 아르만도"}
           ]
         },
@@ -838,6 +855,7 @@
           "name": "Estate of the High Templar",
           "ko": "고위 템플러의 영지",
           "notes": [
+            {"kind": "must", "en": "Find the four Busts, meet Elwynian in the Dining Room and place the Busts on the Plinths.", "tr": "Dört Bust'ı bul, Dining Room'da Elwynian'la buluş ve Bust'ları Plinth'lere yerleştir.", "ko": "흉상 네 개를 찾고 식당에서 엘위니언을 만난 뒤 주춧돌 위에 흉상을 놓음"},
             {"kind": "next", "en": "Boss: Siro, the Tortured Beast. Then on to The Undercroft.", "tr": "Boss: Siro, the Tortured Beast. Sonra: The Undercroft.", "ko": "보스: 고통받는 야수 시로. 다음: 둥근 지하실"}
           ]
         },
@@ -846,6 +864,8 @@
           "name": "The Undercroft",
           "ko": "둥근 지하실",
           "notes": [
+            {"kind": "must", "en": "The Den of Pleasure can be entered from here too: Armando, 2 weapon set passive points", "tr": "Den of Pleasure'a buradan da girilir: Armando, 2 silah seti pasif puanı", "ko": "쾌락의 굴은 여기서도 진입: 흥행사 아르만도, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "optional", "en": "The Deranged Man (Rafe) gives the quest The Rat Eater: Blighted Crypt, Den of Pleasure and a Forbidden Treasure in The Cisterns.", "tr": "Deranged Man (Rafe) The Rat Eater görevini verir: Blighted Crypt, Den of Pleasure ve The Cisterns'teki Forbidden Treasure.", "ko": "착란에 빠진 남자(라페)가 쥐 포식자 퀘스트를 줌: 역병 걸린 지하실, 쾌락의 굴, 수로의 금단의 보물"},
             {"kind": "next", "en": "Then on to Cradle of the Nine.", "tr": "Sonra: Cradle of the Nine.", "ko": "다음: 아홉의 요람"}
           ]
         },
@@ -854,6 +874,8 @@
           "name": "Cradle of the Nine",
           "ko": "아홉의 요람",
           "notes": [
+            {"kind": "optional", "en": "Twilight Doctrine (library): use it to gain Experience.", "tr": "Twilight Doctrine (kütüphane): kullanınca Experience verir.", "ko": "황혼 교리(도서관): 사용하면 경험치 획득"},
+            {"kind": "tip", "en": "Summon Cedrus and watch the Choosing Ceremony, then head for the Sarcophagus. After Paulius, investigate the Ancient Sarcophagus and speak to Innocence.", "tr": "Cedrus'u çağır, Choosing Ceremony'yi izle, sonra Sarcophagus'a git. Paulius'tan sonra Ancient Sarcophagus'u incele ve Innocence'la konuş.", "ko": "세드루스를 소환해 선택의 의식을 지켜본 뒤 석관이 있는 곳으로. 파울리우스를 쓰러뜨린 뒤 고대 석관을 조사하고 이노센스와 대화"},
             {"kind": "next", "en": "Boss: Paulius, Protector of the Nine. Then on to The Procession Hall.", "tr": "Boss: Paulius, Protector of the Nine. Sonra: The Procession Hall.", "ko": "보스: 아홉의 보호자 파울리우스. 다음: 행진의 전당"}
           ]
         },
@@ -870,6 +892,7 @@
           "name": "Noble Terraces",
           "ko": "고귀한 테라스",
           "notes": [
+            {"kind": "tip", "en": "Find the Sea Gate; after Magnus, use the lever to open it.", "tr": "Sea Gate'i bul; Magnus'tan sonra kolu kullanıp aç.", "ko": "바다 관문을 찾음. 마그누스를 쓰러뜨린 뒤 손잡이를 사용해 엶"},
             {"kind": "next", "en": "Boss: Magnus, Gavel of the Saviour. Then on to Square of the Saviour.", "tr": "Boss: Magnus, Gavel of the Saviour. Sonra: Square of the Saviour.", "ko": "보스: 구원자의 의사봉 마그누스. 다음: 구원자의 광장"}
           ]
         },
@@ -894,6 +917,8 @@
           "name": "All That Remains",
           "ko": "남은 모든 것",
           "notes": [
+            {"kind": "must", "en": "Oriana's Dream: Oriana, 2 weapon set passive points", "tr": "Oriana's Dream: Oriana, 2 silah seti pasif puanı", "ko": "오리아나의 꿈: 분열된 자 오리아나, 무기 세트 패시브 스킬 포인트 2"},
+            {"kind": "must", "en": "Nexus of Nightmare: the Beast, 2 weapon set passive points", "tr": "Nexus of Nightmare: the Beast, 2 silah seti pasif puanı", "ko": "악몽의 연결부: 짐승, 무기 세트 패시브 스킬 포인트 2"},
             {"kind": "next", "en": "Act 6 town, with a waypoint. Then on to Corrupted Expanse.", "tr": "Act 6 kasabası, waypoint var. Sonra: Corrupted Expanse.", "ko": "6장 마을, 웨이포인트 있음. 다음: 타락한 광야"}
           ]
         },
@@ -902,6 +927,8 @@
           "name": "Corrupted Expanse",
           "ko": "타락한 광야",
           "notes": [
+            {"kind": "must", "en": "Free Asala, Doryani and Tavakai in their Dreams: Oriana's Dream opens only after all three. Then return to the Hooded One.", "tr": "Dream'lerinde Asala, Doryani ve Tavakai'yi kurtar: Oriana's Dream ancak üçünden sonra açılır. Sonra Hooded One'a dön.", "ko": "아살라, 도리아니, 타바카이를 각자의 꿈에서 구함: 셋을 모두 구해야 오리아나의 꿈이 열림. 그다음 두건 쓴 자에게 돌아감"},
+            {"kind": "tip", "en": "Explore the area until you have found all three Dream entrances.", "tr": "Üç Dream girişini de bulana kadar bölgeyi gez.", "ko": "꿈 입구 세 곳을 모두 찾을 때까지 지역을 탐험"},
             {"kind": "next", "en": "Then on to Oriana's Dream.", "tr": "Sonra: Oriana's Dream.", "ko": "다음: 오리아나의 꿈"}
           ]
         },
@@ -910,6 +937,7 @@
           "name": "Asala's Dream",
           "ko": "아살라의 꿈",
           "notes": [
+            {"kind": "must", "en": "Defeat Asala, open the Cocoon and speak to her: needed for Oriana's Dream", "tr": "Asala'yı yen, Cocoon'u aç ve onunla konuş: Oriana's Dream için gerekli", "ko": "신성의 세케마 아살라를 쓰러뜨리고 고치를 연 뒤 대화: 오리아나의 꿈에 필요"},
             {"kind": "tip", "en": "Entered from Corrupted Expanse. Boss: Asala, the Divine Sekhema.", "tr": "Corrupted Expanse üzerinden girilir. Boss: Asala, the Divine Sekhema.", "ko": "타락한 광야에서 진입. 보스: 신성의 세케마 아살라"}
           ]
         },
@@ -918,6 +946,7 @@
           "name": "Doryani's Dream",
           "ko": "도리아니의 꿈",
           "notes": [
+            {"kind": "must", "en": "Defeat Doryani, open the Cocoon and speak to him: needed for Oriana's Dream", "tr": "Doryani'yi yen, Cocoon'u aç ve onunla konuş: Oriana's Dream için gerekli", "ko": "비범한 자 도리아니를 쓰러뜨리고 고치를 연 뒤 대화: 오리아나의 꿈에 필요"},
             {"kind": "tip", "en": "Entered from Corrupted Expanse. Boss: Doryani, the Prodigium.", "tr": "Corrupted Expanse üzerinden girilir. Boss: Doryani, the Prodigium.", "ko": "타락한 광야에서 진입. 보스: 비범한 자 도리아니"}
           ]
         },
@@ -926,6 +955,7 @@
           "name": "Tavakai's Dream",
           "ko": "타바카이의 꿈",
           "notes": [
+            {"kind": "must", "en": "Defeat Tavakai, open the Cocoon and speak to him: needed for Oriana's Dream", "tr": "Tavakai'yi yen, Cocoon'u aç ve onunla konuş: Oriana's Dream için gerekli", "ko": "나쿠라마코이 타바카이를 쓰러뜨리고 고치를 연 뒤 대화: 오리아나의 꿈에 필요"},
             {"kind": "tip", "en": "Entered from Corrupted Expanse. Boss: Tavakai, the Ngakuramakoi.", "tr": "Corrupted Expanse üzerinden girilir. Boss: Tavakai, the Ngakuramakoi.", "ko": "타락한 광야에서 진입. 보스: 나쿠라마코이 타바카이"}
           ]
         },
@@ -934,6 +964,7 @@
           "name": "Oriana's Dream",
           "ko": "오리아나의 꿈",
           "notes": [
+            {"kind": "must", "en": "Oriana, the Fractured: 2 weapon set passive points", "tr": "Oriana, the Fractured: 2 silah seti pasif puanı", "ko": "분열된 자 오리아나: 무기 세트 패시브 스킬 포인트 2"},
             {"kind": "next", "en": "Boss: Oriana, the Fractured. Then on to Domain of the Beast.", "tr": "Boss: Oriana, the Fractured. Sonra: Domain of the Beast.", "ko": "보스: 분열된 자 오리아나. 다음: 짐승의 영역"}
           ]
         },
@@ -950,6 +981,7 @@
           "name": "Nexus of Nightmare",
           "ko": "악몽의 연결부",
           "notes": [
+            {"kind": "must", "en": "The Beast: 2 weapon set passive points", "tr": "The Beast: 2 silah seti pasif puanı", "ko": "짐승: 무기 세트 패시브 스킬 포인트 2"},
             {"kind": "next", "en": "Boss: The Beast. Then on to The Ziggurat Refuge.", "tr": "Boss: The Beast. Sonra: The Ziggurat Refuge.", "ko": "보스: 짐승. 다음: 지구라트 피난처"}
           ]
         }

@@ -11,6 +11,7 @@ export type {
     Evaluation,
     HistoryItem,
     ImportResult,
+    ItemRequirements,
     LiveState,
     QuotaStatus,
     QuotaWindow,

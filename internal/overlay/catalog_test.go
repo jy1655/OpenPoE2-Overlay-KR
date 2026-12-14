@@ -297,3 +297,96 @@ func TestFailedRefreshKeepsTheVersionOpen(t *testing.T) {
 		t.Fatalf("%d requests after the site came back, want 1", hits)
 	}
 }
+
+// An app that stays open fetches the lists again once they are a day old,
+// and sooner when it is asked to. The new catalog replaces the one in use
+// only when every list came, and a site that does not answer is left alone
+// for a while.
+func TestRenewFetchesTheListsAgain(t *testing.T) {
+	version, hits, tries, down := "one", 0, 0, false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		tries++
+		if down {
+			http.Error(w, "down", http.StatusServiceUnavailable)
+			return
+		}
+		hits++
+		if path.Base(r.URL.Path) == "items" {
+			fmt.Fprintf(w, `{"result":[{"id":"weapon","label":"Weapons","entries":[{"type":"Base %s"}]}]}`, version)
+			return
+		}
+		_, _ = io.WriteString(w, `{"result":[]}`)
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	age := func(d time.Duration) {
+		t.Helper()
+		old := time.Now().Add(-d)
+		files, _ := filepath.Glob(filepath.Join(dir, "data", "*.json"))
+		for _, f := range files {
+			if err := os.Chtimes(f, old, old); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	has := func(s *CatalogStore, base string) bool {
+		c, err := s.Load(context.Background())
+		return err == nil && catalogHasBase(c, "weapon", base)
+	}
+	ctx, now := context.Background(), time.Now()
+	s := NewCatalogStore(dir)
+	s.base = srv.URL
+	if !has(s, "Base one") || hits != 4 {
+		t.Fatalf("first load: %d requests", hits)
+	}
+	version = "two"
+
+	// Fresh lists: nothing to do, asked or not.
+	if s.Renew(ctx, time.Time{}) || s.Renew(ctx, now.Add(-time.Minute)) || hits != 4 {
+		t.Fatalf("fresh lists were fetched again: %d requests", hits)
+	}
+	// Three hours old: not due by age, nor by a time before they were
+	// fetched, nor by a time still ahead.
+	age(3 * time.Hour)
+	if s.Renew(ctx, time.Time{}) || s.Renew(ctx, now.Add(-5*time.Hour)) || s.Renew(ctx, now.Add(time.Hour)) || hits != 4 {
+		t.Fatalf("lists that were not due were fetched again: %d requests", hits)
+	}
+	// Asked for lists newer than an hour ago: fetched, and in use at once.
+	if !s.Renew(ctx, now.Add(-time.Hour)) || hits != 8 || !has(s, "Base two") {
+		t.Fatalf("asked: %d requests, base two %v", hits, has(s, "Base two"))
+	}
+	if s.Renew(ctx, now.Add(-time.Hour)) || hits != 8 {
+		t.Fatalf("the same request fetched twice: %d requests", hits)
+	}
+	// A day old: fetched without being asked.
+	version = "three"
+	age(25 * time.Hour)
+	if !s.Renew(ctx, time.Time{}) || hits != 12 || !has(s, "Base three") {
+		t.Fatalf("a day old: %d requests, base three %v", hits, has(s, "Base three"))
+	}
+	// The site is down: the catalog in use stays, and the site is left
+	// alone for a while.
+	version, down = "four", true
+	age(25 * time.Hour)
+	before := tries
+	if s.Renew(ctx, time.Time{}) || !has(s, "Base three") || tries == before {
+		t.Fatalf("site down: renewed, or never tried (%d tries)", tries-before)
+	}
+	before = tries
+	if s.Renew(ctx, time.Time{}) || tries != before {
+		t.Fatalf("site down: tried again at once (%d tries)", tries-before)
+	}
+	// A store that has not read the lists yet fetches them with its first
+	// load.
+	down = false
+	age(3 * time.Hour)
+	unread := NewCatalogStore(dir)
+	unread.base = srv.URL
+	before = hits
+	if unread.Renew(ctx, now.Add(-time.Hour)) || hits != before {
+		t.Fatalf("an unread store fetched in Renew: %d requests", hits-before)
+	}
+	if !has(unread, "Base four") || hits != before+4 {
+		t.Fatalf("first load after being asked: %d requests", hits-before)
+	}
+}

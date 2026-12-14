@@ -163,6 +163,10 @@ type AppService struct {
 	// from the craft page's tables in the embedded frontend (frontendFS),
 	// and the item's kind from the last item copied (lastItem).
 	frontendFS fs.FS
+	// localeCatalogs are the modifier lists of the trade site's language
+	// editions read so far, by language.
+	localeMu       sync.Mutex
+	localeCatalogs map[string]*overlay.CatalogStore
 	// gamedata is the downloaded game-data pack (craft tables, campaign
 	// guide); nil in tests.
 	gamedata *gamedata.Store

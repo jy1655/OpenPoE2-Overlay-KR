@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 	"time"
 
 	"poe2filter/internal/filter"
@@ -19,8 +18,6 @@ import (
 // (the trade catalog in that language, fetched once a day like the English
 // one) and to the trade results (listings fetched in the item's language).
 func (s *AppService) setupGameLanguages() {
-	var mu sync.Mutex
-	stores := map[string]*overlay.CatalogStore{}
 	overlay.LocaleCatalog = func(lang string) (overlay.Catalog, error) {
 		// A language with no trade site edition: its table words the
 		// modifiers itself, over the English catalog; nothing is fetched.
@@ -36,14 +33,17 @@ func (s *AppService) setupGameLanguages() {
 			}
 			return loc.OwnCatalog(english), nil
 		}
-		mu.Lock()
-		store := stores[lang]
+		s.localeMu.Lock()
+		store := s.localeCatalogs[lang]
 		if store == nil {
 			store = overlay.NewLocaleCatalogStore(s.meta.DataDir, lang)
 			store.FetchAgainFor(s.meta.Version)
-			stores[lang] = store
+			if s.localeCatalogs == nil {
+				s.localeCatalogs = map[string]*overlay.CatalogStore{}
+			}
+			s.localeCatalogs[lang] = store
 		}
-		mu.Unlock()
+		s.localeMu.Unlock()
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cancel()
 		return store.Load(ctx)

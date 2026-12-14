@@ -57,7 +57,7 @@ func Collect(ctx context.Context, opt Options, prev *prices.Snapshot) (*prices.S
 		scoutDiv float64
 		scoutErr error
 		exchange []NinjaExchangePrice
-		exDiv    float64
+		exRates  prices.Rates
 		exFailed map[string]error
 		cx       CXResult
 		cxErr    = errors.New("not asked")
@@ -71,7 +71,7 @@ func Collect(ctx context.Context, opt Options, prev *prices.Snapshot) (*prices.S
 	go func() { defer wg.Done(); scout, scoutDiv, scoutErr = FetchScout(ctx, opt.HTTP, opt.League) }()
 	go func() {
 		defer wg.Done()
-		exchange, exDiv, exFailed = FetchNinjaExchange(ctx, opt.HTTP, opt.League, NinjaExchangeTypes)
+		exchange, exRates, exFailed = FetchNinjaExchange(ctx, opt.HTTP, opt.League, NinjaExchangeTypes)
 	}()
 	wg.Wait()
 
@@ -92,8 +92,8 @@ func Collect(ctx context.Context, opt Options, prev *prices.Snapshot) (*prices.S
 		snap.Rates = prices.Rates{DivineEx: ninja.DivineEx, ChaosEx: ninja.ChaosEx}
 	case scoutDiv > 0:
 		snap.Rates = prices.Rates{DivineEx: scoutDiv}
-	case exDiv > 0:
-		snap.Rates = prices.Rates{DivineEx: exDiv}
+	case exRates.DivineEx > 0:
+		snap.Rates = exRates
 	case usablePrev:
 		snap.Rates = prev.Rates
 	default:
@@ -126,7 +126,7 @@ func Collect(ctx context.Context, opt Options, prev *prices.Snapshot) (*prices.S
 	// that are missing, so the prices the thresholds were tuned against stay put.
 	if len(exchange) > 0 {
 		before := len(snap.Currency)
-		snap.Currency = MergeExchangePrices(snap.Currency, exchange, snap.Rates.DivineEx)
+		snap.Currency = MergeExchangePrices(snap.Currency, exchange, snap.Rates)
 		if added := len(snap.Currency) - before; added > 0 {
 			opt.logf("      poe.ninja exchange: %d eşya eklendi (poe2scout'ta yoktu).", added)
 		}
@@ -154,7 +154,7 @@ func Collect(ctx context.Context, opt Options, prev *prices.Snapshot) (*prices.S
 
 	// Uniques (poe.ninja). Failed categories fall back to the previous snapshot
 	// per category, so a single failed request cannot hide a whole category.
-	uniques := ninja.ToExalted(snap.Rates.DivineEx)
+	uniques := ninja.ToExalted(snap.Rates)
 	if len(ninja.Failed) > 0 && usablePrev {
 		for base, ub := range prev.UniqueBases {
 			for _, u := range ub.Uniques {

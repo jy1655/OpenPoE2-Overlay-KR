@@ -9,11 +9,12 @@ import (
 )
 
 var (
-	user32           = syscall.NewLazyDLL("user32.dll")
-	procKeybdEvent   = user32.NewProc("keybd_event")
-	procAsyncKey     = user32.NewProc("GetAsyncKeyState")
-	procGetCursorPos = user32.NewProc("GetCursorPos")
-	procSendInput    = user32.NewProc("SendInput")
+	user32            = syscall.NewLazyDLL("user32.dll")
+	procKeybdEvent    = user32.NewProc("keybd_event")
+	procAsyncKey      = user32.NewProc("GetAsyncKeyState")
+	procGetCursorPos  = user32.NewProc("GetCursorPos")
+	procSendInput     = user32.NewProc("SendInput")
+	procMapVirtualKey = user32.NewProc("MapVirtualKeyW")
 )
 
 const (
@@ -34,12 +35,16 @@ func keyDown(vk uintptr) bool {
 	return uint16(r)&keyStateDown != 0
 }
 
+// keyEvent presses or lets go a key the way a keyboard does, scan code
+// included: the game reads the keys it has bindings for (Alt, for an item's
+// advanced text) by scan code and takes no notice of a key without one.
 func keyEvent(vk uintptr, up bool) {
 	flags := uintptr(0)
 	if up {
 		flags = keyeventfUp
 	}
-	_, _, _ = procKeybdEvent.Call(vk, 0, flags, 0)
+	scan, _, _ := procMapVirtualKey.Call(vk, 0)
+	_, _, _ = procKeybdEvent.Call(vk, scan, flags, 0)
 }
 
 // CopyAdvancedItem asks PoE to copy the hovered item with advanced modifier
@@ -55,6 +60,11 @@ func CopyAdvancedItemFor(hotkey string, refocused bool) error {
 	return copyAdvancedItem(ShortcutKey(hotkey), refocused)
 }
 
+// altSettle is how long the game is given between an Alt pressed here and
+// the copy keys: it draws the item's advanced text first and copies nothing
+// until it has.
+const altSettle = 90 * time.Millisecond
+
 func copyAdvancedItem(held uintptr, refocused bool) error {
 	deadline := time.Now().Add(220 * time.Millisecond)
 	for held != 0 && keyDown(held) && time.Now().Before(deadline) {
@@ -63,17 +73,33 @@ func copyAdvancedItem(held uintptr, refocused bool) error {
 	pressedAlt := !keyDown(vkMenu)
 	if pressedAlt || refocused {
 		keyEvent(vkMenu, false)
-		time.Sleep(15 * time.Millisecond)
+		time.Sleep(altSettle)
 	}
 	keyEvent(vkControl, false)
 	keyEvent(vkC, false)
-	time.Sleep(12 * time.Millisecond)
+	time.Sleep(20 * time.Millisecond)
 	keyEvent(vkC, true)
 	keyEvent(vkControl, true)
 	if pressedAlt {
+		time.Sleep(20 * time.Millisecond)
 		keyEvent(vkMenu, true)
 	}
 	return nil
+}
+
+// CopyItem asks the game for the hovered item's plain text: the copy keys
+// without Alt, for the items it does not copy with it. An Alt that is down,
+// the player's own or one pressed here, is let go first.
+func CopyItem() {
+	if keyDown(vkMenu) {
+		keyEvent(vkMenu, true)
+		time.Sleep(altSettle)
+	}
+	keyEvent(vkControl, false)
+	keyEvent(vkC, false)
+	time.Sleep(20 * time.Millisecond)
+	keyEvent(vkC, true)
+	keyEvent(vkControl, true)
 }
 
 // keyInput is a Windows INPUT record holding a KEYBDINPUT (40 bytes on

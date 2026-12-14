@@ -49,9 +49,7 @@ var NinjaExchangeTypes = []string{
 var errUnknownCategory = errors.New("poe.ninja returned no prices for this category (renamed?)")
 
 type ninjaExchangeResponse struct {
-	Core struct {
-		Rates map[string]float64 `json:"rates"` // units per 1 Divine Orb
-	} `json:"core"`
+	Core  ninjaCore `json:"core"`
 	Items []struct {
 		ID       string `json:"id"`
 		Name     string `json:"name"`
@@ -59,7 +57,7 @@ type ninjaExchangeResponse struct {
 	} `json:"items"`
 	Lines []struct {
 		ID           string  `json:"id"`
-		PrimaryValue float64 `json:"primaryValue"` // in Divine Orbs
+		PrimaryValue float64 `json:"primaryValue"` // in the core's currency
 		// VolumePrimaryValue is how much traded recently; zero means nobody is
 		// buying, so the price is a guess we should not hide an item over.
 		VolumePrimaryValue float64 `json:"volumePrimaryValue"`
@@ -70,15 +68,17 @@ type ninjaExchangeResponse struct {
 type NinjaExchangePrice struct {
 	Name     string
 	Category string
-	ValueDiv float64
+	Value    float64
+	Unit     string // currency of Value: divine, exalted or chaos
 }
 
 // FetchNinjaExchange returns the bulk prices of the given categories, keyed by
 // nothing in particular: the caller decides how to merge them with poe2scout.
 // A category that fails is reported in failed and simply contributes nothing.
 // A category that answers with nothing at all is reported the same way: that
-// means poe.ninja renamed it, which would otherwise go unnoticed.
-func FetchNinjaExchange(ctx context.Context, c *http.Client, league string, types []string) (out []NinjaExchangePrice, divineEx float64, failed map[string]error) {
+// means poe.ninja renamed it, which would otherwise go unnoticed. rates are
+// poe.ninja's own Divine and Chaos Orb rates in Exalted Orbs.
+func FetchNinjaExchange(ctx context.Context, c *http.Client, league string, types []string) (out []NinjaExchangePrice, rates prices.Rates, failed map[string]error) {
 	var (
 		mu sync.Mutex
 		wg sync.WaitGroup
@@ -106,8 +106,8 @@ func FetchNinjaExchange(ctx context.Context, c *http.Client, league string, type
 				failed[t] = errUnknownCategory
 				return
 			}
-			if r := resp.Core.Rates["exalted"]; r > divineEx {
-				divineEx = r
+			if r := resp.Core.exRates(); r.DivineEx > rates.DivineEx {
+				rates = r
 			}
 			for _, l := range resp.Lines {
 				name := names[l.ID]
@@ -117,22 +117,21 @@ func FetchNinjaExchange(ctx context.Context, c *http.Client, league string, type
 				out = append(out, NinjaExchangePrice{
 					Name:     name,
 					Category: strings.ToLower(t),
-					ValueDiv: l.PrimaryValue,
+					Value:    l.PrimaryValue,
+					Unit:     resp.Core.unit(),
 				})
 			}
 		}(t)
 	}
 	wg.Wait()
-	return out, divineEx, failed
+	return out, rates, failed
 }
 
 // MergeExchangePrices adds the poe.ninja prices that poe2scout does not carry.
 // poe2scout stays the primary source — it is what the thresholds were tuned
-// against — so this only ever fills holes, never overwrites a price.
-func MergeExchangePrices(have []prices.CurrencyPrice, add []NinjaExchangePrice, divineEx float64) []prices.CurrencyPrice {
-	if divineEx <= 0 {
-		return have
-	}
+// against — so this only ever fills holes, never overwrites a price. A price
+// in a currency the rates do not cover is left out.
+func MergeExchangePrices(have []prices.CurrencyPrice, add []NinjaExchangePrice, rates prices.Rates) []prices.CurrencyPrice {
 	known := make(map[string]bool, len(have))
 	for _, c := range have {
 		known[strings.ToLower(c.Name)] = true
@@ -142,11 +141,15 @@ func MergeExchangePrices(have []prices.CurrencyPrice, add []NinjaExchangePrice, 
 		if known[key] {
 			continue
 		}
+		ex, ok := ninjaEx(p.Value, p.Unit, rates)
+		if !ok {
+			continue
+		}
 		known[key] = true
 		have = append(have, prices.CurrencyPrice{
 			Name:     p.Name,
 			Category: p.Category,
-			ValueEx:  p.ValueDiv * divineEx,
+			ValueEx:  ex,
 		})
 	}
 	return have

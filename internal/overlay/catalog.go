@@ -156,6 +156,10 @@ type CatalogStore struct {
 	// brought every list (FetchAgainFor).
 	force  bool
 	forKey string
+	// renewing is set while Renew fetches behind the readers' backs; retryAt
+	// holds it off after a fetch that did not bring every list.
+	renewing bool
+	retryAt  time.Time
 }
 
 func NewCatalogStore(dataDir string) *CatalogStore {
@@ -280,16 +284,97 @@ func (s *CatalogStore) Refresh(ctx context.Context) (Catalog, error) {
 	return s.Load(ctx)
 }
 
-func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
-	if err := os.MkdirAll(s.dir, 0o755); err != nil {
-		return Catalog{}, err
+// renewRetry is how long Renew waits after a fetch that did not bring every
+// list.
+const renewRetry = time.Hour
+
+// Renew fetches the lists again when a stored one is older than a day, or
+// older than since (the zero time and a time still ahead ask for nothing):
+// an app that stays open would otherwise keep the lists it started with.
+// The new catalog is put in place once every list is there; until then, and
+// while the site cannot be reached, readers keep the one they have and a
+// later call tries again. It reports whether a new catalog is in place.
+func (s *CatalogStore) Renew(ctx context.Context, since time.Time) bool {
+	now := time.Now()
+	limit := now.Add(-catalogMaxAge)
+	if since.After(limit) && !since.After(now) {
+		limit = since
 	}
+	if at, ok := s.storedAt(); !ok || !at.Before(limit) {
+		return false
+	}
+	s.mu.Lock()
+	if !s.loaded {
+		// Not read yet: the first load fetches them.
+		s.force = true
+		s.mu.Unlock()
+		return false
+	}
+	if s.renewing || now.Before(s.retryAt) {
+		s.mu.Unlock()
+		return false
+	}
+	s.renewing = true
+	s.mu.Unlock()
+
+	value, err := s.read(ctx, catalogRefreshAge, "")
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.renewing = false
+	if err != nil || time.UnixMilli(value.UpdatedAtMs).Before(limit) {
+		s.retryAt = time.Now().Add(renewRetry)
+		return false
+	}
+	s.value = value
+	return true
+}
+
+// storedAt is when the oldest of the stored lists was fetched; false when
+// one is missing (the first load fetches it).
+func (s *CatalogStore) storedAt() (time.Time, bool) {
+	names := []string{"trade_stats.json"}
+	if !s.statsOnly {
+		names = append(names, "trade_items.json", "trade_filters.json")
+	}
+	var oldest time.Time
+	for _, name := range names {
+		fi, err := os.Stat(s.path(name))
+		if err != nil {
+			return time.Time{}, false
+		}
+		if oldest.IsZero() || fi.ModTime().Before(oldest) {
+			oldest = fi.ModTime()
+		}
+	}
+	return oldest, true
+}
+
+// path is where a list is stored; a language edition's carry its name
+// ("trade_stats.de.json").
+func (s *CatalogStore) path(filename string) string {
+	if s.suffix != "" {
+		filename = strings.TrimSuffix(filename, ".json") + s.suffix + ".json"
+	}
+	return filepath.Join(s.dir, filename)
+}
+
+func (s *CatalogStore) load(ctx context.Context) (Catalog, error) {
 	s.mu.Lock()
 	maxAge, key := catalogMaxAge, ""
 	if s.force {
 		maxAge, key, s.force = catalogRefreshAge, s.forKey, false
 	}
 	s.mu.Unlock()
+	return s.read(ctx, maxAge, key)
+}
+
+// read builds the catalog from the stored lists, fetching those older than
+// maxAge; key is written down once every list is a fetched one.
+func (s *CatalogStore) read(ctx context.Context, maxAge time.Duration, key string) (Catalog, error) {
+	if err := os.MkdirAll(s.dir, 0o755); err != nil {
+		return Catalog{}, err
+	}
 	statsRaw, statsAt, err := s.readOrFetch(ctx, "stats", "trade_stats.json", maxAge)
 	if err != nil {
 		return Catalog{}, err
@@ -389,10 +474,7 @@ func withGameBases(groups []ItemGroup) []ItemGroup {
 }
 
 func (s *CatalogStore) readOrFetch(ctx context.Context, endpoint, filename string, maxAge time.Duration) ([]byte, time.Time, error) {
-	if s.suffix != "" {
-		filename = strings.TrimSuffix(filename, ".json") + s.suffix + ".json"
-	}
-	path := filepath.Join(s.dir, filename)
+	path := s.path(filename)
 	var cached []byte
 	var cachedAt time.Time
 	if fi, err := os.Stat(path); err == nil {

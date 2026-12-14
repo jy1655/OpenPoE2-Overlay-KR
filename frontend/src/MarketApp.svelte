@@ -395,7 +395,11 @@
     const offLang = followAppLanguage()
     const openTrade = (event: Event) => AppService.OpenTradePage((event as CustomEvent<string>).detail)
     window.addEventListener('open-trade', openTrade)
-    return () => { offQuery(); offLang(); offLiveReset(); window.removeEventListener('open-trade', openTrade) }
+    // The trade site's lists are fetched again while the app stays open.
+    const offCatalog = Events.On('trade-catalog', () => {
+      AppService.GetTradeCatalog().then((c) => (catalog = c)).catch(() => {})
+    })
+    return () => { offQuery(); offLang(); offLiveReset(); offCatalog(); window.removeEventListener('open-trade', openTrade) }
   })
 
   function openFromOverlay(snap: Snapshot, draft?: EvaluateRequest) {
