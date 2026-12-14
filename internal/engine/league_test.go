@@ -560,6 +560,12 @@ func TestHardcoreLeagueListedFirstMovesNothing(t *testing.T) {
 	if moved, _ := e.adoptCurrentLeague(); moved || e.Config().LeagueName != "Standard" {
 		t.Fatalf("a softcore pick moved to %q", e.Config().LeagueName)
 	}
+	// With the softcore league listed after it, that one is the current
+	// league: for Automatic and for a pick left from before the season.
+	serveLeagues(t, e, "Foo HC", "Foo", "Standard")
+	if !e.refreshLeagues(context.Background()) || e.Config().LeagueName != "Foo" || !e.Config().LeagueAuto {
+		t.Fatalf("league = %q auto=%v", e.Config().LeagueName, e.Config().LeagueAuto)
+	}
 }
 
 // The profile store is created by a settings save only when there is none.
@@ -585,6 +591,46 @@ func TestSyncActiveProfileCreatesOnlyAMissingStore(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(e.profilesPath()); string(got) != string(broken) {
 		t.Error("an unreadable store was replaced")
+	}
+}
+
+// A profile store that cannot be written must not keep the prices of the
+// league in force from being fetched: the run does its work, then fails, to
+// be tried again for the profiles.
+func TestProfileStoreThatCannotBeWrittenDoesNotBlockPrices(t *testing.T) {
+	dir := t.TempDir()
+	seedOldLeague(t, dir, time.Now())
+	e := New(Options{Dir: dir})
+	if err := os.Chmod(e.profilesPath(), 0o444); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(e.profilesPath(), 0o644) })
+	err := e.run(offlineRun(t, e))
+	if e.Config().LeagueName != "Conquerors of Wraeclast" {
+		t.Fatalf("league in force = %q", e.Config().LeagueName)
+	}
+	if stale := e.loadProfiles().Profiles[0].Config.LeagueName; stale != "Standard" {
+		t.Skipf("the read-only file was replaced on this system (profile on %q)", stale)
+	}
+	if err == nil {
+		t.Error("the run reported success with profiles left on the old league")
+	}
+	e.snapMu.Lock()
+	priced := e.snap != nil
+	e.snapMu.Unlock()
+	if !priced {
+		t.Error("the run stopped before the prices")
+	}
+	if err := os.Chmod(e.profilesPath(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.run(offlineRun(t, e)); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range e.loadProfiles().Profiles {
+		if p.Config.LeagueName != "Conquerors of Wraeclast" {
+			t.Errorf("profile %q still on %q after the retry", p.Name, p.Config.LeagueName)
+		}
 	}
 }
 

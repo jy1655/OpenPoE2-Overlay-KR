@@ -169,11 +169,12 @@ type leagueMove struct {
 // saved. Nothing is saved when neither applies. It reports whether the
 // league changed; an error means the settings could not be saved.
 func (e *Engine) adoptCurrentLeague() (bool, error) {
-	changed := false
-	_, err := e.commitConfig(func(c filter.Config) (filter.Config, bool) {
-		if c.LeagueAuto {
+	changed, auto, old := false, false, ""
+	saved, err := e.commitConfig(func(c filter.Config) (filter.Config, bool) {
+		auto, old = c.LeagueAuto, c.LeagueName
+		if auto {
 			current := e.currentAutoLeague()
-			changed = current != "" && !strings.EqualFold(current, c.LeagueName)
+			changed = current != "" && !strings.EqualFold(current, old)
 		} else {
 			_, from := e.resolveLeague(c)
 			changed = from != ""
@@ -183,10 +184,22 @@ func (e *Engine) adoptCurrentLeague() (bool, error) {
 	if err != nil || !changed {
 		return false, err
 	}
+	if auto {
+		e.autoSwitched(old, saved.LeagueName)
+	}
 	if e.opt.OnConfig != nil {
 		e.opt.OnConfig(e.Config())
 	}
 	return true, nil
+}
+
+// autoSwitched notes an automatic league's move for the log and the next
+// filter notification.
+func (e *Engine) autoSwitched(old, now string) {
+	e.leagueMu.Lock()
+	e.leagueSwitched = now
+	e.leagueMu.Unlock()
+	e.logf("%s", i18n.T("log.leagueSwitched", old, now))
 }
 
 // leagueMovedBy records that a commit moved a hand-picked league, whoever
@@ -202,13 +215,15 @@ func (e *Engine) leagueMovedBy(from, to string) {
 	_, list, _ := e.confirmedLeague()
 	move := &leagueMove{From: from, To: to, Listed: containsFold(list, from)}
 	e.logf("%s", i18n.T("log.leagueOff", from, to))
+	// Queued and drained under the lock that guards Running: a run that is
+	// ending either still takes the move or has already let go of it.
 	e.stMu.Lock()
 	running := e.st.Running
+	if running {
+		e.leagueMoves = append(e.leagueMoves, move)
+	}
 	e.stMu.Unlock()
 	if running {
-		e.leagueMu.Lock()
-		e.leagueMoved = move
-		e.leagueMu.Unlock()
 		return
 	}
 	if e.Config().NotifyEnabled && e.opt.Notify != nil {
@@ -224,8 +239,11 @@ func (e *Engine) leagueMovedBy(from, to string) {
 func (e *Engine) moveProfileLeagues() error {
 	e.profileMu.Lock()
 	defer e.profileMu.Unlock()
-	st, ok := e.readProfiles()
+	st, missing, ok, err := e.readProfileFileErr()
 	if !ok {
+		if err != nil && !missing {
+			return err // the file is there and could not be read now
+		}
 		return nil
 	}
 	touched := false
@@ -240,12 +258,17 @@ func (e *Engine) moveProfileLeagues() error {
 	return e.saveProfiles(st)
 }
 
-// takeLeagueMove returns the move still to be announced, once.
+// takeLeagueMove returns the latest move still to be announced, once, for
+// the filter notification to carry; earlier ones stay for the run's end.
 func (e *Engine) takeLeagueMove() *leagueMove {
-	e.leagueMu.Lock()
-	defer e.leagueMu.Unlock()
-	m := e.leagueMoved
-	e.leagueMoved = nil
+	e.stMu.Lock()
+	defer e.stMu.Unlock()
+	n := len(e.leagueMoves)
+	if n == 0 {
+		return nil
+	}
+	m := e.leagueMoves[n-1]
+	e.leagueMoves = e.leagueMoves[:n-1]
 	return m
 }
 

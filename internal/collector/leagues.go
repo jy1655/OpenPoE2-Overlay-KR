@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 )
 
@@ -41,7 +42,11 @@ func (l leagueEntry) name() string {
 // league: softcore and not Standard, SSF or Ruthless.
 func MainLeagueCandidate(league string) bool {
 	low := strings.ToLower(strings.TrimSpace(league))
-	return low != "" && low != "standard" && !strings.HasPrefix(low, "hc ") &&
+	// "HC" marks a hardcore league wherever it stands as a word.
+	if slices.Contains(strings.Fields(low), "hc") {
+		return false
+	}
+	return low != "" && low != "standard" &&
 		!strings.Contains(low, "hardcore") && !strings.Contains(low, "ssf") &&
 		!strings.Contains(low, "solo self-found") && !strings.Contains(low, "ruthless")
 }

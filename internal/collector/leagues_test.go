@@ -109,3 +109,14 @@ func TestAppLeague(t *testing.T) {
 		})
 	}
 }
+
+// "HC" marks a hardcore league as a word anywhere in the name, not only in
+// front: such a league listed first is passed over for the softcore one.
+func TestHardcoreMarkAfterTheName(t *testing.T) {
+	if MainLeagueCandidate("Foo HC") || !MainLeagueCandidate("Foo") || !MainLeagueCandidate("Archchemist") {
+		t.Error("MainLeagueCandidate reads the HC mark wrongly")
+	}
+	if got := AutoLeague([]string{"Foo HC", "Foo", "Standard"}, nil, ""); got != "Foo" {
+		t.Errorf("automatic league = %q", got)
+	}
+}

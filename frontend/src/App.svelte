@@ -249,7 +249,17 @@
 
   // Settings saved by the other window (or by this one, echoed back). While
   // this window still has an edit on its way, its own reply wins.
+  // The league is the engine's (PickLeague, a profile, the season moving on):
+  // the latest one an event brought is kept apart, so it reaches the picker
+  // while this window is saving and outlives a save's older reply.
+  let eventLeague: Pick<Config, 'league_name' | 'league_auto' | 'league_season'> | null = null
+  function withEventLeague(c: Config): Config {
+    return eventLeague ? { ...c, ...eventLeague } : c
+  }
+
   async function adoptConfig(next: Config) {
+    eventLeague = { league_name: next.league_name, league_auto: next.league_auto, league_season: next.league_season }
+    if (cfg && saveState === 'saving') Object.assign(cfg, eventLeague)
     if (!cfg || saveState === 'saving') return
     // Whether the filter needs rewriting comes from the engine's state
     // (configPending), which both windows receive.
@@ -426,7 +436,7 @@
         dirty = false
         st = await AppService.GetState()
         const langChanged = languageOf(saved.language) !== languageOf(shownLang)
-        cfg = saved
+        cfg = withEventLeague(saved)
         if (langChanged) {
           applyLanguage(saved.language)
           // Group and theme names come from Go, so they need fetching again.

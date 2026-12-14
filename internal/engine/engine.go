@@ -118,12 +118,18 @@ type Engine struct {
 	regenQueued atomic.Bool
 	runMu       sync.Mutex // held for the duration of a run
 
-	stMu      sync.Mutex
-	st        State
-	lastRunAt time.Time
-	lastOkAt  time.Time
-	retryAt   time.Time // set after a failed run, cleared on success
-	failCount int
+	stMu sync.Mutex
+	st   State
+	// leagueMoves are hand-picked leagues moved while a run is in progress,
+	// for that run's end to announce (leagueMovedBy). retrySeq counts the
+	// retries asked for from outside a run (retrySoon), so a run that ends
+	// well clears only the ones it had seen.
+	leagueMoves []*leagueMove
+	retrySeq    int
+	lastRunAt   time.Time
+	lastOkAt    time.Time
+	retryAt     time.Time // set after a failed run, cleared on success
+	failCount   int
 
 	leagueMu  sync.Mutex
 	leagues   []string
@@ -138,9 +144,6 @@ type Engine struct {
 	autoLeague     string
 	goneNotified   string
 	leagueSwitched string
-	// leagueMoved is a hand-picked league just moved to this season's, for
-	// the run that follows to announce (adoptCurrentLeague).
-	leagueMoved *leagueMove
 
 	profileMu sync.Mutex
 
@@ -368,10 +371,7 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 			e.retrySoon()
 		case still:
 			switched = true
-			e.leagueMu.Lock()
-			e.leagueSwitched = saved.LeagueName
-			e.leagueMu.Unlock()
-			e.logf("%s", i18n.T("log.leagueSwitched", old, saved.LeagueName))
+			e.autoSwitched(old, saved.LeagueName)
 			if e.opt.OnConfig != nil {
 				e.opt.OnConfig(e.Config()) // the settings in force now
 			}
@@ -545,6 +545,7 @@ const (
 // something outside a run could not be saved.
 func (e *Engine) retrySoon() {
 	e.stMu.Lock()
+	e.retrySeq++
 	if e.retryAt.IsZero() {
 		e.retryAt = time.Now().Add(retryFirstDelay)
 	}
@@ -704,6 +705,7 @@ func (e *Engine) Regenerate() {
 }
 
 func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
+	servedRetry := -1 // the retry requests this run has taken care of
 
 	e.stMu.Lock()
 	e.st.Running, e.st.LastError = true, ""
@@ -718,7 +720,13 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 			e.failCount++
 			e.retryAt = e.lastRunAt.Add(retryDelay(e.failCount))
 		} else {
-			e.failCount, e.retryAt = 0, time.Time{}
+			e.failCount = 0
+			if e.retrySeq == servedRetry {
+				e.retryAt = time.Time{}
+			} else if e.retryAt.IsZero() {
+				// Asked for while this run was under way: it did not serve it.
+				e.retryAt = e.lastRunAt.Add(retryFirstDelay)
+			}
 			e.lastOkAt = e.lastRunAt
 			e.st.LastOkAtMs = e.lastOkAt.UnixMilli()
 		}
@@ -727,11 +735,26 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 		if !e.retryAt.IsZero() {
 			e.st.NextRetryAtMs = e.retryAt.UnixMilli()
 		}
+		// With Running cleared under the same lock, a move from now on is
+		// announced by its own commit (leagueMovedBy).
+		moves := e.leagueMoves
+		e.leagueMoves = nil
 		e.stMu.Unlock()
-		if m := e.takeLeagueMove(); m != nil && e.Config().NotifyEnabled && e.opt.Notify != nil {
-			e.opt.Notify(i18n.T("notify.leagueOffTitle", m.To), leagueMoveBody(m))
+		for _, m := range moves {
+			if e.Config().NotifyEnabled && e.opt.Notify != nil {
+				e.opt.Notify(i18n.T("notify.leagueOffTitle", m.To), leagueMoveBody(m))
+			}
 		}
 		e.changed()
+	}()
+	// A profile store that could not be written does not stop the prices
+	// of the league in force from being fetched: the run goes on and fails
+	// at its end, to be tried again.
+	var profilesErr error
+	defer func() {
+		if err == nil {
+			err = profilesErr
+		}
 	}()
 
 	e.refreshLeagues(ctx) // first: it may move an automatic config to a new league
@@ -741,9 +764,10 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 		return err
 	}
 	// Again on every run, for a profile store that could not be written.
-	if err := e.moveProfileLeagues(); err != nil {
-		return err
-	}
+	e.stMu.Lock()
+	servedRetry = e.retrySeq
+	e.stMu.Unlock()
+	profilesErr = e.moveProfileLeagues()
 	cfg := e.Config()
 	e.setStep(0.1, i18n.T("step.neversink"))
 	basePath, baseRaw, err := e.readBase(ctx, cfg, createFilter)

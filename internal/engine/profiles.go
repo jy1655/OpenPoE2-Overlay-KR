@@ -111,17 +111,24 @@ func (e *Engine) readProfiles() (st profileStore, ok bool) {
 // readProfileFile is one read of the store: ok when it reads as one, missing
 // when there is no file at all.
 func (e *Engine) readProfileFile() (st profileStore, missing, ok bool) {
+	st, missing, ok, _ = e.readProfileFileErr()
+	return st, missing, ok
+}
+
+// readProfileFileErr is readProfileFile with the reason the file could not
+// be read: nil for a file that is read but is no store.
+func (e *Engine) readProfileFileErr() (st profileStore, missing, ok bool, err error) {
 	data, err := os.ReadFile(e.profilesPath())
 	if err != nil {
-		return profileStore{}, errors.Is(err, os.ErrNotExist), false
+		return profileStore{}, errors.Is(err, os.ErrNotExist), false, err
 	}
 	if json.Unmarshal(data, &st) != nil || st.Version != ProfileShareVersion || len(st.Profiles) == 0 {
-		return profileStore{}, false, false
+		return profileStore{}, false, false, nil
 	}
 	if st.indexOf(st.Active) < 0 {
 		st.Active = st.Profiles[0].Name
 	}
-	return st, false, true
+	return st, false, true, nil
 }
 
 // syncActiveProfile copies the live config into the active profile, so the
