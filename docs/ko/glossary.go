@@ -16,6 +16,9 @@ type Entry struct {
 	Group string
 	// Kind tells an item's unique name ("unique") from its base type ("base").
 	Kind string
+	// Category is a base's item kind as the game-language tables name it
+	// ("Dagger"), given for a base those tables lack.
+	Category string
 }
 
 var Load = sync.OnceValue(func() struct{ Items, Stats, Currency, Filters map[string]Entry } {

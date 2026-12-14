@@ -667,6 +667,12 @@ func magicBase(line string, catalog Catalog) string {
 	for _, base := range trade.BaseNames() {
 		try(base)
 	}
+	// A base the name tables resolved ("Runeforged Adorned Coat") must not
+	// shrink to a shorter one ("Adorned Coat", another item) because the item
+	// list on disk does not have it yet.
+	for _, base := range englishBases() {
+		try(base)
+	}
 	if best == "" {
 		return line
 	}

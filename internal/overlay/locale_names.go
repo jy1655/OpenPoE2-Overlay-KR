@@ -3,6 +3,7 @@ package overlay
 import (
 	"sort"
 	"strings"
+	"sync"
 
 	glossary "poe2filter/docs/ko"
 )
@@ -15,10 +16,21 @@ func koreanTradeItems() map[string]glossary.Entry { return glossary.Load().Items
 // lacks: a patch's new items reach the trade sites before the table. Without
 // its base, a magic item's whole name went to the search as the base type
 // ("Unknown item base type"), or the longest known base inside it did, which
-// is another item. A base takes its kind from the base it is a crafted
-// variant of ("Runeforged Aegis Buckler" from "Aegis Buckler"); one with no
-// such base has no kind, and its item class line stays as copied.
+// is another item. A base's kind is the glossary's, else that of the base it
+// is a crafted variant of ("Runeforged Aegis Buckler" from "Aegis Buckler");
+// one with neither has no kind, and its item class line stays as copied.
+//
+// A unique the table knows under an English name the trade site no longer
+// uses ("Brynabas", now "Byrnabas") takes the trade site's: that is the name
+// a search needs. Only where the glossary pairs the Korean name with one
+// English name, and the table's is none of the glossary's.
 func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
+	english := map[string][]string{} // Korean unique name -> its English names
+	for en, e := range items {
+		if e.Kind == "unique" {
+			english[strings.ToLower(e.KO)] = append(english[strings.ToLower(e.KO)], en)
+		}
+	}
 	added := false
 	for en, e := range items {
 		key := strings.ToLower(e.KO)
@@ -27,17 +39,22 @@ func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
 		}
 		switch e.Kind {
 		case "unique":
-			if _, ok := l.uniques[key]; ok {
-				continue
+			if old, ok := l.uniques[key]; ok {
+				if _, current := items[old.en]; current || len(english[key]) != 1 {
+					continue
+				}
+				old.en = en
+				l.uniques[key] = old
+			} else {
+				l.uniques[key] = localName{en: en}
 			}
-			l.uniques[key] = localName{en: en}
 		case "base":
 			if _, ok := l.items[key]; ok {
 				continue
 			}
-			kind := ""
+			kind := e.Category
 			for _, prefix := range []string{"Runeforged ", "Runemastered "} {
-				if plain, ok := strings.CutPrefix(en, prefix); ok {
+				if plain, ok := strings.CutPrefix(en, prefix); ok && kind == "" {
 					kind = l.items[strings.ToLower(l.itemByEnglish[plain])].category
 				}
 			}
@@ -54,6 +71,21 @@ func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
 		sort.Slice(l.itemsByLength, func(i, j int) bool { return len(l.itemsByLength[i]) > len(l.itemsByLength[j]) })
 	}
 }
+
+// englishBases are the English base names the Korean table knows, the trade
+// sites' newer ones included (addTradeNames): what magicBase can still find
+// when the trade item list on disk is older than the game.
+var englishBases = sync.OnceValue(func() []string {
+	l := LocaleByLang("ko")
+	if l == nil {
+		return nil
+	}
+	out := make([]string, 0, len(l.items))
+	for _, n := range l.items {
+		out = append(out, n.en)
+	}
+	return out
+})
 
 // ItemDisplayName is this language's name of an English base type or unique
 // item name, or the English name when the tables lack it.

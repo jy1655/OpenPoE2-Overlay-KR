@@ -1,8 +1,6 @@
 package engine
 
 import (
-	"encoding/json"
-	"os"
 	"strings"
 	"time"
 
@@ -24,29 +22,32 @@ import (
 // which league is current, for moving a hand-picked league.
 const leagueListTrust = 24 * time.Hour
 
-// leagueSeason splits a league's name into its season and its mode markers:
-// "HC Conquerors of Wraeclast" is the hardcore league of "conquerors of
+// leagueSeason splits a league's name into its season and its modes: "HC
+// Conquerors of Wraeclast" is the hardcore league of "conquerors of
 // wraeclast", "Hardcore" that of "standard". solo marks the modes with no
-// trade market of their own to move to (SSF, Ruthless).
+// trade market of their own to move to (SSF, Ruthless). The mode words are
+// the ones collector.MainLeagueCandidate knows, wherever they stand in the
+// name ("Foo SSF", a bare "Ruthless").
 func leagueSeason(name string) (season string, hardcore, solo bool) {
-	season = strings.ToLower(strings.TrimSpace(name))
-	for again := true; again; {
-		again = false
-		for _, marker := range []string{"hc ", "hardcore ", "ssf ", "solo self-found ", "ruthless "} {
-			if rest, ok := strings.CutPrefix(season, marker); ok {
-				season, again = strings.TrimSpace(rest), true
-				if marker == "hc " || marker == "hardcore " {
-					hardcore = true
-				} else {
-					solo = true
-				}
-			}
+	low := strings.ToLower(strings.TrimSpace(name))
+	if strings.Contains(low, "solo self-found") {
+		low, solo = strings.ReplaceAll(low, "solo self-found", " "), true
+	}
+	var rest []string
+	for _, word := range strings.Fields(low) {
+		switch word {
+		case "hc", "hardcore":
+			hardcore = true
+		case "ssf", "ruthless":
+			solo = true
+		default:
+			rest = append(rest, word)
 		}
 	}
-	if season == "hardcore" {
-		season, hardcore = "standard", true
+	if len(rest) == 0 {
+		return "standard", hardcore, solo
 	}
-	return season, hardcore, solo
+	return strings.Join(rest, " "), hardcore, solo
 }
 
 // otherSeason reports whether league is another market than the current
@@ -95,15 +96,23 @@ func (e *Engine) confirmedLeague() (current string, list []string, ok bool) {
 	return current, list, ok
 }
 
-// resolveLeague moves a hand-picked league that is not this season's and was
-// not picked under the current league to this season's league (seasonLeague).
-// from is the league left, "" when c stays as it is.
+// resolveLeague moves a hand-picked league that is not this season's to this
+// season's league (seasonLeague). A pick made under a seasonal league stays
+// for as long as that league is on the list, whatever is listed first: an
+// event league that opens mid-season becomes the current league for
+// Automatic (collector.AutoLeague), which is no reason to undo a choice made
+// this season. A pick made between seasons, or before the season was
+// recorded, stays only while it is the current season's. from is the league
+// left, "" when c stays as it is.
 func (e *Engine) resolveLeague(c filter.Config) (out filter.Config, from string) {
 	if c.LeagueAuto {
 		return c, ""
 	}
 	current, list, ok := e.confirmedLeague()
-	if !ok || !otherSeason(c.LeagueName, current) || strings.EqualFold(strings.TrimSpace(c.LeagueSeason), current) {
+	if !ok || !otherSeason(c.LeagueName, current) {
+		return c, ""
+	}
+	if under := strings.TrimSpace(c.LeagueSeason); collector.MainLeagueCandidate(under) && containsFold(list, under) {
 		return c, ""
 	}
 	target, auto := seasonLeague(c.LeagueName, current, list)
@@ -131,15 +140,15 @@ func (e *Engine) LeagueNote(league string) string {
 }
 
 // PickLeague is the player's choice in a league menu: Automatic, or league
-// picked by hand, which stays until the current league changes.
+// picked by hand, which stays until its season ends.
 func (e *Engine) PickLeague(league string, auto bool) (filter.Config, error) {
-	return e.commitConfig(func(c filter.Config) filter.Config {
+	return e.commitConfig(func(c filter.Config) (filter.Config, bool) {
 		c.LeagueAuto, c.LeagueSeason = auto, ""
 		if !auto {
 			c.LeagueName = strings.TrimSpace(league)
 			c.LeagueSeason = e.currentAutoLeague()
 		}
-		return c
+		return c, true
 	})
 }
 
@@ -152,40 +161,49 @@ type leagueMove struct {
 }
 
 // adoptCurrentLeague moves the league in force when it is a hand-picked one
-// left over from before this season (resolveLeague), and the saved profiles
-// in the same state: a profile carries its league, and one left behind is
-// moved when it is switched to. It reports whether the league changed; an
-// error means the settings could not be saved.
+// left over from before this season (resolveLeague); nothing is saved when it
+// is not. It reports whether the league changed; an error means the settings
+// could not be saved.
 func (e *Engine) adoptCurrentLeague() (bool, error) {
-	from := ""
-	saved, err := e.commitConfig(func(c filter.Config) filter.Config {
-		c, from = e.resolveLeague(c)
-		return c
+	moved := false
+	_, err := e.commitConfig(func(c filter.Config) (filter.Config, bool) {
+		_, from := e.resolveLeague(c)
+		moved = from != ""
+		return c, moved // the commit itself resolves the league
 	})
-	if err != nil || from == "" {
+	if err != nil || !moved {
 		return false, err
 	}
-	e.moveProfileLeagues()
-	_, list, _ := e.confirmedLeague()
-	e.leagueMu.Lock()
-	e.leagueMoved = &leagueMove{From: from, To: saved.LeagueName, Listed: containsFold(list, from)}
-	e.leagueMu.Unlock()
-	e.logf("%s", i18n.T("log.leagueOff", from, saved.LeagueName))
 	if e.opt.OnConfig != nil {
-		e.opt.OnConfig(saved)
+		// The settings in force now: a later choice may already have landed.
+		e.opt.OnConfig(e.Config())
 	}
 	return true, nil
 }
 
-// moveProfileLeagues applies resolveLeague to every saved profile. The store
-// is written only when it reads as one: a file that does not decode is left
-// alone rather than replaced.
+// leagueMovedBy records that a commit moved a hand-picked league, whoever
+// asked for the commit (a run, a profile being switched to, a window saving
+// older settings): the saved profiles in the same state move with it, and
+// the next run announces it once.
+func (e *Engine) leagueMovedBy(from, to string) {
+	e.moveProfileLeagues()
+	_, list, _ := e.confirmedLeague()
+	e.leagueMu.Lock()
+	e.leagueMoved = &leagueMove{From: from, To: to, Listed: containsFold(list, from)}
+	e.leagueMu.Unlock()
+	e.logf("%s", i18n.T("log.leagueOff", from, to))
+}
+
+// moveProfileLeagues applies resolveLeague to every saved profile: a profile
+// carries its league, and switching to one would otherwise bring an old
+// league back for a moment. Every run calls it, so a store that could not be
+// written is tried again. The store is written only when it reads as one: a
+// file that does not decode is left alone rather than replaced.
 func (e *Engine) moveProfileLeagues() {
 	e.profileMu.Lock()
 	defer e.profileMu.Unlock()
-	var st profileStore
-	data, err := os.ReadFile(e.profilesPath())
-	if err != nil || json.Unmarshal(data, &st) != nil || st.Version != ProfileShareVersion || len(st.Profiles) == 0 {
+	st, ok := e.readProfiles()
+	if !ok {
 		return
 	}
 	touched := false

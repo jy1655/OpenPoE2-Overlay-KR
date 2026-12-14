@@ -314,7 +314,15 @@ func TestLeaguePickedUnderTheCurrentLeagueStays(t *testing.T) {
 		t.Fatalf("saving the settings moved the pick to %q", saved.LeagueName)
 	}
 
-	serveLeagues(t, restarted, "Next League", "HC Next League", "Conquerors of Wraeclast", "Standard", "Hardcore")
+	// An event league that opens mid-season and is listed first becomes the
+	// current league for Automatic; a choice made this season stays.
+	serveLeagues(t, restarted, "Gauntlet", "Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore")
+	if restarted.refreshLeagues(context.Background()) || restarted.Config().LeagueName != "Standard" {
+		t.Fatalf("an event league undid this season's pick: %q", restarted.Config().LeagueName)
+	}
+
+	// The season over, its league leaves the list.
+	serveLeagues(t, restarted, "Next League", "HC Next League", "Standard", "Hardcore")
 	if !restarted.refreshLeagues(context.Background()) || restarted.Config().LeagueName != "Next League" {
 		t.Fatalf("a new season should start on the new league, got %q", restarted.Config().LeagueName)
 	}
@@ -399,6 +407,96 @@ func TestLeagueMoveThatCannotBeSaved(t *testing.T) {
 	}
 }
 
+// A run with nothing to move saves nothing: it must not need the settings
+// file to be writable just to refresh the prices.
+func TestRunWithNoLeagueToMoveSavesNothing(t *testing.T) {
+	dir := t.TempDir()
+	seedOldLeague(t, dir, time.Now())
+	e := New(Options{Dir: dir})
+	if _, err := e.PickLeague("", true); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.Stat(e.configPath())
+	old := time.Unix(1_500_000_000, 0)
+	if err := os.Chtimes(e.configPath(), old, old); err != nil {
+		t.Fatal(err)
+	}
+	if moved, err := e.adoptCurrentLeague(); moved || err != nil {
+		t.Fatalf("moved=%v err=%v", moved, err)
+	}
+	after, err := os.Stat(e.configPath())
+	if err != nil || !after.ModTime().Equal(old) {
+		t.Errorf("the settings were saved again (%v, was %v): %v", after.ModTime(), before.ModTime(), err)
+	}
+}
+
+// Whoever makes the commit that moves the league (here a profile being
+// switched to, before any run), the other profiles move too and the move is
+// announced once.
+func TestLeagueMovedByAProfileSwitchIsAnnounced(t *testing.T) {
+	dir := t.TempDir()
+	seedOldLeague(t, dir, time.Now())
+	var notes []string
+	e := New(Options{Dir: dir, OutPath: filepath.Join(dir, "personal.filter"), GameDir: dir,
+		Notify: func(title, _ string) { notes = append(notes, title) }})
+	cfg, err := e.SwitchProfile("Campaign")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved, _ := e.SetConfig(cfg); saved.LeagueName != "Conquerors of Wraeclast" {
+		t.Fatalf("league = %q", saved.LeagueName)
+	}
+	for _, p := range e.loadProfiles().Profiles {
+		if p.Config.LeagueName != "Conquerors of Wraeclast" {
+			t.Errorf("profile %q stayed on %q", p.Name, p.Config.LeagueName)
+		}
+	}
+	if err := e.run(offlineRun(t, e)); err != nil {
+		t.Fatal(err)
+	}
+	if len(notes) != 1 {
+		t.Errorf("the move should be announced once: %v", notes)
+	}
+}
+
+// A profile store that does not read is not replaced by the saves the app
+// makes by itself.
+func TestLeagueMoveLeavesAnUnreadableProfileStore(t *testing.T) {
+	dir := t.TempDir()
+	seedOldLeague(t, dir, time.Now())
+	broken := []byte(`{"version":1,"profiles":[{"name":"Mine","config":`)
+	if err := os.WriteFile(filepath.Join(dir, "profiles.json"), broken, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	e := New(Options{Dir: dir})
+	if moved, err := e.adoptCurrentLeague(); !moved || err != nil {
+		t.Fatalf("moved=%v err=%v", moved, err)
+	}
+	if got, _ := os.ReadFile(filepath.Join(dir, "profiles.json")); string(got) != string(broken) {
+		t.Errorf("the profile store was rewritten: %d bytes", len(got))
+	}
+}
+
+// A league that left the list and came back is news again when it leaves a
+// second time.
+func TestLeagueGoneTwiceIsAnnouncedTwice(t *testing.T) {
+	e := newTestEngine(t)
+	var notes []string
+	e.opt.Notify = func(title, _ string) { notes = append(notes, title) }
+	serveLeagues(t, e, "Next League", "Event", "Standard")
+	e.refreshLeagues(context.Background())
+	if _, err := e.PickLeague("Event", false); err != nil {
+		t.Fatal(err)
+	}
+	for i, list := range [][]string{{"Next League", "Standard"}, {"Next League", "Event", "Standard"}, {"Next League", "Standard"}} {
+		serveLeagues(t, e, list...)
+		e.refreshLeagues(context.Background())
+		if want := []int{1, 1, 2}[i]; len(notes) != want {
+			t.Fatalf("after list %d: %d notices, want %d", i, len(notes), want)
+		}
+	}
+}
+
 func TestSeasonLeague(t *testing.T) {
 	list := []string{"Conquerors of Wraeclast", "HC SSF Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore"}
 	for _, tc := range []struct {
@@ -412,6 +510,10 @@ func TestSeasonLeague(t *testing.T) {
 		{"SSF Standard", "", false},
 		{"Solo Self-Found Forbidden Rites", "", false},
 		{"HC Ruthless Forbidden Rites", "", false},
+		{"Ruthless", "", false},
+		{"SSF", "", false},
+		{"HC SSF", "", false},
+		{"Forbidden Rites SSF", "", false},
 	} {
 		if got, auto := seasonLeague(tc.picked, "Conquerors of Wraeclast", list); got != tc.want || auto != tc.auto {
 			t.Errorf("%s: %q auto=%v, want %q auto=%v", tc.picked, got, auto, tc.want, tc.auto)

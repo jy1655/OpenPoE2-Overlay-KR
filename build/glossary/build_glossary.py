@@ -71,7 +71,14 @@ def game_names():
     return out
 
 
-def pair_items(en, ko, known):
+def reviewed_pairs():
+    """English -> the Korean name (and item kind) checked by hand for a pair
+    made by position (build/glossary/position-pairs.json)."""
+    path = ROOT / "build/glossary/position-pairs.json"
+    return json.loads(path.read_text(encoding="utf-8"))["pairs"] if path.exists() else {}
+
+
+def pair_items(en, ko, known, reviewed):
     # The item lists carry no ids. The game-language table says which Korean
     # name an English one has; such a pair is kept when the Korean site lists
     # that name in the category. Names the table lacks (a patch's new bases
@@ -82,7 +89,10 @@ def pair_items(en, ko, known):
     # entries only costs the stretch they are in. Position is trusted only in
     # a category whose table pairs follow the same order on both sites: since
     # 1.0 the gems are ordered differently, and are paired by the table alone.
-    out, report = {}, {}
+    # Position is a guess all the same (two new names next to each other can
+    # be swapped on one site): such a pair is kept only once it was checked
+    # by hand and listed in position-pairs.json, and is reported until then.
+    out, report, unreviewed = {}, {}, []
     ko_cats = {c["id"]: c["entries"] for c in ko}
     fields = (("name", "unique"), ("type", "base"))
     for c in en:
@@ -123,9 +133,16 @@ def pair_items(en, ko, known):
                 if same_shape:
                     for e, k in zip(gap_en, gap_ko):
                         for f, kind in fields:
-                            if e.get(f) and e[f] not in out and k.get(f):
-                                out[e[f]] = {"ko": k[f], "group": c["id"], "kind": kind}
-                                by_position += 1
+                            if not e.get(f) or e[f] in out or not k.get(f):
+                                continue
+                            checked = reviewed.get(e[f])
+                            if not checked or checked["ko"] != k[f]:
+                                unreviewed.append((c["id"], e[f], k[f]))
+                                continue
+                            out[e[f]] = {"ko": k[f], "group": c["id"], "kind": kind}
+                            if checked.get("category"):
+                                out[e[f]]["category"] = checked["category"]
+                            by_position += 1
                 else:
                     unpaired += len(gap_en)
                 ei, ki = b.a + b.size, b.b + b.size
@@ -135,7 +152,7 @@ def pair_items(en, ko, known):
             "" if ordered else " (order differs: %d of %d table pairs in order)" % (in_order, named),
             len(ens), len(kes), len(missing),
             (": " + ", ".join(missing[:12]) + (" …" if len(missing) > 12 else "")) if missing else "")
-    return out, report
+    return out, report, unreviewed
 
 
 def pair_filters(en, ko):
@@ -165,13 +182,15 @@ def main():
         for lang, host in HOSTS.items():
             data[name][lang] = get(host, name)
             time.sleep(1.5)
-    items, report = pair_items(data["items"]["en"], data["items"]["ko"], game_names())
+    items, report, unreviewed = pair_items(data["items"]["en"], data["items"]["ko"], game_names(), reviewed_pairs())
     for category, line in report.items():
         print("items", category + ":", line)
+    for category, english, korean in unreviewed:
+        print("NOT PAIRED, check by hand and add to build/glossary/position-pairs.json:", category, "|", english, "->", korean)
     glossary = {
         "built_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sources": {lang: host + "/api/trade2/data/{static,stats,items,filters}" for lang, host in HOSTS.items()},
-        "note": "Official game text by Grinding Gear Games, as served by the trade API. Items carry no ids: a pair is kept when the game-language table (internal/overlay/data/locale/ko.json) names it and the Korean site lists that name, or by position between such pairs in a category the two sites list in the same order (never the gems).",
+        "note": "Official game text by Grinding Gear Games, as served by the trade API. Items carry no ids: a pair is kept when the game-language table (internal/overlay/data/locale/ko.json) names it and the Korean site lists that name, or by position between such pairs in a category the two sites list in the same order (never the gems) once the pair was checked by hand (build/glossary/position-pairs.json).",
         "currency": pair_static(data["static"]["en"], data["static"]["ko"]),
         "items": items,
         "stats": pair_stats(data["stats"]["en"], data["stats"]["ko"]),

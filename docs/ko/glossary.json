@@ -1,5 +1,5 @@
 {
- "built_at_utc": "2026-12-14T05:11:25+00:00",
+ "built_at_utc": "2026-12-14T05:32:20+00:00",
  "currency": {
   "Adaptive Alloy": {
    "group": "Verisium",
@@ -4181,6 +4181,7 @@
    "ko": "앤드바리우스"
   },
   "Anemic Flask": {
+   "category": "Flask",
    "group": "flask",
    "kind": "base",
    "ko": "빈혈 플라스크"
@@ -6601,6 +6602,7 @@
    "ko": "은밀한 두건"
   },
   "Covetous Blade": {
+   "category": "Two Hand Sword",
    "group": "weapon",
    "kind": "base",
    "ko": "갈망의 칼날"
@@ -11411,6 +11413,7 @@
    "ko": "아도니아의 자아의 유산"
   },
   "Legacy of Aegis Aurora": {
+   "category": "Currency",
    "group": "currency",
    "kind": "base",
    "ko": "비호의 오로라의 유산"
@@ -11536,6 +11539,7 @@
    "ko": "에리안의 수선의 유산"
   },
   "Legacy of Ervig's Cane": {
+   "category": "Currency",
    "group": "currency",
    "kind": "base",
    "ko": "에르빅의 지팡이의 유산"
@@ -11661,6 +11665,7 @@
    "ko": "세를의 근성의 유산"
   },
   "Legacy of Seske's Spoon": {
+   "category": "Currency",
    "group": "currency",
    "kind": "base",
    "ko": "세스케의 숟가락의 유산"
@@ -15411,6 +15416,7 @@
    "ko": "룬벼림 지지자의 의복"
   },
   "Runeforged Adorned Coat": {
+   "category": "Body Armour",
    "group": "armour",
    "kind": "base",
    "ko": "룬벼림 치장된 외투"
@@ -15426,6 +15432,7 @@
    "ko": "룬벼림 치장된 싸개"
   },
   "Runeforged Aegis Buckler": {
+   "category": "Buckler",
    "group": "armour",
    "kind": "base",
    "ko": "룬벼림 비호 버클러"
@@ -15511,6 +15518,7 @@
    "ko": "룬벼림 고행자 의복"
   },
   "Runeforged Assassin Garb": {
+   "category": "Body Armour",
    "group": "armour",
    "kind": "base",
    "ko": "룬벼림 암살자 의복"
@@ -16901,6 +16909,7 @@
    "ko": "룬벼림 화려한 판금 갑옷"
   },
   "Runeforged Overclad Armour": {
+   "category": "Body Armour",
    "group": "armour",
    "kind": "base",
    "ko": "룬벼림 처형자 방어구"
@@ -23446,6 +23455,7 @@
    "ko": "날갯짓 부적"
   },
   "Winged Dagger": {
+   "category": "Dagger",
    "group": "weapon",
    "kind": "base",
    "ko": "날개 달린 단검"
@@ -23726,7 +23736,7 @@
    "ko": "[DNT] Not Shown To Players"
   }
  },
- "note": "Official game text by Grinding Gear Games, as served by the trade API. Items carry no ids: a pair is kept when the game-language table (internal/overlay/data/locale/ko.json) names it and the Korean site lists that name, or by position between such pairs in a category the two sites list in the same order (never the gems).",
+ "note": "Official game text by Grinding Gear Games, as served by the trade API. Items carry no ids: a pair is kept when the game-language table (internal/overlay/data/locale/ko.json) names it and the Korean site lists that name, or by position between such pairs in a category the two sites list in the same order (never the gems) once the pair was checked by hand (build/glossary/position-pairs.json).",
  "sources": {
   "en": "https://www.pathofexile.com/api/trade2/data/{static,stats,items,filters}",
   "ko": "https://poe.kakaogames.com/api/trade2/data/{static,stats,items,filters}"

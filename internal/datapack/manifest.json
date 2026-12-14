@@ -3,7 +3,7 @@
   "sets": [
     {
       "id": "craft",
-      "built": "2026-12-11",
+      "built": "2026-12-14",
       "game": "1.0.0",
       "files": [
         "frontend/public/craft/data/*.json",
@@ -22,7 +22,7 @@
     },
     {
       "id": "regex",
-      "built": "2026-12-11",
+      "built": "2026-12-14",
       "game": "1.0.0",
       "files": [
         "frontend/src/lib/regex/modifiers.json"
@@ -47,7 +47,7 @@
     },
     {
       "id": "glossary",
-      "built": "2026-12-11",
+      "built": "2026-12-14",
       "game": "1.0.0",
       "files": [
         "docs/ko/glossary.json"
@@ -55,7 +55,7 @@
     },
     {
       "id": "locale",
-      "built": "2026-12-11",
+      "built": "2026-12-14",
       "game": "1.0.0",
       "files": [
         "internal/overlay/data/locale/*.json"

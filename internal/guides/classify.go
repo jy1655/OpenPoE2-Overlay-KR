@@ -175,11 +175,20 @@ func guideMatcher(english map[string]string, support map[string]bool) *GemMatche
 	if err := datapack.Decode("internal/guides/passive_names.json", passiveNames, &passives); err != nil {
 		panic(err)
 	}
-	items := map[string]string{}
+	// A Korean name two English items share (the Korean client writes
+	// Ashbark Talisman and Cinderbark Talisman alike) links to neither:
+	// picking one would differ from start to start.
+	items, shared := map[string]string{}, map[string]bool{}
 	for en, it := range glossary.Load().Items {
-		if it.Group != "gem" {
-			items[it.KO] = en
+		if it.Group == "gem" || shared[it.KO] {
+			continue
 		}
+		if other, ok := items[it.KO]; ok && other != en {
+			delete(items, it.KO)
+			shared[it.KO] = true
+			continue
+		}
+		items[it.KO] = en
 	}
 	return newMatcher(english, support, items, passives)
 }

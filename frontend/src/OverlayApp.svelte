@@ -82,17 +82,20 @@
   let result = $state<Evaluation | null>(null)
   // The leagues of the worth shown (the price list's) and of the listings
   // (the search's), each named in the header when it is not the current
-  // league: asked of the backend for the very quote and search on screen.
-  let leagueNotes = $state<Record<string, string>>({})
-  function noteLeague(league: string | undefined) {
-    if (!league || league in leagueNotes) return
-    leagueNotes[league] = ''
-    AppService.LeagueNote(league).then((note) => { leagueNotes[league] = note }).catch(() => { delete leagueNotes[league] })
+  // league. The backend is asked anew for every quote and every search, so
+  // the answer is the current season's; a reply for a quote or search no
+  // longer on screen is dropped.
+  let pricesNote = $state('')
+  let searchNote = $state('')
+  function leagueNote(league: string | undefined, set: (note: string) => void) {
+    set('')
+    if (!league) return
+    let live = true
+    AppService.LeagueNote(league).then((note) => { if (live) set(note) }).catch(() => {})
+    return () => { live = false }
   }
-  $effect(() => { noteLeague(quote?.league) })
-  $effect(() => { noteLeague(result?.league) })
-  const pricesNote = $derived(quote?.league ? (leagueNotes[quote.league] ?? '') : '')
-  const searchNote = $derived(result?.league ? (leagueNotes[result.league] ?? '') : '')
+  $effect(() => leagueNote(quote?.league, (note) => { pricesNote = note }))
+  $effect(() => leagueNote(result?.league, (note) => { searchNote = note }))
   // What the written loot filter does with the item (null while unknown).
   let explain = $state<FilterExplanation | null>(null)
   // What of the item can go to the Exotic group (base, named modifiers).
@@ -302,8 +305,6 @@
     let receivedItem = false
     const off = Events.On('overlay-item', (event) => {
       receivedItem = true
-      // The current league may have changed since the last item.
-      leagueNotes = {}
       accept(event.data as Snapshot)
     })
     AppService.GetTradeCatalog().then(value => { catalog = value }).catch(e => { error = cleanError(e) })

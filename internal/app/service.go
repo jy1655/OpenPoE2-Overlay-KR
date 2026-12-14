@@ -543,7 +543,7 @@ func (s *AppService) PickLeague(league string, auto bool) (filter.Config, error)
 	if err != nil {
 		return saved, err
 	}
-	s.configChanged(saved)
+	s.configChanged(s.eng.Config()) // the settings in force now
 	return saved, nil
 }
 
@@ -557,7 +557,7 @@ func (s *AppService) LeagueNote(league string) string {
 // defaults (see filter.ResetRules) and rewrites the filter.
 func (s *AppService) ResetProfile() (filter.Config, error) {
 	before := i18n.Current()
-	saved, err := s.eng.SetConfig(filter.ResetRules(s.eng.Config()))
+	saved, err := s.eng.EditConfig(filter.ResetRules)
 	if err != nil {
 		return saved, err
 	}

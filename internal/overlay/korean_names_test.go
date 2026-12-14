@@ -53,22 +53,33 @@ func TestKoreanTradeBasesRoundTrip(t *testing.T) {
 	}
 }
 
-// A name only the trade sites pair is learnt with the kind of the base it is
-// a variant of, and the longest base wins.
+// A name only the trade sites pair is learnt with its kind: the glossary's,
+// else that of the base it is a variant of. The longest base wins, the
+// table's own names stay, and a unique the table still has under an English
+// name the trade site dropped takes the trade site's.
 func TestAddTradeNames(t *testing.T) {
 	l := newLocale(localeFile{Lang: "ko", Texts: map[string][2]string{"RARITY": {"Rarity", "아이템 희귀도"}}})
 	l.items["비호 버클러"] = localName{"Aegis Buckler", "Buckler"}
 	l.itemNames["비호 버클러"] = "비호 버클러"
 	l.itemsByLength = append(l.itemsByLength, "비호 버클러")
 	l.itemByEnglish["Aegis Buckler"] = "비호 버클러"
+	l.uniques["비르나바스"] = localName{en: "Brynabas"}
+	l.uniques["둘의 이름"] = localName{en: "Old Name"}
 	l.addTradeNames(map[string]glossary.Entry{
 		"Runeforged Aegis Buckler": {KO: "룬벼림 비호 버클러", Group: "armour", Kind: "base"},
 		"Aegis Buckler":            {KO: "다른 표기", Group: "armour", Kind: "base"},
+		"Winged Dagger":            {KO: "날개 달린 단검", Group: "weapon", Kind: "base", Category: "Dagger"},
 		"Vow of Naoma":             {KO: "나오마의 맹세", Group: "armour", Kind: "unique"},
+		"Byrnabas":                 {KO: "비르나바스", Group: "accessory", Kind: "unique"},
+		"First Name":               {KO: "둘의 이름", Group: "armour", Kind: "unique"},
+		"Second Name":              {KO: "둘의 이름", Group: "armour", Kind: "unique"},
 		"Cyclone":                  {KO: "회오리바람", Group: "gem", Kind: "base"},
 	})
 	if got, ok := l.baseIn("튼튼한 룬벼림 비호 버클러 - 북극곰"); !ok || got.en != "Runeforged Aegis Buckler" || got.category != "Buckler" {
 		t.Errorf("magic name read as %+v", got)
+	}
+	if got, _ := l.item("날개 달린 단검"); itemClass(got) != "Daggers" {
+		t.Errorf("a base with the glossary's kind has class %q", itemClass(got))
 	}
 	if l.ItemDisplayName("Aegis Buckler") != "비호 버클러" {
 		t.Errorf("the table's own name was replaced by %q", l.ItemDisplayName("Aegis Buckler"))
@@ -76,7 +87,40 @@ func TestAddTradeNames(t *testing.T) {
 	if u, ok := l.uniques["나오마의 맹세"]; !ok || u.en != "Vow of Naoma" {
 		t.Errorf("unique not learnt: %+v", u)
 	}
+	if u := l.uniques["비르나바스"]; u.en != "Byrnabas" {
+		t.Errorf("the trade site's spelling was not taken: %q", u.en)
+	}
+	if u := l.uniques["둘의 이름"]; u.en != "Old Name" {
+		t.Errorf("a Korean name with two English names changed to %q", u.en)
+	}
 	if _, ok := l.items["회오리바람"]; ok {
 		t.Error("a gem was added to the item names")
+	}
+}
+
+// The trade item list on disk can be older than the game: a base the name
+// tables resolved must not shrink to a shorter base inside it, which is
+// another item.
+func TestMagicBaseKeepsABaseTheItemListLacks(t *testing.T) {
+	stale := Catalog{Items: []ItemGroup{{ID: "armour", Entries: []ItemEntry{{Type: "Adorned Coat"}, {Type: "Aegis Buckler"}}}}}
+	for _, base := range []string{"Runeforged Adorned Coat", "Runeforged Aegis Buckler", "Runeforged Corsair Coat"} {
+		if got := magicBase(base, stale); got != base {
+			t.Errorf("%s read as %q", base, got)
+		}
+	}
+	item, err := ParseItem("아이템 종류: 갑옷\n아이템 희귀도: 마법\n튼튼한 룬벼림 치장된 외투 - 북극곰\n--------\n아이템 레벨: 80", stale)
+	if err != nil || item.BaseType != "Runeforged Adorned Coat" {
+		t.Errorf("base %q, %v", item.BaseType, err)
+	}
+}
+
+// The unique names the Korean table had under an English name the trade
+// site no longer uses are searched under the trade site's.
+func TestKoreanUniquesUseTheTradeSitesEnglish(t *testing.T) {
+	l := LocaleByLang("ko")
+	for ko, want := range map[string]string{"비르나바스": "Byrnabas", "로라타의 파편": "Splinter of Lorrata", "도로의 전사": "The Road Warrior"} {
+		if u, ok := l.uniques[ko]; !ok || u.en != want {
+			t.Errorf("%s: %q, want %q", ko, u.en, want)
+		}
 	}
 }

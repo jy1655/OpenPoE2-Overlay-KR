@@ -324,13 +324,24 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 	if !cfg.LeagueAuto {
 		moved, err := e.adoptCurrentLeague()
 		if err != nil {
+			// The schedule's retry runs the update again, which tries the
+			// move again and backs off like any failed run.
 			e.logf("[HATA] %v", err)
+			e.stMu.Lock()
+			if e.retryAt.IsZero() {
+				e.retryAt = time.Now().Add(retryFirstDelay)
+			}
+			e.stMu.Unlock()
 		}
 		if moved {
-			switched, cfg = true, e.Config()
+			switched = true
 		}
+		cfg = e.Config()
 	}
 	e.leagueMu.Lock()
+	if e.goneNotified != "" && containsFold(list, e.goneNotified) {
+		e.goneNotified = "" // back on the list: its next leaving is news again
+	}
 	gone := !cfg.LeagueAuto && !containsFold(list, cfg.LeagueName) && !strings.EqualFold(e.goneNotified, cfg.LeagueName)
 	if gone {
 		e.goneNotified = cfg.LeagueName
@@ -345,17 +356,25 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 	case switched:
 	case cfg.LeagueAuto && pick != "" && !strings.EqualFold(pick, cfg.LeagueName):
 		old := cfg.LeagueName
-		if saved, err := e.SetConfig(cfg); err == nil { // SetConfig puts the pick in
+		// The commit puts the pick in. A league picked by hand since cfg was
+		// read stays: the edit looks at the settings in force.
+		still := false
+		saved, err := e.commitConfig(func(c filter.Config) (filter.Config, bool) {
+			still = c.LeagueAuto
+			return c, still
+		})
+		switch {
+		case err != nil:
+			e.logf("[HATA] %v", err)
+		case still:
 			switched = true
 			e.leagueMu.Lock()
 			e.leagueSwitched = saved.LeagueName
 			e.leagueMu.Unlock()
 			e.logf("%s", i18n.T("log.leagueSwitched", old, saved.LeagueName))
 			if e.opt.OnConfig != nil {
-				e.opt.OnConfig(saved)
+				e.opt.OnConfig(e.Config()) // the settings in force now
 			}
-		} else {
-			e.logf("[HATA] %v", err)
 		}
 	case gone:
 		e.logf("%s", i18n.T("log.leagueGone", cfg.LeagueName))
@@ -404,20 +423,33 @@ func (e *Engine) Leagues() []string {
 }
 
 func (e *Engine) SetConfig(c filter.Config) (filter.Config, error) {
-	return e.commitConfig(func(filter.Config) filter.Config { return c })
+	return e.commitConfig(func(filter.Config) (filter.Config, bool) { return c, true })
+}
+
+// EditConfig saves and applies edit's change to the settings in force. Use
+// it rather than Config followed by SetConfig when the change builds on the
+// settings in force: another save may land between the two.
+func (e *Engine) EditConfig(edit func(cur filter.Config) filter.Config) (filter.Config, error) {
+	return e.commitConfig(func(c filter.Config) (filter.Config, bool) { return edit(c), true })
 }
 
 // commitConfig saves and applies the settings edit returns for the ones in
-// force. Commits happen one at a time, so an edit that depends on the
-// settings in force (the league moving, a league pick) cannot write over a
-// change that landed in between.
-func (e *Engine) commitConfig(edit func(cur filter.Config) filter.Config) (filter.Config, error) {
+// force; when edit reports false nothing is saved or touched. Commits happen
+// one at a time, so an edit that depends on the settings in force (the
+// league moving, a league pick) cannot write over a change that landed in
+// between.
+func (e *Engine) commitConfig(edit func(cur filter.Config) (filter.Config, bool)) (filter.Config, error) {
 	e.commitMu.Lock()
-	c := e.lockFollowed(edit(e.Config()))
+	c, save := edit(e.Config())
+	if !save {
+		e.commitMu.Unlock()
+		return e.Config(), nil
+	}
+	c = e.lockFollowed(c)
 	// A window or a profile may hold an older league: a hand-picked one from
 	// before this season moves on, and an automatic config always means the
 	// current league.
-	c, _ = e.resolveLeague(c)
+	c, from := e.resolveLeague(c)
 	if c.LeagueAuto {
 		c.LeagueSeason = ""
 		if l := e.currentAutoLeague(); l != "" {
@@ -438,6 +470,9 @@ func (e *Engine) commitConfig(edit func(cur filter.Config) filter.Config) (filte
 	// moved.
 	e.ensureScanner(e.started.Load())
 	e.syncActiveProfile()
+	if from != "" {
+		e.leagueMovedBy(from, c.LeagueName)
+	}
 	e.changed()
 	return c, nil
 }
@@ -685,6 +720,7 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	if _, err := e.adoptCurrentLeague(); err != nil {
 		return err
 	}
+	e.moveProfileLeagues() // again for a profile store that could not be written
 	cfg := e.Config()
 	e.setStep(0.1, i18n.T("step.neversink"))
 	basePath, baseRaw, err := e.readBase(ctx, cfg, createFilter)
@@ -725,7 +761,7 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 		if e.shared.Covers(cfg.LeagueName) {
 			exceptional = e.shared
 		}
-		e.ensureScanner(true)
+		e.ensureScanner(e.started.Load())
 	}
 
 	// The shared prices (or the last download of them), then the last prices

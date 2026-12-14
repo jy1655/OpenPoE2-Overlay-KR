@@ -1,0 +1,115 @@
+{
+ "note": "Names the game-language table lacks, paired by their position in the two trade sites' lists and then checked by hand: each Korean name was read on PoE2DB's Korean page of the item ('checked', 2026-12-14). build_glossary.py keeps a pair made by position only when it is listed here with the same Korean name, and reports the others for review. 'category' is the item kind the table would give a base (the kind of its neighbours in the trade list).",
+ "pairs": {
+  "Anemic Flask": {
+   "ko": "빈혈 플라스크",
+   "checked": "https://poe2db.tw/kr/Anemic_Flask",
+   "category": "Flask"
+  },
+  "Belmund's Bane": {
+   "ko": "벨문드의 파멸",
+   "checked": "https://poe2db.tw/kr/Belmunds_Bane"
+  },
+  "Byrnabas": {
+   "ko": "비르나바스",
+   "checked": "https://poe2db.tw/kr/Byrnabas"
+  },
+  "Covetous Blade": {
+   "ko": "갈망의 칼날",
+   "checked": "https://poe2db.tw/kr/Covetous_Blade",
+   "category": "Two Hand Sword"
+  },
+  "Cradle of Blood": {
+   "ko": "피의 요람",
+   "checked": "https://poe2db.tw/kr/Cradle_of_Blood"
+  },
+  "Eshtera's Path": {
+   "ko": "에슈테라의 길",
+   "checked": "https://poe2db.tw/kr/Eshteras_Path"
+  },
+  "Horns of Brynden": {
+   "ko": "브린덴의 뿔",
+   "checked": "https://poe2db.tw/kr/Horns_of_Brynden"
+  },
+  "Legacy of Aegis Aurora": {
+   "ko": "비호의 오로라의 유산",
+   "checked": "https://poe2db.tw/kr/Legacy_of_Aegis_Aurora",
+   "category": "Currency"
+  },
+  "Legacy of Ervig's Cane": {
+   "ko": "에르빅의 지팡이의 유산",
+   "checked": "https://poe2db.tw/kr/Legacy_of_Ervigs_Cane",
+   "category": "Currency"
+  },
+  "Legacy of Seske's Spoon": {
+   "ko": "세스케의 숟가락의 유산",
+   "checked": "https://poe2db.tw/kr/Legacy_of_Seskes_Spoon",
+   "category": "Currency"
+  },
+  "Molten Tenet": {
+   "ko": "녹아내린 신조",
+   "checked": "https://poe2db.tw/kr/Molten_Tenet"
+  },
+  "Pledge of Absolution": {
+   "ko": "면죄의 맹약",
+   "checked": "https://poe2db.tw/kr/Pledge_of_Absolution"
+  },
+  "Reverie": {
+   "ko": "몽상",
+   "checked": "https://poe2db.tw/kr/Reverie"
+  },
+  "Runeforged Adorned Coat": {
+   "ko": "룬벼림 치장된 외투",
+   "checked": "https://poe2db.tw/kr/Runeforged_Adorned_Coat",
+   "category": "Body Armour"
+  },
+  "Runeforged Aegis Buckler": {
+   "ko": "룬벼림 비호 버클러",
+   "checked": "https://poe2db.tw/kr/Runeforged_Aegis_Buckler",
+   "category": "Buckler"
+  },
+  "Runeforged Assassin Garb": {
+   "ko": "룬벼림 암살자 의복",
+   "checked": "https://poe2db.tw/kr/Runeforged_Assassin_Garb",
+   "category": "Body Armour"
+  },
+  "Runeforged Overclad Armour": {
+   "ko": "룬벼림 처형자 방어구",
+   "checked": "https://poe2db.tw/kr/Runeforged_Overclad_Armour",
+   "category": "Body Armour"
+  },
+  "Sable Edge": {
+   "ko": "흑담비 칼날",
+   "checked": "https://poe2db.tw/kr/Sable_Edge"
+  },
+  "Safrin's Resolve": {
+   "ko": "사프린의 결의",
+   "checked": "https://poe2db.tw/kr/Safrins_Resolve"
+  },
+  "Splinter of Lorrata": {
+   "ko": "로라타의 파편",
+   "checked": "https://poe2db.tw/kr/Splinter_of_Lorrata"
+  },
+  "The Biting Gale": {
+   "ko": "살을 에는 강풍",
+   "checked": "https://poe2db.tw/kr/The_Biting_Gale"
+  },
+  "The Road Warrior": {
+   "ko": "도로의 전사",
+   "checked": "https://poe2db.tw/kr/The_Road_Warrior"
+  },
+  "Vow of Naoma": {
+   "ko": "나오마의 맹세",
+   "checked": "https://poe2db.tw/kr/Vow_of_Naoma"
+  },
+  "Winged Dagger": {
+   "ko": "날개 달린 단검",
+   "checked": "https://poe2db.tw/kr/Winged_Dagger",
+   "category": "Dagger"
+  },
+  "Zaida's Longevity": {
+   "ko": "자이다의 장수",
+   "checked": "https://poe2db.tw/kr/Zaidas_Longevity"
+  }
+ }
+}
