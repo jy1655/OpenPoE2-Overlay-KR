@@ -142,7 +142,11 @@ func buildLocales(extra map[string]localeFile) []*Locale {
 	sort.Strings(langs)
 	out := make([]*Locale, 0, len(langs))
 	for _, lang := range langs {
-		out = append(out, newLocale(files[lang]))
+		l := newLocale(files[lang])
+		if lang == "ko" {
+			l.addTradeNames(koreanTradeItems())
+		}
+		out = append(out, l)
 	}
 	return out
 }

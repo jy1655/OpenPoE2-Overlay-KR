@@ -14,6 +14,8 @@ var data []byte
 type Entry struct {
 	KO    string
 	Group string
+	// Kind tells an item's unique name ("unique") from its base type ("base").
+	Kind string
 }
 
 var Load = sync.OnceValue(func() struct{ Items, Stats, Currency, Filters map[string]Entry } {

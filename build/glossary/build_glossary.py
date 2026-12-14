@@ -7,12 +7,13 @@ term for currencies, fragments, runes, omens, essences, item bases, uniques,
 stats and filter labels. Python standard library only.
 
 The item lists have no ids; they are paired through the game-language table
-(build/locale/build_locale.py ko, run that first) and by position where a
-whole category agrees with it.
+(build/locale/build_locale.py ko, run that first) and, for names it lacks, by
+position between the entries it does pair (see pair_items).
 
     python -I build/glossary/build_glossary.py --out docs/ko/glossary.json
 """
 import argparse
+import difflib
 import json
 import pathlib
 import time
@@ -23,6 +24,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 # Item categories paired through the game-language table when the two sites'
 # lists cannot be paired by position.
 TABLE_ONLY = {"gem"}
+# The share of a category's table pairs that must follow the same order on
+# both sites before position pairs the names the table lacks.
+ORDER_SHARE = 0.98
 
 UA = "OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)"
 HOSTS = {"en": "https://www.pathofexile.com", "ko": "https://poe.kakaogames.com"}
@@ -68,42 +72,69 @@ def game_names():
 
 
 def pair_items(en, ko, known):
-    # The item lists carry no ids. A category whose entry counts differ on
-    # the two sites is left out, except the gems (TABLE_ONLY): their names
-    # are searched for and shown in the patch notes, so they are paired
-    # through the table alone then. In the others the game-language table says
-    # which Korean name an English one has; such a pair is kept when the
-    # Korean site lists that name in the category. The two lists used to be
-    # in the same order and are paired by position where the table has no
-    # name, but only in a category where every position agrees with the
-    # table: since 1.0 the gems are ordered differently on the two sites.
+    # The item lists carry no ids. The game-language table says which Korean
+    # name an English one has; such a pair is kept when the Korean site lists
+    # that name in the category. Names the table lacks (a patch's new bases
+    # reach the trade sites before the table) are paired by position: the two
+    # lists are lined up on the entries the table does pair, and what lies
+    # between two such runs is paired one to one when both sides hold the
+    # same number of entries of the same shape. A site that lacks a few
+    # entries only costs the stretch they are in. Position is trusted only in
+    # a category whose table pairs follow the same order on both sites: since
+    # 1.0 the gems are ordered differently, and are paired by the table alone.
     out, report = {}, {}
     ko_cats = {c["id"]: c["entries"] for c in ko}
+    fields = (("name", "unique"), ("type", "base"))
     for c in en:
-        kes = ko_cats.get(c["id"], [])
-        same_count = len(kes) == len(c["entries"])
-        if not same_count and c["id"] not in TABLE_ONLY:
-            report[c["id"]] = "left out: %d entries here, %d on the Korean site" % (len(c["entries"]), len(kes))
-            continue
+        ens, kes = c["entries"], ko_cats.get(c["id"], [])
         listed = {k.get(f) for k in kes for f in ("name", "type")}
-        fields = (("name", "unique"), ("type", "base"))
-        aligned = same_count and all(not (known.get(e[f], set()) & listed) or k.get(f) in known[e[f]]
-                                     for e, k in zip(c["entries"], kes) for f, _ in fields if e.get(f))
+
+        def table_name(value):
+            names = known.get(value, set()) & listed
+            return next(iter(names)) if len(names) == 1 else None
+
+        # An entry's key is its Korean (name, type) by the table; an entry
+        # the table cannot name fully matches nothing.
+        en_keys = []
+        for i, e in enumerate(ens):
+            key = tuple(table_name(e[f]) if e.get(f) else "" for f, _ in fields)
+            en_keys.append(("?", i) if None in key else key)
+        ko_keys = [tuple(k.get(f, "") for f, _ in fields) for k in kes]
+        blocks = difflib.SequenceMatcher(None, en_keys, ko_keys, autojunk=False).get_matching_blocks()
+        named = sum(1 for key in en_keys if key[0] != "?" and key in set(ko_keys))
+        in_order = sum(b.size for b in blocks)
+        ordered = c["id"] not in TABLE_ONLY and named > 0 and in_order >= named * ORDER_SHARE
+
         by_table = by_position = 0
-        for i, e in enumerate(c["entries"]):
-            k = kes[i] if aligned else {}
+        for e in ens:
             for f, kind in fields:
-                if not e.get(f) or e[f] in out:
-                    continue
-                names = known.get(e[f], set()) & listed
-                if aligned and e.get("flags") == k.get("flags") and k.get(f) and (not names or k[f] in names):
-                    out[e[f]] = {"ko": k[f], "group": c["id"], "kind": kind}
-                    by_position += 1
-                elif len(names) == 1:
-                    out[e[f]] = {"ko": next(iter(names)), "group": c["id"], "kind": kind}
+                if e.get(f) and e[f] not in out and table_name(e[f]):
+                    out[e[f]] = {"ko": table_name(e[f]), "group": c["id"], "kind": kind}
                     by_table += 1
-        report[c["id"]] = "%d by position, %d by the game-language table%s" % (
-            by_position, by_table, "" if aligned else " (order differs)" if same_count else " (%d entries here, %d on the Korean site)" % (len(c["entries"]), len(kes)))
+        unpaired = 0
+        if ordered:
+            ei = ki = 0
+            for b in blocks:
+                gap_en, gap_ko = ens[ei:b.a], kes[ki:b.b]
+                same_shape = len(gap_en) == len(gap_ko) and all(
+                    e.get("flags") == k.get("flags") and bool(e.get("name")) == bool(k.get("name"))
+                    and all(not e.get(f) or table_name(e[f]) in (None, k.get(f)) for f, _ in fields)
+                    for e, k in zip(gap_en, gap_ko))
+                if same_shape:
+                    for e, k in zip(gap_en, gap_ko):
+                        for f, kind in fields:
+                            if e.get(f) and e[f] not in out and k.get(f):
+                                out[e[f]] = {"ko": k[f], "group": c["id"], "kind": kind}
+                                by_position += 1
+                else:
+                    unpaired += len(gap_en)
+                ei, ki = b.a + b.size, b.b + b.size
+        missing = sorted({e[f] for e in ens for f, _ in fields if e.get(f) and e[f] not in out})
+        report[c["id"]] = "%d by the game-language table, %d by position%s; %d entries here, %d on the Korean site; %d names unpaired%s" % (
+            by_table, by_position,
+            "" if ordered else " (order differs: %d of %d table pairs in order)" % (in_order, named),
+            len(ens), len(kes), len(missing),
+            (": " + ", ".join(missing[:12]) + (" …" if len(missing) > 12 else "")) if missing else "")
     return out, report
 
 
@@ -140,7 +171,7 @@ def main():
     glossary = {
         "built_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sources": {lang: host + "/api/trade2/data/{static,stats,items,filters}" for lang, host in HOSTS.items()},
-        "note": "Official game text by Grinding Gear Games, as served by the trade API. Items carry no ids: a category is used only when its entry counts match on both sites (gems always), and a pair only when the game-language table (internal/overlay/data/locale/ko.json) names it and the Korean site lists that name, or by position where the whole category agrees with that table.",
+        "note": "Official game text by Grinding Gear Games, as served by the trade API. Items carry no ids: a pair is kept when the game-language table (internal/overlay/data/locale/ko.json) names it and the Korean site lists that name, or by position between such pairs in a category the two sites list in the same order (never the gems).",
         "currency": pair_static(data["static"]["en"], data["static"]["ko"]),
         "items": items,
         "stats": pair_stats(data["stats"]["en"], data["stats"]["ko"]),

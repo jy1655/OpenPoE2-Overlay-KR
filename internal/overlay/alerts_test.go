@@ -118,7 +118,7 @@ func TestAlertRuleForShieldsCoversTheSplitClasses(t *testing.T) {
 	ko := LocaleByLang("ko")
 	classes := map[string]bool{}
 	for _, item := range ko.items {
-		classes[categoryClasses[item.category]] = true
+		classes[itemClass(item)] = true
 	}
 	for _, class := range []string{"Tower Shields", "Targes", "Crest Shields"} {
 		if !classes[class] {

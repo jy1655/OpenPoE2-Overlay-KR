@@ -388,14 +388,14 @@ func (l *Locale) EnglishName(local string) (string, bool) {
 // BaseClass returns the English filter class for a localized base name.
 func (l *Locale) BaseClass(base string) string {
 	item, _ := l.item(base)
-	return categoryClasses[item.category]
+	return itemClass(item)
 }
 
 // English listings often omit the class property (for example, jewellery).
 var englishBaseClasses = sync.OnceValue(func() map[string]string {
 	out := map[string]string{}
 	for _, item := range LocaleByLang("ko").items {
-		if class := categoryClasses[item.category]; class != "" {
+		if class := itemClass(item); class != "" {
 			out[item.en] = class
 		}
 	}
@@ -1056,13 +1056,20 @@ func (l *Locale) title(title []string, rarity string) string {
 	if !ok {
 		return ""
 	}
-	if c := flaskClass(found.en); c != "" {
+	return itemClass(found)
+}
+
+// itemClass is a base's English item class: its category's, except where
+// the name tables' category is coarser than the game's classes (flasks, and
+// the shields 1.0 split in three).
+func itemClass(n localName) string {
+	if c := flaskClass(n.en); c != "" {
 		return c
 	}
-	if found.category == "Shield" {
-		return shieldClass(found.en)
+	if n.category == "Shield" {
+		return shieldClass(n.en)
 	}
-	return categoryClasses[found.category]
+	return categoryClasses[n.category]
 }
 
 // shieldClass is a shield base's item class since 1.0 split Shields into
