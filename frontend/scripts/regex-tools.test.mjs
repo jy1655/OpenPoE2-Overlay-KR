@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {atLeast, compose, dangerMatches, fragment, tradeSearch} from '../src/lib/regex/generator.ts'
+import {atLeast, compose, dangerMatches, fragment, movedChoices, movedIds, tradeSearch} from '../src/lib/regex/generator.ts'
 
 const data = JSON.parse(readFileSync(new URL('../src/lib/regex/modifiers.json', import.meta.url)))
 const movement = data.find(r => r.en === '#% increased Movement Speed' && r.category === 'core')
@@ -100,4 +100,16 @@ test('trade query preserves league, item category, matching mode and mapped mini
   assert.deepEqual(query.stats,[{type:'count',value:{min:1},filters:[{id:speed.stat,value:{min:15}}]}])
   assert.equal(tradeSearch('relic','Test League',[unmapped],choices,'and',1),'')
   assert.equal(tradeSearch('relic','Test League',[unmapped,speed],choices,'count',2),'')
+})
+
+// The 1.0 tablet pages merged pairs of rows 0.2.1 listed apart; a favourite
+// saved with an old id must land on the row that replaced it.
+test('ids of merged rows lead to rows of the table', () => {
+  const ids = new Set(data.map(r => r.id))
+  for (const [old, now] of Object.entries(movedIds)) {
+    assert.ok(!ids.has(old), old + ' is still a row')
+    assert.ok(ids.has(now), now + ' is not a row')
+  }
+  const moved = movedChoices({'tablet-264c5ac1a276': {state: 'include', min: 2}, 'tablet-82489c72a9fd': {state: 'exclude'}, 'core-x': {state: 'include'}})
+  assert.deepEqual(moved, {'tablet-f6c976c6cce6': {state: 'include', min: 2}, 'core-x': {state: 'include'}})
 })

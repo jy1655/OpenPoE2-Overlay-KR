@@ -2,7 +2,7 @@
   import { Browser } from '@wailsio/runtime'
   import { AppService } from '../../../bindings/poe2filter/internal/app'
   import { t } from '../i18n.svelte'
-  import { catalog, dangerIds, dangerKey, presetsKey, readArray, type Preset } from './catalog'
+  import { catalog, dangerIds, dangerKey, presetsKey, readPresets, type Preset } from './catalog'
   import { compose, fragment, limit, tradeSearch, type Category, type Language, type Choices, type Mode, type Modifier } from './generator'
 
   let { league }: { league: string } = $props()
@@ -13,7 +13,7 @@
   let count = $state(1)
   let choices = $state<Choices>({})
   let danger = $state(dangerIds())
-  let presets = $state(readArray<Preset>(presetsKey, []))
+  let presets = $state(readPresets())
   let name = $state('')
   let filter = $state('')
   let feedback = $state('')

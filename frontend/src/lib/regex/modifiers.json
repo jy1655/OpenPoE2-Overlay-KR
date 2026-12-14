@@ -629,7 +629,7 @@
     "stat": "explicit.stat_2570249991",
     "id": "waystone-160b0b5959ef",
     "koPattern": "가 회",
-    "enPattern": "re ev"
+    "enPattern": "e eva"
   },
   {
     "category": "waystone",
@@ -1277,7 +1277,7 @@
     ],
     "id": "waystone-4e59dcda119b",
     "koPattern": "이상 적",
-    "enPattern": "er h"
+    "enPattern": "er ha"
   },
   {
     "category": "waystone",
@@ -1515,7 +1515,7 @@
     "stat": "explicit.stat_3477720557",
     "id": "waystone-893eaa283b27",
     "koPattern": "에 감",
-    "enPattern": "es of s"
+    "enPattern": "hes of s"
   },
   {
     "category": "waystone",
@@ -2290,8 +2290,8 @@
     "stat": "explicit.stat_360553763",
     "id": "waystone-0c2bba57d930",
     "koDB": "닫은 구덩이의 수에 따라 심연 몬스터의 난이도와 보상 증가",
-    "koPattern": "난이",
-    "enPattern": "s have i"
+    "koPattern": "이도",
+    "enPattern": "rs have i"
   },
   {
     "category": "waystone",
@@ -2429,8 +2429,8 @@
       }
     ],
     "id": "waystone-2736bfaa16ff",
-    "koPattern": "욕스",
-    "enPattern": "nes o"
+    "koPattern": "시 탐",
+    "enPattern": "ines o"
   },
   {
     "category": "waystone",
@@ -2692,12 +2692,12 @@
   },
   {
     "category": "tablet",
-    "en": "#% increased Gold found in this Area",
-    "ko": "이 지역에서 발견하는 골드 #% 증가",
+    "en": "#% increased Gold found in Map",
+    "ko": "지도에서 발견하는 골드 #% 증가",
     "variants": [
       {
         "en": [
-          "(25—35)% increased Gold found in this Area"
+          "(25—35)% increased Gold found in Map"
         ],
         "ko": [
           "지도에서 발견하는 골드 (25—35)% 증가"
@@ -2709,7 +2709,6 @@
         "level": 1
       }
     ],
-    "stat": "explicit.stat_1133965702",
     "ranges": [
       [
         25.0,
@@ -2717,17 +2716,16 @@
       ]
     ],
     "id": "tablet-8480245d8adf",
-    "koDB": "지도에서 발견하는 골드 #% 증가",
-    "enPattern": "d found in this area$"
+    "enPattern": "ld found in map$"
   },
   {
     "category": "tablet",
-    "en": "#% increased Experience gain",
+    "en": "#% increased Experience gain in Map",
     "ko": "지도 내 경험치 획득 #% 증가",
     "variants": [
       {
         "en": [
-          "(12—18)% increased Experience gain"
+          "(12—18)% increased Experience gain in Map"
         ],
         "ko": [
           "지도 내 경험치 획득 (12—18)% 증가"
@@ -2739,7 +2737,7 @@
         "level": 1
       }
     ],
-    "stat": "explicit.stat_3666934677",
+    "stat": "explicit.stat_57434274",
     "ranges": [
       [
         12.0,
@@ -2748,16 +2746,16 @@
     ],
     "id": "tablet-aeae206c08f8",
     "koPattern": "내 경",
-    "enPattern": "e gain$"
+    "enPattern": "in in"
   },
   {
     "category": "tablet",
-    "en": "Area contains # additional Rare Chests",
+    "en": "Map contains # additional Rare Chests",
     "ko": "지도에 희귀 상자 #개 추가 등장",
     "variants": [
       {
         "en": [
-          "Area contains (2—3) additional Rare Chests"
+          "Map contains (2—3) additional Rare Chests"
         ],
         "ko": [
           "지도에 희귀 상자 (2—3)개 추가 등장"
@@ -2811,12 +2809,12 @@
   },
   {
     "category": "tablet",
-    "en": "Area has #% increased chance to contain Shrines",
+    "en": "Map has #% increased chance to contain Shrines",
     "ko": "지도에 성소가 등장할 확률 #% 증가",
     "variants": [
       {
         "en": [
-          "Area has (70—100)% increased chance to contain Shrines"
+          "Map has (70—100)% increased chance to contain Shrines"
         ],
         "ko": [
           "지도에 성소가 등장할 확률 (70—100)% 증가"
@@ -2840,12 +2838,12 @@
   },
   {
     "category": "tablet",
-    "en": "Area contains # additional Shrines",
+    "en": "Map contains # additional Shrines",
     "ko": "지도에 성소 #개 추가 등장",
     "variants": [
       {
         "en": [
-          "Area contains 1 additional Shrines"
+          "Map contains 1 additional Shrines"
         ],
         "ko": [
           "지도에 성소 1개 추가 등장"
@@ -2855,18 +2853,38 @@
           "- 헌신적인 자"
         ],
         "level": 1
+      },
+      {
+        "en": [
+          "Map contains (1—2) additional Shrines"
+        ],
+        "ko": [
+          "지도에 성소 (1—2)개 추가 등장"
+        ],
+        "name": [
+          "of Worship",
+          "- 숭배"
+        ],
+        "level": 1
       }
     ],
-    "id": "tablet-fe6da509ddf4"
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-bdfc2bdf6b21",
+    "enPattern": "l shrines"
   },
   {
     "category": "tablet",
-    "en": "Area has #% increased chance to contain Strongboxes",
+    "en": "Map has #% increased chance to contain Strongboxes",
     "ko": "지도에 금고가 등장할 확률 #% 증가",
     "variants": [
       {
         "en": [
-          "Area has (70—100)% increased chance to contain Strongboxes"
+          "Map has (70—100)% increased chance to contain Strongboxes"
         ],
         "ko": [
           "지도에 금고가 등장할 확률 (70—100)% 증가"
@@ -2890,12 +2908,12 @@
   },
   {
     "category": "tablet",
-    "en": "Area contains # additional Strongboxes",
+    "en": "Map contains # additional Strongboxes",
     "ko": "지도에 금고 #개 추가 등장",
     "variants": [
       {
         "en": [
-          "Area contains 1 additional Strongboxes"
+          "Map contains 1 additional Strongboxes"
         ],
         "ko": [
           "지도에 금고 1개 추가 등장"
@@ -2905,18 +2923,39 @@
           "- 골동품 애호가"
         ],
         "level": 1
+      },
+      {
+        "en": [
+          "Map contains (1—2) additional Strongboxes"
+        ],
+        "ko": [
+          "지도에 금고 (1—2)개 추가 등장"
+        ],
+        "name": [
+          "of Compartments",
+          "- 공간"
+        ],
+        "level": 1
       }
     ],
-    "id": "tablet-264c5ac1a276"
+    "stat": "explicit.stat_3240183538",
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-f6c976c6cce6",
+    "enPattern": "l strongboxe"
   },
   {
     "category": "tablet",
-    "en": "Area has #% increased chance to contain Essences",
+    "en": "Map has #% increased chance to contain Essences",
     "ko": "지도에 에센스가 등장할 확률 #% 증가",
     "variants": [
       {
         "en": [
-          "Area has (70—100)% increased chance to contain Essences"
+          "Map has (70—100)% increased chance to contain Essences"
         ],
         "ko": [
           "지도에 에센스가 등장할 확률 (70—100)% 증가"
@@ -2940,12 +2979,12 @@
   },
   {
     "category": "tablet",
-    "en": "Area contains # additional Essences",
+    "en": "Map contains # additional Essences",
     "ko": "지도에 에센스 #개 추가 등장",
     "variants": [
       {
         "en": [
-          "Area contains 1 additional Essences"
+          "Map contains 1 additional Essences"
         ],
         "ko": [
           "지도에 에센스 1개 추가 등장"
@@ -2955,18 +2994,38 @@
           "결정화된"
         ],
         "level": 1
+      },
+      {
+        "en": [
+          "Map contains (1—2) additional Essences"
+        ],
+        "ko": [
+          "지도에 에센스 (1—2)개 추가 등장"
+        ],
+        "name": [
+          "of Crystals",
+          "- 수정"
+        ],
+        "level": 1
       }
     ],
-    "id": "tablet-4dea60c460ae"
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-a7a25eae6caa",
+    "enPattern": "l essences"
   },
   {
     "category": "tablet",
-    "en": "Area has #% increased chance to contain Azmeri Spirits",
+    "en": "Map has #% increased chance to contain Azmeri Spirits",
     "ko": "지도에 아즈메리 혼백이 등장할 확률 #% 증가",
     "variants": [
       {
         "en": [
-          "Area has (70—100)% increased chance to contain Azmeri Spirits"
+          "Map has (70—100)% increased chance to contain Azmeri Spirits"
         ],
         "ko": [
           "지도에 아즈메리 혼백이 등장할 확률 (70—100)% 증가"
@@ -2990,12 +3049,12 @@
   },
   {
     "category": "tablet",
-    "en": "Area contains # additional Azmeri Spirits",
+    "en": "Map contains # additional Azmeri Spirits",
     "ko": "지도에 아즈메리 혼백 #개 추가 등장",
     "variants": [
       {
         "en": [
-          "Area contains 1 additional Azmeri Spirits"
+          "Map contains 1 additional Azmeri Spirits"
         ],
         "ko": [
           "지도에 아즈메리 혼백 1개 추가 등장"
@@ -3005,18 +3064,38 @@
           "아즈메리의"
         ],
         "level": 1
+      },
+      {
+        "en": [
+          "Map contains (1—2) additional Azmeri Spirits"
+        ],
+        "ko": [
+          "지도에 아즈메리 혼백 (1—2)개 추가 등장"
+        ],
+        "name": [
+          "of Wisps",
+          "- 도깨비불"
+        ],
+        "level": 1
       }
     ],
-    "id": "tablet-48b11af982b5"
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-bf77bc344a96",
+    "enPattern": "l azmeri spirits"
   },
   {
     "category": "tablet",
-    "en": "Area has #% increased chance to contain Rogue Exiles",
+    "en": "Map has #% increased chance to contain Rogue Exiles",
     "ko": "지도에 탈주 유배자가 등장할 확률 #% 증가",
     "variants": [
       {
         "en": [
-          "Area has (70—100)% increased chance to contain Rogue Exiles"
+          "Map has (70—100)% increased chance to contain Rogue Exiles"
         ],
         "ko": [
           "지도에 탈주 유배자가 등장할 확률 (70—100)% 증가"
@@ -3040,12 +3119,12 @@
   },
   {
     "category": "tablet",
-    "en": "Area is inhabited by # additional Rogue Exiles",
+    "en": "Map is inhabited by # additional Rogue Exiles",
     "ko": "지도에 탈주 유배자 추가 #명이 서식",
     "variants": [
       {
         "en": [
-          "Area is inhabited by 1 additional Rogue Exiles"
+          "Map is inhabited by 1 additional Rogue Exiles"
         ],
         "ko": [
           "지도에 탈주 유배자 추가 1명이 서식"
@@ -3063,13 +3142,12 @@
   },
   {
     "category": "tablet",
-    "en": "Area contains a Summoning Circle",
-    "ko": "지도에 소환의 원 1개 추가 등장",
+    "en": "Map contains # additional Summoning Circles",
+    "ko": "지도에 소환의 원 #개 추가 등장",
     "variants": [
       {
         "en": [
-          "Area contains a Summoning Circle",
-          "Area contains  Reactivation Runes"
+          "Map contains 1 additional Summoning Circles"
         ],
         "ko": [
           "지도에 소환의 원 1개 추가 등장"
@@ -3081,18 +3159,17 @@
         "level": 1
       }
     ],
-    "stat": "explicit.stat_2839545956",
     "id": "tablet-780fae298865",
-    "enPattern": "ns a s"
+    "enPattern": "rcles"
   },
   {
     "category": "tablet",
-    "en": "Area has #% increased chance to contain a Summoning Circle",
+    "en": "Map has #% increased chance to contain a Summoning Circle",
     "ko": "지도에 소환의 원이 등장할 확률 #% 증가",
     "variants": [
       {
         "en": [
-          "Area has (70—100)% increased chance to contain a Summoning Circle"
+          "Map has (70—100)% increased chance to contain a Summoning Circle"
         ],
         "ko": [
           "지도에 소환의 원이 등장할 확률 (70—100)% 증가"
@@ -3276,8 +3353,37 @@
       ]
     ],
     "id": "tablet-eadab83cc834",
-    "koPattern": "제쉬",
-    "enPattern": "f x"
+    "koPattern": "총사",
+    "enPattern": "n vr"
+  },
+  {
+    "category": "tablet",
+    "en": "Unstable Breaches in Map spawn # additional Rare Monsters when Stabilised",
+    "ko": "지도 내 불안정한 균열이 안정화되면 희귀 몬스터 #마리를 추가로 생성함",
+    "variants": [
+      {
+        "en": [
+          "Unstable Breaches in Map spawn (1—2) additional Rare Monsters when Stabilised"
+        ],
+        "ko": [
+          "지도 내 불안정한 균열이 안정화되면 희귀 몬스터 (1—2)마리를 추가로 생성함"
+        ],
+        "name": [
+          "of the Invasion",
+          "- 침략"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-129743b6dd69",
+    "koPattern": "이 안",
+    "enPattern": "rs whe"
   },
   {
     "category": "tablet",
@@ -3307,16 +3413,16 @@
     ],
     "id": "tablet-3b66a36bb36e",
     "koPattern": "귀 균",
-    "enPattern": "ess of"
+    "enPattern": "rare b"
   },
   {
     "category": "tablet",
-    "en": "Breaches have #% increased Monster density",
+    "en": "Breaches in Map have #% increased Pack Size",
     "ko": "지도 내 균열의 무리 규모 #% 증가",
     "variants": [
       {
         "en": [
-          "Breaches have (5—15)% increased Monster density"
+          "Breaches in Map have (5—15)% increased Pack Size"
         ],
         "ko": [
           "지도 내 균열의 무리 규모 (5—15)% 증가"
@@ -3336,8 +3442,8 @@
       ]
     ],
     "id": "tablet-40fe7a5572fb",
-    "koPattern": "균열의",
-    "enPattern": "dens"
+    "koPattern": "열의 무",
+    "enPattern": "^breaches in map h"
   },
   {
     "category": "tablet",
@@ -3371,12 +3477,12 @@
   },
   {
     "category": "tablet",
-    "en": "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters",
+    "en": "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
     "ko": "지도 내 룬 몬스터가 떨어뜨리는 탐험 일지의 수량 #% 증가",
     "variants": [
       {
         "en": [
-          "(15—25)% increased Quantity of Expedition Logbooks dropped by Runic Monsters"
+          "(15—25)% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map"
         ],
         "ko": [
           "지도 내 룬 몬스터가 떨어뜨리는 탐험 일지의 수량 (15—25)% 증가"
@@ -3397,16 +3503,16 @@
     ],
     "id": "tablet-f40e8b46b911",
     "koPattern": "일지의",
-    "enPattern": "nic monsters$"
+    "enPattern": "y runic monsters i"
   },
   {
     "category": "tablet",
-    "en": "Area contains #% increased number of Runic Monster Markers",
+    "en": "Map contains #% increased number of Runic Monster Markers",
     "ko": "지도에 룬 몬스터 표시물 수량 #% 증가",
     "variants": [
       {
         "en": [
-          "Area contains (15—25)% increased number of Runic Monster Markers"
+          "Map contains (15—25)% increased number of Runic Monster Markers"
         ],
         "ko": [
           "지도에 룬 몬스터 표시물 수량 (15—25)% 증가"
@@ -3456,7 +3562,65 @@
     ],
     "id": "tablet-c3607fe7dbe1",
     "koPattern": "는 베",
-    "enPattern": "m ve"
+    "enPattern": "om ve"
+  },
+  {
+    "category": "tablet",
+    "en": "The first # unearthed Runic Monsters will be Rare Monsters in Map",
+    "ko": "지도 내 처음으로 발굴되는 룬 몬스터 #마리가 희귀 몬스터",
+    "variants": [
+      {
+        "en": [
+          "The first (1—2) unearthed Runic Monsters will be Rare Monsters in Map"
+        ],
+        "ko": [
+          "지도 내 처음으로 발굴되는 룬 몬스터 (1—2)마리가 희귀 몬스터"
+        ],
+        "name": [
+          "of Ancient Evil",
+          "- 고대의 악"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-1ad23edc7e21",
+    "koPattern": "마리가",
+    "enPattern": "rs wi"
+  },
+  {
+    "category": "tablet",
+    "en": "Expeditions contain # Additional Verisium Sentries in Map",
+    "ko": "지도 내 탐험에 베리시움 보초 #마리 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Expeditions contain (1—2) Additional Verisium Sentries in Map"
+        ],
+        "ko": [
+          "지도 내 탐험에 베리시움 보초 (1—2)마리 추가 등장"
+        ],
+        "name": [
+          "of Sentinels",
+          "- 파수꾼"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-935e586d356e",
+    "koPattern": "에 베",
+    "enPattern": "sentri"
   },
   {
     "category": "tablet",
@@ -3487,6 +3651,87 @@
     "id": "tablet-dd80dca82c2a",
     "koPattern": "험 몬스터 희",
     "enPattern": "rity in"
+  },
+  {
+    "category": "tablet",
+    "en": "Expeditions contain # Additional Bosses encased in ice in Map",
+    "ko": "지도 내 탐험에 얼음에 뒤덮인 보스 #마리 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Expeditions contain 1 Additional Bosses encased in ice in Map"
+        ],
+        "ko": [
+          "지도 내 탐험에 얼음에 뒤덮인 보스 1마리 추가 등장"
+        ],
+        "name": [
+          "of Preservation",
+          "- 보존"
+        ],
+        "level": 1
+      }
+    ],
+    "id": "tablet-d689a80573a8",
+    "koPattern": "얼음에",
+    "enPattern": "l bosse"
+  },
+  {
+    "category": "tablet",
+    "en": "Expeditions contain # buried Strongboxes in Map",
+    "ko": "지도 내 탐험에 묻힌 금고 #개 등장",
+    "variants": [
+      {
+        "en": [
+          "Expeditions contain (1—2) buried Strongboxes in Map"
+        ],
+        "ko": [
+          "지도 내 탐험에 묻힌 금고 (1—2)개 등장"
+        ],
+        "name": [
+          "of Treasure",
+          "- 보물고"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-3fa268186d16",
+    "koPattern": "묻힌",
+    "enPattern": "xes i"
+  },
+  {
+    "category": "tablet",
+    "en": "Expeditions contain # Vaal Relics in Map",
+    "ko": "지도 내 탐험에 바알 유물 #개 추가 등장",
+    "variants": [
+      {
+        "en": [
+          "Expeditions contain (1—2) Vaal Relics in Map"
+        ],
+        "ko": [
+          "지도 내 탐험에 바알 유물 (1—2)개 추가 등장"
+        ],
+        "name": [
+          "of the Past",
+          "- 과거"
+        ],
+        "level": 1
+      }
+    ],
+    "ranges": [
+      [
+        1.0,
+        2.0
+      ]
+    ],
+    "id": "tablet-e6ad21367a5b",
+    "koPattern": "알 유",
+    "enPattern": "cs i"
   },
   {
     "category": "tablet",
@@ -3579,12 +3824,12 @@
   },
   {
     "category": "tablet",
-    "en": "#% increased Stack size of Simulacrum Splinters found in Area",
+    "en": "#% increased Stack size of Simulacrum Splinters found in Map",
     "ko": "지도에서 발견하는 복제된 영토 파편의 중첩 개수 #% 증가",
     "variants": [
       {
         "en": [
-          "(15—30)% increased Stack size of Simulacrum Splinters found in Area"
+          "(15—30)% increased Stack size of Simulacrum Splinters found in Map"
         ],
         "ko": [
           "지도에서 발견하는 복제된 영토 파편의 중첩 개수 (15—30)% 증가"
@@ -3605,16 +3850,16 @@
     ],
     "id": "tablet-7176f0adb663",
     "koPattern": "는 복",
-    "enPattern": "rs found in a"
+    "enPattern": "rs found in m"
   },
   {
     "category": "tablet",
-    "en": "Delirium Fog in Area lasts # additional seconds before dissipating",
+    "en": "Delirium Fog in Map lasts # additional seconds before dissipating",
     "ko": "지도 내 환영 안개가 #초 추가로 지속되고 사라짐",
     "variants": [
       {
         "en": [
-          "Delirium Fog in Area lasts (6—12) additional seconds before dissipating"
+          "Delirium Fog in Map lasts (6—12) additional seconds before dissipating"
         ],
         "ko": [
           "지도 내 환영 안개가 (6—12)초 추가로 지속되고 사라짐"
@@ -3635,16 +3880,16 @@
     ],
     "id": "tablet-291b2c9d0d03",
     "koPattern": "초 추",
-    "enPattern": "a la"
+    "enPattern": "p la"
   },
   {
     "category": "tablet",
-    "en": "Delirium Fog in Area dissipates #% slower",
+    "en": "Delirium Fog in Map dissipates #% slower",
     "ko": "지도 내 환영 안개가 #% 더 느리게 사라짐",
     "variants": [
       {
         "en": [
-          "Delirium Fog in Area dissipates (20—30)% slower"
+          "Delirium Fog in Map dissipates (20—30)% slower"
         ],
         "ko": [
           "지도 내 환영 안개가 (20—30)% 더 느리게 사라짐"
@@ -3664,16 +3909,16 @@
     ],
     "id": "tablet-1fb0a0e0280a",
     "koPattern": "느리",
-    "enPattern": "slowe"
+    "enPattern": "slower"
   },
   {
     "category": "tablet",
-    "en": "Delirium Fog in Area applies #% increased Deliriousness to Players",
+    "en": "Delirium Fog in Map applies #% increased Deliriousness to Players",
     "ko": "지도 내 환영 안개가 플레이어에게 적용하는 환영 #% 증가",
     "variants": [
       {
         "en": [
-          "Delirium Fog in Area applies (15—30)% increased Deliriousness to Players"
+          "Delirium Fog in Map applies (15—30)% increased Deliriousness to Players"
         ],
         "ko": [
           "지도 내 환영 안개가 플레이어에게 적용하는 환영 (15—30)% 증가"
@@ -3694,16 +3939,16 @@
     ],
     "id": "tablet-f5e9288c53c7",
     "koPattern": "적용하",
-    "enPattern": "ea ap"
+    "enPattern": "ap ap"
   },
   {
     "category": "tablet",
-    "en": "Delirium Monsters in Area have #% increased Pack Size",
+    "en": "Delirium Monsters in Map have #% increased Pack Size",
     "ko": "지도 내 환영 몬스터의 무리 규모 #% 증가",
     "variants": [
       {
         "en": [
-          "Delirium Monsters in Area have (15—30)% increased Pack Size"
+          "Delirium Monsters in Map have (15—30)% increased Pack Size"
         ],
         "ko": [
           "지도 내 환영 몬스터의 무리 규모 (15—30)% 증가"
@@ -3723,17 +3968,17 @@
       ]
     ],
     "id": "tablet-635ddbd6423e",
-    "koPattern": "터의 무",
-    "enPattern": "m monsters in a"
+    "koPattern": "터의 무리",
+    "enPattern": "m monsters in m"
   },
   {
     "category": "tablet",
-    "en": "Delirium Fog in Area spawns #% increased Fracturing Mirrors",
+    "en": "Delirium Fog in Map spawns #% increased Fracturing Mirrors",
     "ko": "지도 내 환영 안개에서 생성되는 분열의 거울 #% 증가",
     "variants": [
       {
         "en": [
-          "Delirium Fog in Area spawns (15—30)% increased Fracturing Mirrors"
+          "Delirium Fog in Map spawns (15—30)% increased Fracturing Mirrors"
         ],
         "ko": [
           "지도 내 환영 안개에서 생성되는 분열의 거울 (15—30)% 증가"
@@ -3753,17 +3998,16 @@
       ]
     ],
     "id": "tablet-b289d39d7b9d",
-    "koPattern": "분열의",
-    "enPattern": "a spawns"
+    "koPattern": "는 분열"
   },
   {
     "category": "tablet",
-    "en": "Slaying Rare Monsters in Area pauses the Delirium Mirror Timer for # seconds",
+    "en": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for # seconds",
     "ko": "지도 내 희귀 몬스터 처치 시 환영 거울 타이머 #초 동안 일시 정지",
     "variants": [
       {
         "en": [
-          "Slaying Rare Monsters in Area pauses the Delirium Mirror Timer for (3—5) seconds"
+          "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for (3—5) seconds"
         ],
         "ko": [
           "지도 내 희귀 몬스터 처치 시 환영 거울 타이머 (3—5)초 동안 일시 정지"
@@ -3786,12 +4030,12 @@
   },
   {
     "category": "tablet",
-    "en": "Delirium Encounters in Area are #% more likely to spawn Unique Bosses",
+    "en": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses",
     "ko": "지도 내 환영 인카운터의 고유 보스 등장 확률 #% 증폭",
     "variants": [
       {
         "en": [
-          "Delirium Encounters in Area are (15—30)% more likely to spawn Unique Bosses"
+          "Delirium Encounters in Map are (15—30)% more likely to spawn Unique Bosses"
         ],
         "ko": [
           "지도 내 환영 인카운터의 고유 보스 등장 확률 (15—30)% 증폭"
@@ -3812,7 +4056,7 @@
     ],
     "id": "tablet-aeb8607ffa3e",
     "koPattern": "운터의",
-    "enPattern": "ters in area a"
+    "enPattern": "nters in m"
   },
   {
     "category": "tablet",
@@ -3846,12 +4090,12 @@
   },
   {
     "category": "tablet",
-    "en": "Monsters Sacrificed at Ritual Altars in Area grant #% increased Tribute",
+    "en": "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute",
     "ko": "지도 내 의식 제단에서 희생되는 몬스터가 주는 공물 점수 #% 증가",
     "variants": [
       {
         "en": [
-          "Monsters Sacrificed at Ritual Altars in Area grant (18—30)% increased Tribute"
+          "Monsters Sacrificed at Ritual Altars in Map grant (18—30)% increased Tribute"
         ],
         "ko": [
           "지도 내 의식 제단에서 희생되는 몬스터가 주는 공물 점수 (18—30)% 증가"
@@ -3872,16 +4116,16 @@
     ],
     "id": "tablet-1026b95229df",
     "koPattern": "생되",
-    "enPattern": "ea g"
+    "enPattern": "p g"
   },
   {
     "category": "tablet",
-    "en": "Rerolling Favours at Ritual Altars in Area costs #% reduced Tribute",
+    "en": "Rerolling Favours at Ritual Altars in Map costs #% reduced Tribute",
     "ko": "지도 내 의식 제단에서 헌정품을 무작위 변경하는 데 소모되는 공물 점수 #% 감소",
     "variants": [
       {
         "en": [
-          "Rerolling Favours at Ritual Altars in Area costs (20—30)% reduced Tribute"
+          "Rerolling Favours at Ritual Altars in Map costs (20—30)% reduced Tribute"
         ],
         "ko": [
           "지도 내 의식 제단에서 헌정품을 무작위 변경하는 데 소모되는 공물 점수 (20—30)% 감소"
@@ -3903,12 +4147,12 @@
   },
   {
     "category": "tablet",
-    "en": "Deferring Favours at Ritual Altars in Area costs #% reduced Tribute",
+    "en": "Deferring Favours at Ritual Altars in Map costs #% reduced Tribute",
     "ko": "지도 내 의식 제단에서 헌정품을 보류하는 데 소모되는 공물 점수 #% 감소",
     "variants": [
       {
         "en": [
-          "Deferring Favours at Ritual Altars in Area costs (20—30)% reduced Tribute"
+          "Deferring Favours at Ritual Altars in Map costs (20—30)% reduced Tribute"
         ],
         "ko": [
           "지도 내 의식 제단에서 헌정품을 보류하는 데 소모되는 공물 점수 (20—30)% 감소"
@@ -3930,12 +4174,12 @@
   },
   {
     "category": "tablet",
-    "en": "Favours Deferred at Ritual Altars in Area reappear #% sooner",
+    "en": "Favours Deferred at Ritual Altars in Map reappear #% sooner",
     "ko": "지도 내 의식 제단에 보류한 헌정품이 다시 등장하는 시간 #% 가속",
     "variants": [
       {
         "en": [
-          "Favours Deferred at Ritual Altars in Area reappear (25—40)% sooner"
+          "Favours Deferred at Ritual Altars in Map reappear (25—40)% sooner"
         ],
         "ko": [
           "지도 내 의식 제단에 보류한 헌정품이 다시 등장하는 시간 (25—40)% 가속"
@@ -3956,16 +4200,16 @@
     ],
     "id": "tablet-35b1b42331ab",
     "koPattern": "류한",
-    "enPattern": "ea r"
+    "enPattern": "map r"
   },
   {
     "category": "tablet",
-    "en": "Ritual Altars in Area allow rerolling Favours # additional times",
+    "en": "Ritual Altars in Map allow rerolling Favours # additional times",
     "ko": "지도 내 의식 제단이 헌정품 무작위 변경 추가 #회 허용",
     "variants": [
       {
         "en": [
-          "Ritual Altars in Area allow rerolling Favours (1—3) additional times"
+          "Ritual Altars in Map allow rerolling Favours (1—3) additional times"
         ],
         "ko": [
           "지도 내 의식 제단이 헌정품 무작위 변경 추가 (1—3)회 허용"
@@ -3989,12 +4233,12 @@
   },
   {
     "category": "tablet",
-    "en": "Favours Rerolled at Ritual Altars in Area have #% chance to cost no Tribute",
+    "en": "Favours Rerolled at Ritual Altars in Map have #% chance to cost no Tribute",
     "ko": "지도 내 의식 제단에서 무작위 변경된 헌정품이 #%의 확률로 공물 점수를 소모하지 않음",
     "variants": [
       {
         "en": [
-          "Favours Rerolled at Ritual Altars in Area have (3—6)% chance to cost no Tribute"
+          "Favours Rerolled at Ritual Altars in Map have (3—6)% chance to cost no Tribute"
         ],
         "ko": [
           "지도 내 의식 제단에서 무작위 변경된 헌정품이 (3—6)%의 확률로 공물 점수를 소모하지 않음"
@@ -4015,16 +4259,16 @@
     ],
     "id": "tablet-cc13e8d14ea4",
     "koPattern": "경된",
-    "enPattern": "led at ritual altars in a"
+    "enPattern": "t ritual altars in map h"
   },
   {
     "category": "tablet",
-    "en": "Revived Monsters from Ritual Altars in Area have #% increased chance to be Magic",
+    "en": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Magic",
     "ko": "지도 내 의식 제단에서 되살아난 몬스터가 마법 등급일 확률 #% 증가",
     "variants": [
       {
         "en": [
-          "Revived Monsters from Ritual Altars in Area have (35—70)% increased chance to be Magic"
+          "Revived Monsters from Ritual Altars in Map have (35—70)% increased chance to be Magic"
         ],
         "ko": [
           "지도 내 의식 제단에서 되살아난 몬스터가 마법 등급일 확률 (35—70)% 증가"
@@ -4048,12 +4292,12 @@
   },
   {
     "category": "tablet",
-    "en": "Revived Monsters from Ritual Altars in Area have #% increased chance to be Rare",
+    "en": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Rare",
     "ko": "지도 내 의식 제단에서 되살아난 몬스터가 희귀 등급일 확률 #% 증가",
     "variants": [
       {
         "en": [
-          "Revived Monsters from Ritual Altars in Area have (25—40)% increased chance to be Rare"
+          "Revived Monsters from Ritual Altars in Map have (25—40)% increased chance to be Rare"
         ],
         "ko": [
           "지도 내 의식 제단에서 되살아난 몬스터가 희귀 등급일 확률 (25—40)% 증가"
@@ -4077,12 +4321,12 @@
   },
   {
     "category": "tablet",
-    "en": "Ritual Favours in Area have #% increased chance to be Omens",
+    "en": "Ritual Favours in Map have #% increased chance to be Omens",
     "ko": "지도 내 의식 헌정품이 징조일 확률 #% 증가",
     "variants": [
       {
         "en": [
-          "Ritual Favours in Area have (35—70)% increased chance to be Omens"
+          "Ritual Favours in Map have (35—70)% increased chance to be Omens"
         ],
         "ko": [
           "지도 내 의식 헌정품이 징조일 확률 (35—70)% 증가"
@@ -4103,115 +4347,7 @@
     ],
     "id": "tablet-ee21913695ac",
     "koPattern": "조일",
-    "enPattern": "urs in a"
-  },
-  {
-    "category": "tablet",
-    "en": "Areas with Powerful Map Bosses contain # additional Strongboxes",
-    "ko": "지도에 금고 #개 추가 등장",
-    "variants": [
-      {
-        "en": [
-          "Areas with Powerful Map Bosses contain (1—2) additional Strongboxes"
-        ],
-        "ko": [
-          "지도에 금고 (1—2)개 추가 등장"
-        ],
-        "name": [
-          "of Compartments",
-          "- 공간"
-        ],
-        "level": 1
-      }
-    ],
-    "ranges": [
-      [
-        1.0,
-        2.0
-      ]
-    ],
-    "id": "tablet-82489c72a9fd"
-  },
-  {
-    "category": "tablet",
-    "en": "Areas with Map Powerful Map Bosses contain # additional Shrines",
-    "ko": "지도에 성소 #개 추가 등장",
-    "variants": [
-      {
-        "en": [
-          "Areas with Map Powerful Map Bosses contain (1—2) additional Shrines"
-        ],
-        "ko": [
-          "지도에 성소 (1—2)개 추가 등장"
-        ],
-        "name": [
-          "of Worship",
-          "- 숭배"
-        ],
-        "level": 1
-      }
-    ],
-    "ranges": [
-      [
-        1.0,
-        2.0
-      ]
-    ],
-    "id": "tablet-7a7934aeac6c"
-  },
-  {
-    "category": "tablet",
-    "en": "Areas with Powerful Map Bosses contain # additional Essences",
-    "ko": "지도에 에센스 #개 추가 등장",
-    "variants": [
-      {
-        "en": [
-          "Areas with Powerful Map Bosses contain (1—2) additional Essences"
-        ],
-        "ko": [
-          "지도에 에센스 (1—2)개 추가 등장"
-        ],
-        "name": [
-          "of Crystals",
-          "- 수정"
-        ],
-        "level": 1
-      }
-    ],
-    "ranges": [
-      [
-        1.0,
-        2.0
-      ]
-    ],
-    "id": "tablet-992dae5eb8e0"
-  },
-  {
-    "category": "tablet",
-    "en": "Areas with Powerful Map Bosses contain # additional Azmeri Spirits",
-    "ko": "지도에 아즈메리 혼백 #개 추가 등장",
-    "variants": [
-      {
-        "en": [
-          "Areas with Powerful Map Bosses contain (1—2) additional Azmeri Spirits"
-        ],
-        "ko": [
-          "지도에 아즈메리 혼백 (1—2)개 추가 등장"
-        ],
-        "name": [
-          "of Wisps",
-          "- 도깨비불"
-        ],
-        "level": 1
-      }
-    ],
-    "ranges": [
-      [
-        1.0,
-        2.0
-      ]
-    ],
-    "id": "tablet-fe3f7864cdb3"
+    "enPattern": "urs in m"
   },
   {
     "category": "tablet",
@@ -4335,12 +4471,12 @@
   },
   {
     "category": "tablet",
-    "en": "Abysses spawn #% increased Monsters",
+    "en": "Abysses in Map spawn #% increased Monsters",
     "ko": "지도 내 심연에서 생성되는 몬스터 #% 증가",
     "variants": [
       {
         "en": [
-          "Abysses spawn (20—30)% increased Monsters"
+          "Abysses in Map spawn (20—30)% increased Monsters"
         ],
         "ko": [
           "지도 내 심연에서 생성되는 몬스터 (20—30)% 증가"
@@ -4361,16 +4497,16 @@
     ],
     "id": "tablet-3fc167758555",
     "koPattern": "내 심연에서 생",
-    "enPattern": "ses s"
+    "enPattern": "ses in map s"
   },
   {
     "category": "tablet",
-    "en": "# additional Rare Monsters are spawned from Abysses",
+    "en": "# additional Rare Monsters are spawned from Abysses in Map",
     "ko": "지도 내 심연에 추가 희귀 몬스터 #마리 생성",
     "variants": [
       {
         "en": [
-          "(2—3) additional Rare Monsters are spawned from Abysses"
+          "(2—3) additional Rare Monsters are spawned from Abysses in Map"
         ],
         "ko": [
           "지도 내 심연에 추가 희귀 몬스터 (2—3)마리 생성"
@@ -4391,7 +4527,7 @@
     ],
     "id": "tablet-b567d796112c",
     "koPattern": "내 심연에 추",
-    "enPattern": "m abysses$"
+    "enPattern": "d from abysses i"
   },
   {
     "category": "tablet",
@@ -4423,12 +4559,12 @@
   },
   {
     "category": "tablet",
-    "en": "Abysses in Area have #% increased chance to lead to an Abyssal Depths",
+    "en": "Abysses in Map have #% increased chance to lead to an Abyssal Depths",
     "ko": "지도 내 심연이 심연 지하로 이어질 확률 #% 증가",
     "variants": [
       {
         "en": [
-          "Abysses in Area have (10—20)% increased chance to lead to an Abyssal Depths"
+          "Abysses in Map have (10—20)% increased chance to lead to an Abyssal Depths"
         ],
         "ko": [
           "지도 내 심연이 심연 지하로 이어질 확률 (10—20)% 증가"
@@ -4449,16 +4585,16 @@
     ],
     "id": "tablet-fd781c56cd1b",
     "koPattern": "어질",
-    "enPattern": "ses in a"
+    "enPattern": "ses in map h"
   },
   {
     "category": "tablet",
-    "en": "Area contains # additional Abysses",
+    "en": "Map contains # additional Abysses",
     "ko": "지도에 심연 #개 추가 등장",
     "variants": [
       {
         "en": [
-          "Area contains 1 additional Abysses"
+          "Map contains 1 additional Abysses"
         ],
         "ko": [
           "지도에 심연 1개 추가 등장"
@@ -4475,12 +4611,12 @@
   },
   {
     "category": "tablet",
-    "en": "Abyss Pits in Area are twice as likely to have Rewards",
+    "en": "Abyss Pits in Map are twice as likely to have Rewards",
     "ko": "지도 내 심연 구덩이에서 보상을 제공할 확률 2배",
     "variants": [
       {
         "en": [
-          "Abyss Pits in Area are twice as likely to have Rewards"
+          "Abyss Pits in Map are twice as likely to have Rewards"
         ],
         "ko": [
           "지도 내 심연 구덩이에서 보상을 제공할 확률 2배"
@@ -4494,16 +4630,16 @@
     ],
     "stat": "explicit.stat_4256531808",
     "id": "tablet-ca7e9bff92df",
-    "enPattern": "a are t"
+    "enPattern": "p are t"
   },
   {
     "category": "tablet",
-    "en": "Area has #% chance to contain four additional Abysses",
+    "en": "Map has #% chance to contain four additional Abysses",
     "ko": "지도에 #% 확률로 심연 4개 추가 등장",
     "variants": [
       {
         "en": [
-          "Area has (20—40)% chance to contain four additional Abysses"
+          "Map has (20—40)% chance to contain four additional Abysses"
         ],
         "ko": [
           "지도에 (20—40)% 확률로 심연 4개 추가 등장"
@@ -4611,17 +4747,17 @@
       ]
     ],
     "id": "tablet-f5a632999f3d",
-    "koPattern": "위의",
-    "enPattern": "ze f"
+    "koPattern": "주위의",
+    "enPattern": "ize f"
   },
   {
     "category": "tablet",
-    "en": "# extra pack of Monsters around Vaal Beacons in Map",
+    "en": "# extra packs of Monsters around Vaal Beacons in Map",
     "ko": "지도 내 바알 등대 주위에 몬스터 무리 #개 추가 등장",
     "variants": [
       {
         "en": [
-          "1 extra pack of Monsters around Vaal Beacons in Map"
+          "1 extra packs of Monsters around Vaal Beacons in Map"
         ],
         "ko": [
           "지도 내 바알 등대 주위에 몬스터 무리 1개 추가 등장"
@@ -4633,10 +4769,8 @@
         "level": 1
       }
     ],
-    "stat": "explicit.stat_3294218801",
     "id": "tablet-44a6b070da83",
-    "koPattern": "^지도 내 바알 등대 주위에",
-    "enPattern": "pack o"
+    "koPattern": "^지도 내 바알 등대 주위에"
   },
   {
     "category": "tablet",
@@ -5489,7 +5623,7 @@
     ],
     "id": "relic-a383253e03b6",
     "koPattern": "련 시",
-    "enPattern": "ater a"
+    "enPattern": "r at t"
   },
   {
     "category": "relic",
@@ -6172,7 +6306,7 @@
     ],
     "id": "relic-879875d7c0cb",
     "koPattern": "열쇠의",
-    "enPattern": "f ke"
+    "enPattern": "f key"
   },
   {
     "category": "relic",
@@ -6315,7 +6449,7 @@
     ],
     "id": "relic-3586e0ba6c25",
     "koPattern": "스 처",
-    "enPattern": "g a b"
+    "enPattern": "a bos"
   },
   {
     "category": "relic",
@@ -6412,7 +6546,7 @@
       ]
     ],
     "id": "relic-0a293dede882",
-    "koPattern": "라케",
+    "koPattern": "스 성",
     "enPattern": "on v"
   },
   {
@@ -6810,7 +6944,7 @@
     ],
     "id": "relic-798c945edc6f",
     "koPattern": "료 시 신",
-    "enPattern": "lete"
+    "enPattern": "a ro"
   },
   {
     "category": "relic",
@@ -6972,7 +7106,7 @@
     ],
     "id": "relic-bf8e6eac8001",
     "koPattern": "난을",
-    "enPattern": "id g"
+    "enPattern": "oid g"
   },
   {
     "category": "relic",
@@ -7307,7 +7441,7 @@
       ]
     ],
     "id": "relic-c508cb3d47ad",
-    "enPattern": "uced a"
+    "enPattern": "uced at"
   },
   {
     "category": "relic",
@@ -7479,8 +7613,8 @@
     "ko": "모든 카오스 스킬 레벨 #",
     "stat": "explicit.stat_67169579",
     "id": "core-fbe9c618e01b",
-    "koPattern": "스 스",
-    "enPattern": "os sk"
+    "koPattern": "스 스킬 레",
+    "enPattern": "l chaos sk"
   },
   {
     "category": "core",
@@ -7497,8 +7631,8 @@
     "ko": "모든 냉기 스킬 레벨 #",
     "stat": "explicit.stat_1078455967",
     "id": "core-a64fd8bb2966",
-    "koPattern": "냉기 스",
-    "enPattern": "old sk"
+    "koPattern": "든 냉기 스",
+    "enPattern": "l cold sk"
   },
   {
     "category": "core",
@@ -7533,8 +7667,8 @@
     "ko": "모든 화염 스킬 레벨 #",
     "stat": "explicit.stat_599749213",
     "id": "core-c8336bb8ae1f",
-    "koPattern": "화염 스",
-    "enPattern": "ire sk"
+    "koPattern": "든 화염 스",
+    "enPattern": "l fire sk"
   },
   {
     "category": "core",
@@ -7612,8 +7746,8 @@
     "ko": "모든 스킬 레벨 #",
     "stat": "explicit.stat_4283407333",
     "id": "core-1a2910e28c73",
-    "koPattern": "든 스킬 레",
-    "enPattern": "l of all ski"
+    "koPattern": "^모든 스킬 레",
+    "enPattern": "l of all skills$"
   },
   {
     "category": "core",

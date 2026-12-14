@@ -148,3 +148,29 @@ export function dangerMatches(raw: string, itemClass: string, catalog: Modifier[
     return line ? [line] : []
   })
 }
+
+// Rows a rebuild of the table merged into another row: in 0.2.1 PoE2DB's
+// tablet pages listed "Area contains # additional …" and "Areas with Powerful
+// Map Bosses contain # additional …" apart; the 1.0 pages have one row for
+// both. Saved favourites and the danger list still name the old ids.
+export const movedIds: Record<string, string> = {
+  'tablet-264c5ac1a276': 'tablet-f6c976c6cce6',
+  'tablet-82489c72a9fd': 'tablet-f6c976c6cce6',
+  'tablet-4dea60c460ae': 'tablet-a7a25eae6caa',
+  'tablet-992dae5eb8e0': 'tablet-a7a25eae6caa',
+  'tablet-fe6da509ddf4': 'tablet-bdfc2bdf6b21',
+  'tablet-7a7934aeac6c': 'tablet-bdfc2bdf6b21',
+  'tablet-48b11af982b5': 'tablet-bf77bc344a96',
+  'tablet-fe3f7864cdb3': 'tablet-bf77bc344a96',
+}
+
+// movedChoices carries a favourite's choices over to the rows in use. Of two
+// old rows merged into one, the first one's choice is kept.
+export function movedChoices(choices: Choices): Choices {
+  const out: Choices = {}
+  for (const [id, choice] of Object.entries(choices ?? {})) {
+    const now = movedIds[id] ?? id
+    if (!(now in out)) out[now] = choice
+  }
+  return out
+}

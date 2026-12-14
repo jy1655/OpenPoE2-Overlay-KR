@@ -38,11 +38,6 @@
   ],
   [
    "Gloves_dex",
-   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
-   "(10—20)% chance to Daze on Hit"
-  ],
-  [
-   "Gloves_dex",
    "MarksmanInfluenceChanceToPierce1",
    "+(25—50)% Surpassing chance to Pierce a target"
   ],
@@ -50,11 +45,6 @@
    "Gloves_dex",
    "MarksmanInfluenceChanceToPierce2",
    "+(51—100)% Surpassing chance to Pierce a target"
-  ],
-  [
-   "Gloves_dex_int",
-   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
-   "(10—20)% chance to Daze on Hit"
   ],
   [
    "Gloves_dex_int",
@@ -73,11 +63,6 @@
   ],
   [
    "Gloves_int",
-   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
-   "(10—20)% chance to Daze on Hit"
-  ],
-  [
-   "Gloves_int",
    "MarksmanInfluenceChanceToPierce1",
    "+(25—50)% Surpassing chance to Pierce a target"
   ],
@@ -93,11 +78,6 @@
   ],
   [
    "Gloves_str",
-   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
-   "(10—20)% chance to Daze on Hit"
-  ],
-  [
-   "Gloves_str",
    "MarksmanInfluenceChanceToPierce1",
    "+(25—50)% Surpassing chance to Pierce a target"
   ],
@@ -108,11 +88,6 @@
   ],
   [
    "Gloves_str_dex",
-   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
-   "(10—20)% chance to Daze on Hit"
-  ],
-  [
-   "Gloves_str_dex",
    "MarksmanInfluenceChanceToPierce1",
    "+(25—50)% Surpassing chance to Pierce a target"
   ],
@@ -120,11 +95,6 @@
    "Gloves_str_dex",
    "MarksmanInfluenceChanceToPierce2",
    "+(51—100)% Surpassing chance to Pierce a target"
-  ],
-  [
-   "Gloves_str_int",
-   "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
-   "(10—20)% chance to Daze on Hit"
   ],
   [
    "Gloves_str_int",
@@ -210,11 +180,6 @@
    "Traps",
    "game:AbyssModGenWeaponAmanamuSuffixSpiritReservationEfficiency",
    "(5—10)% increased Spirit Reservation Efficiency"
-  ],
-  [
-   "Traps",
-   "game:AbyssModTrapKurgalPrefixAdditionalTrapCooldown",
-   "Skills which Throw Traps have +1 Cooldown Use"
   ],
   [
    "Two_Hand_Swords",

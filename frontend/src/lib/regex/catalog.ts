@@ -1,4 +1,5 @@
 import modifiers from './modifiers.json'
+import { movedChoices, movedIds } from './generator'
 import type { Category, Choices, Language, Mode, Modifier } from './generator'
 
 export let catalog: Modifier[] = modifiers
@@ -20,6 +21,10 @@ export interface Preset {
   choices: Choices
 }
 
+export function readPresets(): Preset[] {
+  return readArray<Preset>(presetsKey, []).map(p => ({ ...p, choices: movedChoices(p.choices) }))
+}
+
 export function readArray<T>(key: string, fallback: T[]): T[] {
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? 'null')
@@ -33,5 +38,6 @@ export function dangerIds() {
     'Monsters have #% increased Critical Hit Chance',
     'Monsters have #% increased Effectiveness',
   ]
-  return readArray(dangerKey, catalog.filter(r => defaults.includes(r.en)).map(r => r.id))
+  const ids = readArray(dangerKey, catalog.filter(r => defaults.includes(r.en)).map(r => r.id))
+  return [...new Set(ids.map(id => movedIds[id] ?? id))]
 }
