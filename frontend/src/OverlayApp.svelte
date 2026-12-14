@@ -80,6 +80,19 @@
   let toggles = $state<ItemToggles>({ ...allOn })
   let propertyFilters = $state<PropertyFilter[]>([])
   let result = $state<Evaluation | null>(null)
+  // The leagues of the worth shown (the price list's) and of the listings
+  // (the search's), each named in the header when it is not the current
+  // league: asked of the backend for the very quote and search on screen.
+  let leagueNotes = $state<Record<string, string>>({})
+  function noteLeague(league: string | undefined) {
+    if (!league || league in leagueNotes) return
+    leagueNotes[league] = ''
+    AppService.LeagueNote(league).then((note) => { leagueNotes[league] = note }).catch(() => { delete leagueNotes[league] })
+  }
+  $effect(() => { noteLeague(quote?.league) })
+  $effect(() => { noteLeague(result?.league) })
+  const pricesNote = $derived(quote?.league ? (leagueNotes[quote.league] ?? '') : '')
+  const searchNote = $derived(result?.league ? (leagueNotes[result.league] ?? '') : '')
   // What the written loot filter does with the item (null while unknown).
   let explain = $state<FilterExplanation | null>(null)
   // What of the item can go to the Exotic group (base, named modifiers).
@@ -289,6 +302,8 @@
     let receivedItem = false
     const off = Events.On('overlay-item', (event) => {
       receivedItem = true
+      // The current league may have changed since the last item.
+      leagueNotes = {}
       accept(event.data as Snapshot)
     })
     AppService.GetTradeCatalog().then(value => { catalog = value }).catch(e => { error = cleanError(e) })
@@ -459,6 +474,10 @@
     <img class="mark" src="/emblem.png" alt="" />
     <strong>OpenPoE2 Overlay KR</strong>
     {#if item}<span class="league">{mode === 'quick' ? t('quick.title') : mode === 'hide' ? t('hide.title') : mode === 'info' ? t('ii.title') : t('ov.priceCheck', item.rarity)}</span>{/if}
+    {#if item && mode !== 'quick' && mode !== 'info'}
+      {#if pricesNote}<span class="basis" title={t('league.pricesHint', pricesNote)}>⚠ {t('league.prices', pricesNote)}</span>{/if}
+      {#if searchNote && searchNote !== pricesNote}<span class="basis" title={t('league.searchHint', searchNote)}>⚠ {searchNote}</span>{/if}
+    {/if}
     <QuotaBadge />
     {#if mode !== 'quick'}
     {#if item && mode !== 'hide'}
@@ -609,6 +628,7 @@
   header .mark { width:20px; height:20px; }
   header strong { color:var(--gold-bright); font-family:var(--serif); font-size:12px; text-transform:uppercase; }
   header .league { color:var(--muted); flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  header .basis { flex:0 1 auto; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:1px 6px; border:1px solid var(--warn,#c9a04a); border-radius:3px; color:var(--warn,#c9a04a); font-size:11px; }
   header button { --wails-draggable:no-drag; width:26px; height:25px; border:0; background:transparent; color:var(--ui-text-2,#a6a89e); font-size:18px; }
   header button:hover { color:var(--gold-bright); background:var(--ui-surface-3,#252722); }
   header .ai-button { width:auto; font-size:12px; white-space:nowrap; }

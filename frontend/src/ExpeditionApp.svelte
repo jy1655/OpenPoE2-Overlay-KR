@@ -90,6 +90,16 @@
 </script>
 
 {#if view}
+  <!-- Whose prices these are, when not the current league's: a Standard
+       price in exalts reads many times a new league's. -->
+  {#if view.league && view.rows?.length}
+    {@const first = view.rows[0]}
+    <div
+      class="label reward basis"
+      style:left="{view.panelRight / dpr}px"
+      style:top="{Math.max(first.h, first.y - first.h * 0.9) / dpr}px"
+    >⚠ {t('league.prices', view.league)}</div>
+  {/if}
   {#each view.rows ?? [] as row}
     <div
       class="label reward"
@@ -145,6 +155,7 @@
   /* OCR boxes can include rune icons. Size every reward label from the
      game viewport so a taller box moves the label without enlarging it. */
   .reward { font-size: clamp(12px, 1.15vh, 24px); margin-left: 0.9em; }
+  .basis { color: #ffcf6b; border-color: #b8963a; }
   .well.best { color: #f2d46b; border-color: #b8963a; }
   .well.good { color: #cfe7a8; }
   .well.low { color: var(--ui-muted, #9a9484); }

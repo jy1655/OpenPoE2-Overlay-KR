@@ -818,27 +818,33 @@
   // The picker's value for the automatic league; no real league has this name.
   const AUTO_LEAGUE = '__auto__'
 
-  // Automatic keeps the engine's pick in league_name, which the reply to the
-  // save fills in; a hand-picked league turns automatic off.
-  function pickLeague(value: string) {
-    if (!cfg) return
-    if (value === AUTO_LEAGUE) cfg.league_auto = true
-    else {
-      cfg.league_auto = false
-      cfg.league_name = value
+  // The league is set by its own command (PickLeague), never by a settings
+  // save: the backend keeps the league in force on those, so a window with
+  // older settings cannot put a league back. Automatic follows the current
+  // league; a league picked by hand stays until the season changes.
+  async function setLeague(value: string) {
+    if (!cfg) return false
+    try {
+      const saved = await AppService.PickLeague(value === AUTO_LEAGUE ? '' : value, value === AUTO_LEAGUE)
+      if (!cfg) return false
+      cfg.league_name = saved.league_name
+      cfg.league_auto = saved.league_auto
+      cfg.league_season = saved.league_season
+      return true
+    } catch {
+      saveState = 'error'
+      return false
     }
-    queueSave()
+  }
+
+  async function pickLeague(value: string) {
+    if (await setLeague(value)) queueSave()
   }
 
   // The header menu saves at once and rewrites the filter for the new league:
   // switching league there means wanting its prices now.
   async function switchLeague(value: string) {
-    if (!cfg) return
-    if (value === AUTO_LEAGUE) cfg.league_auto = true
-    else {
-      cfg.league_auto = false
-      cfg.league_name = value
-    }
+    if (!cfg || !(await setLeague(value))) return
     clearTimeout(saveTimer)
     const seq = ++saveSeq
     saveState = 'saving'

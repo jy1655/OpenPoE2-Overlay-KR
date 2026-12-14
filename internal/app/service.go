@@ -366,6 +366,8 @@ func (s *AppService) SaveConfig(c filter.Config) (filter.Config, error) {
 	// edit landed. Only the dedicated controls write these fields.
 	current := s.eng.Config()
 	c.BuildMatch = current.BuildMatch
+	// The league is changed by PickLeague alone.
+	c.LeagueName, c.LeagueAuto, c.LeagueSeason = current.LeagueName, current.LeagueAuto, current.LeagueSeason
 	var quick *filter.ItemGroup
 	for i := range current.ItemGroups {
 		if current.ItemGroups[i].ID == filter.QuickGroupID {
@@ -528,6 +530,27 @@ func (s *AppService) applyProfile(cfg filter.Config) (filter.Config, error) {
 	s.configChanged(saved)
 	_ = s.eng.UpdateNow()
 	return saved, nil
+}
+
+// PickLeague is the league menus' choice: Automatic (auto), or league picked
+// by hand. The league is set only here; an ordinary settings save keeps the
+// league in force (SaveConfig), so a window holding older settings cannot put
+// a league back.
+func (s *AppService) PickLeague(league string, auto bool) (filter.Config, error) {
+	s.filterEditMu.Lock()
+	defer s.filterEditMu.Unlock()
+	saved, err := s.eng.PickLeague(league, auto)
+	if err != nil {
+		return saved, err
+	}
+	s.configChanged(saved)
+	return saved, nil
+}
+
+// LeagueNote is league when prices or listings from it should say so: it is
+// not the current league or a variant of it. "" otherwise.
+func (s *AppService) LeagueNote(league string) string {
+	return s.eng.LeagueNote(league)
 }
 
 // ResetProfile puts the active profile's filter settings back at their

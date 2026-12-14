@@ -30,7 +30,7 @@
   const current = $derived(states[selected])
   const result = $derived<Evaluation | null>(selected ? {
     searchId: current?.searchId ?? '', tradeUrl: current?.tradeUrl ?? '', total: results.length,
-    resultIds: [], listings: results, signedIn,
+    resultIds: [], listings: results, signedIn, league: '',
   } : null)
 
   function isRunning(status: string) { return status === 'connecting' || status === 'live' || status === 'reconnecting' }

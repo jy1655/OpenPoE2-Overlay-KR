@@ -126,6 +126,11 @@ export interface Evaluation {
      * session; only then can a listing's hideout travel be used.
      */
     "signedIn": boolean;
+
+    /**
+     * League is the league the search ran in.
+     */
+    "league": string;
 }
 
 /**

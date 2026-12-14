@@ -56,6 +56,10 @@ var ko = map[string]string{
 	"notify.leagueGoneBody":  "거래소 리그 목록에 %s 리그가 없어요. 설정 → 일반에서 현재 리그나 자동을 선택하세요.",
 	"log.leagueSwitched":     "새 리그: %s → %s (자동 선택). 새 리그에 맞춰 필터를 업데이트하고 있어요.",
 	"log.leagueGone":         "[경고] 거래소 리그 목록에 %s 리그가 없어 시세가 오래됐을 수 있어요. 설정 → 일반에서 리그를 선택하세요.",
+	"log.leagueOff":          "리그: %s → %s. 손으로 고른 리그가 이번 시즌 전 것이라 현재 리그로 바꿨어요.",
+	"notify.leagueOffTitle":  "리그를 %s(으)로 바꿨어요",
+	"notify.leagueOffBody":   "앱이 이번 시즌 전에 고른 %s 리그로 남아 있었어요. %s 리그를 계속 쓰려면 메인 패널 맨 위에서 다시 고르세요.",
+	"notify.leagueOffGone":   "앱이 이번 시즌 전에 고른 %s 리그로 남아 있었어요.",
 	"notify.appUpdateTitle":  "앱 업데이트가 있어요",
 	"notify.appUpdateBody":   "%s 버전을 다운로드할 수 있어요.",
 

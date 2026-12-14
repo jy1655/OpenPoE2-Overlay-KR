@@ -59,6 +59,10 @@ var en = map[string]string{
 	"notify.leagueGoneBody":  "%s is not on the trade site's league list. Pick the current league in Settings → General, or choose Automatic.",
 	"log.leagueSwitched":     "Automatic league: %s → %s. The filter is being updated for it.",
 	"log.leagueGone":         "[Warning] %s is no longer on the trade site's league list; prices may be stale. Pick a league in Settings → General.",
+	"log.leagueOff":          "League: %s → %s. The league set by hand was from before this season.",
+	"notify.leagueOffTitle":  "League changed to %s",
+	"notify.leagueOffBody":   "The app was still set to %s from before this season. To keep using %s, pick it again at the top of the main panel.",
+	"notify.leagueOffGone":   "The app was still set to %s, a league from before this season.",
 	"notify.appUpdateTitle":  "Application update available",
 	"notify.appUpdateBody":   "Version %s is ready to download.",
 

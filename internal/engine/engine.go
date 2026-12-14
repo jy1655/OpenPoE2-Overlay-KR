@@ -107,6 +107,10 @@ type Engine struct {
 
 	cfgMu sync.Mutex
 	cfg   filter.Config
+	// commitMu orders the saves of the settings (commitConfig). started
+	// tells whether Start launched the schedule and the scanner.
+	commitMu sync.Mutex
+	started  atomic.Bool
 	// writtenKey is the FilterKey of the settings the filter was last
 	// written with (kept in datailter_key so it survives a restart).
 	writtenKey string
@@ -134,6 +138,9 @@ type Engine struct {
 	autoLeague     string
 	goneNotified   string
 	leagueSwitched string
+	// leagueMoved is a hand-picked league just moved to this season's, for
+	// the run that follows to announce (adoptCurrentLeague).
+	leagueMoved *leagueMove
 
 	profileMu sync.Mutex
 
@@ -280,8 +287,10 @@ func (e *Engine) leagueListStale() bool {
 }
 
 // refreshLeagues fetches the live league list when the cached one is stale
-// and moves an automatic config to the current league. A hand-picked league
-// is never changed; when it leaves the list the player is told once. A failed
+// and moves an automatic config to the current league. A league picked by
+// hand under the current league is never changed; one left over from before
+// this season moves too (adoptCurrentLeague). When a hand-picked league that
+// stays leaves the list the player is told once. A failed
 // fetch keeps whatever we already have. It reports whether the league changed.
 func (e *Engine) refreshLeagues(ctx context.Context) bool {
 	if !e.leagueListStale() {
@@ -307,6 +316,21 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 	e.autoLeague = collector.AppLeague(list, known, prev)
 	e.leagues, e.leaguesAt = list, now
 	pick := e.autoLeague
+	e.leagueMu.Unlock()
+
+	// A hand-picked league from before this season moves first: one that
+	// moved has not "left the list" for the player to be told about.
+	switched := false
+	if !cfg.LeagueAuto {
+		moved, err := e.adoptCurrentLeague()
+		if err != nil {
+			e.logf("[HATA] %v", err)
+		}
+		if moved {
+			switched, cfg = true, e.Config()
+		}
+	}
+	e.leagueMu.Lock()
 	gone := !cfg.LeagueAuto && !containsFold(list, cfg.LeagueName) && !strings.EqualFold(e.goneNotified, cfg.LeagueName)
 	if gone {
 		e.goneNotified = cfg.LeagueName
@@ -317,8 +341,8 @@ func (e *Engine) refreshLeagues(ctx context.Context) bool {
 		_ = prices.WriteFileAtomic(e.leaguesPath(), data)
 	}
 
-	switched := false
 	switch {
+	case switched:
 	case cfg.LeagueAuto && pick != "" && !strings.EqualFold(pick, cfg.LeagueName):
 		old := cfg.LeagueName
 		if saved, err := e.SetConfig(cfg); err == nil { // SetConfig puts the pick in
@@ -380,22 +404,39 @@ func (e *Engine) Leagues() []string {
 }
 
 func (e *Engine) SetConfig(c filter.Config) (filter.Config, error) {
-	c = e.lockFollowed(c)
+	return e.commitConfig(func(filter.Config) filter.Config { return c })
+}
+
+// commitConfig saves and applies the settings edit returns for the ones in
+// force. Commits happen one at a time, so an edit that depends on the
+// settings in force (the league moving, a league pick) cannot write over a
+// change that landed in between.
+func (e *Engine) commitConfig(edit func(cur filter.Config) filter.Config) (filter.Config, error) {
+	e.commitMu.Lock()
+	c := e.lockFollowed(edit(e.Config()))
+	// A window or a profile may hold an older league: a hand-picked one from
+	// before this season moves on, and an automatic config always means the
+	// current league.
+	c, _ = e.resolveLeague(c)
 	if c.LeagueAuto {
-		// A window or a profile may hold an older league name; an automatic
-		// config always means the current league.
+		c.LeagueSeason = ""
 		if l := e.currentAutoLeague(); l != "" {
 			c.LeagueName = l
 		}
 	}
 	c.Normalize()
 	if err := c.Save(e.configPath()); err != nil {
+		e.commitMu.Unlock()
 		return e.Config(), fmt.Errorf(i18n.T("err.settingsSave"), err)
 	}
 	e.cfgMu.Lock()
 	e.cfg = c
 	e.cfgMu.Unlock()
-	e.ensureScanner(true)
+	e.commitMu.Unlock()
+	// The scanner runs only once Start has launched it: a one-shot run
+	// (RunOnce without Start) must not begin scanning because the league
+	// moved.
+	e.ensureScanner(e.started.Load())
 	e.syncActiveProfile()
 	e.changed()
 	return c, nil
@@ -403,6 +444,7 @@ func (e *Engine) SetConfig(c filter.Config) (filter.Config, error) {
 
 // Start launches the scanner and the schedule; the first run starts at once.
 func (e *Engine) Start() {
+	e.started.Store(true)
 	e.ensureScanner(true)
 	go e.loop()
 }
@@ -631,10 +673,18 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 			e.st.NextRetryAtMs = e.retryAt.UnixMilli()
 		}
 		e.stMu.Unlock()
+		if m := e.takeLeagueMove(); m != nil && e.Config().NotifyEnabled && e.opt.Notify != nil {
+			e.opt.Notify(i18n.T("notify.leagueOffTitle", m.To), leagueMoveBody(m))
+		}
 		e.changed()
 	}()
 
 	e.refreshLeagues(ctx) // first: it may move an automatic config to a new league
+	// And a hand-picked league left over from before this season, which the
+	// list on hand may already show without a fetch.
+	if _, err := e.adoptCurrentLeague(); err != nil {
+		return err
+	}
 	cfg := e.Config()
 	e.setStep(0.1, i18n.T("step.neversink"))
 	basePath, baseRaw, err := e.readBase(ctx, cfg, createFilter)
@@ -833,10 +883,15 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	switched := e.leagueSwitched
 	e.leagueSwitched = ""
 	e.leagueMu.Unlock()
+	// A league moved in this run is told with the filter it wrote, in one
+	// notification (the run's end tells it when no filter is written).
+	moved := e.takeLeagueMove()
 	if cfg.NotifyEnabled && e.opt.Notify != nil {
 		name := strings.TrimSuffix(filepath.Base(dest), filepath.Ext(dest))
 		body := i18n.T("notify.body", name)
-		if switched != "" {
+		if moved != nil {
+			e.opt.Notify(i18n.T("notify.leagueOffTitle", moved.To), leagueMoveBody(moved)+" "+body)
+		} else if switched != "" {
 			e.opt.Notify(i18n.T("notify.leagueTitle", switched), body)
 		} else {
 			e.opt.Notify(i18n.T("notify.title"), body)

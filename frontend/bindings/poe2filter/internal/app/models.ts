@@ -457,11 +457,16 @@ export interface ExpeditionPrice {
  * tier labels, PanelRight where its options' panel ends, WellSpan set when a
  * tier depends on an item kind not known, and Message "wellReveal" before the
  * options are revealed.
+ * 
+ * League names the prices' league when it is not the current one (see
+ * engine.LeagueNote), for the labels to say whose prices they show. Every
+ * price of a view is of one league (priceLeague): the price list's.
  */
 export interface ExpeditionView {
     "rows": ExpeditionPrice[] | null;
     "panelRight": number;
     "divineEx": number;
+    "league": string;
     "message": string;
     "seq": number;
     "well": WellLabel[] | null;

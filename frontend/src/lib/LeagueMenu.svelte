@@ -21,7 +21,8 @@
 
   function pick(value: string) {
     open = false
-    if (value === AUTO ? !auto : auto || value.toLowerCase() !== league.toLowerCase()) onpick(value)
+    // Picking the league already shown still counts: it says to stay on it.
+    if (value !== AUTO || !auto) onpick(value)
   }
 </script>
 

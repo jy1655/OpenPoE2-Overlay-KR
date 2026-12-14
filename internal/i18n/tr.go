@@ -50,6 +50,10 @@ var tr = map[string]string{
 	"notify.leagueGoneBody":  "%s trade sitesinin lig listesinde yok. Ayarlar → Genel'den güncel ligi ya da Otomatik'i seç.",
 	"log.leagueSwitched":     "Otomatik lig: %s → %s. Filtre bu ligin fiyatlarıyla güncelleniyor.",
 	"log.leagueGone":         "[Uyarı] %s artık trade sitesinin lig listesinde yok; fiyatlar eskiyebilir. Ayarlar → Genel'den bir lig seç.",
+	"log.leagueOff":          "Lig: %s → %s. Elle seçilen lig bu sezondan önceye aitti.",
+	"notify.leagueOffTitle":  "Lig %s olarak değiştirildi",
+	"notify.leagueOffBody":   "Uygulama bu sezondan önce seçilen %s liginde kalmıştı. %s ligini kullanmaya devam etmek için ana panelin üstünden yeniden seç.",
+	"notify.leagueOffGone":   "Uygulama bu sezondan önce seçilen %s liginde kalmıştı.",
 	"notify.appUpdateTitle":  "Uygulama güncellemesi hazır",
 	"notify.appUpdateBody":   "%s sürümü indirilebilir.",
 

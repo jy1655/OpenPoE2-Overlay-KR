@@ -173,6 +173,8 @@ type Evaluation struct {
 	// SignedIn reports that the search went out with a pathofexile.com
 	// session; only then can a listing's hideout travel be used.
 	SignedIn bool `json:"signedIn"`
+	// League is the league the search ran in.
+	League string `json:"league"`
 }
 
 type queryValue struct {
@@ -344,6 +346,7 @@ func (c *Client) Evaluate(ctx context.Context, in EvaluateRequest) (Evaluation, 
 		return Evaluation{}, err
 	}
 	out := Evaluation{
+		League:    league,
 		SearchID:  search.ID,
 		TradeURL:  c.Edition().SearchURL(league, search.ID),
 		Total:     search.Total,

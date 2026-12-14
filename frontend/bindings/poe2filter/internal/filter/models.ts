@@ -149,6 +149,14 @@ export interface Config {
     "league_auto": boolean;
 
     /**
+     * LeagueSeason is the trade site's current league at the time LeagueName
+     * was picked by hand: the pick stays while that is still the current
+     * league, and moves to the next season's otherwise (engine.resolveLeague).
+     * Empty for an automatic config and for a pick older than this field.
+     */
+    "league_season"?: string;
+
+    /**
      * Base filter: a NeverSink strictness (0..6), or a custom file when set.
      */
     "strictness": number;

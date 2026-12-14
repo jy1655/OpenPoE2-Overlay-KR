@@ -409,6 +409,14 @@ export function Languages(): $CancellablePromise<$models.LanguageOption[] | null
 }
 
 /**
+ * LeagueNote is league when prices or listings from it should say so: it is
+ * not the current league or a variant of it. "" otherwise.
+ */
+export function LeagueNote(league: string): $CancellablePromise<string> {
+    return $Call.ByID(1401007980, league);
+}
+
+/**
  * Leagues lists the leagues for the picker, live list first, always including
  * the one currently configured.
  */
@@ -545,6 +553,16 @@ export function ParseCraftText(raw: string): $CancellablePromise<overlay$0.Snaps
  */
 export function ParseOverlayText(raw: string): $CancellablePromise<overlay$0.Snapshot> {
     return $Call.ByID(4205673987, raw);
+}
+
+/**
+ * PickLeague is the league menus' choice: Automatic (auto), or league picked
+ * by hand. The league is set only here; an ordinary settings save keeps the
+ * league in force (SaveConfig), so a window holding older settings cannot put
+ * a league back.
+ */
+export function PickLeague(league: string, auto: boolean): $CancellablePromise<filter$0.Config> {
+    return $Call.ByID(2404082093, league, auto);
 }
 
 /**

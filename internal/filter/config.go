@@ -179,6 +179,11 @@ type Config struct {
 	// LeagueAuto lets the app move LeagueName to the current league
 	// (collector.AutoLeague) whenever the trade league list changes.
 	LeagueAuto bool `json:"league_auto"`
+	// LeagueSeason is the trade site's current league at the time LeagueName
+	// was picked by hand: the pick stays while that is still the current
+	// league, and moves to the next season's otherwise (engine.resolveLeague).
+	// Empty for an automatic config and for a pick older than this field.
+	LeagueSeason string `json:"league_season,omitempty"`
 
 	// Base filter: a NeverSink strictness (0..6), or a custom file when set.
 	Strictness       int    `json:"strictness"`
@@ -392,7 +397,7 @@ func (c Config) Save(path string) error {
 // rewrite.
 func (c Config) FilterKey() string {
 	c.Language, c.AutoUpdateEnabled, c.AutoUpdateHours, c.NotifyEnabled, c.ReloadInGame = "", false, 0, false, false
-	c.ScanBudgetPct, c.ExceptionalScan, c.LeagueAuto = 0, false, false
+	c.ScanBudgetPct, c.ExceptionalScan, c.LeagueAuto, c.LeagueSeason = 0, false, false, ""
 	raw, err := json.Marshal(c)
 	if err != nil {
 		return ""

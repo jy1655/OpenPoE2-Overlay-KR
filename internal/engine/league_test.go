@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -9,6 +10,8 @@ import (
 	"time"
 
 	"poe2filter/internal/filter"
+	"poe2filter/internal/neversink"
+	"poe2filter/internal/prices"
 )
 
 // serveLeagues makes refreshLeagues see list, and lets it fetch right away.
@@ -53,21 +56,23 @@ func TestAutomaticLeagueFollowsANewLeague(t *testing.T) {
 	}
 }
 
+// A league picked by hand during the season (an event league here) stays when
+// it leaves the list, and that is announced once.
 func TestHandPickedLeagueStaysAndIsAnnouncedOnce(t *testing.T) {
 	e := newTestEngine(t)
 	var notes []string
 	e.opt.Notify = func(title, _ string) { notes = append(notes, title) }
-	cfg := e.Config()
-	cfg.LeagueName, cfg.LeagueAuto = "HC Forbidden Rites", false
-	if _, err := e.SetConfig(cfg); err != nil {
+	serveLeagues(t, e, "Next League", "HC Next League", "Event", "Standard")
+	e.refreshLeagues(context.Background())
+	if _, err := e.PickLeague("Event", false); err != nil {
 		t.Fatal(err)
 	}
 
 	serveLeagues(t, e, "Next League", "HC Next League", "Standard")
 	if e.refreshLeagues(context.Background()) {
-		t.Fatal("a hand-picked league must not switch")
+		t.Fatal("a league picked by hand this season must not switch")
 	}
-	if got := e.Config().LeagueName; got != "HC Forbidden Rites" {
+	if got := e.Config().LeagueName; got != "Event" {
 		t.Fatalf("league = %q", got)
 	}
 	serveLeagues(t, e, "Next League", "HC Next League", "Standard")
@@ -77,9 +82,7 @@ func TestHandPickedLeagueStaysAndIsAnnouncedOnce(t *testing.T) {
 	}
 
 	// Choosing Automatic again takes the current league at once.
-	cfg = e.Config()
-	cfg.LeagueAuto = true
-	if saved, _ := e.SetConfig(cfg); saved.LeagueName != "Next League" {
+	if saved, _ := e.PickLeague("", true); saved.LeagueName != "Next League" || saved.LeagueSeason != "" {
 		t.Fatalf("automatic = %q", saved.LeagueName)
 	}
 }
@@ -179,5 +182,253 @@ func TestSavedEndedLeagueIsFetchedAgainAtOnce(t *testing.T) {
 		if got := e.leagueListStale(); got != tc.stale {
 			t.Errorf("%s: stale = %v, want %v", tc.auto, got, tc.stale)
 		}
+	}
+}
+
+// seedOldLeague writes what version 0.2.1 left on a PC whose league was
+// picked by hand before the season: the config and three profiles on
+// Standard, and a league list that already holds the new league.
+func seedOldLeague(t *testing.T, dir string, fetched time.Time) {
+	t.Helper()
+	cfg := filter.DefaultConfig()
+	cfg.LeagueName, cfg.LeagueAuto = "Standard", false
+	if err := cfg.Save(filepath.Join(dir, "config.json")); err != nil {
+		t.Fatal(err)
+	}
+	st := profileStore{Version: ProfileShareVersion, Active: "Campaign 2"}
+	for _, name := range []string{"Default", "Campaign", "Campaign 2"} {
+		st.Profiles = append(st.Profiles, Profile{Name: name, Config: cfg})
+	}
+	lc := leagueCache{FetchedAt: fetched, Auto: "Conquerors of Wraeclast",
+		Leagues: []string{"Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore"}}
+	for path, v := range map[string]any{filepath.Join(dir, "profiles.json"): st, filepath.Join(dir, "data", "leagues.json"): lc} {
+		data, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := prices.WriteFileAtomic(path, data); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// offlineRun gives the engine a base filter and prices on disk, so a run
+// needs no network, and returns a context no request can use.
+func offlineRun(t *testing.T, e *Engine) context.Context {
+	t.Helper()
+	e.leaguesTried = time.Now()
+	name, err := neversink.FileName(e.cfg.Strictness)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := prices.WriteFileAtomic(filepath.Join(e.dataDir, "neversink", name), []byte("# fixture\nShow\n")); err != nil {
+		t.Fatal(err)
+	}
+	if err := prices.Save(e.snapshotPath(), &prices.Snapshot{
+		SchemaVersion: prices.SchemaVersion, League: "Conquerors of Wraeclast", GeneratedAt: time.Now(),
+		Rates: prices.Rates{DivineEx: 100}, Currency: []prices.CurrencyPrice{{Name: "Exalted Orb", ValueEx: 1}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	return ctx
+}
+
+// A league picked by hand between seasons (Standard, the only market then)
+// used to stay through the next league's launch, in the saved profiles too:
+// every price shown was Standard's. The run moves it, on disk as well, and
+// says so once. Written against what 0.2.1 exposes, so it fails there.
+func TestRunMovesALeagueLeftFromBeforeTheSeason(t *testing.T) {
+	dir := t.TempDir()
+	seedOldLeague(t, dir, time.Now())
+	var notes []string
+	e := New(Options{Dir: dir, OutPath: filepath.Join(dir, "personal.filter"), GameDir: dir,
+		Notify: func(title, _ string) { notes = append(notes, title) }})
+	if err := e.RunOnce(offlineRun(t, e)); err != nil {
+		t.Fatal(err)
+	}
+	if got := filter.LoadConfig(filepath.Join(dir, "config.json")); got.LeagueName != "Conquerors of Wraeclast" || !got.LeagueAuto {
+		t.Errorf("saved league = %q auto=%v", got.LeagueName, got.LeagueAuto)
+	}
+	for _, p := range e.loadProfiles().Profiles {
+		if p.Config.LeagueName != "Conquerors of Wraeclast" || !p.Config.LeagueAuto {
+			t.Errorf("profile %q kept %q auto=%v", p.Name, p.Config.LeagueName, p.Config.LeagueAuto)
+		}
+	}
+	if len(notes) != 1 {
+		t.Errorf("one notification for the move and the filter, got %v", notes)
+	}
+	// A second run has nothing left to move or to say.
+	if err := e.run(offlineRun(t, e)); err != nil {
+		t.Fatal(err)
+	}
+	if len(notes) != 1 {
+		t.Errorf("a later run announced again: %v", notes)
+	}
+}
+
+// A league list that is old, or was never fetched, does not say which league
+// is current: nothing moves until one is fetched.
+func TestLeagueStaysWithoutAConfirmedList(t *testing.T) {
+	dir := t.TempDir()
+	seedOldLeague(t, dir, time.Now().Add(-3*leagueListTrust))
+	e := New(Options{Dir: dir})
+	if moved, err := e.adoptCurrentLeague(); moved || err != nil || e.Config().LeagueName != "Standard" {
+		t.Fatalf("an old list moved the league: %v %v %q", moved, err, e.Config().LeagueName)
+	}
+	fresh := newTestEngine(t)
+	if _, err := fresh.PickLeague("Standard", false); err != nil {
+		t.Fatal(err)
+	}
+	if moved, _ := fresh.adoptCurrentLeague(); moved || fresh.Config().LeagueName != "Standard" {
+		t.Fatal("no league list at all moved the league")
+	}
+}
+
+// A league picked by hand under the current league is a choice: it stays,
+// over a restart and in a profile, until the next season.
+func TestLeaguePickedUnderTheCurrentLeagueStays(t *testing.T) {
+	e := newTestEngine(t)
+	serveLeagues(t, e, "Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore")
+	e.refreshLeagues(context.Background())
+	if _, err := e.PickLeague("Standard", false); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.SaveProfileAs("Standard farm"); err != nil {
+		t.Fatal(err)
+	}
+	if moved, _ := e.adoptCurrentLeague(); moved || e.Config().LeagueName != "Standard" {
+		t.Fatalf("a pick made this season moved to %q", e.Config().LeagueName)
+	}
+	restarted := New(e.opt)
+	if moved, _ := restarted.adoptCurrentLeague(); moved || restarted.Config().LeagueName != "Standard" {
+		t.Fatalf("after a restart the pick moved to %q", restarted.Config().LeagueName)
+	}
+	// Its prices still say whose they are; the current league's do not.
+	if restarted.LeagueNote("Standard") != "Standard" || restarted.LeagueNote("HC Conquerors of Wraeclast") != "" {
+		t.Error("league notes of a kept pick")
+	}
+	// An ordinary save of the same settings keeps it too.
+	if saved, _ := restarted.SetConfig(restarted.Config()); saved.LeagueName != "Standard" || saved.LeagueAuto {
+		t.Fatalf("saving the settings moved the pick to %q", saved.LeagueName)
+	}
+
+	serveLeagues(t, restarted, "Next League", "HC Next League", "Conquerors of Wraeclast", "Standard", "Hardcore")
+	if !restarted.refreshLeagues(context.Background()) || restarted.Config().LeagueName != "Next League" {
+		t.Fatalf("a new season should start on the new league, got %q", restarted.Config().LeagueName)
+	}
+	for _, p := range restarted.loadProfiles().Profiles {
+		if p.Config.LeagueName != "Next League" {
+			t.Errorf("profile %q stayed on %q", p.Name, p.Config.LeagueName)
+		}
+	}
+}
+
+// Settings that still hold the old league, from a window opened before the
+// move or from a profile saved before the season, cannot bring it back.
+func TestOldLeagueDoesNotComeBack(t *testing.T) {
+	dir := t.TempDir()
+	seedOldLeague(t, dir, time.Now())
+	e := New(Options{Dir: dir})
+	stale := e.Config()
+	if moved, err := e.adoptCurrentLeague(); !moved || err != nil {
+		t.Fatalf("moved=%v err=%v", moved, err)
+	}
+	if saved, _ := e.SetConfig(stale); saved.LeagueName != "Conquerors of Wraeclast" || !saved.LeagueAuto {
+		t.Errorf("a window's older settings put %q back", saved.LeagueName)
+	}
+	// A profile that could not be rewritten with the rest moves when it is
+	// switched to.
+	st := e.loadProfiles()
+	st.Profiles[1].Config.LeagueName, st.Profiles[1].Config.LeagueAuto = "Standard", false
+	if err := e.saveProfiles(st); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := e.SwitchProfile(st.Profiles[1].Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved, _ := e.SetConfig(cfg); saved.LeagueName != "Conquerors of Wraeclast" || !saved.LeagueAuto {
+		t.Errorf("switching to an old profile put %q back", saved.LeagueName)
+	}
+}
+
+// When the settings cannot be saved the run fails, to be tried again, and
+// the profiles are not left ahead of the league in force. A one-shot run
+// does not start the scanner because the league moved.
+func TestLeagueMoveThatCannotBeSaved(t *testing.T) {
+	dir := t.TempDir()
+	seedOldLeague(t, dir, time.Now())
+	e := New(Options{Dir: dir})
+	e.cfg.ExceptionalScan, e.cfg.SharedScan = true, false
+	_ = e.cfg.Save(e.configPath())
+	e.ensureScanner(false)
+	// A folder where the settings file goes makes the save fail.
+	if err := os.Remove(e.configPath()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(e.configPath(), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if moved, err := e.adoptCurrentLeague(); moved || err == nil {
+		t.Fatalf("moved=%v err=%v", moved, err)
+	}
+	if e.Config().LeagueName != "Standard" {
+		t.Errorf("league in force = %q after a failed save", e.Config().LeagueName)
+	}
+	for _, p := range e.loadProfiles().Profiles {
+		if p.Config.LeagueName != "Standard" {
+			t.Errorf("profile %q moved ahead of the settings", p.Name)
+		}
+	}
+	if err := e.run(offlineRun(t, e)); err == nil {
+		t.Error("the run reported success though the league could not be saved")
+	}
+	if err := os.Remove(e.configPath()); err != nil {
+		t.Fatal(err)
+	}
+	if moved, err := e.adoptCurrentLeague(); !moved || err != nil {
+		t.Fatalf("retry: moved=%v err=%v", moved, err)
+	}
+	e.scanMu.Lock()
+	scanning := e.scanCancel != nil
+	e.scanMu.Unlock()
+	if scanning {
+		t.Error("a one-shot engine started scanning when the league moved")
+	}
+}
+
+func TestSeasonLeague(t *testing.T) {
+	list := []string{"Conquerors of Wraeclast", "HC SSF Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore"}
+	for _, tc := range []struct {
+		picked, want string
+		auto         bool
+	}{
+		{"Standard", "Conquerors of Wraeclast", true},
+		{"Forbidden Rites", "Conquerors of Wraeclast", true},
+		{"Hardcore", "HC Conquerors of Wraeclast", false},
+		{"HC Forbidden Rites", "HC Conquerors of Wraeclast", false},
+		{"SSF Standard", "", false},
+		{"Solo Self-Found Forbidden Rites", "", false},
+		{"HC Ruthless Forbidden Rites", "", false},
+	} {
+		if got, auto := seasonLeague(tc.picked, "Conquerors of Wraeclast", list); got != tc.want || auto != tc.auto {
+			t.Errorf("%s: %q auto=%v, want %q auto=%v", tc.picked, got, auto, tc.want, tc.auto)
+		}
+	}
+	if got, _ := seasonLeague("Hardcore", "Conquerors of Wraeclast", []string{"Conquerors of Wraeclast", "HC SSF Conquerors of Wraeclast"}); got != "" {
+		t.Errorf("a hardcore pick went to %q with no hardcore trade league listed", got)
+	}
+	for league, other := range map[string]bool{
+		"Standard": true, "Hardcore": true, "Forbidden Rites": true, "Conquerors of Wraeclast Gauntlet": true,
+		"Conquerors of Wraeclast": false, "HC Conquerors of Wraeclast": false, "SSF Conquerors of Wraeclast": false, "": false,
+	} {
+		if got := otherSeason(league, "Conquerors of Wraeclast"); got != other {
+			t.Errorf("otherSeason(%q) = %v", league, got)
+		}
+	}
+	if otherSeason("Hardcore", "Standard") || otherSeason("Standard", "") {
+		t.Error("between seasons, or with no list, no league is another season's")
 	}
 }

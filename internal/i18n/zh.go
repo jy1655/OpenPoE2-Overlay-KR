@@ -53,6 +53,10 @@ var zh = map[string]string{
 	"notify.leagueGoneBody":  "%s 已不在交易網站的聯盟列表中。請在 設定 → 一般 選擇目前的聯盟，或選擇「自動」。",
 	"log.leagueSwitched":     "自動聯盟：%s → %s。正在依該聯盟的價格更新過濾器。",
 	"log.leagueGone":         "[警告] %s 已不在交易網站的聯盟列表中，價格可能過時。請在 設定 → 一般 選擇聯盟。",
+	"log.leagueOff":          "聯盟：%s → %s。手動選擇的聯盟是本賽季之前的。",
+	"notify.leagueOffTitle":  "聯盟已切換為 %s",
+	"notify.leagueOffBody":   "應用程式仍停留在本賽季之前選擇的 %s。若要繼續使用 %s，請在主面板頂端重新選擇。",
+	"notify.leagueOffGone":   "應用程式仍停留在本賽季之前選擇的 %s。",
 	"notify.appUpdateTitle":  "有新的應用程式版本",
 	"notify.appUpdateBody":   "%s 版本可供下載。",
 

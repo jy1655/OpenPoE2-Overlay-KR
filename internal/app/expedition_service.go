@@ -61,15 +61,21 @@ type ExpeditionPrice struct {
 // tier labels, PanelRight where its options' panel ends, WellSpan set when a
 // tier depends on an item kind not known, and Message "wellReveal" before the
 // options are revealed.
+//
+// League names the prices' league when it is not the current one (see
+// engine.LeagueNote), for the labels to say whose prices they show. Every
+// price of a view is of one league (priceLeague): the price list's.
 type ExpeditionView struct {
-	threshold  float64
-	Rows       []ExpeditionPrice `json:"rows"`
-	PanelRight float64           `json:"panelRight"`
-	DivineEx   float64           `json:"divineEx"`
-	Message    string            `json:"message"`
-	Seq        int               `json:"seq"`
-	Well       []WellLabel       `json:"well"`
-	WellSpan   bool              `json:"wellSpan"`
+	threshold   float64
+	priceLeague string
+	Rows        []ExpeditionPrice `json:"rows"`
+	PanelRight  float64           `json:"panelRight"`
+	DivineEx    float64           `json:"divineEx"`
+	League      string            `json:"league"`
+	Message     string            `json:"message"`
+	Seq         int               `json:"seq"`
+	Well        []WellLabel       `json:"well"`
+	WellSpan    bool              `json:"wellSpan"`
 }
 
 type expeditionState struct {
@@ -81,9 +87,10 @@ type expeditionState struct {
 	stopInput   func()
 	timer       *time.Timer
 	// gems are poe2scout's uncut gem prices by name (the shared price list
-	// has none), fetched at gemsAt and reused a while.
-	gems   map[string]float64
-	gemsAt time.Time
+	// has none) for gemsLeague, fetched at gemsAt and reused a while.
+	gems       map[string]float64
+	gemsAt     time.Time
+	gemsLeague string
 	// client is the game's client area on the screen at the last read and
 	// area the map it was read in: a click on a row is the reward chosen.
 	client image.Rectangle
@@ -201,7 +208,7 @@ func (s *AppService) showExpeditionRead(seq int, hwnd uintptr) {
 	s.app.Event.Emit("expedition-view", view)
 	s.boxes["labels"].show(client)
 	if len(gems) > 0 {
-		go s.priceExpeditionGems(seq, gems)
+		go s.priceExpeditionGems(seq, gems, view.priceLeague)
 	}
 }
 
@@ -324,11 +331,16 @@ func (s *AppService) readExpedition(seq int, hwnd uintptr) (view ExpeditionView,
 	view.threshold = threshold
 	snap := s.eng.Prices()
 	view.DivineEx = overlay.QuoteCurrency(snap, "Divine Orb").DivineEx
+	view.priceLeague = s.eng.Config().LeagueName
+	if snap != nil && snap.League != "" {
+		view.priceLeague = snap.League
+	}
+	view.League = s.eng.LeagueNote(view.priceLeague)
 	style := s.expeditionStyler(snap)
 	gems = map[int]string{}
 	s.expedition.mu.Lock()
 	gemPrices := s.expedition.gems
-	if time.Since(s.expedition.gemsAt) > uncutGemsFor {
+	if time.Since(s.expedition.gemsAt) > uncutGemsFor || s.expedition.gemsLeague != view.priceLeague {
 		gemPrices = nil
 	}
 	s.expedition.mu.Unlock()
@@ -371,19 +383,20 @@ func (s *AppService) readExpedition(seq int, hwnd uintptr) (view ExpeditionView,
 	return view, client, gems
 }
 
-// priceExpeditionGems fetches poe2scout's uncut gem prices for the gem rows
-// of read seq and puts them on their labels.
-func (s *AppService) priceExpeditionGems(seq int, gems map[int]string) {
+// priceExpeditionGems fetches poe2scout's uncut gem prices in league, the
+// league of the view's other prices, for the gem rows of read seq and puts
+// them on their labels.
+func (s *AppService) priceExpeditionGems(seq int, gems map[int]string, league string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	prices, err := collector.FetchScoutUncutGems(ctx, &http.Client{Timeout: 30 * time.Second}, s.eng.Config().LeagueName)
+	prices, err := collector.FetchScoutUncutGems(ctx, &http.Client{Timeout: 30 * time.Second}, league)
 	if err != nil {
 		log.Printf("expedition: uncut gem prices: %v", err)
 	}
 	style := s.expeditionStyler(s.eng.Prices())
 	s.expedition.mu.Lock()
 	if err == nil {
-		s.expedition.gems, s.expedition.gemsAt = prices, time.Now()
+		s.expedition.gems, s.expedition.gemsAt, s.expedition.gemsLeague = prices, time.Now(), league
 	}
 	if s.expedition.view.Seq != seq {
 		s.expedition.mu.Unlock()
