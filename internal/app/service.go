@@ -102,6 +102,7 @@ type AppService struct {
 	// by an AI question or closed for a reason that may be out of date. Never
 	// take it on the UI thread: its holders wait for that.
 	showing        sync.Mutex
+	captures       atomic.Int64 // counts what the price window was asked to show
 	quiet          quietPrice
 	asking         bool // an AI question is typed in the open price window (overlayMu)
 	pob            *PoBService

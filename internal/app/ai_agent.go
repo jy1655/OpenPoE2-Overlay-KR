@@ -82,6 +82,7 @@ func buildAIPrompt(c AIContext, league, edition string, location CampaignStatusV
 }
 
 func (s *AppService) OpenAIQuestion() {
+	s.captures.Add(1)
 	if !s.askInOverlay() {
 		s.showOverlaySnapshot(overlay.Snapshot{Mode: "ai"})
 	}

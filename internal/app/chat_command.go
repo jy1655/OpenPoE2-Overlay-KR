@@ -116,6 +116,9 @@ func (s *AppService) sendChatCommand(text string) {
 	// taken for the text put back, or the other way round.
 	s.copying.Lock()
 	defer s.copying.Unlock()
+	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
+		return // left while waiting for the clipboard
+	}
 	previous, hadText := s.app.Clipboard.Text()
 	if !s.app.Clipboard.SetText(text) {
 		return

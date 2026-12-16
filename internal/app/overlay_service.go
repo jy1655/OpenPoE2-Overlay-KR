@@ -562,6 +562,14 @@ func (s *AppService) captureItem(mode string) {
 	if !s.copying.TryLock() {
 		return
 	}
+	// Reading the item can take a while (a list to download, the screen); what
+	// was asked for since then is not covered by it.
+	asked := s.captures.Add(1)
+	show := func(snap overlay.Snapshot) {
+		if s.captures.Load() == asked {
+			s.showOverlaySnapshot(snap)
+		}
+	}
 	// The shortcut is global, so it also fires while our own window has focus;
 	// the copy keys go to the focused window and must reach the game instead.
 	switched, inFront := overlay.FocusGame()
@@ -569,7 +577,7 @@ func (s *AppService) captureItem(mode string) {
 		s.copying.Unlock()
 		// Nothing is copied into whatever window is in front instead.
 		log.Printf("overlay: the game did not take the focus (moved to it: %t)", switched)
-		s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
+		show(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
 		return
 	}
 	raw := s.copyFromGame(switched)
@@ -587,25 +595,25 @@ func (s *AppService) captureItem(mode string) {
 		}
 		if !ok {
 			log.Printf("overlay: the game copied no item (focus moved to it: %t, in front: %t)", switched, inFront)
-			s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
+			show(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
 			return
 		}
 		log.Print("overlay: the game copied no item, its name was read off the screen")
 		raw = text
 	}
 	if err != nil {
-		s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.catalogFailed", err), Mode: mode})
+		show(overlay.Snapshot{Error: i18n.T("overlay.catalogFailed", err), Mode: mode})
 		return
 	}
 	item, err := overlay.ParseItemWith(raw, catalog, opts)
 	if err != nil {
 		// Whatever the parser tripped on, the copy was not a game item.
-		s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.notAnItem"), Mode: mode})
+		show(overlay.Snapshot{Error: i18n.T("overlay.notAnItem"), Mode: mode})
 		return
 	}
 	if mode == "db" {
 		if err := s.openItemDB(item); err != nil {
-			s.showOverlaySnapshot(overlay.Snapshot{Error: err.Error()})
+			show(overlay.Snapshot{Error: err.Error()})
 		}
 		return
 	}
@@ -618,7 +626,7 @@ func (s *AppService) captureItem(mode string) {
 			item.DisplayBase = shown
 		}
 	}
-	s.showOverlaySnapshot(overlay.Snapshot{Item: &item, Mode: mode})
+	show(overlay.Snapshot{Item: &item, Mode: mode})
 }
 
 // copyFromGame is the hovered item's text, "" when the game copies none. One
@@ -644,8 +652,10 @@ func (s *AppService) copyFromGame(refocused bool) string {
 	}
 	release()
 	if raw == "" {
-		overlay.CopyItem(ready)
-		raw = s.copiedItem(before, 300*time.Millisecond)
+		// What came without any copy of ours is not the item.
+		if overlay.CopyItem(ready) || sent {
+			raw = s.copiedItem(before, 300*time.Millisecond)
+		}
 	}
 	return raw
 }

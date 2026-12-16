@@ -141,10 +141,9 @@ func CopyAdvancedItem(refocused bool, ready func() bool) (release func(), sent b
 	if !ready() {
 		return func() {}, false
 	}
-	release = func() {}
-	if !keyDown(vkLeftAlt) {
-		release = func() { keyEvent(vkLeftAlt, true) }
-	}
+	// Lifted again whatever the player's own Alt does meanwhile: one that
+	// stayed down would be stuck once the player let go.
+	release = func() { keyEvent(vkLeftAlt, true) }
 	keyEvent(vkLeftAlt, false)
 	time.Sleep(altSettle)
 	if !ready() {

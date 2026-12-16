@@ -302,6 +302,9 @@ func (s *AppService) typeTradeWhisperLine(line string) error {
 	// taken for the text put back, or the other way round.
 	s.copying.Lock()
 	defer s.copying.Unlock()
+	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
+		return errors.New("the game lost the focus")
+	}
 	previous, hadText := s.app.Clipboard.Text()
 	if !s.app.Clipboard.SetText(line) {
 		return errors.New("clipboard unavailable")

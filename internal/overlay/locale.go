@@ -711,7 +711,7 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 		class := l.title(lines[titleStart:titleEnd], rarity)
 		if class != "" && classLine >= 0 {
 			lines[classLine] = "Item Class: " + class
-		} else if rarity == "gem" && !l.gemsShared[strings.ToLower(strings.TrimSpace(original[titleStart]))] {
+		} else if rarity == "gem" && titleStart < titleEnd && !l.gemsShared[strings.ToLower(strings.TrimSpace(original[titleStart]))] {
 			// The game leaves the line out for some gems; the tags the class
 			// would else be read from are in the game's language.
 			gemWithoutClass = class
