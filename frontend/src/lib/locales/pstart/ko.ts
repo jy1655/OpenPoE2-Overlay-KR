@@ -2,7 +2,7 @@ export default {
   'pstart.title': "시세 확인을 시작하는 방식",
   'pstart.desc': "아이템 종류마다 처음 검색 방식을 정할 수 있어요. 시세 확인 창에서 언제든 바꿀 수 있어요.",
   'pstart.affixed': "희귀·마법 아이템",
-  'pstart.affixed.hint': "빠른 시세은 시세를 좌우하는 속성 몇 개만 선택해요",
+  'pstart.affixed.hint': "빠른 시세는 시세를 좌우하는 속성 몇 개만 선택해요",
   'pstart.base': "제작용 기본 유형",
   'pstart.base.hint': "일반, 분열된, 특출난 아이템",
   'pstart.unique': "고유 아이템",
