@@ -100,6 +100,11 @@ def pair_items(en, ko, known, reviewed):
         listed = {k.get(f) for k in kes for f in ("name", "type")}
 
         def table_name(value):
+            # A checked pair wins: the trade site can tell two items apart
+            # that the table calls the same. It needs no position either:
+            # the gems are in another order on each site.
+            if value in reviewed and reviewed[value]["ko"] in listed:
+                return reviewed[value]["ko"]
             names = known.get(value, set()) & listed
             return next(iter(names)) if len(names) == 1 else None
 
@@ -146,22 +151,13 @@ def pair_items(en, ko, known, reviewed):
                 else:
                     unpaired += len(gap_en)
                 ei, ki = b.a + b.size, b.b + b.size
-        # A checked pair does not need the position: gems are in another order
-        # on each site.
-        for e in ens:
-            for f, kind in fields:
-                checked = reviewed.get(e.get(f))
-                if checked and e[f] not in out and checked["ko"] in listed:
-                    out[e[f]] = {"ko": checked["ko"], "group": c["id"], "kind": kind}
-                    if checked.get("category"):
-                        out[e[f]]["category"] = checked["category"]
-                    by_position += 1
         for e in ens:
             for f, _ in fields:
-                if e.get(f) in out and reviewed.get(e[f], {}).get("was"):
-                    out[e[f]]["was"] = reviewed[e[f]]["was"]
+                checked = reviewed.get(e.get(f))
+                if checked and e[f] in out and out[e[f]]["ko"] == checked["ko"]:
+                    out[e[f]].update({k: checked[k] for k in ("category", "was") if checked.get(k)})
         missing = sorted({e[f] for e in ens for f, _ in fields if e.get(f) and e[f] not in out})
-        report[c["id"]] = "%d by the game-language table, %d by position%s; %d entries here, %d on the Korean site; %d names unpaired%s" % (
+        report[c["id"]] = "%d by the game-language table or a checked pair, %d by position%s; %d entries here, %d on the Korean site; %d names unpaired%s" % (
             by_table, by_position,
             "" if ordered else " (order differs: %d of %d table pairs in order)" % (in_order, named),
             len(ens), len(kes), len(missing),

@@ -150,6 +150,8 @@ func TestRenamedAndNewTradeNames(t *testing.T) {
 		"Runeforged Overclad Armour": "룬벼림 과중한 방어구",
 		"Greatwolf's Bane":           "위대한 늑대의 파멸",
 		"Compound Fracture":          "복합 분열",
+		"Elemental Confluence":       "원소 합일",
+		"Elemental Conflux":          "원소 융합",
 		"Caged Mammoth":              "감금된 매머드",
 	} {
 		if got := KakaoSearchName(en); got != want {
