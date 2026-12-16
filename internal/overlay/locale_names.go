@@ -19,6 +19,11 @@ func koreanTradeItems() map[string]glossary.Entry { return glossary.Load().Items
 // is a crafted variant of ("Runeforged Aegis Buckler" from "Aegis Buckler");
 // one with neither has no kind, and its item class line stays as copied.
 //
+// The trade site also renames items between the table's updates ("룬벼림 고통
+// 재킷" is now "룬벼림 청산인 재킷"). Both names are then read, with
+// Entry.Was for a game client that still shows the old one; the table's stays
+// the one shown, KakaoSearchName gives the search the trade site's.
+//
 // A unique the table knows under an English name the trade site no longer
 // uses ("Brynabas", now "Byrnabas") takes the trade site's: that is the name
 // a search needs. Only where the glossary pairs the Korean name with one
@@ -36,7 +41,11 @@ func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
 		if e.Kind == "base" && e.Group != "gem" {
 			l.englishBases = append(l.englishBases, en)
 		}
-		if e.KO == "" || e.Group == "gem" || l.itemByEnglish[en] != "" {
+		if e.KO == "" {
+			continue
+		}
+		if e.Group == "gem" {
+			l.addTradeGem(en, e)
 			continue
 		}
 		switch e.Kind {
@@ -55,22 +64,53 @@ func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
 				continue
 			}
 			kind := e.Category
+			if kind == "" {
+				kind = l.items[strings.ToLower(l.itemByEnglish[en])].category
+			}
 			for _, prefix := range []string{"Runeforged ", "Runemastered "} {
 				if plain, ok := strings.CutPrefix(en, prefix); ok && kind == "" {
 					kind = l.items[strings.ToLower(l.itemByEnglish[plain])].category
 				}
 			}
-			l.items[key] = localName{en, kind}
-			l.itemNames[key] = e.KO
-			l.itemsByLength = append(l.itemsByLength, key)
-			added = true
+			for _, name := range append([]string{e.KO}, e.Was...) {
+				key := strings.ToLower(name)
+				if _, ok := l.items[key]; ok {
+					continue
+				}
+				l.items[key] = localName{en, kind}
+				l.itemNames[key] = name
+				l.itemsByLength = append(l.itemsByLength, key)
+				added = true
+			}
 		default:
 			continue
 		}
-		l.itemByEnglish[en] = e.KO
+		// A table without a translation has the English name there.
+		if old := l.itemByEnglish[en]; old == "" || old == en {
+			l.itemByEnglish[en] = e.KO
+		}
 	}
 	if added {
 		sort.Slice(l.itemsByLength, func(i, j int) bool { return len(l.itemsByLength[i]) > len(l.itemsByLength[j]) })
+	}
+}
+
+// addTradeGem gives the table a gem's trade site name that it lacks. Every
+// gem without a name of its own in the table is a support gem (the trade
+// lists do not tell the two apart; build/glossary/position-pairs.json does).
+func (l *Locale) addTradeGem(en string, e glossary.Entry) {
+	key := strings.ToLower(e.KO)
+	if _, ok := l.gems[key]; ok {
+		return
+	}
+	kind := e.Category
+	if old := l.gemByEnglish[en]; kind == "" && old != "" {
+		kind = l.gems[strings.ToLower(old)].category
+	}
+	l.gems[key] = localName{en, kind}
+	l.gemNames[key] = e.KO
+	if l.gemByEnglish[en] == "" {
+		l.gemByEnglish[en] = e.KO
 	}
 }
 

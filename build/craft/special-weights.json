@@ -1,6 +1,6 @@
 {
  "source": "Craft of Exile (https://www.craftofexile.com), weights measured by Krakenbul and the Prohibited Library Discord",
- "data_file": "https://beta.craftofexile.com/json/poe2/4.5.5.3/data.json?v=1790085021 (fetched 2026-10-08)",
+ "data_file": "https://beta.craftofexile.com/json/poe2/1.0.0.1/data.json?v=1797346809 (fetched 2026-12-16)",
  "pages": {
   "Body_Armours_base": {
    "SoulInfluenceColdAndChaosResistance": 500,
@@ -299,7 +299,27 @@
    "DestructionInfluencePhysicalModifierEffect": 500,
    "DestructionInfluenceSpeedModifierEffect": 500
   },
+  "Crossbows": {
+   "DestructionInfluenceChaosModifierEffect": 500,
+   "DestructionInfluenceColdModifierEffect": 500,
+   "DestructionInfluenceCriticalModifierEffect": 500,
+   "DestructionInfluenceElementalModifierEffect": 250,
+   "DestructionInfluenceFireModifierEffect": 500,
+   "DestructionInfluenceLightningModifierEffect": 500,
+   "DestructionInfluencePhysicalModifierEffect": 500,
+   "DestructionInfluenceSpeedModifierEffect": 500
+  },
   "Daggers": {
+   "DestructionInfluenceChaosModifierEffect": 500,
+   "DestructionInfluenceColdModifierEffect": 500,
+   "DestructionInfluenceCriticalModifierEffect": 500,
+   "DestructionInfluenceElementalModifierEffect": 250,
+   "DestructionInfluenceFireModifierEffect": 500,
+   "DestructionInfluenceLightningModifierEffect": 500,
+   "DestructionInfluencePhysicalModifierEffect": 500,
+   "DestructionInfluenceSpeedModifierEffect": 500
+  },
+  "Flails": {
    "DestructionInfluenceChaosModifierEffect": 500,
    "DestructionInfluenceColdModifierEffect": 500,
    "DestructionInfluenceCriticalModifierEffect": 500,
@@ -1042,6 +1062,16 @@
    "DestructionInfluencePhysicalModifierEffect": 500,
    "DestructionInfluenceSpeedModifierEffect": 500
   },
+  "Quarterstaves": {
+   "DestructionInfluenceChaosModifierEffect": 500,
+   "DestructionInfluenceColdModifierEffect": 500,
+   "DestructionInfluenceCriticalModifierEffect": 500,
+   "DestructionInfluenceElementalModifierEffect": 250,
+   "DestructionInfluenceFireModifierEffect": 500,
+   "DestructionInfluenceLightningModifierEffect": 500,
+   "DestructionInfluencePhysicalModifierEffect": 500,
+   "DestructionInfluenceSpeedModifierEffect": 500
+  },
   "Sceptres": {
    "DestructionInfluenceChaosModifierEffect": 500,
    "DestructionInfluenceColdModifierEffect": 500,
@@ -1050,6 +1080,16 @@
    "DestructionInfluenceFireModifierEffect": 500,
    "DestructionInfluenceLightningModifierEffect": 500,
    "DestructionInfluenceManaModifierEffect": 500,
+   "DestructionInfluencePhysicalModifierEffect": 500,
+   "DestructionInfluenceSpeedModifierEffect": 500
+  },
+  "Spears": {
+   "DestructionInfluenceChaosModifierEffect": 500,
+   "DestructionInfluenceColdModifierEffect": 500,
+   "DestructionInfluenceCriticalModifierEffect": 500,
+   "DestructionInfluenceElementalModifierEffect": 250,
+   "DestructionInfluenceFireModifierEffect": 500,
+   "DestructionInfluenceLightningModifierEffect": 500,
    "DestructionInfluencePhysicalModifierEffect": 500,
    "DestructionInfluenceSpeedModifierEffect": 500
   },
@@ -1116,6 +1156,37 @@
    "DestructionInfluenceFireModifierEffect": 500,
    "DestructionInfluenceLightningModifierEffect": 500,
    "DestructionInfluenceManaModifierEffect": 500,
+   "DestructionInfluencePhysicalModifierEffect": 500,
+   "DestructionInfluenceSpeedModifierEffect": 500
+  },
+  "Talismans": {
+   "DestructionInfluenceChaosModifierEffect": 500,
+   "DestructionInfluenceColdModifierEffect": 500,
+   "DestructionInfluenceCriticalModifierEffect": 500,
+   "DestructionInfluenceElementalModifierEffect": 250,
+   "DestructionInfluenceFireModifierEffect": 500,
+   "DestructionInfluenceLightningModifierEffect": 500,
+   "DestructionInfluencePhysicalModifierEffect": 500,
+   "DestructionInfluenceSpeedModifierEffect": 500
+  },
+  "Traps": {
+   "DestructionInfluenceChaosModifierEffect": 500,
+   "DestructionInfluenceColdModifierEffect": 500,
+   "DestructionInfluenceCriticalModifierEffect": 500,
+   "DestructionInfluenceElementalModifierEffect": 250,
+   "DestructionInfluenceFireModifierEffect": 500,
+   "DestructionInfluenceLightningModifierEffect": 500,
+   "DestructionInfluenceManaModifierEffect": 500,
+   "DestructionInfluencePhysicalModifierEffect": 500,
+   "DestructionInfluenceSpeedModifierEffect": 500
+  },
+  "Trarthan_Cannon": {
+   "DestructionInfluenceChaosModifierEffect": 500,
+   "DestructionInfluenceColdModifierEffect": 500,
+   "DestructionInfluenceCriticalModifierEffect": 500,
+   "DestructionInfluenceElementalModifierEffect": 250,
+   "DestructionInfluenceFireModifierEffect": 500,
+   "DestructionInfluenceLightningModifierEffect": 500,
    "DestructionInfluencePhysicalModifierEffect": 500,
    "DestructionInfluenceSpeedModifierEffect": 500
   },

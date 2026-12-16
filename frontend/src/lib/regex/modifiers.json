@@ -7649,7 +7649,7 @@
     "ko": "모든 저주 스킬 레벨 #",
     "stat": "explicit.stat_805298720",
     "id": "core-1e04e13fd514",
-    "koPattern": "든 저주",
+    "koPattern": "든 저주 스",
     "enPattern": "ll cur"
   },
   {
@@ -7765,7 +7765,7 @@
     "stat": "explicit.stat_239953100",
     "id": "core-84af41f4431e",
     "koPattern": "든 덫",
-    "enPattern": "rap s"
+    "enPattern": "all trap"
   },
   {
     "category": "core",
