@@ -12,7 +12,7 @@ func EscapeDown() bool          { return false }
 func AltDown() bool             { return false }
 func CopyUnderAlt() bool        { return false }
 func ClipboardSequence() uint32 { return 0 }
-func CopyAdvancedItem() (release func(), err error) {
+func CopyAdvancedItem(bool) (release func(), err error) {
 	return func() {}, errors.New("advanced item copy is only supported on Windows")
 }
 func CursorPosition() (int, int, bool) { return 0, 0, false }

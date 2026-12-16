@@ -83,6 +83,13 @@ func buildAIPrompt(c AIContext, league, edition string, location CampaignStatusV
 
 func (s *AppService) OpenAIQuestion() {
 	if w := s.overlayWindow; w != nil && w.IsVisible() {
+		// The question is typed in it: no closing on WASD, nor Escape held
+		// for the game.
+		s.overlayMu.Lock()
+		s.asking = true
+		s.overlayMu.Unlock()
+		s.quiet.shown.Add(1)
+		s.syncPriceInput()
 		w.EmitEvent("ai-question")
 		w.Focus()
 		return

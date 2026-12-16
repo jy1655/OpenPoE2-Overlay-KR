@@ -99,6 +99,7 @@ type AppService struct {
 	overlayMu      sync.RWMutex
 	copying        sync.Mutex // held while an item is copied from the game
 	quiet          quietPrice
+	asking         bool // an AI question is typed in the open price window (overlayMu)
 	pob            *PoBService
 	settings       settingsStore
 	overlayCatalog *overlay.CatalogStore

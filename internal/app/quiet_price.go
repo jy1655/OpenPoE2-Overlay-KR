@@ -2,6 +2,7 @@ package app
 
 import (
 	"image"
+	"log"
 	"maps"
 	"sync"
 	"sync/atomic"
@@ -57,7 +58,9 @@ func (s *AppService) closeQuietOverlay(shown int64) {
 		held = down
 		away := front != 0 && !overlay.IsGameWindow(front) && !s.overGame(front)
 		if clickedOutside || away || !holdsEscape && overlay.EscapeDown() {
-			s.HideOverlay()
+			if s.quiet.shown.Load() == shown {
+				s.HideOverlay()
+			}
 			return
 		}
 	}
@@ -73,7 +76,7 @@ func (s *AppService) holdQuietEscape(shown int64) bool {
 		return false
 	}
 	if s.quiet.holder == 0 {
-		if s.app.GlobalShortcut.IsRegistered(quietEscape) || s.app.GlobalShortcut.Register(quietEscape, s.HideOverlay) != nil {
+		if s.app.GlobalShortcut.IsRegistered(quietEscape) || s.app.GlobalShortcut.Register(quietEscape, s.hideQuietOverlay) != nil {
 			return false
 		}
 	}
@@ -89,7 +92,20 @@ func (s *AppService) releaseQuietEscape(shown int64) {
 		return
 	}
 	s.quiet.holder = 0
-	_ = s.app.GlobalShortcut.Unregister(quietEscape)
+	if err := s.app.GlobalShortcut.Unregister(quietEscape); err != nil {
+		log.Printf("overlay: Escape was not given back: %v", err)
+	}
+}
+
+// hideQuietOverlay answers the held Escape. A press that arrives late must not
+// close what was opened since.
+func (s *AppService) hideQuietOverlay() {
+	s.quiet.mu.Lock()
+	holder := s.quiet.holder
+	s.quiet.mu.Unlock()
+	if holder != 0 && s.quiet.shown.Load() == holder {
+		s.HideOverlay()
+	}
 }
 
 // subscribePriceStart tells the open price window what the next item starts

@@ -45,7 +45,7 @@ func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
 			continue
 		}
 		if e.Group == "gem" {
-			l.addTradeGem(en, e)
+			l.addTradeGem(en, e, items)
 			continue
 		}
 		switch e.Kind {
@@ -98,10 +98,15 @@ func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
 // addTradeGem gives the table a gem's trade site name that it lacks. Every
 // gem without a name of its own in the table is a support gem (the trade
 // lists do not tell the two apart; build/glossary/position-pairs.json does).
-func (l *Locale) addTradeGem(en string, e glossary.Entry) {
+//
+// Two gems the table calls the same are told apart once the trade site does:
+// the name is then the gem's the site still gives it to.
+func (l *Locale) addTradeGem(en string, e glossary.Entry, items map[string]glossary.Entry) {
 	key := strings.ToLower(e.KO)
-	if _, ok := l.gems[key]; ok {
-		return
+	if old, ok := l.gems[key]; ok {
+		if now := items[old.en].KO; old.en == en || now == "" || strings.ToLower(now) == key || e.Category == "" {
+			return
+		}
 	}
 	kind := e.Category
 	if old := l.gemByEnglish[en]; kind == "" && old != "" {

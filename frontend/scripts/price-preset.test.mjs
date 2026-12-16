@@ -131,3 +131,11 @@ test('the player chooses what each kind of item starts with', () => {
   assert.equal(priceKind(item({ class: 'Waystones', corrupted: true })), 'other')
   assert.equal(priceKind(item({ rarity: 'gem' })), null)
 })
+
+test('an item starts only with a preset it offers', () => {
+  // A rare none of whose lines matched a trade stat: nothing to price quickly.
+  const unread = item({ mods: [mod('m', '+5 to Something new', 1, { statId: '' })] })
+  assert.deepEqual(presetsFor(unread), ['exact'])
+  assert.deepEqual(startFor(unread, null), { preset: 'exact', broad: false })
+  assert.deepEqual(startFor(unread, { affixed: 'quick-broad' }), { preset: 'exact', broad: true })
+})

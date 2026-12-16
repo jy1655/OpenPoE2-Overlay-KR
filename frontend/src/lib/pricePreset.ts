@@ -82,11 +82,14 @@ export function priceKind(item: Item): PriceKind | null {
 // quickly), else the app's.
 export function startFor(item: Item, chosen: Record<string, string | undefined> | null | undefined): { preset: PricePreset; broad: boolean } {
   const kind = priceKind(item)
-  const own = defaultPreset(item)
+  // An affixed item none of whose lines matched a stat has nothing to price
+  // quickly: it starts with what it does offer.
+  const offered = presetsFor(item)
+  const own = offered.includes(defaultPreset(item)) ? defaultPreset(item) : offered[0]
   const choice = kind ? chosen?.[kind] : undefined
   if (!kind || !choice || !priceStarts[kind].includes(choice)) return { preset: own, broad: false }
   const [preset, broad] = choice.split('-') as [PricePreset, string | undefined]
-  return { preset: presetsFor(item).includes(preset) ? preset : own, broad: !!broad }
+  return { preset: offered.includes(preset) ? preset : own, broad: !!broad }
 }
 
 // presetsFor lists the presets that mean something for the item.

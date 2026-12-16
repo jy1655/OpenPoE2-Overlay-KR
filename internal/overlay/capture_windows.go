@@ -3,6 +3,7 @@
 package overlay
 
 import (
+	"slices"
 	"syscall"
 	"time"
 	"unsafe"
@@ -70,12 +71,16 @@ func AltDown() bool { return keyDown(vkMenu) }
 // player is holding for the shortcut, so the game sees no second Alt and its
 // tooltip does not flicker. It reports whether the keys were sent: not once
 // that Alt is up.
+//
+// A shortcut with Shift in it does not count: with Shift down the copy keys
+// are another shortcut to the game.
 func CopyUnderAlt() bool {
-	if !AltDown() {
+	alone := func() bool { return AltDown() && !keyDown(vkShift) }
+	if !alone() {
 		return false
 	}
 	time.Sleep(altJoin)
-	if !AltDown() {
+	if !alone() {
 		return false
 	}
 	pressCopy()
@@ -86,34 +91,47 @@ func CopyUnderAlt() bool {
 // down the game copies no currency at all, so the shortcut's own Alt has to
 // be up first. Without it the text is there within a few milliseconds.
 func CopyItem() error {
-	if held := keyDown(vkMenu); held || keyDown(vkShift) {
-		deadline := time.Now().Add(altRelease)
-		for (keyDown(vkMenu) || keyDown(vkShift)) && time.Now().Before(deadline) {
-			time.Sleep(4 * time.Millisecond)
-		}
-		if keyDown(vkMenu) {
-			keyEvent(vkMenu, true)
-		}
-		if held {
-			time.Sleep(altGone)
-		}
+	held := keyDown(vkMenu)
+	letGo(vkMenu, vkShift)
+	if held {
+		time.Sleep(altGone)
 	}
 	pressCopy()
 	return nil
 }
 
+// letGo waits a moment for the player to let the keys go, then lifts those
+// still down.
+func letGo(keys ...uintptr) {
+	down := func(vk uintptr) bool { return keyDown(vk) }
+	deadline := time.Now().Add(altRelease)
+	for slices.ContainsFunc(keys, down) && time.Now().Before(deadline) {
+		time.Sleep(4 * time.Millisecond)
+	}
+	for _, vk := range keys {
+		if keyDown(vk) {
+			keyEvent(vk, true)
+		}
+	}
+}
+
 // CopyAdvancedItem asks the game for the hovered item's text with its
-// modifiers' tiers and ranges (Ctrl+Alt+C); only items with modifiers have
-// one. It goes out under the player's own Alt when that is still down;
-// otherwise Alt is pressed here and stays down until release is called, once
-// the text has arrived.
-func CopyAdvancedItem() (release func(), err error) {
-	if CopyUnderAlt() {
+// modifiers' tiers and ranges (Ctrl+Alt+C). It goes out under the player's own
+// Alt when that is still down; otherwise, and when the game only just got the
+// focus and never saw that Alt (refocused), Alt is pressed here. release lifts
+// an Alt pressed here, once the text has arrived.
+func CopyAdvancedItem(refocused bool) (release func(), err error) {
+	if !refocused && CopyUnderAlt() {
 		return func() {}, nil
 	}
+	letGo(vkShift)
+	held := AltDown()
 	keyEvent(vkMenu, false)
 	time.Sleep(altSettle)
 	pressCopy()
+	if held {
+		return func() {}, nil
+	}
 	return func() { keyEvent(vkMenu, true) }, nil
 }
 

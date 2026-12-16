@@ -700,6 +700,7 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 			}
 		}
 	}
+	gemWithoutClass := ""
 	if titleStart >= 0 {
 		if titleEnd < 0 {
 			titleEnd = len(lines)
@@ -707,6 +708,10 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 		class := l.title(lines[titleStart:titleEnd], rarity)
 		if class != "" && classLine >= 0 {
 			lines[classLine] = "Item Class: " + class
+		} else if rarity == "gem" {
+			// The game leaves the line out for some gems; the tags the class
+			// would else be read from are in the game's language.
+			gemWithoutClass = class
 		}
 	}
 	for i, line := range lines {
@@ -714,7 +719,11 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 			kept[strings.TrimSpace(line)] = strings.TrimSpace(original[i])
 		}
 	}
-	return strings.Join(lines, "\n"), kept
+	text := strings.Join(lines, "\n")
+	if gemWithoutClass != "" {
+		text = "Item Class: " + gemWithoutClass + "\n" + text
+	}
+	return text, kept
 }
 
 // showLocal gives an item read from another language its names and modifier
@@ -1012,12 +1021,17 @@ func (l *Locale) title(title []string, rarity string) string {
 	if len(title) == 0 {
 		return ""
 	}
-	base := func(name string) (localName, bool) {
+	// An exceptional item with quality has both prefixes.
+	var base func(name string) (localName, bool)
+	base = func(name string) (localName, bool) {
 		name = strings.TrimSpace(name)
+		if n, ok := l.item(name); ok {
+			return n, true
+		}
 		for _, k := range []string{"ITEM_SUPERIOR", "ITEM_EXCEPTIONAL"} {
 			if re := l.patterns[k]; re != nil {
 				if m := re.FindStringSubmatch(name); m != nil {
-					if n, ok := l.item(m[1]); ok {
+					if n, ok := base(m[1]); ok {
 						if k == "ITEM_EXCEPTIONAL" {
 							n.en = "Exceptional " + n.en
 						}
@@ -1026,7 +1040,7 @@ func (l *Locale) title(title []string, rarity string) string {
 				}
 			}
 		}
-		return l.item(name)
+		return localName{}, false
 	}
 	var found localName
 	ok := false

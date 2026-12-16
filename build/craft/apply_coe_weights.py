@@ -8,8 +8,10 @@ window). Once Craft of Exile lists the modifier with a weight of its own, that
 weight is used and the mark goes, by the rule refresh_data.py has for weights
 PoE2DB does not know.
 
-A row is matched by its page, affix name, required level and roll ranges. Only
-marked rows change. Rows with a known weight are compared, and any that
+A row is matched by its page, affix name, required level and numbers: its roll
+ranges must be the source's, and the source's fixed numbers must stand in its
+text (the craft tables list only numbers that roll). Anything else is left
+estimated. Only marked rows change. Rows with a known weight are compared, and any that
 disagree are reported: that means the match is wrong or the source changed.
 
     curl -A "<user agent>" "https://beta.craftofexile.com/json/poe2/<version>/data.json" -o coe.json
@@ -24,6 +26,7 @@ import collections
 import importlib.util
 import json
 import pathlib
+import re
 
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE.parents[1] / 'frontend' / 'public' / 'craft' / 'data'
@@ -35,8 +38,17 @@ extract = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(extract)
 
 
-def rolls(numbers):
-    return sorted(round(abs(n), 1) for n in numbers)
+def rolls(pairs):
+    """The (min, max) pairs that roll, and the numbers that do not."""
+    pairs = [tuple(sorted(round(abs(n), 1) for n in p)) for p in pairs]
+    return sorted(p for p in pairs if p[0] != p[1]), {p[0] for p in pairs if p[0] == p[1]}
+
+
+def same_numbers(row, source):
+    rolling, fixed = rolls((r['min'], r['max']) for r in row['ranges'])
+    stated = {float(n) for n in re.findall(r'\d+(?:\.\d+)?', re.sub(r'\([^)]*\)', '', row['text']))} | fixed
+    # "an additional Attack" is a 1 the text does not write.
+    return rolling == source[0] and source[1] <= stated | {1.0}
 
 
 def coe_weights(data, labels):
@@ -49,7 +61,7 @@ def coe_weights(data, labels):
         for mod_id, weight in weights.items():
             mod = mods.get(int(mod_id))
             if mod and isinstance(mod['label'], int):
-                ranges = rolls(n for s in mod['stats'] for n in s.get('range') or () if isinstance(n, (int, float)))
+                ranges = rolls(s['range'] for s in mod['stats'] if len(s.get('range') or ()) == 2)
                 page[labels[mod['label']], mod['minlvl']].append((ranges, weight))
     return out
 
@@ -57,8 +69,7 @@ def coe_weights(data, labels):
 def weight_of(row, page):
     """The row's weight on the page, or None when the source is not sure."""
     found = page.get((row['name'], row['required_ilvl']), [])
-    ranges = rolls(n for r in row['ranges'] for n in (r['min'], r['max']))
-    weights = {w for r, w in found if r == ranges} or {w for _, w in found}
+    weights = {w for numbers, w in found if same_numbers(row, numbers)}
     return weights.pop() if len(weights) == 1 and max(weights) > 1 else None
 
 

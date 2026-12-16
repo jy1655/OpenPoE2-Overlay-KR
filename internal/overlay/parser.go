@@ -103,22 +103,6 @@ type Item struct {
 	Exchange string `json:"exchange,omitempty"`
 }
 
-// HasAdvancedText tells whether the game has a longer text for the item, with
-// its modifiers' tiers and ranges: an item with modifiers, but no gem and
-// nothing that stacks (with Alt down the game copies no currency at all).
-func (i Item) HasAdvancedText() bool {
-	if i.StackSize > 0 || i.Unidentified {
-		return false
-	}
-	switch i.Rarity {
-	case "currency", "gem":
-		return false
-	case "magic", "rare", "unique":
-		return true
-	}
-	return len(i.Mods) > 0
-}
-
 // Snapshot is kept by the service so windows opened after the hotkey event can
 // still render the latest item (or the capture error that explains why not).
 type Snapshot struct {

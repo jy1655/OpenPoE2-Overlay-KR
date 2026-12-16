@@ -518,7 +518,7 @@ func shouldClosePrice(mode string, event priceEvent) bool {
 func (s *AppService) priceCloseMode() string {
 	s.overlayMu.RLock()
 	defer s.overlayMu.RUnlock()
-	if s.overlaySnapshot.Mode != "" {
+	if s.overlaySnapshot.Mode != "" || s.asking {
 		return overlay.CloseOnClick
 	}
 	return s.settings.Get().CloseMode
@@ -566,39 +566,15 @@ func (s *AppService) captureItem(mode string) {
 	// The shortcut is global, so it also fires while our own window has focus;
 	// the copy keys go to the focused window and must reach the game instead.
 	switched, inFront := overlay.FocusGame()
-	before := overlay.ClipboardSequence()
-	raw, withTiers := "", false
-	if !switched && overlay.CopyUnderAlt() {
-		// The game saw the player press Alt, so an item with modifiers gives
-		// its full text right away. Currency gives nothing while Alt is down.
-		raw = s.copiedItem(before, 25*time.Millisecond)
-		withTiers = raw != "" && (overlay.AltDown() || strings.Contains(raw, "\n{"))
+	if !inFront {
+		// Nothing is copied into whatever window is in front instead.
+		log.Printf("overlay: the game did not take the focus (moved to it: %t)", switched)
+		s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
+		return
 	}
-	if raw == "" {
-		before = overlay.ClipboardSequence()
-		if err := overlay.CopyItem(); err != nil {
-			s.showOverlaySnapshot(overlay.Snapshot{Error: err.Error(), Mode: mode})
-			return
-		}
-		raw = s.copiedItem(before, 300*time.Millisecond)
-	}
+	raw := s.copyFromGame(switched)
 	catalog, err := s.overlayCatalog.Load(context.Background())
 	opts := overlay.ParseOptions{SignedIn: s.overlayClient.SignedIn()}
-	if raw != "" && !withTiers && err == nil {
-		// Tiers and roll ranges are only in the advanced text. When the copy
-		// above went without Alt (the game never saw the player's: our window
-		// was in front, or it was let go) it is asked for now, if the plain
-		// text shows an item with modifiers.
-		if plain, parseErr := overlay.ParseItemWith(raw, catalog, opts); parseErr == nil && plain.HasAdvancedText() {
-			before = overlay.ClipboardSequence()
-			if release, copyErr := overlay.CopyAdvancedItem(); copyErr == nil {
-				if advanced := s.copiedItem(before, 300*time.Millisecond); advanced != "" {
-					raw = advanced
-				}
-				release()
-			}
-		}
-	}
 	shown := ""
 	if raw == "" {
 		// The game copies nothing for a gem socketed in the Skills panel or an
@@ -642,6 +618,38 @@ func (s *AppService) captureItem(mode string) {
 		}
 	}
 	s.showOverlaySnapshot(overlay.Snapshot{Item: &item, Mode: mode})
+}
+
+// copyFromGame is the hovered item's text, "" when the game copies none. One
+// key press reads the clipboard for one item (GGG's third-party policy): the
+// advanced text, with tiers and roll ranges, is asked for first, and the plain
+// one only when nothing came, as for currency, which the game does not copy
+// with Alt down. Neither is sent once the game has left the foreground.
+func (s *AppService) copyFromGame(refocused bool) string {
+	inGame := func() bool { return overlay.IsGameWindow(overlay.ForegroundWindow()) }
+	if !inGame() {
+		return ""
+	}
+	before := overlay.ClipboardSequence()
+	underAlt := !refocused && overlay.CopyUnderAlt()
+	release, wait := func() {}, 25*time.Millisecond
+	if !underAlt {
+		var err error
+		if release, err = overlay.CopyAdvancedItem(refocused); err != nil {
+			return ""
+		}
+		wait = 200 * time.Millisecond
+	}
+	raw := s.copiedItem(before, wait)
+	release()
+	if raw != "" || !inGame() {
+		return raw
+	}
+	// A slow first copy still counts: its text ends this wait too.
+	if overlay.CopyItem() != nil {
+		return ""
+	}
+	return s.copiedItem(before, 300*time.Millisecond)
 }
 
 // copiedItem is the item text the game puts on the clipboard after the
@@ -713,6 +721,7 @@ func (s *AppService) setOverlaySnapshot(snap overlay.Snapshot) {
 	overlay.MarkPriced(snap.Item, s.eng.Prices())
 	s.overlayMu.Lock()
 	s.overlaySnapshot = snap
+	s.asking = false
 	s.overlayDraft = trade.EvaluateRequest{}
 	s.overlayMu.Unlock()
 }
@@ -1165,7 +1174,9 @@ func (s *AppService) subscribeWindows(store settingsAccess) {
 		if old.UIScale != next.UIScale || old.AutoScale != next.AutoScale {
 			s.applyOverlayScale()
 		}
-		if old.CloseMode != next.CloseMode {
+		if old.CloseMode != next.CloseMode && s.overlayWindow != nil {
+			// An open price window was shown for the old way of closing.
+			s.HideOverlay()
 			s.syncPriceInput()
 		}
 	})

@@ -37,6 +37,11 @@
    "checked": "https://poe2db.tw/kr/Elemental_Confluence (2026-12-16: named in its text; the title has the old name 원소 융합, which Elemental Conflux keeps)",
    "category": "Support Skill Gem"
   },
+  "Elemental Conflux": {
+   "ko": "원소 융합",
+   "checked": "https://poe2db.tw/kr/Elemental_Conflux (2026-12-16; the table has the support gem Elemental Confluence under this name too, which the trade site now calls 원소 합일)",
+   "category": "Active Skill Gem"
+  },
   "Eshtera's Path": {
    "ko": "에슈테라의 길",
    "checked": "https://poe2db.tw/kr/Eshteras_Path"

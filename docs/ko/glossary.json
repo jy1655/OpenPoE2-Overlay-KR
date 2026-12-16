@@ -1,5 +1,5 @@
 {
- "built_at_utc": "2026-12-16T06:31:37+00:00",
+ "built_at_utc": "2026-12-16T07:00:24+00:00",
  "currency": {
   "Adaptive Alloy": {
    "group": "Verisium",
@@ -7780,6 +7780,7 @@
    "ko": "원소 합일"
   },
   "Elemental Conflux": {
+   "category": "Active Skill Gem",
    "group": "gem",
    "kind": "base",
    "ko": "원소 융합"

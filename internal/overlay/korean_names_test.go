@@ -159,12 +159,41 @@ func TestRenamedAndNewTradeNames(t *testing.T) {
 		}
 	}
 	english, support := LocaleByLang("ko").GemEnglishNames()
-	for ko, en := range map[string]string{"위대한 늑대의 파멸": "Greatwolf's Bane", "복합 분열": "Compound Fracture", "파열": "Compound Fracture"} {
+	for ko, en := range map[string]string{"위대한 늑대의 파멸": "Greatwolf's Bane", "복합 분열": "Compound Fracture", "파열": "Compound Fracture", "원소 합일": "Elemental Confluence"} {
 		if english[ko] != en || !support[ko] {
 			t.Errorf("gem %s read as %q, support %t", ko, english[ko], support[ko])
 		}
 	}
 	if u := LocaleByLang("ko").uniques["감금된 매머드"]; u.en != "Caged Mammoth" {
 		t.Errorf("unique read as %q", u.en)
+	}
+}
+
+// The table has two gems named 원소 융합; the trade site now keeps the name for
+// the active one. A gem copied without its class line is told by its name.
+func TestKoreanGemClasses(t *testing.T) {
+	for ko, want := range map[string][2]string{
+		"원소 융합":      {"Elemental Conflux", "Skill Gems"},
+		"원소 합일":      {"Elemental Confluence", "Support Gems"},
+		"위대한 늑대의 파멸": {"Greatwolf's Bane", "Support Gems"},
+	} {
+		for _, class := range []string{"", "아이템 종류: 젬\n"} {
+			item, err := ParseItem(class+"아이템 희귀도: 젬\n"+ko+"\n--------\n보조\n레벨: 1", Catalog{})
+			if err != nil || item.BaseType != want[0] || item.Class != want[1] {
+				t.Errorf("%q%s: %q, class %q, %v", class, ko, item.BaseType, item.Class, err)
+			}
+		}
+	}
+}
+
+// An exceptional item with quality has both prefixes, in either order.
+func TestKoreanQualityAndExceptional(t *testing.T) {
+	catalog := Catalog{Items: []ItemGroup{{ID: "armour", Entries: []ItemEntry{{Type: "Bound Sandals"}}}}}
+	base := LocaleByLang("ko").ItemDisplayName("Bound Sandals")
+	for name, exceptional := range map[string]bool{"상급 특출난 " + base: true, "특출난 상급 " + base: true, "상급 " + base: false, "특출난 " + base: true} {
+		item, err := ParseItem("아이템 종류: 장화\n아이템 희귀도: 일반\n"+name+"\n--------\n아이템 레벨: 80", catalog)
+		if err != nil || item.BaseType != "Bound Sandals" || item.Exceptional != exceptional {
+			t.Errorf("%s: %q, exceptional %t, %v", name, item.BaseType, item.Exceptional, err)
+		}
 	}
 }
