@@ -146,6 +146,20 @@ def pair_items(en, ko, known, reviewed):
                 else:
                     unpaired += len(gap_en)
                 ei, ki = b.a + b.size, b.b + b.size
+        # A checked pair does not need the position: gems are in another order
+        # on each site.
+        for e in ens:
+            for f, kind in fields:
+                checked = reviewed.get(e.get(f))
+                if checked and e[f] not in out and checked["ko"] in listed:
+                    out[e[f]] = {"ko": checked["ko"], "group": c["id"], "kind": kind}
+                    if checked.get("category"):
+                        out[e[f]]["category"] = checked["category"]
+                    by_position += 1
+        for e in ens:
+            for f, _ in fields:
+                if e.get(f) in out and reviewed.get(e[f], {}).get("was"):
+                    out[e[f]]["was"] = reviewed[e[f]]["was"]
         missing = sorted({e[f] for e in ens for f, _ in fields if e.get(f) and e[f] not in out})
         report[c["id"]] = "%d by the game-language table, %d by position%s; %d entries here, %d on the Korean site; %d names unpaired%s" % (
             by_table, by_position,

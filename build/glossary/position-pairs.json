@@ -1,5 +1,5 @@
 {
- "note": "Names the game-language table lacks, paired by their position in the two trade sites' lists and then checked by hand: each Korean name was read on PoE2DB's Korean page of the item ('checked', 2026-12-14). build_glossary.py keeps a pair made by position only when it is listed here with the same Korean name, and reports the others for review. 'category' is the item kind the table would give a base (the kind of its neighbours in the trade list).",
+ "note": "Names the game-language table lacks, paired by their position in the two trade sites' lists and then checked by hand: each Korean name was read on PoE2DB's Korean page of the item ('checked', 2026-12-14 and 2026-12-16). build_glossary.py keeps a pair made by position only when it is listed here with the same Korean name, and reports the others for review; a name listed here is also used where position is not (gems). 'was' are names the Korean site gave the item before, still read in copied items. 'category' is the item kind the table would give a base (the kind of its neighbours in the trade list).",
  "pairs": {
   "Anemic Flask": {
    "ko": "빈혈 플라스크",
@@ -14,6 +14,15 @@
    "ko": "비르나바스",
    "checked": "https://poe2db.tw/kr/Byrnabas"
   },
+  "Caged Mammoth": {
+   "ko": "감금된 매머드",
+   "checked": "https://poe2db.tw/kr/Caged_Mammoth"
+  },
+  "Compound Fracture": {
+   "ko": "복합 분열",
+   "checked": "https://poe2db.tw/kr/Compound_Fracture (2026-12-16: the page still has the old name 파열 as its title; the only gem left on both trade sites)",
+   "category": "Support Skill Gem"
+  },
   "Covetous Blade": {
    "ko": "갈망의 칼날",
    "checked": "https://poe2db.tw/kr/Covetous_Blade",
@@ -27,24 +36,62 @@
    "ko": "에슈테라의 길",
    "checked": "https://poe2db.tw/kr/Eshteras_Path"
   },
+  "Fire Inhibitor": {
+   "ko": "화염 억제자",
+   "checked": "https://poe2db.tw/kr/Fire_Inhibitor",
+   "category": "Support Skill Gem"
+  },
+  "Greatwolf's Bane": {
+   "ko": "위대한 늑대의 파멸",
+   "checked": "https://poe2db.tw/kr/Greatwolfs_Bane",
+   "category": "Support Skill Gem"
+  },
   "Horns of Brynden": {
    "ko": "브린덴의 뿔",
    "checked": "https://poe2db.tw/kr/Horns_of_Brynden"
+  },
+  "Hyrri's Draw": {
+   "ko": "하이리의 당기기",
+   "checked": "https://poe2db.tw/kr/Hyrris_Draw",
+   "category": "Support Skill Gem"
   },
   "Legacy of Aegis Aurora": {
    "ko": "비호의 오로라의 유산",
    "checked": "https://poe2db.tw/kr/Legacy_of_Aegis_Aurora",
    "category": "Currency"
   },
+  "Legacy of Bluetongue": {
+   "ko": "푸른혀의 유산",
+   "checked": "https://poe2db.tw/kr/Legacy_of_Bluetongue"
+  },
   "Legacy of Ervig's Cane": {
    "ko": "에르빅의 지팡이의 유산",
    "checked": "https://poe2db.tw/kr/Legacy_of_Ervigs_Cane",
    "category": "Currency"
   },
+  "Legacy of Greentusk": {
+   "ko": "초록엄니의 유산",
+   "checked": "https://poe2db.tw/kr/Legacy_of_Greentusk"
+  },
   "Legacy of Seske's Spoon": {
    "ko": "세스케의 숟가락의 유산",
    "checked": "https://poe2db.tw/kr/Legacy_of_Seskes_Spoon",
    "category": "Currency"
+  },
+  "Lightning Inhibitor": {
+   "ko": "번개 억제자",
+   "checked": "https://poe2db.tw/kr/Lightning_Inhibitor",
+   "category": "Support Skill Gem"
+  },
+  "Lundara's Gale": {
+   "ko": "룬다라의 강풍",
+   "checked": "https://poe2db.tw/kr/Lundaras_Gale",
+   "category": "Support Skill Gem"
+  },
+  "Meginord's Pride": {
+   "ko": "메기노드의 자부심",
+   "checked": "https://poe2db.tw/kr/Meginords_Pride",
+   "category": "Support Skill Gem"
   },
   "Molten Tenet": {
    "ko": "녹아내린 신조",
@@ -73,10 +120,39 @@
    "checked": "https://poe2db.tw/kr/Runeforged_Assassin_Garb",
    "category": "Body Armour"
   },
+  "Runeforged Grand Targe": {
+   "ko": "룬벼림 우수한 타지",
+   "checked": "https://poe2db.tw/kr/Runeforged_Grand_Targe"
+  },
   "Runeforged Overclad Armour": {
-   "ko": "룬벼림 처형자 방어구",
-   "checked": "https://poe2db.tw/kr/Runeforged_Overclad_Armour",
-   "category": "Body Armour"
+   "ko": "룬벼림 과중한 방어구",
+   "checked": "2026-12-16: renamed on poe.kakaogames.com, the rune variant of Overclad Armour (과중한 방어구); PoE2DB still has the old name",
+   "category": "Body Armour",
+   "was": [
+    "룬벼림 처형자 방어구"
+   ]
+  },
+  "Runeforged Reckoner Jacket": {
+   "ko": "룬벼림 청산인 재킷",
+   "checked": "2026-12-16: renamed on poe.kakaogames.com, the rune variant of Reckoner Jacket (청산인 재킷); PoE2DB still has the old name",
+   "was": [
+    "룬벼림 고통 재킷"
+   ]
+  },
+  "Runeforged Umbral Garb": {
+   "ko": "룬벼림 그늘진 의복",
+   "checked": "2026-12-16: renamed on poe.kakaogames.com, the rune variant of Umbral Garb (그늘진 의복); PoE2DB still has the old name",
+   "was": [
+    "룬벼림 헌신자 의복"
+   ]
+  },
+  "Runemastered Buckled Wraps": {
+   "ko": "룬숙련 버클 싸개",
+   "checked": "https://poe2db.tw/kr/Runemastered_Buckled_Wraps"
+  },
+  "Runemastered Torment Jacket": {
+   "ko": "룬숙련 고통 재킷",
+   "checked": "https://poe2db.tw/kr/Runemastered_Torment_Jacket"
   },
   "Sable Edge": {
    "ko": "흑담비 칼날",
@@ -85,6 +161,39 @@
   "Safrin's Resolve": {
    "ko": "사프린의 결의",
    "checked": "https://poe2db.tw/kr/Safrins_Resolve"
+  },
+  "Sand and Death": {
+   "ko": "모래와 죽음",
+   "checked": "https://poe2db.tw/kr/Sand_and_Death",
+   "category": "Support Skill Gem"
+  },
+  "Sevira's Devotion": {
+   "ko": "세비라의 헌신",
+   "checked": "https://poe2db.tw/kr/Seviras_Devotion",
+   "category": "Support Skill Gem"
+  },
+  "Sevira's First Signet": {
+   "ko": "세비라의 첫 번째 인장",
+   "checked": "https://poe2db.tw/kr/Seviras_First_Signet"
+  },
+  "Sevira's Malice": {
+   "ko": "세비라의 적의",
+   "checked": "https://poe2db.tw/kr/Seviras_Malice",
+   "category": "Support Skill Gem"
+  },
+  "Sevira's Second Signet": {
+   "ko": "세비라의 두 번째 인장",
+   "checked": "https://poe2db.tw/kr/Seviras_Second_Signet"
+  },
+  "Silas' Hunger": {
+   "ko": "실라스의 굶주림",
+   "checked": "https://poe2db.tw/kr/Silas_Hunger",
+   "category": "Support Skill Gem"
+  },
+  "Solerai's Spite": {
+   "ko": "솔레라이의 앙심",
+   "checked": "https://poe2db.tw/kr/Solerais_Spite",
+   "category": "Support Skill Gem"
   },
   "Splinter of Lorrata": {
    "ko": "로라타의 파편",
@@ -97,6 +206,11 @@
   "The Road Warrior": {
    "ko": "도로의 전사",
    "checked": "https://poe2db.tw/kr/The_Road_Warrior"
+  },
+  "Viridi's Lead": {
+   "ko": "비리디의 솔선",
+   "checked": "https://poe2db.tw/kr/Viridis_Lead",
+   "category": "Support Skill Gem"
   },
   "Vow of Naoma": {
    "ko": "나오마의 맹세",

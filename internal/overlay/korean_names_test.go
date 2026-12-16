@@ -126,3 +126,43 @@ func TestKoreanUniquesUseTheTradeSitesEnglish(t *testing.T) {
 		}
 	}
 }
+
+// The trade site renames items and lists gems before the game-language table
+// has them (1.0.0b, 2026-12-16): a copy with the new or the old name is the
+// same item, and the search gets the name the trade site has now.
+func TestRenamedAndNewTradeNames(t *testing.T) {
+	stale := Catalog{Items: []ItemGroup{{ID: "armour", Entries: []ItemEntry{{Type: "Reckoner Jacket"}}}}}
+	for ko, want := range map[string]string{
+		"룬벼림 청산인 재킷":  "Runeforged Reckoner Jacket",
+		"룬벼림 고통 재킷":   "Runeforged Reckoner Jacket",
+		"룬벼림 과중한 방어구": "Runeforged Overclad Armour",
+		"룬벼림 처형자 방어구": "Runeforged Overclad Armour",
+		"룬숙련 고통 재킷":   "Runemastered Torment Jacket",
+	} {
+		item, err := ParseItem("아이템 종류: 갑옷\n아이템 희귀도: 마법\n튼튼한 "+ko+" - 북극곰\n--------\n아이템 레벨: 80", stale)
+		if err != nil || item.BaseType != want {
+			t.Errorf("%s: base %q, %v", ko, item.BaseType, err)
+		}
+	}
+	for en, want := range map[string]string{
+		"Runeforged Reckoner Jacket": "룬벼림 청산인 재킷",
+		"Runeforged Umbral Garb":     "룬벼림 그늘진 의복",
+		"Runeforged Overclad Armour": "룬벼림 과중한 방어구",
+		"Greatwolf's Bane":           "위대한 늑대의 파멸",
+		"Compound Fracture":          "복합 분열",
+		"Caged Mammoth":              "감금된 매머드",
+	} {
+		if got := KakaoSearchName(en); got != want {
+			t.Errorf("%s is searched as %q, want %q", en, got, want)
+		}
+	}
+	english, support := LocaleByLang("ko").GemEnglishNames()
+	for ko, en := range map[string]string{"위대한 늑대의 파멸": "Greatwolf's Bane", "복합 분열": "Compound Fracture", "파열": "Compound Fracture"} {
+		if english[ko] != en || !support[ko] {
+			t.Errorf("gem %s read as %q, support %t", ko, english[ko], support[ko])
+		}
+	}
+	if u := LocaleByLang("ko").uniques["감금된 매머드"]; u.en != "Caged Mammoth" {
+		t.Errorf("unique read as %q", u.en)
+	}
+}

@@ -1,5 +1,5 @@
 {
- "built_at_utc": "2026-12-14T05:32:20+00:00",
+ "built_at_utc": "2026-12-16T06:20:53+00:00",
  "currency": {
   "Adaptive Alloy": {
    "group": "Verisium",
@@ -5644,7 +5644,7 @@
   "Caged Mammoth": {
    "group": "armour",
    "kind": "unique",
-   "ko": "Caged Mammoth"
+   "ko": "감금된 매머드"
   },
   "Calculated Traps": {
    "group": "gem",
@@ -6322,9 +6322,10 @@
    "ko": "합성궁"
   },
   "Compound Fracture": {
+   "category": "Support Skill Gem",
    "group": "gem",
    "kind": "base",
-   "ko": "파열"
+   "ko": "복합 분열"
   },
   "Compressed Duration I": {
    "group": "gem",
@@ -8672,6 +8673,12 @@
    "kind": "base",
    "ko": "화염 노출"
   },
+  "Fire Inhibitor": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "화염 억제자"
+  },
   "Fire Mastery": {
    "group": "gem",
    "kind": "base",
@@ -9832,6 +9839,12 @@
    "kind": "base",
    "ko": "대검"
   },
+  "Greatwolf's Bane": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "위대한 늑대의 파멸"
+  },
   "Greatwood II": {
    "group": "gem",
    "kind": "base",
@@ -10471,6 +10484,12 @@
    "group": "gem",
    "kind": "base",
    "ko": "체온저하"
+  },
+  "Hyrri's Draw": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "하이리의 당기기"
   },
   "Hyrri's Ire": {
    "group": "armour",
@@ -11438,6 +11457,11 @@
    "kind": "base",
    "ko": "검은끈의 유산"
   },
+  "Legacy of Bluetongue": {
+   "group": "currency",
+   "kind": "base",
+   "ko": "푸른혀의 유산"
+  },
   "Legacy of Brain Rattler": {
    "group": "currency",
    "kind": "base",
@@ -11568,6 +11592,11 @@
    "group": "currency",
    "kind": "base",
    "ko": "관문파괴자의 유산"
+  },
+  "Legacy of Greentusk": {
+   "group": "currency",
+   "kind": "base",
+   "ko": "초록엄니의 유산"
   },
   "Legacy of Greymake": {
    "group": "currency",
@@ -12045,6 +12074,12 @@
    "kind": "base",
    "ko": "번개 노출"
   },
+  "Lightning Inhibitor": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "번개 억제자"
+  },
   "Lightning Mastery": {
    "group": "gem",
    "kind": "base",
@@ -12249,6 +12284,12 @@
    "group": "weapon",
    "kind": "base",
    "ko": "달의 육척봉"
+  },
+  "Lundara's Gale": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "룬다라의 강풍"
   },
   "Luxurious Robe": {
    "group": "armour",
@@ -12584,6 +12625,12 @@
    "group": "accessory",
    "kind": "unique",
    "ko": "메기노드의 허리띠"
+  },
+  "Meginord's Pride": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "메기노드의 자부심"
   },
   "Melting Maelstrom": {
    "group": "flask",
@@ -16383,6 +16430,11 @@
    "kind": "base",
    "ko": "룬벼림 우수한 팔보호구"
   },
+  "Runeforged Grand Targe": {
+   "group": "armour",
+   "kind": "base",
+   "ko": "룬벼림 우수한 타지"
+  },
   "Runeforged Grasping Mail": {
    "group": "armour",
    "kind": "base",
@@ -16912,7 +16964,10 @@
    "category": "Body Armour",
    "group": "armour",
    "kind": "base",
-   "ko": "룬벼림 처형자 방어구"
+   "ko": "룬벼림 과중한 방어구",
+   "was": [
+    "룬벼림 처형자 방어구"
+   ]
   },
   "Runeforged Padded Leggings": {
    "group": "armour",
@@ -17057,7 +17112,10 @@
   "Runeforged Reckoner Jacket": {
    "group": "armour",
    "kind": "base",
-   "ko": "룬벼림 고통 재킷"
+   "ko": "룬벼림 청산인 재킷",
+   "was": [
+    "룬벼림 고통 재킷"
+   ]
   },
   "Runeforged Recurve Bow": {
    "group": "weapon",
@@ -17677,7 +17735,10 @@
   "Runeforged Umbral Garb": {
    "group": "armour",
    "kind": "base",
-   "ko": "룬벼림 헌신자 의복"
+   "ko": "룬벼림 그늘진 의복",
+   "was": [
+    "룬벼림 헌신자 의복"
+   ]
   },
   "Runeforged Utility Wraps": {
    "group": "armour",
@@ -18053,6 +18114,11 @@
    "group": "armour",
    "kind": "base",
    "ko": "룬숙련 청동 각반"
+  },
+  "Runemastered Buckled Wraps": {
+   "group": "armour",
+   "kind": "base",
+   "ko": "룬숙련 버클 싸개"
   },
   "Runemastered Burnished Gauntlets": {
    "group": "armour",
@@ -18884,6 +18950,11 @@
    "kind": "base",
    "ko": "룬숙련 고통 곤봉"
   },
+  "Runemastered Torment Jacket": {
+   "group": "armour",
+   "kind": "base",
+   "ko": "룬숙련 고통 재킷"
+  },
   "Runemastered Torn Gloves": {
    "group": "armour",
    "kind": "base",
@@ -19233,6 +19304,12 @@
    "group": "gem",
    "kind": "base",
    "ko": "모래 휩쓸기"
+  },
+  "Sand and Death": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "모래와 죽음"
   },
   "Sandblast": {
    "group": "gem",
@@ -19594,6 +19671,28 @@
    "kind": "unique",
    "ko": "바람의 걸음"
   },
+  "Sevira's Devotion": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "세비라의 헌신"
+  },
+  "Sevira's First Signet": {
+   "group": "map",
+   "kind": "base",
+   "ko": "세비라의 첫 번째 인장"
+  },
+  "Sevira's Malice": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "세비라의 적의"
+  },
+  "Sevira's Second Signet": {
+   "group": "map",
+   "kind": "base",
+   "ko": "세비라의 두 번째 인장"
+  },
   "Sevira's Third Signet": {
    "group": "map",
    "kind": "base",
@@ -19838,6 +19937,12 @@
    "group": "wombgift",
    "kind": "base",
    "ko": "인장 생명의 결실"
+  },
+  "Silas' Hunger": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "실라스의 굶주림"
   },
   "Silk Robe": {
    "group": "armour",
@@ -20198,6 +20303,12 @@
    "group": "accessory",
    "kind": "unique",
    "ko": "솔레라이의 광휘"
+  },
+  "Solerai's Spite": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "솔레라이의 앙심"
   },
   "Solid Mask": {
    "group": "armour",
@@ -22789,6 +22900,12 @@
    "kind": "unique",
    "ko": "독사의 서약"
   },
+  "Viridi's Lead": {
+   "category": "Support Skill Gem",
+   "group": "gem",
+   "kind": "base",
+   "ko": "비리디의 솔선"
+  },
   "Vis Mortis": {
    "group": "armour",
    "kind": "unique",
@@ -24565,7 +24682,7 @@
   "#% Surpassing chance to Pierce a target": {
    "group": "explicit",
    "id": "explicit.stat_2321178454",
-   "ko": "#% Surpassing chance to Pierce a target"
+   "ko": "대상을 관통할 초과 확률 #%"
   },
   "#% Surpassing chance to extract an additional Impale": {
    "group": "explicit",
@@ -27569,18 +27686,18 @@
   },
   "#% more Spell Damage": {
    "group": "explicit",
-   "id": "explicit.stat_2886964002",
+   "id": "explicit.stat_586295982",
    "ko": "주문 피해 #% 증폭"
   },
   "#% more Spell Damage while wielding a Melee Weapon": {
    "group": "explicit",
    "id": "explicit.stat_1471804875",
-   "ko": "#% more Spell Damage while wielding a Melee Weapon"
+   "ko": "근접 무기 장착 시 주문 피해 #% 증폭"
   },
   "#% more Spell Damage with Spells that cost Life": {
    "group": "explicit",
    "id": "explicit.stat_2473828449",
-   "ko": "#% more Spell Damage with Spells that cost Life"
+   "ko": "생명력을 소모하는 주문의 주문 피해 #% 증폭"
   },
   "#% more Spell Fire Damage": {
    "group": "explicit",
@@ -28317,6 +28434,11 @@
    "id": "explicit.stat_448592698|98",
    "ko": "모든 연쇄 번개 스킬 레벨 +#"
   },
+  "+# to Level of all Arcane Parry Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|249",
+   "ko": "모든 비전 흘려보내기 스킬 레벨 +#"
+  },
   "+# to Level of all Archmage Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|11",
@@ -28377,6 +28499,26 @@
    "id": "explicit.stat_448592698|12",
    "ko": "모든 광폭 스킬 레벨 +#"
   },
+  "+# to Level of all Blade Conduit Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|265",
+   "ko": "모든 칼날 도관 스킬 레벨 +#"
+  },
+  "+# to Level of all Blade Plunge Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|248",
+   "ko": "모든 칼날 내리꽂기 스킬 레벨 +#"
+  },
+  "+# to Level of all Blade Vortex Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|284",
+   "ko": "모든 칼날 소용돌이 스킬 레벨 +#"
+  },
+  "+# to Level of all Blade of Night Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|276",
+   "ko": "모든 밤의 칼날 스킬 레벨 +#"
+  },
   "+# to Level of all Blasphemy Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|63",
@@ -28392,10 +28534,20 @@
    "id": "explicit.stat_448592698|178",
    "ko": "모든 피의 사냥 스킬 레벨 +#"
   },
+  "+# to Level of all Blood Rage Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|272",
+   "ko": "모든 피의 격노 스킬 레벨 +#"
+  },
   "+# to Level of all Bloodhound's Mark Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|192",
    "ko": "모든 피사냥개의 징표 스킬 레벨 +#"
+  },
+  "+# to Level of all Bloodied Blade Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|250",
+   "ko": "모든 피 묻은 칼날 스킬 레벨 +#"
   },
   "+# to Level of all Bone Cage Skills": {
    "group": "explicit",
@@ -28462,15 +28614,35 @@
    "id": "explicit.stat_448592698|7",
    "ko": "모든 충전 제어 스킬 레벨 +#"
   },
+  "+# to Level of all Charged Slash Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|256",
+   "ko": "모든 충전 베기 스킬 레벨 +#"
+  },
   "+# to Level of all Charged Staff Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|55",
    "ko": "모든 충전 지팡이 스킬 레벨 +#"
   },
+  "+# to Level of all Cloak of Darkness Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|289",
+   "ko": "모든 어둠의 망토 스킬 레벨 +#"
+  },
   "+# to Level of all Cluster Grenade Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|26",
    "ko": "모든 집속 유탄 스킬 레벨 +#"
+  },
+  "+# to Level of all Cluster Trap Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|281",
+   "ko": "모든 집속 덫 스킬 레벨 +#"
+  },
+  "+# to Level of all Cobra Lash Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|286",
+   "ko": "모든 코브라 채찍 스킬 레벨 +#"
   },
   "+# to Level of all Combat Frenzy Skills": {
    "group": "explicit",
@@ -28482,6 +28654,11 @@
    "id": "explicit.stat_448592698|37",
    "ko": "모든 혜성 스킬 레벨 +#"
   },
+  "+# to Level of all Concussive Trap Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|269",
+   "ko": "모든 뇌진탕 덫 스킬 레벨 +#"
+  },
   "+# to Level of all Conductivity Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|82",
@@ -28491,6 +28668,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|159",
    "ko": "모든 전염 스킬 레벨 +#"
+  },
+  "+# to Level of all Contingency Plan Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|283",
+   "ko": "모든 비상 대책 스킬 레벨 +#"
   },
   "+# to Level of all Convalescence Skills": {
    "group": "explicit",
@@ -28506,6 +28688,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|203",
    "ko": "모든 약자 솎아내기 스킬 레벨 +#"
+  },
+  "+# to Level of all Cyclone Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|252",
+   "ko": "모든 회오리바람 스킬 레벨 +#"
   },
   "+# to Level of all Dark Effigy Skills": {
    "group": "explicit",
@@ -28527,6 +28714,11 @@
    "id": "explicit.stat_448592698|78",
    "ko": "모든 시체 폭발 스킬 레벨 +#"
   },
+  "+# to Level of all Detonate Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|273",
+   "ko": "모든 기폭 스킬 레벨 +#"
+  },
   "+# to Level of all Detonating Arrow Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|56",
@@ -28547,20 +28739,45 @@
    "id": "explicit.stat_448592698|4",
    "ko": "모든 공포의 깃발 스킬 레벨 +#"
   },
+  "+# to Level of all Duplicity Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|293",
+   "ko": "모든 이중성 스킬 레벨 +#"
+  },
   "+# to Level of all Earthquake Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|158",
    "ko": "모든 지진 스킬 레벨 +#"
+  },
+  "+# to Level of all Earthrend Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|247",
+   "ko": "모든 대지 분리 스킬 레벨 +#"
   },
   "+# to Level of all Earthshatter Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|84",
    "ko": "모든 지면 분쇄 스킬 레벨 +#"
   },
+  "+# to Level of all Echoing Strikes Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|258",
+   "ko": "모든 메아리치는 타격 스킬 레벨 +#"
+  },
+  "+# to Level of all Eclipse Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|290",
+   "ko": "모든 일식 스킬 레벨 +#"
+  },
   "+# to Level of all Electrocuting Arrow Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|110",
    "ko": "모든 전기 처형의 화살 스킬 레벨 +#"
+  },
+  "+# to Level of all Electrocution Trap Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|271",
+   "ko": "모든 전기 처형 덫 스킬 레벨 +#"
   },
   "+# to Level of all Elemental Conflux Skills": {
    "group": "explicit",
@@ -28597,6 +28814,11 @@
    "id": "explicit.stat_448592698|134",
    "ko": "모든 쇠약화 스킬 레벨 +#"
   },
+  "+# to Level of all Engage Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|253",
+   "ko": "모든 교전 스킬 레벨 +#"
+  },
   "+# to Level of all Entangle Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|230",
@@ -28616,6 +28838,16 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|239",
    "ko": "모든 영원한 격노 스킬 레벨 +#"
+  },
+  "+# to Level of all Ethereal Knives Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|274",
+   "ko": "모든 천상의 단도 스킬 레벨 +#"
+  },
+  "+# to Level of all Eviscerate Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|261",
+   "ko": "모든 내장 적출 스킬 레벨 +#"
   },
   "+# to Level of all Explosive Grenade Skills": {
    "group": "explicit",
@@ -28656,6 +28888,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|225",
    "ko": "모든 사나운 포효 스킬 레벨 +#"
+  },
+  "+# to Level of all Fire Trap Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|268",
+   "ko": "모든 화염 덫 스킬 레벨 +#"
   },
   "+# to Level of all Fireball Skills": {
    "group": "explicit",
@@ -28721,6 +28958,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|118",
    "ko": "모든 얼어붙는 포화 스킬 레벨 +#"
+  },
+  "+# to Level of all Freezing Trap Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|270",
+   "ko": "모든 동결의 덫 스킬 레벨 +#"
   },
   "+# to Level of all Frost Bomb Skills": {
    "group": "explicit",
@@ -28797,10 +29039,25 @@
    "id": "explicit.stat_448592698|182",
    "ko": "모든 빙하 창 스킬 레벨 +#"
   },
+  "+# to Level of all Gladiator's Prowess Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|294",
+   "ko": "모든 검투사의 기량 스킬 레벨 +#"
+  },
+  "+# to Level of all Grim Bargain Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|288",
+   "ko": "모든 음울한 협상 스킬 레벨 +#"
+  },
   "+# to Level of all Grim Feast Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|129",
    "ko": "모든 으스스한 연회 스킬 레벨 +#"
+  },
+  "+# to Level of all Haemorrhage Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|257",
+   "ko": "모든 실혈 스킬 레벨 +#"
   },
   "+# to Level of all Hailstorm Rounds Skills": {
    "group": "explicit",
@@ -28897,10 +29154,20 @@
    "id": "explicit.stat_448592698|137",
    "ko": "모든 지옥불 함성 스킬 레벨 +#"
   },
+  "+# to Level of all Intimidate Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|263",
+   "ko": "모든 위협 스킬 레벨 +#"
+  },
   "+# to Level of all Iron Ward Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|205",
    "ko": "모든 철의 수호 스킬 레벨 +#"
+  },
+  "+# to Level of all Jagged Edge Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|291",
+   "ko": "모든 삐죽삐죽한 칼날 스킬 레벨 +#"
   },
   "+# to Level of all Killing Palm Skills": {
    "group": "explicit",
@@ -28987,10 +29254,25 @@
    "id": "explicit.stat_448592698|114",
    "ko": "모든 녹아내린 폭발 스킬 레벨 +#"
   },
+  "+# to Level of all Molten Forge Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|300",
+   "ko": "모든 녹아내린 용광로 스킬 레벨 +#"
+  },
   "+# to Level of all Mortar Cannon Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|212",
    "ko": "모든 박격포 대포 스킬 레벨 +#"
+  },
+  "+# to Level of all Nightmare Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|292",
+   "ko": "모든 악몽 스킬 레벨 +#"
+  },
+  "+# to Level of all Null Trap Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|280",
+   "ko": "모든 무의 덫 스킬 레벨 +#"
   },
   "+# to Level of all Oil Barrage Skills": {
    "group": "explicit",
@@ -29022,10 +29304,20 @@
    "id": "explicit.stat_448592698|112",
    "ko": "모든 완벽한 타격 스킬 레벨 +#"
   },
+  "+# to Level of all Perforate Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|255",
+   "ko": "모든 천공 스킬 레벨 +#"
+  },
   "+# to Level of all Permafrost Bolts Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|175",
    "ko": "모든 영구 결빙 볼트 스킬 레벨 +#"
+  },
+  "+# to Level of all Pestilent Volley Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|275",
+   "ko": "모든 전염성 사격 공세 스킬 레벨 +#"
   },
   "+# to Level of all Plague Bearer Skills": {
    "group": "explicit",
@@ -29036,6 +29328,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|25",
    "ko": "모든 플라스마 폭발 스킬 레벨 +#"
+  },
+  "+# to Level of all Poison Trap Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|267",
+   "ko": "모든 독 덫 스킬 레벨 +#"
   },
   "+# to Level of all Poisonburst Arrow Skills": {
    "group": "explicit",
@@ -29072,6 +29369,11 @@
    "id": "explicit.stat_448592698|48",
    "ko": "모든 화살비 스킬 레벨 +#"
   },
+  "+# to Level of all Rain of Steel Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|262",
+   "ko": "모든 강철 비 스킬 레벨 +#"
+  },
   "+# to Level of all Raise Zombie Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|97",
@@ -29107,10 +29409,20 @@
    "id": "explicit.stat_448592698|9",
    "ko": "모든 수확자의 기원 스킬 레벨 +#"
   },
+  "+# to Level of all Rending Dash Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|254",
+   "ko": "모든 찢는 질주 스킬 레벨 +#"
+  },
   "+# to Level of all Resonating Shield Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|113",
    "ko": "모든 공명하는 방패 스킬 레벨 +#"
+  },
+  "+# to Level of all Rhoa Mount Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|299",
+   "ko": "모든 로아 탈것 스킬 레벨 +#"
   },
   "+# to Level of all Rolling Magma Skills": {
    "group": "explicit",
@@ -29127,6 +29439,16 @@
    "id": "explicit.stat_448592698|10",
    "ko": "모든 희생 스킬 레벨 +#"
   },
+  "+# to Level of all Sand Scour Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|251",
+   "ko": "모든 모래 휩쓸기 스킬 레벨 +#"
+  },
+  "+# to Level of all Sandblast Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|297",
+   "ko": "모든 모래돌풍 스킬 레벨 +#"
+  },
   "+# to Level of all Savage Fury Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|240",
@@ -29137,10 +29459,30 @@
    "id": "explicit.stat_448592698|130",
    "ko": "모든 주운 판금 스킬 레벨 +#"
   },
+  "+# to Level of all Scrap Collector Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|287",
+   "ko": "모든 고철 수집가 스킬 레벨 +#"
+  },
+  "+# to Level of all Seething Metal Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|264",
+   "ko": "모든 끓어오르는 금속 스킬 레벨 +#"
+  },
   "+# to Level of all Seismic Cry Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|33",
    "ko": "모든 지진 함성 스킬 레벨 +#"
+  },
+  "+# to Level of all Shadow Assault Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|277",
+   "ko": "모든 그림자 공격 스킬 레벨 +#"
+  },
+  "+# to Level of all Shadow Extraction Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|278",
+   "ko": "모든 그림자 추출 스킬 레벨 +#"
   },
   "+# to Level of all Shard Scavenger Skills": {
    "group": "explicit",
@@ -29162,6 +29504,11 @@
    "id": "explicit.stat_448592698|91",
    "ko": "모든 방패의 벽 스킬 레벨 +#"
   },
+  "+# to Level of all Shock and Awe Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|296",
+   "ko": "모든 충격과 경외 스킬 레벨 +#"
+  },
   "+# to Level of all Shockburst Shards Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|117",
@@ -29176,6 +29523,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|136",
    "ko": "모든 충격파 토템 스킬 레벨 +#"
+  },
+  "+# to Level of all Shroud Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|266",
+   "ko": "모든 연막 스킬 레벨 +#"
   },
   "+# to Level of all Siege Ballista Skills": {
    "group": "explicit",
@@ -29232,6 +29584,16 @@
    "id": "explicit.stat_448592698|32",
    "ko": "모든 해골 폭풍 마법사 스킬 레벨 +#"
   },
+  "+# to Level of all Skewer Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|295",
+   "ko": "모든 꿰기 스킬 레벨 +#"
+  },
+  "+# to Level of all Slicing Winds Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|260",
+   "ko": "모든 저미는 바람 스킬 레벨 +#"
+  },
   "+# to Level of all Snap Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|111",
@@ -29251,6 +29613,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|109",
    "ko": "모든 태양의 보주 스킬 레벨 +#"
+  },
+  "+# to Level of all Soul Extraction Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|245",
+   "ko": "모든 영혼 추출 스킬 레벨 +#"
   },
   "+# to Level of all Soul Offering Skills": {
    "group": "explicit",
@@ -29281,6 +29648,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|20",
    "ko": "모든 나선 사격 공세 스킬 레벨 +#"
+  },
+  "+# to Level of all Spirits of Solerai Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|298",
+   "ko": "모든 솔레라이의 혼백 스킬 레벨 +#"
   },
   "+# to Level of all Staggering Palm Skills": {
    "group": "explicit",
@@ -29417,6 +29789,16 @@
    "id": "explicit.stat_448592698|148",
    "ko": "모든 덩굴 화살 스킬 레벨 +#"
   },
+  "+# to Level of all Viper Strike Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|246",
+   "ko": "모든 맹독 타격 스킬 레벨 +#"
+  },
+  "+# to Level of all Viper's Bite Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|285",
+   "ko": "모든 독사의 이빨 스킬 레벨 +#"
+  },
   "+# to Level of all Volcanic Fissure Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|52",
@@ -29457,10 +29839,20 @@
    "id": "explicit.stat_448592698|85",
    "ko": "모든 서리의 파도 스킬 레벨 +#"
   },
+  "+# to Level of all Weaver's Trap Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|301",
+   "ko": "모든 엮는 자의 덫 스킬 레벨 +#"
+  },
   "+# to Level of all Whirling Assault Skills": {
    "group": "explicit",
    "id": "explicit.stat_448592698|35",
    "ko": "모든 선회 공격 스킬 레벨 +#"
+  },
+  "+# to Level of all Whirling Blades Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|279",
+   "ko": "모든 칼날 선회 스킬 레벨 +#"
   },
   "+# to Level of all Whirling Slash Skills": {
    "group": "explicit",
@@ -29471,6 +29863,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|187",
    "ko": "모든 와류 기병창 스킬 레벨 +#"
+  },
+  "+# to Level of all Whispers of the Damned Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|282",
+   "ko": "모든 저주받은 자의 속삭임 스킬 레벨 +#"
   },
   "+# to Level of all Wind Blast Skills": {
    "group": "explicit",
@@ -29501,6 +29898,11 @@
    "group": "explicit",
    "id": "explicit.stat_448592698|220",
    "ko": "모든 늑대 무리 스킬 레벨 +#"
+  },
+  "+# to Level of all Worldcutter Skills": {
+   "group": "explicit",
+   "id": "explicit.stat_448592698|259",
+   "ko": "모든 세계절단자 스킬 레벨 +#"
   },
   "+# to Stun Threshold per 10 maximum Runic Ward": {
    "group": "rune",
@@ -30953,8 +31355,8 @@
    "ko": "할당 응고물"
   },
   "Allocates Conjurer's Catalyst": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|35356",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|35356",
    "ko": "할당 요술사의 기폭제"
   },
   "Allocates Conjurer's Cocktail": {
@@ -32043,8 +32445,8 @@
    "ko": "할당 방대한 추종자"
   },
   "Allocates Glaciated": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|11645",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|11645",
    "ko": "할당 빙하의"
   },
   "Allocates Glaciation": {
@@ -33623,8 +34025,8 @@
    "ko": "할당 찢는 칼날"
   },
   "Allocates Rivers of Blood": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|665",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|665",
    "ko": "할당 피의 강물"
   },
   "Allocates Roaring Cries": {
@@ -34178,8 +34580,8 @@
    "ko": "할당 직선 사격"
   },
   "Allocates Strike Fast": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|63086",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|63086",
    "ko": "할당 빠른 타격"
   },
   "Allocates Strike True": {
@@ -34318,8 +34720,8 @@
    "ko": "할당 타호아의 경작"
   },
   "Allocates Tawhoa's Overgrowth": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|23557",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|23557",
    "ko": "할당 타호아의 과성장"
   },
   "Allocates Tempered Chalice": {
@@ -34738,8 +35140,8 @@
    "ko": "할당 끔찍한 치유"
   },
   "Allocates Viridi's Will": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|24344",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|24344",
    "ko": "할당 비리디의 의지"
   },
   "Allocates Vivisection": {
@@ -34964,7 +35366,7 @@
   },
   "Ancestral Bond": {
    "group": "explicit",
-   "id": "explicit.stat_3831171903|1",
+   "id": "explicit.stat_2648570028",
    "ko": "선대의 유대"
   },
   "Ancestral Boost has #% increased effect on your skills per summoned Spirit of Ngamahu": {
@@ -36416,6 +36818,11 @@
    "group": "rune",
    "id": "rune.stat_3827088711",
    "ko": "결속됨: 피해의 #%를 추가 카오스 피해로 획득"
+  },
+  "Bonded: Gain #% of Damage as Extra Cold Damage": {
+   "group": "rune",
+   "id": "rune.stat_4153164936",
+   "ko": "결속됨: 피해의 #%를 추가 냉기 피해로 획득"
   },
   "Bonded: Gain #% of Damage as Extra Physical Damage": {
    "group": "rune",
@@ -37929,7 +38336,7 @@
   },
   "Enemies in your Presence are Blinded": {
    "group": "explicit",
-   "id": "explicit.stat_1464727508",
+   "id": "explicit.stat_2080373320",
    "ko": "접근해 있는 적들이 실명됨"
   },
   "Enemies in your Presence are Hindered": {
@@ -39550,17 +39957,17 @@
   "Grants Skill: Decompose": {
    "group": "explicit",
    "id": "explicit.stat_3945050822",
-   "ko": "Grants Skill: Decompose"
+   "ko": "스킬 부여: 부패"
   },
   "Grants Skill: Heart of Ice": {
    "group": "explicit",
    "id": "explicit.stat_309313137",
-   "ko": "Grants Skill: Heart of Ice"
+   "ko": "스킬 부여: 얼음의 심장"
   },
   "Grants Skill: Impurity": {
    "group": "explicit",
    "id": "explicit.stat_969061981",
-   "ko": "Grants Skill: Impurity"
+   "ko": "스킬 부여: 부정함"
   },
   "Grants Skill: Level # Abyssal Pact": {
    "group": "skill",
@@ -40534,7 +40941,7 @@
   },
   "Grants Skill: Level # Storm Caster": {
    "group": "skill",
-   "id": "skill.byrnabas_tornado_lightning",
+   "id": "skill.byrnabas_tornado_cold",
    "ko": "스킬 부여: #레벨 폭풍 시전자"
   },
   "Grants Skill: Level # Suspend in Time": {
@@ -40645,37 +41052,37 @@
   "Grants Skill: Purity of Fire": {
    "group": "explicit",
    "id": "explicit.stat_1523029617",
-   "ko": "Grants Skill: Purity of Fire"
+   "ko": "스킬 부여: 불의 순수함"
   },
   "Grants Skill: Purity of Ice": {
    "group": "explicit",
    "id": "explicit.stat_2759282717",
-   "ko": "Grants Skill: Purity of Ice"
+   "ko": "스킬 부여: 얼음의 순수함"
   },
   "Grants Skill: Purity of Lightning": {
    "group": "explicit",
    "id": "explicit.stat_3215540405",
-   "ko": "Grants Skill: Purity of Lightning"
+   "ko": "스킬 부여: 번개의 순수함"
   },
   "Grants Skill: Sigil of Power": {
    "group": "explicit",
    "id": "explicit.stat_1927418181",
-   "ko": "Grants Skill: Sigil of Power"
+   "ko": "스킬 부여: 힘의 부적"
   },
   "Grants Skill: Spellslinger": {
    "group": "explicit",
    "id": "explicit.stat_1610325947",
-   "ko": "Grants Skill: Spellslinger"
+   "ko": "스킬 부여: 주문투척"
   },
   "Grants Skill: Unleash": {
    "group": "explicit",
    "id": "explicit.stat_4154227677",
-   "ko": "Grants Skill: Unleash"
+   "ko": "스킬 부여: 촉발"
   },
   "Grants Skill: Withering Presence": {
    "group": "explicit",
    "id": "explicit.stat_3201613524",
-   "ko": "Grants Skill: Withering Presence"
+   "ko": "스킬 부여: 고사시키는 존재"
   },
   "Grants Wildwood Empowerment Bonuses based on your Charms": {
    "group": "explicit",
@@ -41670,7 +42077,7 @@
   "Inflict Haunted for # second on Blinding an enemy": {
    "group": "explicit",
    "id": "explicit.stat_2976823491",
-   "ko": "Inflict Haunted for # second on Blinding an enemy"
+   "ko": "적을 실명시키면 #초 동안 빙의 유발"
   },
   "Inflict Lightning Exposure on Critical Hit": {
    "group": "explicit",
@@ -41740,7 +42147,7 @@
   "Invocated Spells deal #% more Damage": {
    "group": "explicit",
    "id": "explicit.stat_3710790978",
-   "ko": "Invocated Spells deal #% more Damage"
+   "ko": "기원 주문으로 주는 피해 #% 증폭"
   },
   "Invocated Spells have #% chance to consume half as much Energy": {
    "group": "explicit",
@@ -42900,7 +43307,7 @@
   "Notable Passive Skills in Radius also grant #% Surpassing chance to Pierce a target": {
    "group": "explicit",
    "id": "explicit.stat_1800303440",
-   "ko": "반경 내 주요 패시브 스킬이 #% Surpassing chance to Pierce a target도 부여"
+   "ko": "반경 내 주요 패시브 스킬이 대상을 관통할 초과 확률 #%도 부여"
   },
   "Notable Passive Skills in Radius also grant #% Surpassing chance to extract an additional Impale": {
    "group": "explicit",
@@ -43801,6 +44208,21 @@
    "group": "explicit",
    "id": "explicit.stat_2422708892|52",
    "ko": "반경 맹신자의 서약 내 패시브 스킬이 트리와 연결되지 않아도 할당 가능"
+  },
+  "Perfect Forgemark (Armour)": {
+   "group": "explicit",
+   "id": "explicit.forgemarked|6",
+   "ko": "완벽한 제련의 징표 (방어구)"
+  },
+  "Perfect Forgemark (Jewellery)": {
+   "group": "explicit",
+   "id": "explicit.forgemarked|9",
+   "ko": "완벽한 제련의 징표 (장신구)"
+  },
+  "Perfect Forgemark (Weapons)": {
+   "group": "explicit",
+   "id": "explicit.forgemarked|3",
+   "ko": "완벽한 제련의 징표 (무기)"
   },
   "Permanently Intimidate enemies on Block": {
    "group": "explicit",

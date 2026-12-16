@@ -39,6 +39,8 @@ frontend/public/craft/data/*
     Destruction; build/craft/special-weights.json) are taken from Craft of
     Exile (https://www.craftofexile.com). Those weights were measured by
     Krakenbul and the Prohibited Library Discord; the credit is theirs.
+    The weights of modifiers new in game version 1.0 also come from Craft of
+    Exile (build/craft/apply_coe_weights.py).
 
     i18n-ko.json there holds the Korean game texts the craft window shows in
     Korean, built by build/craft/build_ko.py (manifest.json "ko" lists the
