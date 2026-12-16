@@ -10,6 +10,8 @@ export type ModChoice = {
   // The modifier tier picked from the market's tier list, kept to tell apart
   // tiers whose ranges touch; the list shows it only while min is its minimum.
   tier?: string
+  // Shown only under "hidden lines"; without it the parsed line's own mark counts.
+  folded?: boolean
 }
 
 // ItemToggles are the parts of the item title the user can click out of a

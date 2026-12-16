@@ -55,6 +55,9 @@ type Settings struct {
 	// RitualHotkey reads the Ritual reward window off the screen once and
 	// writes each item's price and its rank for the tribute beside it.
 	RitualHotkey string `json:"ritual_hotkey"`
+	// PriceStart is what a price check searches for when it opens, by the
+	// kind of item (PriceStarts); a kind left out starts as the app decides.
+	PriceStart map[string]string `json:"price_start,omitempty"`
 	// ChatEnabled turns on Commands: shortcuts that type a line into the
 	// game's chat. Like the overlay it sends keys to the game, so it starts
 	// off. The keys are taken only while the game is the active window, so
@@ -333,7 +336,25 @@ func (s Settings) ChatCommands() []ChatCommand {
 	return out
 }
 
+// PriceStarts are the kinds of item a price check tells apart and what each
+// can start with, the app's own choice first.
+var PriceStarts = map[string][]string{
+	"affixed":  {"quick", "quick-broad", "exact", "exact-broad"},
+	"base":     {"base", "base-broad", "quick", "quick-broad", "exact", "exact-broad"},
+	"unique":   {"exact", "exact-broad"},
+	"finished": {"exact", "exact-broad", "quick", "quick-broad"},
+	"other":    {"exact", "exact-broad"},
+}
+
 func (s *Settings) Normalize() {
+	for kind, start := range s.PriceStart {
+		if choices := PriceStarts[kind]; !slices.Contains(choices, start) || start == choices[0] {
+			delete(s.PriceStart, kind)
+		}
+	}
+	if len(s.PriceStart) == 0 {
+		s.PriceStart = nil
+	}
 	if s.AIDelivery != "claude" && s.AIDelivery != "codex" {
 		s.AIDelivery = "clipboard"
 	}

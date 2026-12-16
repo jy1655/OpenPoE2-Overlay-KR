@@ -367,6 +367,12 @@ export interface Settings {
     "ritual_hotkey": string;
 
     /**
+     * PriceStart is what a price check searches for when it opens, by the
+     * kind of item (PriceStarts); a kind left out starts as the app decides.
+     */
+    "price_start"?: { [_ in string]?: string } | null;
+
+    /**
      * ChatEnabled turns on Commands: shortcuts that type a line into the
      * game's chat. Like the overlay it sends keys to the game, so it starts
      * off. The keys are taken only while the game is the active window, so

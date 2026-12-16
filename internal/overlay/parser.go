@@ -103,6 +103,22 @@ type Item struct {
 	Exchange string `json:"exchange,omitempty"`
 }
 
+// HasAdvancedText tells whether the game has a longer text for the item, with
+// its modifiers' tiers and ranges: an item with modifiers, but no gem and
+// nothing that stacks (with Alt down the game copies no currency at all).
+func (i Item) HasAdvancedText() bool {
+	if i.StackSize > 0 || i.Unidentified {
+		return false
+	}
+	switch i.Rarity {
+	case "currency", "gem":
+		return false
+	case "magic", "rare", "unique":
+		return true
+	}
+	return len(i.Mods) > 0
+}
+
 // Snapshot is kept by the service so windows opened after the hotkey event can
 // still render the latest item (or the capture error that explains why not).
 type Snapshot struct {
@@ -319,8 +335,8 @@ func ParseItemWith(raw string, catalog Catalog, opts ParseOptions) (Item, error)
 	if item.BaseType == "" {
 		item.BaseType = title[len(title)-1]
 	}
-	if plain := stripExceptional(item.BaseType, catalog); plain != item.BaseType {
-		item.BaseType, item.Exceptional = plain, true
+	if plain, exceptional := plainBase(item.BaseType, catalog); plain != item.BaseType {
+		item.BaseType, item.Exceptional = plain, exceptional
 	}
 
 	var current *ItemMod
@@ -335,11 +351,24 @@ func ParseItemWith(raw string, catalog Catalog, opts ParseOptions) (Item, error)
 		// Shield" + "+44 to maximum Life"); the trade site filters each one
 		// separately. A few stats genuinely span two lines, so the longest run
 		// of lines that matches a catalog stat exactly stays together.
+		var mods []ItemMod
 		for _, text := range splitStats(strings.TrimSpace(current.Text), current.Type, catalog) {
 			mod := *current
 			mod.Text = text
 			mod.Values = valuesOf(text)
 			matchMod(&mod, catalog, localStatClasses[item.Class])
+			// The game wraps a long line in two ("…inflict Corrupted Blood on" /
+			// "Hit equal to 33% of Damage dealt"): lines of one header that
+			// match no stat on their own are read as one sentence.
+			if n := len(mods); n > 0 && mod.StatID == "" && mods[n-1].StatID == "" {
+				mods[n-1].Text += " " + text
+				mods[n-1].Values, mods[n-1].AltStatIDs, mods[n-1].Negated = valuesOf(mods[n-1].Text), nil, false
+				matchMod(&mods[n-1], catalog, localStatClasses[item.Class])
+				continue
+			}
+			mods = append(mods, mod)
+		}
+		for _, mod := range mods {
 			mod.Key = "mod-" + strconv.Itoa(len(item.Mods)+1)
 			// Runes can be swapped out, so they do not describe the item's value
 			// the way its own modifiers (and corruption enchants) do. A
@@ -708,6 +737,18 @@ func matchMod(mod *ItemMod, catalog Catalog, local bool) {
 			}
 		}
 	}
+	// The game words some stats differently by value; the trade site names
+	// them after another wording (see wording.go). The line's own value is
+	// what the site filters on, even where its wording shows no number.
+	keepValues := false
+	if len(exact) == 0 {
+		for _, other := range otherWordings(want) {
+			if found, _ := catalogMatches(other, wantType, catalog); len(found) > 0 {
+				exact, keepValues = found, true
+				break
+			}
+		}
+	}
 	if len(exact) == 0 {
 		if fallback != nil {
 			setMatchedStat(mod, fallback)
@@ -729,7 +770,11 @@ func matchMod(mod *ItemMod, catalog Catalog, local bool) {
 			break
 		}
 	}
+	values := mod.Values
 	setMatchedStat(mod, exact[primary])
+	if keepValues {
+		mod.Values = values
+	}
 	for i, e := range exact {
 		if i != primary {
 			mod.AltStatIDs = append(mod.AltStatIDs, e.ID)
@@ -905,16 +950,14 @@ func stackSize(value string) int {
 	return n
 }
 
-// stripExceptional turns "Exceptional Hawker's Jacket" into the real base: the
-// game prefixes the name of an exceptional item, but the trade site only knows
-// the plain base and rejects the prefixed one. A name the catalog knows as it
-// is ("Exceptional Verisium" is a currency) is left alone.
-func stripExceptional(base string, catalog Catalog) string {
-	const prefix = "Exceptional "
-	if !strings.HasPrefix(base, prefix) {
-		return base
-	}
-	plain := strings.TrimPrefix(base, prefix)
+// plainBase turns "Exceptional Hawker's Jacket" and "Superior Bound Sandals"
+// into the real base: the game puts "Exceptional" before the name of an
+// exceptional item and "Superior" before one with quality, but the trade
+// site only knows the plain base and rejects the prefixed one. A name the
+// catalog knows as it is ("Exceptional Verisium" is a currency) is left
+// alone, and so is one whose plain form nothing knows. exceptional reports
+// that "Exceptional" was taken off.
+func plainBase(base string, catalog Catalog) (plain string, exceptional bool) {
 	known := func(name string) bool {
 		for _, group := range catalog.Items {
 			for _, entry := range group.Entries {
@@ -927,10 +970,24 @@ func stripExceptional(base string, catalog Catalog) string {
 		_, ok := trade.BaseLevel(name)
 		return ok
 	}
-	if known(base) || !known(plain) {
-		return base
+	var strip func(name string) (string, bool, bool)
+	strip = func(name string) (string, bool, bool) {
+		if known(name) {
+			return name, false, true
+		}
+		for _, prefix := range []string{"Superior ", "Exceptional "} {
+			if rest, cut := strings.CutPrefix(name, prefix); cut {
+				if found, exc, ok := strip(rest); ok {
+					return found, exc || prefix == "Exceptional ", true
+				}
+			}
+		}
+		return name, false, false
 	}
-	return plain
+	if found, exc, ok := strip(base); ok {
+		return found, exc
+	}
+	return base, false
 }
 
 // ListingStatID finds the trade stat of a listing's mod line for sorting.

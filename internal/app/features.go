@@ -20,6 +20,7 @@ type boxPlacement interface {
 	finishPlacement(string, bool, bool) bool
 	syncBox(string, func() bool, func(image.Rectangle) image.Rectangle)
 	boxDPI() float64
+	boxHeight(box string, limit int) int
 }
 
 type priceData interface {

@@ -36,6 +36,7 @@ func copySettings(v overlay.Settings) overlay.Settings {
 	v.Commands = slices.Clone(v.Commands)
 	v.SheetIDs = slices.Clone(v.SheetIDs)
 	v.LootBoxFields = slices.Clone(v.LootBoxFields)
+	v.PriceStart = maps.Clone(v.PriceStart)
 	v.TradeWhispers.TabSides = maps.Clone(v.TradeWhispers.TabSides)
 	v.TradeWhispers.IncomingPrefixes = slices.Clone(v.TradeWhispers.IncomingPrefixes)
 	v.TradeWhispers.OutgoingPrefixes = slices.Clone(v.TradeWhispers.OutgoingPrefixes)

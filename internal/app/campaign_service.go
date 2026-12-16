@@ -47,9 +47,8 @@ func newCampaignService(dir string, deps campaignDependencies, settings settings
 // and while the inventory is open (stash, vendor) too, unless the player
 // keeps it over the panels (see campaign_panels.go).
 
-// The box's window size in window pixels: a note's wrapped lines must fit
-// (see the guide's test). The window stays this size and the box inside it
-// is only as tall as its notes; the rest is see-through and lets clicks by.
+// The box's largest window size in window pixels: a note's wrapped lines must
+// fit (see the guide's test). The window is as tall as its notes (FitBox).
 const (
 	campaignBoxWidth  = 340
 	campaignBoxHeight = 330
@@ -181,10 +180,10 @@ func (s *CampaignService) syncCampaignBox() {
 func (s *CampaignService) campaignBoxRect(client image.Rectangle) image.Rectangle {
 	st := s.settings.Get()
 	dpi := s.boxDPI()
-	return s.box("campaign").rect(client, &st, dpi, campaignBoxWidth, s.campaignBoxTall())
+	return s.box("campaign").rect(client, &st, dpi, campaignBoxWidth, s.boxHeight("campaign", s.campaignBoxTall()))
 }
 
-// campaignBoxTall is the box window's height in window pixels: taller while
+// campaignBoxTall is the most the box window may take in window pixels: more while
 // it shows a layout picture.
 func (s *CampaignService) campaignBoxTall() int {
 	if s.campaignLayoutShown() {

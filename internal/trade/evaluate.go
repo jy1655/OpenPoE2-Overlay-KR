@@ -108,12 +108,20 @@ type EvaluatedMod struct {
 	// own share. GGG sends only the sum and each affix's roll range, so a
 	// share is the narrowest range the sum allows, exact when it is pinned.
 	Parts []EvaluatedModPart `json:"parts,omitempty"`
+	// Ranged is the line with the roll range after each rolled number,
+	// "+27(23–29)% to Chaos Resistance": a unique's own range, or the range
+	// of the affix's tier. Empty when nothing in the line rolls, when the
+	// ranges do not line up with its numbers, or when it sums several
+	// affixes (each part then has its own).
+	Ranged string `json:"ranged,omitempty"`
 }
 
 type EvaluatedModPart struct {
 	Name        string `json:"name,omitempty"`
 	Tier        string `json:"tier,omitempty"`
 	Description string `json:"description"`
+	// Ranged is the part with this affix's own roll range after each number.
+	Ranged string `json:"ranged,omitempty"`
 }
 
 type EvaluatedItem struct {
@@ -358,13 +366,16 @@ type evaluatedModLine struct {
 	// Mods are the affixes behind the line: the trade site shows one line per
 	// stat, so two affixes of the same stat arrive summed with both listed.
 	Mods []struct {
-		Name       string `json:"name"`
-		Tier       string `json:"tier"`
-		Magnitudes []struct {
-			Min json.Number `json:"min"`
-			Max json.Number `json:"max"`
-		} `json:"magnitudes"`
+		Name       string         `json:"name"`
+		Tier       string         `json:"tier"`
+		Magnitudes []modMagnitude `json:"magnitudes"`
 	} `json:"mods"`
+}
+
+// modMagnitude is the roll range of one number of an affix.
+type modMagnitude struct {
+	Min json.Number `json:"min"`
+	Max json.Number `json:"max"`
 }
 
 // search runs a request's query and returns GGG's search id and first result
@@ -603,6 +614,9 @@ func decodeListings(fetched evaluatedFetchResponse, lang string, includeUnpriced
 					mod.Name, mod.Tier = line.Mods[0].Name, line.Mods[0].Tier
 				}
 				mod.Parts = splitModLine(mod.Description, line)
+				if len(line.Mods) == 1 {
+					mod.Ranged = rangedText(mod.Description, line.Mods[0].Magnitudes)
+				}
 				entry.Item.Mods = append(entry.Item.Mods, mod)
 			}
 		}
@@ -926,8 +940,64 @@ func splitModLine(description string, line evaluatedModLine) []EvaluatedModPart 
 			shares[v] = formatShare(lo, hi)
 		}
 		parts[i] = EvaluatedModPart{Name: mod.Name, Tier: mod.Tier, Description: replaceNumbers(description, shares)}
+		// The same shares, each followed by the affix's roll range.
+		rolls := false
+		for v := range shares {
+			if span, ok := rollSpan(mod.Magnitudes[v]); ok && span != "" {
+				shares[v] += span
+				rolls = true
+			}
+		}
+		if rolls {
+			parts[i].Ranged = replaceNumbers(description, shares)
+		}
 	}
 	return parts
+}
+
+// rollSpan is an affix number's roll range as it stands beside the number,
+// "(23–29)"; empty when the number does not roll. A "reduced" line carries
+// its range below zero (-45 to -41) and reads 41–45.
+func rollSpan(m modMagnitude) (span string, ok bool) {
+	lo, err1 := m.Min.Float64()
+	hi, err2 := m.Max.Float64()
+	if err1 != nil || err2 != nil {
+		return "", false
+	}
+	if lo <= 0 && hi <= 0 {
+		lo, hi = -lo, -hi
+	}
+	if lo > hi {
+		lo, hi = hi, lo
+	}
+	if hi-lo < 0.005 {
+		return "", true
+	}
+	return "(" + formatShare(lo, hi) + ")", true
+}
+
+// rangedText is a line with the roll range after each rolled number, the
+// way the game's own item text has it: "Adds 5(3–6) to 9(8–12) Fire Damage".
+// It is empty when nothing rolls or when the ranges do not line up with
+// the line's numbers.
+func rangedText(description string, magnitudes []modMagnitude) string {
+	numbers := lineNumberRE.FindAllString(description, -1)
+	if len(numbers) == 0 || len(magnitudes) != len(numbers) {
+		return ""
+	}
+	rolls := false
+	for i, m := range magnitudes {
+		span, ok := rollSpan(m)
+		if !ok {
+			return ""
+		}
+		numbers[i] += span
+		rolls = rolls || span != ""
+	}
+	if !rolls {
+		return ""
+	}
+	return replaceNumbers(description, numbers)
 }
 
 var lineNumberRE = regexp.MustCompile(`\d+(?:\.\d+)?`)

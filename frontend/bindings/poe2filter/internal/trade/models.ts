@@ -101,12 +101,26 @@ export interface EvaluatedMod {
      * share is the narrowest range the sum allows, exact when it is pinned.
      */
     "parts"?: EvaluatedModPart[] | null;
+
+    /**
+     * Ranged is the line with the roll range after each rolled number,
+     * "+27(23–29)% to Chaos Resistance": a unique's own range, or the range
+     * of the affix's tier. Empty when nothing in the line rolls, when the
+     * ranges do not line up with its numbers, or when it sums several
+     * affixes (each part then has its own).
+     */
+    "ranged"?: string;
 }
 
 export interface EvaluatedModPart {
     "name"?: string;
     "tier"?: string;
     "description": string;
+
+    /**
+     * Ranged is the part with this affix's own roll range after each number.
+     */
+    "ranged"?: string;
 }
 
 export interface EvaluatedProperty {

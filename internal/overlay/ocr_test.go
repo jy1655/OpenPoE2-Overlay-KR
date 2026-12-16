@@ -137,6 +137,26 @@ func TestScreenItemTextRuneshapeFarFromTheCursor(t *testing.T) {
 	}
 }
 
+// A stash currency tooltip: the title opens far above the cursor, with the
+// stack size centred under it.
+func TestScreenItemTextStashCurrencyTooltip(t *testing.T) {
+	lines := []OcrLine{
+		{Text: "STASH", X: 560, Y: 120, W: 160, H: 40},
+		{Text: "CHAOS ORB", X: 1120, Y: 400, W: 260, H: 42},
+		{Text: "STACK SİZE: 1,040/20", X: 1105, Y: 470, W: 290, H: 34},
+		{Text: "REMOVES A RANDOM MODIFIER AND AUGMENTS A RARE ITEM", X: 800, Y: 540, W: 900, H: 34},
+		{Text: "SHIFT CLICK TO UNSTACK.", X: 1080, Y: 700, W: 340, H: 34},
+	}
+	raw, ok := ScreenItemText(lines, 900, 1150, someGemNames, someCurrencyNames)
+	if !ok || raw != "Item Class: Stackable Currency\nRarity: Currency\nChaos Orb\n--------\nStack Size: 1040/1040\n" {
+		t.Fatalf("got %q, %v", raw, ok)
+	}
+	// Without the stack size line the far title is no tooltip of the cursor's.
+	if raw, ok := ScreenItemText(slices.Delete(slices.Clone(lines), 2, 3), 900, 1150, someGemNames, someCurrencyNames); ok {
+		t.Fatalf("matched %q without a tooltip", raw)
+	}
+}
+
 func TestSplitCountReadsTheMisreadDigits(t *testing.T) {
 	for text, want := range map[string]int{"IX Chaos Orb": 1, "IOX Chaos Orb": 10, "3x Chaos Orb": 3, "3)' Chaos Orb": 3, "Ş 3x Chaos Orb": 3, "12x Chaos Orb": 12, "Chaos Orb": 1} {
 		if got, rest := splitCount(text); got != want || rest != "Chaos Orb" {

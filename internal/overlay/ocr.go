@@ -73,13 +73,15 @@ var romanTailRE = regexp.MustCompile(`^[IiLl1|]{1,3}[Vv]?$|^[Vv][IiLl1|]{0,3}$`)
 // ScreenWords are the tooltip words read in a game language: Level the gem
 // level's word ("LEVEL", "STUFE"; as ocrKey writes it) and, for a game
 // language other than English, the gem names that are support gems (the
-// tooltip's tag line is then not read for it).
+// tooltip's tag line is then not read for it). StackSize is the label under a
+// stackable item's title ("STACKSIZE"; as ocrKey writes it).
 type ScreenWords struct {
 	Level       string
+	StackSize   string
 	SupportGems map[string]bool
 }
 
-var englishScreenWords = ScreenWords{Level: "LEVEL"}
+var englishScreenWords = ScreenWords{Level: "LEVEL", StackSize: ocrKey("Stack Size")}
 
 // ocrKey is the text as names are matched: capitals and digits only, and
 // the 1 and I the game's font makes alike written the same (a "III" gem
@@ -125,7 +127,7 @@ func ScreenItemText(lines []OcrLine, cursorX, cursorY float64, gemNames, currenc
 // language's, and the item text keeps them (the caller turns them English).
 func ScreenItemTextIn(lines []OcrLine, cursorX, cursorY float64, gemNames, currencyNames []string, words ScreenWords) (string, bool) {
 	gem, gemName := gemTitle(lines, cursorX, cursorY, nameKeys(gemNames))
-	cur, curName, count := currencyLine(lines, cursorX, cursorY, nameKeys(currencyNames))
+	cur, curName, count := currencyLine(lines, cursorX, cursorY, nameKeys(currencyNames), words.StackSize)
 	switch {
 	case cur >= 0 && (gem < 0 || cursorDistance(lines[cur], cursorX, cursorY) < cursorDistance(lines[gem], cursorX, cursorY)):
 		return currencyText(curName, count), true
@@ -290,8 +292,10 @@ func isCapsTitle(text string) bool {
 // below), where the cursor on the icons is about as near the row above.
 // A row counts within three of its heights above or below the cursor and
 // three of its widths aside (the cursor may be on the row's icons); the
-// tooltip opens well to the side, so only its height is bounded.
-func currencyLine(lines []OcrLine, cursorX, cursorY float64, names map[string]string) (int, string, int) {
+// tooltip opens well to the side, so only its height is bounded. A stackable
+// item's own tooltip (stash, inventory) has its stack size under the title;
+// only the hovered item has one, so it wins however far it opened.
+func currencyLine(lines []OcrLine, cursorX, cursorY float64, names map[string]string, stackWord string) (int, string, int) {
 	type hit struct {
 		line     int
 		name     string
@@ -308,6 +312,11 @@ func currencyLine(lines []OcrLine, cursorX, cursorY float64, names map[string]st
 		dx, dy := math.Abs(line.X+line.W/2-cursorX), math.Abs(line.Y+line.H/2-cursorY)
 		count, rest := splitCount(line.Text)
 		isTitle := rest == line.Text && isCapsTitle(line.Text)
+		if stack := stackUnder(lines, i, stackWord); stack > 0 {
+			if name, ok := matchRowName(rest, names); ok {
+				return i, name, stack
+			}
+		}
 		if isTitle && dy > 6*line.H || !isTitle && (dy > 3*line.H || dx > 3*line.W) {
 			continue
 		}
@@ -343,6 +352,39 @@ func currencyLine(lines []OcrLine, cursorX, cursorY float64, names map[string]st
 	}
 	return -1, "", 1
 }
+
+// stackUnder is the count on a "Stack Size: 106/20" line right under
+// lines[i] and centred on it, as a stackable item's tooltip is laid out; 0
+// when there is none. A count that cannot be read is 1.
+func stackUnder(lines []OcrLine, i int, word string) int {
+	if word == "" {
+		return 0
+	}
+	title := lines[i]
+	for j, line := range lines {
+		gap := line.Y - (title.Y + title.H)
+		if j == i || gap < 0 || gap > 3*title.H || math.Abs(line.X+line.W/2-title.X-title.W/2) > 2*title.H {
+			continue
+		}
+		if !strings.HasPrefix(ocrKey(line.Text), word) {
+			continue
+		}
+		if m := stackCountRE.FindStringSubmatch(line.Text); m != nil {
+			if n, err := strconv.Atoi(stackSeparators.Replace(m[1])); err == nil && n > 0 {
+				return n
+			}
+		}
+		return 1
+	}
+	return 0
+}
+
+// stackCountRE is the held count of a stack size line, thousands separated
+// the way the game language does ("1,234/5000").
+var (
+	stackCountRE    = regexp.MustCompile(`(\d[\d., ]*)\s*/\s*\d`)
+	stackSeparators = strings.NewReplacer(",", "", ".", "", " ", "")
+)
 
 // isWordy tells a line of words (a reward row) from the noise the row's
 // icons come out as ("ZŞ89", "mm"): two words of three letters or more.

@@ -1,5 +1,5 @@
 export default {
-  'ovp.price.1': "Alt+E over an item opens a small window with its modifiers. Tick the ones that matter and search the trade site: Exact match, or Broad with 10% lower values.",
+  'ovp.price.1': "Alt+E over an item opens a small window with the modifiers that set its price already ticked. Change the ticks, or switch between Quick price, Exact match and Broad with 10% lower values.",
   'ovp.price.2': "Currency, uncut gems and Expedition rewards show their price at once. The window also says what your loot filter does with the item.",
   'ovp.price.3': "Alt+M opens the market: every trade filter, tabs, saved searches in folders, live search and a regex to paste into the game's search box.",
   'ovp.price.4': "Alt+H over an item hides it from the loot filter: always, or only while it is cheap, and if you like only some rarities or small stacks.",

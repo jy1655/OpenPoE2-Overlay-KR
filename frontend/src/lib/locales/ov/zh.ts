@@ -88,4 +88,13 @@ export default {
   'ov.q.h': '{0} 小時',
   'ov.q.min': '{0} 分',
   'ov.q.s': '{0} 秒',
+  'ov.preset.base': "製作底材",
+  'ov.preset.base.hint': "底材、物品等級、固定詞綴與破裂詞綴",
+  'ov.preset.quick': "快速估價",
+  'ov.preset.quick.hint': "決定價格的詞綴，最多四個，不限底材",
+  'ov.preset.exact.hint': "物品的所有詞綴",
+  'ov.broad.hint': "已勾選的項目，範圍降低 10%",
+  'ov.noStat': "交易網站上沒有對應的屬性",
+  'ov.skillFromBase': "一律包含：此基底的每筆刊登都有",
+  'ov.implicitFromBase': "一律包含：此基底的每筆刊登都有；數值無法篩選",
 }

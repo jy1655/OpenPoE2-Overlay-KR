@@ -188,12 +188,15 @@ func (s *AppService) craftItemUnderCursor() (overlay.Item, bool) {
 	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
 		return overlay.Item{}, false
 	}
-	hotkey := s.settings.Get().CraftHotkey
+	if !s.copying.TryLock() {
+		return overlay.Item{}, false
+	}
+	defer s.copying.Unlock()
 	before, _ := s.app.Clipboard.Text()
 	const sentinel = "__MRW_POE2_CRAFT_CAPTURE__"
 	s.app.Clipboard.SetText(sentinel)
 	raw := ""
-	if overlay.CopyAdvancedItemFor(hotkey, false) == nil {
+	if release, err := overlay.CopyAdvancedItem(); err == nil {
 		deadline := time.Now().Add(craftCopyWait)
 		for time.Now().Before(deadline) {
 			time.Sleep(35 * time.Millisecond)
@@ -204,6 +207,7 @@ func (s *AppService) craftItemUnderCursor() (overlay.Item, bool) {
 				}
 			}
 		}
+		release()
 	}
 	s.app.Clipboard.SetText(before)
 	if raw == "" {

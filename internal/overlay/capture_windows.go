@@ -15,13 +15,13 @@ var (
 	procGetCursorPos  = user32.NewProc("GetCursorPos")
 	procSendInput     = user32.NewProc("SendInput")
 	procMapVirtualKey = user32.NewProc("MapVirtualKeyW")
+	procClipboardSeq  = user32.NewProc("GetClipboardSequenceNumber")
 )
 
 const (
 	vkMenu       = 0x12
 	vkControl    = 0x11
 	vkC          = 0x43
-	vkE          = 0x45
 	vkShift      = 0x10
 	vkReturn     = 0x0D
 	vkA          = 0x41
@@ -47,59 +47,89 @@ func keyEvent(vk uintptr, up bool) {
 	_, _, _ = procKeybdEvent.Call(vk, scan, flags, 0)
 }
 
-// CopyAdvancedItem asks PoE to copy the hovered item with advanced modifier
-// details. Alt is normally already held by the registered shortcut, but we
-// synthesize it when the user released the key before the callback ran.
-// refocused means the game only just got focus: it never saw the user press
-// Alt, so the key is announced again.
-func CopyAdvancedItem(refocused bool) error { return copyAdvancedItem(vkE, refocused) }
+// altSettle is how long the game is given between an Alt pressed here and
+// the copy keys: it draws the item's advanced text first. altGone is the same
+// for an Alt that has come up, and altRelease how long the player is given to
+// let the shortcut go before its Alt is lifted here.
+const (
+	altSettle  = 90 * time.Millisecond
+	altGone    = 60 * time.Millisecond
+	altRelease = 250 * time.Millisecond
+	// altJoin is the wait before a copy under the player's own Alt, pressed a
+	// moment before the shortcut's key.
+	altJoin = 25 * time.Millisecond
+)
 
-// CopyAdvancedItemFor is CopyAdvancedItem for another shortcut: it waits for
-// that shortcut's key, not E, to come up first.
-func CopyAdvancedItemFor(hotkey string, refocused bool) error {
-	return copyAdvancedItem(ShortcutKey(hotkey), refocused)
+// EscapeDown reports whether Escape is held down now.
+func EscapeDown() bool { return keyDown(0x1B) }
+
+// AltDown reports whether Alt is down, the player's or one pressed here.
+func AltDown() bool { return keyDown(vkMenu) }
+
+// CopyUnderAlt asks for the hovered item's advanced text under the Alt the
+// player is holding for the shortcut, so the game sees no second Alt and its
+// tooltip does not flicker. It reports whether the keys were sent: not once
+// that Alt is up.
+func CopyUnderAlt() bool {
+	if !AltDown() {
+		return false
+	}
+	time.Sleep(altJoin)
+	if !AltDown() {
+		return false
+	}
+	pressCopy()
+	return true
 }
 
-// altSettle is how long the game is given between an Alt pressed here and
-// the copy keys: it draws the item's advanced text first and copies nothing
-// until it has.
-const altSettle = 90 * time.Millisecond
-
-func copyAdvancedItem(held uintptr, refocused bool) error {
-	deadline := time.Now().Add(220 * time.Millisecond)
-	for held != 0 && keyDown(held) && time.Now().Before(deadline) {
-		time.Sleep(8 * time.Millisecond)
+// CopyItem asks the game for the hovered item's plain text (Ctrl+C). With Alt
+// down the game copies no currency at all, so the shortcut's own Alt has to
+// be up first. Without it the text is there within a few milliseconds.
+func CopyItem() error {
+	if held := keyDown(vkMenu); held || keyDown(vkShift) {
+		deadline := time.Now().Add(altRelease)
+		for (keyDown(vkMenu) || keyDown(vkShift)) && time.Now().Before(deadline) {
+			time.Sleep(4 * time.Millisecond)
+		}
+		if keyDown(vkMenu) {
+			keyEvent(vkMenu, true)
+		}
+		if held {
+			time.Sleep(altGone)
+		}
 	}
-	pressedAlt := !keyDown(vkMenu)
-	if pressedAlt || refocused {
-		keyEvent(vkMenu, false)
-		time.Sleep(altSettle)
-	}
-	keyEvent(vkControl, false)
-	keyEvent(vkC, false)
-	time.Sleep(20 * time.Millisecond)
-	keyEvent(vkC, true)
-	keyEvent(vkControl, true)
-	if pressedAlt {
-		time.Sleep(20 * time.Millisecond)
-		keyEvent(vkMenu, true)
-	}
+	pressCopy()
 	return nil
 }
 
-// CopyItem asks the game for the hovered item's plain text: the copy keys
-// without Alt, for the items it does not copy with it. An Alt that is down,
-// the player's own or one pressed here, is let go first.
-func CopyItem() {
-	if keyDown(vkMenu) {
-		keyEvent(vkMenu, true)
-		time.Sleep(altSettle)
+// CopyAdvancedItem asks the game for the hovered item's text with its
+// modifiers' tiers and ranges (Ctrl+Alt+C); only items with modifiers have
+// one. It goes out under the player's own Alt when that is still down;
+// otherwise Alt is pressed here and stays down until release is called, once
+// the text has arrived.
+func CopyAdvancedItem() (release func(), err error) {
+	if CopyUnderAlt() {
+		return func() {}, nil
 	}
+	keyEvent(vkMenu, false)
+	time.Sleep(altSettle)
+	pressCopy()
+	return func() { keyEvent(vkMenu, true) }, nil
+}
+
+func pressCopy() {
 	keyEvent(vkControl, false)
 	keyEvent(vkC, false)
 	time.Sleep(20 * time.Millisecond)
 	keyEvent(vkC, true)
 	keyEvent(vkControl, true)
+}
+
+// ClipboardSequence changes whenever the clipboard does. Reading it does not
+// open the clipboard, so it never stands in the way of the game's own copy.
+func ClipboardSequence() uint32 {
+	n, _, _ := procClipboardSeq.Call()
+	return uint32(n)
 }
 
 // keyInput is a Windows INPUT record holding a KEYBDINPUT (40 bytes on

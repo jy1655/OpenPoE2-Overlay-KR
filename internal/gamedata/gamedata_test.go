@@ -466,7 +466,7 @@ func TestMinAppIsComparedWithTheMergedUpstream(t *testing.T) {
 	if _, err := Parse(published, "0.2.0"); err == nil {
 		t.Error("the fork's own version would accept a pack it should refuse; the test's premise is wrong")
 	}
-	newer := packOf(t, sampleFiles(newCraft), func(m *Manifest) { m.MinApp = "2.29.0" })
+	newer := packOf(t, sampleFiles(newCraft), func(m *Manifest) { m.MinApp = "99.0.0" })
 	if _, err := Parse(newer, MergedUpstream); err == nil {
 		t.Error("a pack for a newer upstream than the merged one is read")
 	}

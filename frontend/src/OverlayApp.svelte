@@ -18,6 +18,7 @@
   import TradeResults from './lib/TradeResults.svelte'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
+  import { aboveNormalQuality, applyPreset, isCraftBase, presetsFor, startFor, searchesBase, searchesRequirement, type PricePreset } from './lib/pricePreset'
   import { searchedStats, allOn, modifiableFilters, buildRequest, categoryFor, choicesFor, isGem, propertyFiltersFor, resetChoiceRanges, resetPropertyRanges, type ItemToggles, type ModChoice, type PropertyFilter } from './lib/overlayQuery'
 
   let currencyCard: CurrencyCard | undefined = $state()
@@ -123,7 +124,12 @@
   let searched = $state<string[]>([])
   let loading = $state(false)
   let error = $state('')
-  let exact = $state(true)
+  // preset is what the search asks for; broad is it with ranges 10% lower.
+  let preset = $state<PricePreset>('exact')
+  let broad = $state(false)
+  // What the player has each kind of item start with (Settings → Price check).
+  let priceStart: Record<string, string | undefined> = {}
+  const presets = $derived(item ? presetsFor(item) : [])
   let status = $state('securable')
   let currency = $state('')
   let indexed = $state('')
@@ -241,14 +247,17 @@
       choices = []
       return
     }
-    exact = true
+    const start = startFor(snap.item, priceStart)
+    preset = start.preset
+    broad = start.broad
     item = snap.item
     if (mode === 'quick') return
     loadQuote(snap.item)
     loadExplain(snap.item)
     choices = choicesFor(snap.item, false)
-    toggles = { ...allOn }
     propertyFilters = propertyFiltersFor(snap.item)
+    applyPreset(preset, snap.item, choices, propertyFilters)
+    toggles = { ...allOn, base: searchesBase(preset, snap.item, categoryFor(snap.item.class)) }
     unidentified = snap.item.unidentified ? 'true' : ''
     fractured = snap.item.fractured ? 'true' : ''
     corrupted = snap.item.corrupted ? 'true' : ''
@@ -256,19 +265,20 @@
     mirrored = snap.item.mirrored ? 'true' : ''
     sanctified = snap.item.sanctified ? 'true' : ''
     modifiable = true
-    // A waystone's tier (its base) sets what drops; its item level does not.
-    // Tablets and uniques are priced by their modifiers, not by item level.
-    // The filter is still shown, just not ticked.
-    useItemLevel = snap.item.itemLevel > 0 && !['Waystones', 'Tablet', 'Tablets'].includes(snap.item.class) && snap.item.rarity?.toLowerCase() !== 'unique'
+    // The item level says what can still be crafted on a base; on a finished
+    // item it is worth nothing. The filter is shown all the same, not ticked.
+    useItemLevel = snap.item.itemLevel > 0 && preset === 'base'
     itemLevelMin = snap.item.itemLevel || undefined
     itemLevelMax = undefined
-    useQuality = snap.item.quality > 0
+    // Anyone can bring an item to its normal quality; more is what costs.
+    useQuality = isGem(snap.item) ? snap.item.quality > 0 : aboveNormalQuality(snap.item)
     qualityMin = snap.item.quality || undefined
     qualityMax = undefined
-    // A gem's requirement follows its level, which is searched instead. The
-    // requirement matters to levelling characters: from level 59 up (endgame
-    // gear) it is offered but not ticked.
-    useRequiredLevel = snap.item.requiredLevel > 0 && snap.item.requiredLevel < 59 && !isGem(snap.item)
+    useRequiredLevel = searchesRequirement(snap.item)
+    if (broad) {
+      resetChoiceRanges(choices, true)
+      resetPropertyRanges(propertyFilters, true)
+    }
     requiredLevelMin = undefined
     requiredLevelMax = snap.item.requiredLevel || undefined
     // The hide window only needs the filter's answer, not a trade search.
@@ -308,10 +318,13 @@
       accept(event.data as Snapshot)
     })
     AppService.GetTradeCatalog().then(value => { catalog = value }).catch(e => { error = cleanError(e) })
-    AppService.GetOverlaySnapshot().then(snap => { if (!receivedItem) accept(snap) }).catch(e => { error = cleanError(e) })
+    AppService.GetOverlaySettings().then((s) => {
+      if (s?.hotkey) hotkey = s.hotkey
+      priceStart = s?.price_start ?? {}
+    }).catch(() => {}).then(() => AppService.GetOverlaySnapshot()).then(snap => { if (!receivedItem) accept(snap) }).catch(e => { error = cleanError(e) })
+    const offStart = Events.On('price-start', (event) => (priceStart = (event.data as typeof priceStart) ?? {}))
     const offAI = Events.On('ai-question', openQuestion)
     const offLang = followAppLanguage()
-    AppService.GetOverlaySettings().then((s) => { if (s?.hotkey) hotkey = s.hotkey }).catch(() => {})
     const openTrade = (event: Event) => AppService.OpenTradePage((event as CustomEvent<string>).detail)
     window.addEventListener('open-trade', openTrade)
     // The trade site's lists are fetched again while the app stays open.
@@ -321,6 +334,7 @@
     return () => {
       off()
       offAI()
+      offStart()
       offLang()
       offCatalog()
       window.removeEventListener('open-trade', openTrade)
@@ -383,10 +397,23 @@
     }
   }
 
-  function setMode(next: boolean) {
-    exact = next
-    resetChoiceRanges(choices, !exact)
-    resetPropertyRanges(propertyFilters, !exact)
+  function choosePreset(next: PricePreset) {
+    if (!item) return
+    preset = next
+    broad = false
+    applyPreset(preset, item, choices, propertyFilters)
+    toggles = { ...toggles, base: searchesBase(preset, item, categoryFor(item.class)) }
+    useItemLevel = item.itemLevel > 0 && preset === 'base'
+    resetChoiceRanges(choices, false)
+    resetPropertyRanges(propertyFilters, false)
+    markDirty()
+  }
+
+  // Broad keeps what is ticked and lowers what it asks for.
+  function chooseBroad() {
+    broad = true
+    resetChoiceRanges(choices, true)
+    resetPropertyRanges(propertyFilters, true)
     markDirty()
   }
 
@@ -577,8 +604,10 @@
         {#if exoticCandidates.length && !exchangeId}<ExoticAdd candidates={exoticCandidates} />{/if}
       {#if !exchangeId}
       <div class="mode-row">
-        <button class:on={exact} onclick={() => setMode(true)}><i></i> {t('ov.exact')}</button>
-        <button class:on={!exact} onclick={() => setMode(false)}><i></i> {t('ov.broad')}</button>
+        {#each presets as p (p)}
+          <button class:on={!broad && preset === p} title={t(`ov.preset.${p}.hint`)} onclick={() => choosePreset(p)}><i></i> {t(p === 'exact' ? 'ov.exact' : `ov.preset.${p}`)}</button>
+        {/each}
+        <button class:on={broad} title={t('ov.broad.hint')} onclick={chooseBroad}><i></i> {t('ov.broad')}</button>
       </div>
       <div class="filters">
         <select bind:value={currency} onchange={markDirty} title={t('ov.currency')}>

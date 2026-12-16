@@ -2,13 +2,13 @@
   // The speedrun box: over the game while a character's campaign runs, the
   // run's clock (without loading screens) and how it stands against the
   // best run; expanded, every act's split. It lets clicks through and is
-  // only as tall as its lines; while being placed it takes the mouse and
-  // shows the whole room it may need.
+  // only as tall as its lines; while being placed it takes the mouse.
   import { onMount } from 'svelte'
   import { Events } from '@wailsio/runtime'
   import { SpeedrunService } from '../bindings/poe2filter/internal/app'
   import type { SpeedrunView } from '../bindings/poe2filter/internal/app/models'
   import { boxDrag } from './lib/boxDrag'
+  import { boxFit } from './lib/boxFit'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
   import { say } from './lib/campaign'
@@ -86,7 +86,7 @@
     </div>
   </div>
 {:else if run && clocks}
-  <div class="box">
+  <div class="box" use:boxFit={'speedrun'}>
     <div class="who">
       <span class="char" lang="en">{run.new ? t('speedrun.newChar') : run.char}</span>
       <span class="meta">
@@ -142,7 +142,7 @@
   .box {
     box-sizing: border-box;
     width: 100vw;
-    max-height: 100vh;
+    max-height: 360px;
     padding: 5px 10px 6px;
     border: 1px solid rgba(175, 145, 90, 0.5);
     border-radius: 5px;

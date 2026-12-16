@@ -100,3 +100,25 @@ func TestFailedSettingsSaveRestoresBindings(t *testing.T) {
 		t.Fatal("failed save changed settings or registrations", err)
 	}
 }
+
+// What a price check starts with is edited one kind at a time, the app's own
+// choice is not stored, and a copy handed out cannot change the stored one.
+func TestPriceStartEdits(t *testing.T) {
+	s := testSettings(t)
+	patch := func(kind, start string) {
+		t.Helper()
+		if _, err := s.patch(map[string]any{"price_start": map[string]any{kind: start}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	patch("affixed", "exact")
+	patch("base", "quick")
+	s.Get().PriceStart["affixed"] = "quick-broad"
+	if got := s.Get().PriceStart; len(got) != 2 || got["affixed"] != "exact" || got["base"] != "quick" {
+		t.Fatalf("got %v", got)
+	}
+	patch("affixed", "quick")
+	if got := overlay.LoadSettings(s.path).PriceStart; len(got) != 1 || got["base"] != "quick" {
+		t.Fatalf("stored %v", got)
+	}
+}

@@ -131,7 +131,13 @@
     preview = preview?.id === row.id ? null : row
   }
 
-  type AffixGroup = { key: string; type: string; tier: string; name: string; lines: { mod: EvaluatedMod; text: string }[] }
+  // A line's ranged text has the roll range after each rolled number
+  // ("+27(23–29)% to Chaos Resistance"); the card shows it in place of the
+  // plain text while the pointer is on the line.
+  type AffixLine = { mod: EvaluatedMod; text: string; ranged: string }
+  type AffixGroup = { key: string; type: string; tier: string; name: string; lines: AffixLine[] }
+  const rollRE = /(\(-?\d+(?:\.\d+)?–-?\d+(?:\.\d+)?\))/
+  const rollPieces = (text: string) => text.split(rollRE).filter(Boolean).map((piece) => ({ text: piece, roll: rollRE.test(piece) }))
 
   // The trade site lists one line per stat, in stat order, naming the affixes
   // behind each line. Grouping lines by affix puts a hybrid's second stat
@@ -141,7 +147,7 @@
     const groups: AffixGroup[] = []
     const byKey = new Map<string, AffixGroup>()
     mods.forEach((mod, index) => {
-      const parts = mod.parts?.length ? mod.parts : [{ name: mod.name ?? '', tier: mod.tier ?? '', description: mod.description }]
+      const parts = mod.parts?.length ? mod.parts : [{ name: mod.name ?? '', tier: mod.tier ?? '', description: mod.description, ranged: mod.ranged ?? '' }]
       for (const part of parts) {
         const named = !!(part.tier || part.name)
         const key = named ? `${mod.type}|${part.tier}|${part.name}` : `line-${index}`
@@ -151,7 +157,7 @@
           byKey.set(key, group)
           groups.push(group)
         }
-        group.lines.push({ mod, text: part.description })
+        group.lines.push({ mod, text: part.description, ranged: part.ranged ?? '' })
       }
     })
     return groups
@@ -225,6 +231,8 @@
   <button type="button" class="hideout" class:sent={travel[row.id] === 'ok'} class:failed={travel[row.id]?.startsWith('!')} disabled={!row.hideoutToken || !result?.signedIn || travel[row.id] === 'busy'} title={hideoutTitle(row)} onclick={() => goToHideout(row)}>{travel[row.id] === 'busy' ? '…' : travel[row.id] === 'ok' ? '✓' : '↪'}</button>
 {/snippet}
 
+{#snippet affixText(line: AffixLine)}{#if line.ranged}<span class="roll-off">{line.text}</span><span class="roll-on">{#each rollPieces(line.ranged) as piece}{#if piece.roll}<em class="roll">{piece.text}</em>{:else}{piece.text}{/if}{/each}</span>{:else}{line.text}{/if}{/snippet}
+
 {#snippet itemPreview(row: EvaluatedListing)}
   {@const rarity = (row.item.rarity ?? '').toLowerCase()}
   {@const options = optionStats(row.item.mods ?? [])}
@@ -281,9 +289,9 @@
               {/if}
               <p class:searched={!!line.mod.statId && searchedSet.has(line.mod.statId)} title={line.mod.parts?.length ? t('ov.summedAffix', line.mod.description) : undefined}>
                 {#if key}
-                  <button type="button" class="mod-sort" class:on={sort?.key === key} title={t('ov.sortByAffix')} onclick={() => onsort?.(key, line.mod.description)}>{line.text} <i>{arrow(key) || '⇅'}</i></button>
+                  <button type="button" class="mod-sort" class:on={sort?.key === key} title={t('ov.sortByAffix')} onclick={() => onsort?.(key, line.mod.description)}>{@render affixText(line)} <i>{arrow(key) || '⇅'}</i></button>
                 {:else}
-                  {line.text}
+                  {@render affixText(line)}
                 {/if}
               </p>
               <span></span>
@@ -477,6 +485,11 @@
   /* The tier sits on the first line of its text: a wrapped line's button
      would otherwise pull a baseline-aligned label down to its last line. */
   .preview .affix-line { display:grid; grid-template-columns:30px 1fr 30px; align-items:start; gap:4px; }
+  /* With the pointer on an affix line, each rolled number shows its roll range. */
+  .roll-on { display:none; }
+  .affix-line:hover .roll-on { display:inline; }
+  .affix-line:hover .roll-off { display:none; }
+  .roll { font-style:normal; color:var(--muted); }
   .preview .affix .tier { text-align:left; color:#9d76b6; font-size:9.5px; line-height:16px; font-weight:bold; cursor:default; }
   .preview .affix .tier.prefix { color:#d0675c; }
   .preview .affix .tier.suffix { color:#6f9bd6; }

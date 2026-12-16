@@ -332,7 +332,8 @@ var OCRTags = map[string]string{
 
 // ScreenWords are this language's tooltip words for reading the screen.
 func (l *Locale) ScreenWords() ScreenWords {
-	words := ScreenWords{Level: ocrKey(strings.TrimSuffix(l.local["GEM_LEVEL"], ": ")), SupportGems: map[string]bool{}}
+	words := ScreenWords{Level: ocrKey(strings.TrimSuffix(l.local["GEM_LEVEL"], ": ")), SupportGems: map[string]bool{},
+		StackSize: ocrKey(strings.TrimRight(l.local["STACK_SIZE"], ":： "))}
 	for local, g := range l.gems {
 		if g.category == "Support Skill Gem" {
 			// Holding Alt the game shows the English name.

@@ -92,7 +92,8 @@
       showHidden = false
     }
   })
-  const folded = $derived((choices ?? []).filter((choice) => choice.mod.hidden && !choice.selected).length)
+  const isFolded = (choice: ModChoice) => choice.folded ?? choice.mod.hidden
+  const folded = $derived((choices ?? []).filter((choice) => isFolded(choice) && !choice.selected).length)
 
   function badgeTitle(choice: ModChoice): string {
     const mod = choice.mod
@@ -172,10 +173,18 @@
     {#if choices}
       {#each choices as choice (choice.mod.key)}
         {@const tag = badge(choice.mod)}
-        {#if !choice.mod.hidden || choice.selected || showHidden}
-        <div class="mod-row" class:off={choice.mod.statId && !choice.selected} class:unmatched={!choice.mod.statId} class:fractured={choice.mod.type === 'fractured'} class:crafted={choice.mod.type === 'crafted'} class:desecrated={choice.mod.type === 'desecrated'} class:pseudo={choice.mod.type === 'pseudo'}>
-          <label class="mod-check" title={choice.mod.statId ? badgeTitle(choice) : `${badgeTitle(choice)} · GGG stat eşleşmesi bulunamadı`}>
-            <input type="checkbox" bind:checked={choice.selected} disabled={!choice.mod.statId} onchange={onchange} />
+        {#if !isFolded(choice) || choice.selected || showHidden}
+        <!-- A granted skill or an implicit the trade site has no stat for comes with the base: every listing
+             of it has the line, while the base is searched (crossed out, other bases may lack it). -->
+        {@const fromBase = !choice.mod.statId && (choice.mod.type === 'skill' || choice.mod.type === 'implicit') && (toggles?.base ?? true)}
+        <div class="mod-row" class:off={choice.mod.statId && !choice.selected} class:unmatched={!choice.mod.statId && !fromBase} class:from-base={fromBase} class:fractured={choice.mod.type === 'fractured'} class:crafted={choice.mod.type === 'crafted'} class:desecrated={choice.mod.type === 'desecrated'} class:pseudo={choice.mod.type === 'pseudo'}>
+          <label class="mod-check" title={choice.mod.statId ? badgeTitle(choice) : `${badgeTitle(choice)} · ${t(fromBase ? (choice.mod.type === 'skill' ? 'ov.skillFromBase' : 'ov.implicitFromBase') : 'ov.noStat')}`}>
+            {#if fromBase}
+              <!-- always in the results: every listing of the base has it (no filter of its own) -->
+              <input type="checkbox" checked disabled />
+            {:else}
+              <input type="checkbox" bind:checked={choice.selected} disabled={!choice.mod.statId} onchange={onchange} />
+            {/if}
             <i></i>
             <b class="tag" class:prefix={tag.startsWith('P')} class:suffix={tag.startsWith('S')}>{tag}</b>
             <em class="mod-copy">{choice.mod.display || choice.mod.text}</em>
@@ -281,6 +290,8 @@
   .range { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
   .range input { min-width:0; width:100%; padding:3px 4px; background:var(--ui-sunk,#111313); border:1px solid var(--ui-line,#3d3a31); color:var(--gold-bright); border-radius:2px; }
   .unmatched { opacity:.48; }
+  /* a skill the base grants (a trap's Shrapnel Trap): no stat of its own on the trade site, and every listing of the base has it */
+  .from-base .mod-check { cursor:default; }
   .plain-mod { padding:4px 5px; text-align:center; color:var(--ui-item-text,#9aa8d2); white-space:pre-line; }
   .plain-mod.implicit { color:#7388c2; }
   .plain-mod.crafted { color:#c6d2f2; }

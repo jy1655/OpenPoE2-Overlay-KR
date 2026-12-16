@@ -35,6 +35,56 @@ const boxDragPace = 10 * time.Millisecond
 type boxDragState struct {
 	mu  sync.Mutex // guards the state below
 	box string     // the box being dragged ("" when none)
+	// heights are what the boxes' pages last said they need (FitBox).
+	heights map[string]int
+}
+
+// The campaign and speedrun boxes are as tall as what they say. Before
+// their page has told its height it is boxStartHeight; placing a box without
+// anything to say needs room for its buttons.
+const (
+	boxStartHeight = 110
+	boxPlaceHeight = 64
+)
+
+// FitBox sizes box's window to its page's height (window pixels). A window
+// taller than the box it draws would stop it short of the game's lower edge.
+func (s *AppService) FitBox(box string, height int) {
+	if box != "campaign" && box != "speedrun" || height <= 0 {
+		return
+	}
+	st := &s.boxDrag
+	st.mu.Lock()
+	changed := st.heights[box] != height
+	if changed {
+		if st.heights == nil {
+			st.heights = map[string]int{}
+		}
+		st.heights[box] = height
+	}
+	st.mu.Unlock()
+	if !changed {
+		return
+	}
+	if box == "campaign" {
+		s.campaignGuide.syncCampaignBox()
+	} else {
+		s.speedrun.syncSpeedrunBox()
+	}
+}
+
+// boxHeight is the window height of a box sized by FitBox, at most limit.
+func (s *AppService) boxHeight(box string, limit int) int {
+	s.boxDrag.mu.Lock()
+	height := s.boxDrag.heights[box]
+	s.boxDrag.mu.Unlock()
+	if height == 0 {
+		height = boxStartHeight
+	}
+	if s.box(box).isPlacing() {
+		height = max(height, boxPlaceHeight)
+	}
+	return min(height, limit)
 }
 
 // A grip is shown by Wails only once: its showing activates the window,

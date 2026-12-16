@@ -71,7 +71,7 @@ Nasıl okuyacağını **Ayarlar → Takip ve map kazancı → Envanter taraması
 <p align="center"><img src="docs/map-loot-tracker.png" alt="Takip penceresinde map kazancı" width="560"> <img src="docs/inventory-scan-settings.png" alt="Envanter taraması ayarları" width="300"></p>
 
 ### Fiyat sorgulama, Alt+E
-Oyunda eşyanın üstüne gel ve Alt+E'ye bas. Küçük bir pencere eşyayı okur. Affix'leri, DPS'i ve özellikleri aramaya ekleyip çıkarabilirsin; arama resmi trade sitesinde yapılır. Skills panelindeki gem'leri ve Expedition ödüllerini doğrudan ekrandan da okuyabilir.
+Oyunda eşyanın üstüne gel ve Alt+E'ye bas. Küçük bir pencere eşyayı okur, fiyatını belirleyen birkaç affix'i işaretler ve resmi trade sitesinde arar. Affix'leri, DPS'i ve özellikleri aramaya ekleyip çıkarabilir ya da Hızlı fiyat, Birebir ve Geniş (-%10) arasında geçebilirsin; her eşya türünün neyle başlayacağını Ayarlar → Fiyat sorgulama'dan seçersin. Skills panelindeki gem'leri ve Expedition ödüllerini doğrudan ekrandan da okuyabilir.
 
 <p align="center"><img src="docs/price-check.png" alt="Unique eşyada Alt+E" width="400"> <img src="docs/price-check-currency.png" alt="Currency'de Alt+E" width="480"></p>
 

@@ -1,0 +1,4910 @@
+{
+"version": "1.0.0.2",
+"note": "Path of Exile 2 game files (stat descriptions): stats the game words differently by value",
+"groups": [
+[
+"Bathed in the blood of # sacrificed in the name of Xibaqua\nPassives in radius are Conquered by the Vaal",
+"Bathed in the blood of # sacrificed in the name of Zerphi\nPassives in radius are Conquered by the Vaal",
+"Bathed in the blood of # sacrificed in the name of Ahuana\nPassives in radius are Conquered by the Vaal",
+"Bathed in the blood of # sacrificed in the name of Doryani\nPassives in radius are Conquered by the Vaal",
+"Commanded leadership over # warriors under Kaom\nPassives in radius are Conquered by the Karui",
+"Commanded leadership over # warriors under Rakiata\nPassives in radius are Conquered by the Karui",
+"Commanded leadership over # warriors under Kiloava\nPassives in radius are Conquered by the Karui",
+"Commanded leadership over # warriors under Akoya\nPassives in radius are Conquered by the Karui",
+"Denoted service of # dekhara in the akhara of Deshret\nPassives in radius are Conquered by the Maraketh",
+"Denoted service of # dekhara in the akhara of Balbala\nPassives in radius are Conquered by the Maraketh",
+"Denoted service of # dekhara in the akhara of Asenath\nPassives in radius are Conquered by the Maraketh",
+"Denoted service of # dekhara in the akhara of Nasima\nPassives in radius are Conquered by the Maraketh",
+"Carved to glorify # new faithful converted by High Templar Venarius\nPassives in radius are Conquered by the Templars",
+"Carved to glorify # new faithful converted by High Templar Maxarius\nPassives in radius are Conquered by the Templars",
+"Carved to glorify # new faithful converted by High Templar Dominus\nPassives in radius are Conquered by the Templars",
+"Carved to glorify # new faithful converted by High Templar Avarius\nPassives in radius are Conquered by the Templars",
+"Commissioned # coins to commemorate Cadiro\nPassives in radius are Conquered by the Eternal Empire",
+"Commissioned # coins to commemorate Victario\nPassives in radius are Conquered by the Eternal Empire",
+"Commissioned # coins to commemorate Chitus\nPassives in radius are Conquered by the Eternal Empire",
+"Commissioned # coins to commemorate Caspiro\nPassives in radius are Conquered by the Eternal Empire",
+"Remembrancing # songworthy deeds by the line of Vorana\nPassives in radius are Conquered by the Kalguur",
+"Remembrancing # songworthy deeds by the line of Medved\nPassives in radius are Conquered by the Kalguur",
+"Remembrancing # songworthy deeds by the line of Olroth\nPassives in radius are Conquered by the Kalguur",
+"Glorifying the defilement of # souls in tribute to Amanamu\nPassives in radius are Conquered by the Abyssals\nDesecration makes this item unstable",
+"Glorifying the defilement of # souls in tribute to Kulemak\nPassives in radius are Conquered by the Abyssals\nDesecration makes this item unstable",
+"Glorifying the defilement of # souls in tribute to Kurgal\nPassives in radius are Conquered by the Abyssals\nDesecration makes this item unstable",
+"Glorifying the defilement of # souls in tribute to Tecrod\nPassives in radius are Conquered by the Abyssals\nDesecration makes this item unstable",
+"Glorifying the defilement of # souls in tribute to Ulaman\nPassives in radius are Conquered by the Abyssals\nDesecration makes this item unstable"
+],
+[
+"Only affects Passives in Very Small Ring",
+"Only affects Passives in Small Ring",
+"Only affects Passives in Medium-Small Ring",
+"Only affects Passives in Medium Ring",
+"Only affects Passives in Medium-Large Ring",
+"Only affects Passives in Large Ring",
+"Only affects Passives in Very Large Ring",
+"Only affects Passives in Massive Ring"
+],
+[
+"Can have a second Instilled Modifier",
+"Can have # additional Instilled Modifiers"
+],
+[
+"Can have a up to 1 Implicit Modifier while Item has this Modifier",
+"Can have up to # Implicit Modifiers while Item has this Modifier"
+],
+[
+"# Prefix Modifier allowed",
+"# Prefix Modifiers allowed"
+],
+[
+"# Suffix Modifier allowed",
+"# Suffix Modifiers allowed"
+],
+[
+"Can have # additional Crafted Modifier",
+"Can have # additional Crafted Modifiers"
+],
+[
+"Implicit Modifier magnitudes are doubled",
+"Implicit Modifier magnitudes are tripled",
+"#% increased Implicit Modifier magnitudes"
+],
+[
+"Has 1 Abyssal Socket",
+"Has # Abyssal Sockets"
+],
+[
+"Has 1 Socket",
+"Has # Sockets"
+],
+[
+"Grants 1 additional Skill Slot",
+"Grants # additional Skill Slots"
+],
+[
+"Rare and Unique Monsters in Area are Possessed by at least # Tormented Spirit",
+"Rare and Unique Monsters in Area are Possessed by at least # Tormented Spirits"
+],
+[
+"Area contains a Breach",
+"Area contains # Breaches"
+],
+[
+"Area contains an additional Strongbox",
+"Area contains # additional Strongboxes"
+],
+[
+"You can only Socket # Ruby Jewel in this item",
+"You can only Socket # Emerald Jewel in this item",
+"You can only Socket # Sapphire Jewel in this item",
+"You can only Socket # Ruby and # Emerald Jewel in this item",
+"You can only Socket # Ruby and # Sapphire Jewel in this item",
+"You can only Socket # Emerald and # Sapphire Jewel in this item",
+"You can only Socket # Ruby, # Emerald, and # Sapphire Jewel in this item",
+"You can only Socket # Ruby Jewels in this item",
+"You can only Socket # Emerald Jewels in this item",
+"You can only Socket # Sapphire Jewels in this item",
+"You can only Socket # Ruby and # Emerald Jewels in this item",
+"You can only Socket # Ruby and # Sapphire Jewels in this item",
+"You can only Socket # Emerald and # Sapphire Jewels in this item",
+"You can only Socket # Ruby, # Emerald, and # Sapphire Jewels in this item"
+],
+[
+"Area has #% chance to contain a Boss from Beyond",
+"Area contains a Boss from Beyond"
+],
+[
+"Players have #% chance to summon a pack of Harbinger Monsters on Kill",
+"Players summon a pack of Harbinger Monsters on Kill"
+],
+[
+"Consumes Socketed Uncorrupted Support Gems when they reach Maximum Level\nCan Consume # Uncorrupted Support Gem\nHas not Consumed any Gems",
+"Consumes Socketed Uncorrupted Support Gems when they reach Maximum Level\nCan Consume # additional Uncorrupted Support Gem",
+"Consumes Socketed Uncorrupted Support Gems when they reach Maximum Level\nCan Consume # Uncorrupted Support Gems\nHas not Consumed any Gems",
+"Consumes Socketed Uncorrupted Support Gems when they reach Maximum Level\nCan Consume # additional Uncorrupted Support Gems",
+"Has Consumed 1 Gem"
+],
+[
+"Abyss Jewels found have #% chance to be Corrupted and have 5 or 6 random Modifiers",
+"Abyss Jewels found are Corrupted and have 5 or 6 random Modifiers"
+],
+[
+"Essences found are a tier higher",
+"Essences found have #% chance to be a tier higher"
+],
+[
+"Imprisoned Monsters have #% chance to drop an additional Rare Item with an Essence Modifier",
+"Imprisoned Monsters drop an additional Rare Item with an Essence Modifier"
+],
+[
+"#% chance to Trigger a Socketed Warcry Skill when you lose Endurance Charges, with a 0.25 second Cooldown",
+"Trigger a Socketed Warcry Skill on losing Endurance Charges, with a 0.25 second Cooldown"
+],
+[
+"-# second to base Energy Shield Recharge delay",
+"-# seconds to base Energy Shield Recharge delay"
+],
+[
+"#% chance to Trigger a Socketed Spell when you Attack with a Bow, with a 0.3 second Cooldown",
+"Trigger a Socketed Spell when you Attack with a Bow, with a 0.3 second Cooldown"
+],
+[
+"#% chance to Ignore Stuns while using Socketed Attack Skills",
+"Ignore Stuns while using Socketed Attack Skills"
+],
+[
+"Damage with Hits from Socketed Vaal Skills is Lucky",
+"Damage with Hits from Socketed Vaal Skills is Unlucky"
+],
+[
+"Socketed Warcry Skills have # Cooldown Use",
+"Socketed Warcry Skills have # Cooldown Uses"
+],
+[
+"Socketed Gems fire an additional Projectile",
+"Socketed Gems fire # additional Projectiles"
+],
+[
+"Socketed Projectile Spells fire an additional Projectile",
+"Socketed Projectile Spells fire # additional Projectiles"
+],
+[
+"Grants Level 20 Summon Bestial Rhoa Skill",
+"Grants Level 20 Summon Bestial Ursa Skill",
+"Grants Level 20 Summon Bestial Snake Skill"
+],
+[
+"Grants Summon Harbinger of the Arcane Skill",
+"Grants Summon Harbinger of Time Skill",
+"Grants Summon Harbinger of Focus Skill",
+"Grants Summon Harbinger of Directions Skill",
+"Grants Summon Harbinger of Storms Skill",
+"Grants Summon Harbinger of Brutality Skill",
+"Grants Summon Greater Harbinger of the Arcane Skill",
+"Grants Summon Greater Harbinger of Time Skill",
+"Grants Summon Greater Harbinger of Focus Skill",
+"Grants Summon Greater Harbinger of Directions Skill",
+"Grants Summon Greater Harbinger of Storms Skill",
+"Grants Summon Greater Harbinger of Brutality Skill"
+],
+[
+"#% chance to Trigger Level 1 Create Lesser Shrine when you Kill an Enemy",
+"Trigger Level 1 Create Lesser Shrine when you Kill an Enemy"
+],
+[
+"#% chance to Trigger Level 25 Summon Spectral Wolf on Critical Hit with this Weapon",
+"Trigger Level 25 Summon Spectral Wolf on Critical Hit with this Weapon"
+],
+[
+"Trigger Socketed Minion Spells on Kill with this Weapon\nMinion Spells Triggered by this Item have a 0.25 second Cooldown with 5 Uses",
+"#% chance to Trigger Socketed Minion Spells on Kill with this Weapon\nMinion Spells Triggered by this Item have a 0.25 second Cooldown with 5 Uses"
+],
+[
+"Trigger Socketed Spells when you Spend at least # Mana on an\nUpfront Cost to Use or Trigger a Skill, with a 0.1 second Cooldown",
+"#% chance to Trigger Socketed Spells when you Spend at least # Mana on an\nUpfront Cost to Use or Trigger a Skill, with a 0.1 second Cooldown"
+],
+[
+"#% chance to Trigger a Socketed Bow Skill when you Attack with a Bow, with a 1 second Cooldown",
+"Trigger a Socketed Bow Skill when you Attack with a Bow, with a 1 second Cooldown"
+],
+[
+"#% chance to Trigger Level 20 Arcane Wake after Spending a total of 200 Mana",
+"Trigger Level 20 Arcane Wake after Spending a total of 200 Mana"
+],
+[
+"#% chance to Trigger Level 10 Summon Raging Spirit on Kill",
+"Trigger Level 10 Summon Raging Spirit on Kill"
+],
+[
+"#% Chance to Trigger Level 18 Summon Spectral Wolf on Kill",
+"Trigger Level 18 Summon Spectral Wolf on Kill"
+],
+[
+"#% chance to Trigger Commandment of Inferno on Critical Hit",
+"Trigger Commandment of Inferno on Critical Hit"
+],
+[
+"#% chance to Trigger Level 1 Blood Rage when you Kill an Enemy",
+"Trigger Level 1 Blood Rage when you Kill an Enemy"
+],
+[
+"#% chance to Trigger Level 20 Animate Guardian's Weapon when Animated Guardian Kills an Enemy",
+"Trigger Level 20 Animate Guardian's Weapon when Animated Guardian Kills an Enemy"
+],
+[
+"#% chance to Trigger Level 18 Animate Guardian's Weapon when Animated Weapon Kills an Enemy",
+"Trigger Level 18 Animate Guardian's Weapon when Animated Weapon Kills an Enemy"
+],
+[
+"Trigger Level 20 Shade Form when Hit",
+"#% chance to Trigger Level 20 Shade Form when Hit"
+],
+[
+"#% chance to Trigger Socketed Curse Spell when you Cast a Curse Spell, with a 0.25 second Cooldown",
+"Trigger Socketed Curse Spell when you Cast a Curse Spell, with a 0.25 second Cooldown"
+],
+[
+"#% chance to Trigger Level 20 Glimpse of Eternity when Hit",
+"Trigger Level 20 Glimpse of Eternity when Hit"
+],
+[
+"Trigger a Socketed Lightning Spell on Hit, with a 0.25 second Cooldown\nSocketed Lightning Spells have no Cost if Triggered",
+"#% chance to Trigger a Socketed Lightning Spell on Hit, with a 0.25 second Cooldown\nSocketed Lightning Spells have no Cost if Triggered"
+],
+[
+"#% chance to Trigger a Socketed Bow Skill when you Cast a Spell while wielding a Bow, with a 1 second Cooldown",
+"Trigger a Socketed Bow Skill when you Cast a Spell while\nwielding a Bow, with a 1 second Cooldown"
+],
+[
+"#% chance to Trigger a Socketed Spell when you Attack with this Weapon, with a 0.25 second Cooldown",
+"Trigger a Socketed Spell when you Attack with this Weapon, with a 0.25 second Cooldown"
+],
+[
+"#% chance to Trigger a Socketed Spell on Using a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost",
+"Trigger a Socketed Spell when you Use a Skill, with a 8 second Cooldown\nSpells Triggered this way have 150% more Cost"
+],
+[
+"#% chance to Trigger Socketed Spells when you Focus, with a 0.25 second Cooldown",
+"Trigger Socketed Spells when you Focus, with a 0.25 second Cooldown"
+],
+[
+"Recharges # Charge when you Consume an Ignited corpse",
+"Recharges # Charges when you Consume an Ignited corpse"
+],
+[
+"Gain # Charge when you are Hit by an Enemy",
+"Gain # Charges when you are Hit by an Enemy"
+],
+[
+"Recharges # Charge when you deal a Critical Hit",
+"Recharges # Charges when you deal a Critical Hit"
+],
+[
+"#% chance to gain a Flask Charge when you deal a Critical Hit",
+"Gain a Flask Charge when you deal a Critical Hit"
+],
+[
+"Recharges # Charge when you Kill a Demon",
+"Recharges # Charges when you Kill a Demon"
+],
+[
+"Recharges # Charge when you take a Critical Hit",
+"Recharges # Charges when you take a Critical Hit"
+],
+[
+"Recover #% of maximum Life on use",
+"Recover Full Life on use"
+],
+[
+"Consecrated Ground created by this Flask has Tripled Radius",
+"Consecrated Ground created by this Flask has Doubled Radius",
+"#% increased Radius of Consecrated Ground created by this Flask"
+],
+[
+"Consumes 1 Endurance Charge on use",
+"Consumes # Endurance Charges on use",
+"Consumes Endurance Charges on use"
+],
+[
+"Consumes 1 Frenzy Charge on use",
+"Consumes # Frenzy Charges on use",
+"Consumes Frenzy Charges on use"
+],
+[
+"Consumes 1 Power Charge on use",
+"Consumes # Power Charges on use",
+"Consumes Power Charges on use"
+],
+[
+"Gain # Endurance Charge on use",
+"Gain # Endurance Charges on use"
+],
+[
+"Gain # Frenzy Charge on use",
+"Gain # Frenzy Charges on use"
+],
+[
+"Gain # Power Charge on use",
+"Gain # Power Charges on use"
+],
+[
+"Gain Onslaught for # second per Frenzy Charge on use",
+"Gain Onslaught for # seconds per Frenzy Charge on use"
+],
+[
+"An Enemy Writhing Worms escape the Flask when used\nWrithing Worms are destroyed when Hit",
+"# Enemy Writhing Worms escape the Flask when used\nWrithing Worms are destroyed when Hit"
+],
+[
+"#% increased effect",
+"#% increased effect. -1% to this value when used"
+],
+[
+"Skills fire an additional Projectile during Effect",
+"Skills fire # additional Projectiles during Effect"
+],
+[
+"Gain # Vaal Soul Per Second during effect",
+"Gain # Vaal Souls Per Second during effect"
+],
+[
+"#% increased Dexterity Requirement",
+"No Dexterity Requirement"
+],
+[
+"#% increased Intelligence Requirement",
+"No Intelligence Requirement"
+],
+[
+"#% increased Strength Requirement",
+"No Strength Requirement"
+],
+[
+"Has # to # Physical damage, # to # per Boss's Face Broken",
+"Has # to # Fire damage, # to # per Boss's Face Broken"
+],
+[
+"No Physical Damage",
+"#% increased Physical Damage"
+],
+[
+"#% increased Duration",
+"#% increased Duration. -1% to this value when used"
+],
+[
+"#% of Recovery applied Instantly",
+"Instant Recovery"
+],
+[
+"Gain Onslaught for 4 seconds on Hit",
+"#% chance to gain Onslaught for 4 seconds on Hit"
+],
+[
+"Loads an additional bolt",
+"Loads # additional bolts"
+],
+[
+"Bow Attacks fire an additional Arrow",
+"Bow Attacks fire # additional Arrows"
+],
+[
+"+# to Deflection Rating per 10 maximum Runic Ward",
+"-# to Deflection Rating per 10 maximum Runic Ward"
+],
+[
+"Has # Charm Slot",
+"Has # Charm Slots"
+],
+[
+"# Charm Slot",
+"# Charm Slots"
+],
+[
+"Always Freezes Enemies on Hit",
+"Always Freeze",
+"#% chance to Freeze"
+],
+[
+"#% chance to Shock",
+"Always Shock"
+],
+[
+"+# to Stun Threshold per 10 maximum Runic Ward",
+"-# to Stun Threshold per 10 maximum Runic Ward"
+],
+[
+"#% increased Charges per use",
+"#% increased Charges per use. -1% to this value when used"
+],
+[
+"# to Maximum Charges",
+"# to Maximum Charges. -1 to this value when used"
+],
+[
+"Players have #% additional Physical Damage Reduction while in Nightmare",
+"Players have #% to Physical Damage Reduction while in Nightmare"
+],
+[
+"Area contains an additional Scourge Boss",
+"Area contains # additional Scourge Bosses"
+],
+[
+"Rare Scourge Monsters drop # additional Abyssal Jewel",
+"Rare Scourge Monsters drop # additional Abyssal Jewels"
+],
+[
+"Rare Scourge Monsters drop # additional Basic Currency Item",
+"Rare Scourge Monsters drop # additional Basic Currency Items"
+],
+[
+"Rare Scourge Monsters drop # additional Blight Oil",
+"Rare Scourge Monsters drop # additional Blight Oils"
+],
+[
+"Rare Scourge Monsters drop # additional stack of Breach Splinters",
+"Rare Scourge Monsters drop # additional stacks of Breach Splinters"
+],
+[
+"Rare Scourge Monsters drop # additional stack of Simulacrum Splinters",
+"Rare Scourge Monsters drop # additional stacks of Simulacrum Splinters"
+],
+[
+"Rare Scourge Monsters drop # additional Fossil",
+"Rare Scourge Monsters drop # additional Fossils"
+],
+[
+"Rare Scourge Monsters drop # additional Enchanted Item",
+"Rare Scourge Monsters drop # additional Enchanted Items"
+],
+[
+"Rare Scourge Monsters drop # additional Essence",
+"Rare Scourge Monsters drop # additional Essences"
+],
+[
+"Rare Scourge Monsters drop # additional stack of Expedition Currency",
+"Rare Scourge Monsters drop # additional stacks of Expedition Currency"
+],
+[
+"Rare Scourge Monsters drop # additional Fractured Item",
+"Rare Scourge Monsters drop # additional Fractured Items"
+],
+[
+"Rare Scourge Monsters drop # additional Gem",
+"Rare Scourge Monsters drop # additional Gems"
+],
+[
+"Rare Scourge Monsters drop # additional Incubator",
+"Rare Scourge Monsters drop # additional Incubators"
+],
+[
+"Rare Scourge Monsters drop # additional Influenced Item",
+"Rare Scourge Monsters drop # additional Influenced Items"
+],
+[
+"Rare Scourge Monsters drop # additional stack of Legion Splinters",
+"Rare Scourge Monsters drop # additional stacks of Legion Splinters"
+],
+[
+"Rare Scourge Monsters drop # additional Map",
+"Rare Scourge Monsters drop # additional Maps"
+],
+[
+"Rare Scourge Monsters drop # additional Catalyst",
+"Rare Scourge Monsters drop # additional Catalysts"
+],
+[
+"Rare Scourge Monsters drop # additional Scarab",
+"Rare Scourge Monsters drop # additional Scarabs"
+],
+[
+"Rare Scourge Monsters drop # additional Scourged Item",
+"Rare Scourge Monsters drop # additional Scourged Items"
+],
+[
+"Rare Scourge Monsters drop # additional Stacked Deck",
+"Rare Scourge Monsters drop # additional Stacked Decks"
+],
+[
+"Rare Scourge Monsters drop # additional Tainted Currency Item",
+"Rare Scourge Monsters drop # additional Tainted Currency Items"
+],
+[
+"Rare Scourge Monsters drop # additional Unique Item",
+"Rare Scourge Monsters drop # additional Unique Items"
+],
+[
+"Rare Scourge Monsters drop items # level higher",
+"Rare Scourge Monsters drop items # levels higher"
+],
+[
+"You count as on Low Life if you reached Low Life in the past # second",
+"You count as on Low Life if you reached Low Life in the past # seconds"
+],
+[
+"Critical Hits with Bows have a #% chance to Poison the Enemy",
+"Critical Hits with Bows Poison the Enemy"
+],
+[
+"Critical Hits with Daggers have a #% chance to Poison the Enemy",
+"Critical Hits with Daggers Poison the Enemy"
+],
+[
+"60% increased Global Critical Hit Chance if you've Summoned a Totem Recently",
+"60% increased Global Critical Hit Chance if you've Summoned a Totem in the past # seconds"
+],
+[
+"#% chance to Avoid being Knocked Back",
+"Cannot be Knocked Back"
+],
+[
+"Physical Damage taken bypasses Energy Shield",
+"#% of Physical Damage taken bypasses Energy Shield"
+],
+[
+"#% of Elemental Damage taken from Hits bypasses Energy Shield",
+"Elemental Damage taken from Hits bypasses Energy Shield"
+],
+[
+"Projectiles Pierce an additional Target",
+"Projectiles Pierce # additional Targets"
+],
+[
+"Arrows Pierce an additional Target",
+"Arrows Pierce # additional Targets"
+],
+[
+"Skills fire an additional Projectile",
+"Skills fire # additional Projectiles"
+],
+[
+"#% chance to gain an Endurance Charge on Critical Hit",
+"Gain an Endurance Charge on Critical Hit"
+],
+[
+"#% chance to gain an Endurance Charge on Melee Critical Hit",
+"Gain an Endurance Charge on Melee Critical Hit"
+],
+[
+"#% chance to gain an Endurance Charge on Bow Critical Hit",
+"Gain an Endurance Charge on Bow Critical Hit"
+],
+[
+"#% chance to gain a Frenzy Charge on killing a Frozen enemy",
+"Gain a Frenzy Charge on killing a Frozen enemy"
+],
+[
+"#% chance to gain a Power Charge on killing a Frozen enemy",
+"Gain a Power Charge on killing a Frozen enemy"
+],
+[
+"Adds # minimum Cold Damage to Spells per Power Charge",
+"Adds # maximum Cold Damage to Spells per Power Charge",
+"Adds # to # Cold Damage to Spells per Power Charge"
+],
+[
+"Skills Chain an additional time while at maximum Frenzy Charges",
+"Skills Chain # additional times while at maximum Frenzy Charges"
+],
+[
+"Projectiles have #% chance to be able to Chain when colliding with terrain",
+"Projectiles can Chain when colliding with terrain"
+],
+[
+"#% chance to gain a Power Charge on Critical Hit",
+"Gain a Power Charge on Critical Hit"
+],
+[
+"DNT-UNUSEDSkills hapenn an additional Time",
+"DNT-UNUSEDSkills happen an additional # Times"
+],
+[
+"DNT-UNUSEDSpells happen an additional Time",
+"DNT-UNUSEDSpells hapenn an additional # Times"
+],
+[
+"#% chance to Ignore Stuns while Casting",
+"Ignore Stuns while Casting"
+],
+[
+"DNT-UNUSED# additional target",
+"DNT-UNUSED# additional targets"
+],
+[
+"#% chance to Scorch Enemies",
+"Always Scorch Enemies"
+],
+[
+"#% chance to inflict Brittle",
+"Always inflict Brittle"
+],
+[
+"#% chance to Sap Enemies",
+"Always Sap Enemies"
+],
+[
+"Attacks have #% chance to Poison while at maximum Frenzy Charges",
+"Attacks always Poison while at maximum Frenzy Charges"
+],
+[
+"Flasks gain a Charge when you take a Critical Hit",
+"Flasks gain # Charges when you take a Critical Hit",
+"#% chance for Flasks to gain a Charge when you take a Critical Hit",
+"#% chance for Flasks to gain # Charges when you take a Critical Hit"
+],
+[
+"#% chance to gain an Endurance Charge when you Block",
+"Gain an Endurance Charge when you Block"
+],
+[
+"#% chance to gain a Power Charge when you Block",
+"Gain a Power Charge when you Block"
+],
+[
+"You can apply one fewer Curse",
+"You can apply an additional Curse",
+"You can apply # additional Curses"
+],
+[
+"An additional Curse can be applied to you",
+"# additional Curses can be applied to you"
+],
+[
+"Enemies you Attack Reflect # Physical Damage to you",
+"Enemies you Attack Reflect # to # Physical Damage to you"
+],
+[
+"Ignites you inflict spread to other Enemies that stay within # metre for 0.25 seconds",
+"Ignites you inflict spread to other Enemies that stay within # metres for 0.25 seconds"
+],
+[
+"Ignites you inflict spread to other Enemies that stay within # metre for 1 second",
+"Ignites you inflict spread to other Enemies that stay within # metres for 1 second"
+],
+[
+"Can have up to # additional Trap placed at a time",
+"Can have up to # additional Traps placed at a time"
+],
+[
+"Area contains an additional Magic Chest",
+"Area contains # additional Magic Chests"
+],
+[
+"Area contains an additional Rare Chest",
+"Area contains # additional Rare Chests"
+],
+[
+"Melee Hits Fortify",
+"Melee Hits have #% chance to Fortify"
+],
+[
+"Unique Boss drops an additional Map",
+"Unique Boss drops # additional Maps"
+],
+[
+"Area is inhabited by # additional Rogue Exile",
+"Area is inhabited by # additional Rogue Exiles"
+],
+[
+"Area is inhabited by # additional Warband",
+"Area is inhabited by # additional Warbands"
+],
+[
+"Area contains an additional Shrine",
+"Area contains # additional Shrines"
+],
+[
+"Area contains # additional Monster possessed by an Ancient Talisman",
+"Area contains # additional Monsters possessed by Ancient Talismans"
+],
+[
+"Area contains # additional Azmeri Spirit",
+"Area contains # additional Azmeri Spirits"
+],
+[
+"#% Monster Life Leech Resistance",
+"Cannot Leech Life from Monsters"
+],
+[
+"#% Monster Mana Leech Resistance",
+"Cannot Leech Mana from Monsters"
+],
+[
+"Monsters fire # additional Projectiles",
+"Players fire # additional Projectiles",
+"Players and Monsters fire # additional Projectiles"
+],
+[
+"Monsters gain # Frenzy Charge every 20 seconds",
+"Monsters gain # Frenzy Charges every 20 seconds"
+],
+[
+"Monsters gain # Endurance Charge every 20 seconds",
+"Monsters gain # Endurance Charges every 20 seconds"
+],
+[
+"Monsters gain # Power Charge every 20 seconds",
+"Monsters gain # Power Charges every 20 seconds"
+],
+[
+"Monsters have #% chance to inflict a random Hex on Hit",
+"Monsters inflict a random Hex on Hit"
+],
+[
+"The next # Fire Spell you cast after gaining a Fire Infusion is Ancestrally Boosted",
+"The next # Fire Spells you cast after gaining a Fire Infusion are Ancestrally Boosted"
+],
+[
+"Ambushing Hits with this weapon have +#% chance to inflict Bleeding",
+"Ambushing Hits with this weapon inflict Bleeding"
+],
+[
+"#% chance to inflict Bleeding",
+"Always inflict Bleeding"
+],
+[
+"Melee Critical Hits have #% chance to inflict Bleeding",
+"Melee Critical Hits inflict Bleeding"
+],
+[
+"Melee Attacks have #% chance to inflict Bleeding",
+"Melee Attacks inflict Bleeding"
+],
+[
+"Bow Attacks have #% chance to inflict Bleeding",
+"Bow Attacks inflict Bleeding"
+],
+[
+"Attacks cannot inflict Bleeding",
+"Attacks inflict Bleeding",
+"Attacks have #% chance to inflict Bleeding"
+],
+[
+"Minions have #% chance to inflict Bleeding with Attacks",
+"Minions inflict Bleeding with Attacks"
+],
+[
+"#% chance to Curse Enemies with Enfeeble on Hit",
+"Curse Enemies with Enfeeble on Hit"
+],
+[
+"#% chance to Curse Enemies with Conductivity on Hit",
+"Curse Enemies with Conductivity on Hit"
+],
+[
+"#% chance to Curse Enemies with Despair on Hit",
+"Curse Enemies with Despair on Hit"
+],
+[
+"#% chance to Curse Enemies with Elemental Weakness on Hit",
+"Curse Enemies with Elemental Weakness on Hit"
+],
+[
+"Curse Enemies with Flammability on Hit",
+"#% chance to Curse Enemies with Flammability on Hit"
+],
+[
+"#% chance to Curse Enemies with Frostbite on Hit",
+"Curse Enemies with Frostbite on Hit"
+],
+[
+"Curse Enemies with Temporal Chains on Hit",
+"#% chance to Curse Enemies with Temporal Chains on Hit"
+],
+[
+"#% chance to Curse Enemies with Vulnerability on Hit",
+"Curse Enemies with Vulnerability on Hit"
+],
+[
+"Curse Non-Cursed Enemies with Enfeeble on Hit",
+"#% chance to Curse Non-Cursed Enemies with Enfeeble on Hit"
+],
+[
+"# metre to Melee Strike Range",
+"# metres to Melee Strike Range"
+],
+[
+"Hits with this Weapon Impale",
+"Hits with this Weapon Impale # times"
+],
+[
+"Impaling Hits with this Weapon Impale # time",
+"Impaling Hits with this Weapon Impale # times"
+],
+[
+"Extracts an additional Impale on Hit",
+"Extracts up to # additional Impales on Hit"
+],
+[
+"Damage of Enemies Hitting you is Lucky while you are on Low Life",
+"Damage of Enemies Hitting you is Unlucky while you are on Low Life"
+],
+[
+"#% chance to create a Smoke Cloud when Hit",
+"Create a Smoke Cloud when Hit"
+],
+[
+"#% chance to create Shocked Ground when Hit",
+"Create Shocked Ground when Hit"
+],
+[
+"Reflects # Physical Damage to Attackers on Block",
+"Reflects # to # Physical Damage to Attackers on Block"
+],
+[
+"Reflects # Lightning Damage to Attackers on Block",
+"Reflects # to # Lightning Damage to Attackers on Block"
+],
+[
+"Area is inhabited by an additional Invasion Boss",
+"Area is inhabited by # additional Invasion Bosses"
+],
+[
+"#% chance to gain an Endurance Charge on kill",
+"Gain an Endurance Charge on kill"
+],
+[
+"#% chance to lose an Endurance Charge on kill",
+"Lose an Endurance Charge on kill"
+],
+[
+"#% chance to gain a Frenzy Charge on kill",
+"Gain a Frenzy Charge on kill"
+],
+[
+"#% chance to gain a Power Charge on kill",
+"Gain a Power Charge on kill"
+],
+[
+"Creates Consecrated Ground on Critical Hit",
+"#% chance on Critical Hit to create Consecrated Ground"
+],
+[
+"Your Critical Hit Chance is Lucky",
+"Your Critical Hit Chance is Unlucky"
+],
+[
+"Increases and Reductions to Spell Damage also apply to Attacks while wielding a Wand",
+"Increases and Reductions to Spell Damage also apply to Attacks at #% of their value while wielding a Wand"
+],
+[
+"Projectiles have #% chance to Freeze",
+"Projectiles always Freeze"
+],
+[
+"Projectiles have #% chance to Shock",
+"Projectiles always Shock"
+],
+[
+"#% chance to gain an Endurance Charge when you are Hit",
+"Gain an Endurance Charge when you are Hit"
+],
+[
+"#% chance to gain an Endurance Charge when you Stun an Enemy with a Melee Hit",
+"Gain an Endurance Charge when you Stun an Enemy with a Melee Hit"
+],
+[
+"Melee Critical Hits have #% chance to Poison the Enemy",
+"Melee Critical Hits Poison the Enemy"
+],
+[
+"Weapons you Animate create an additional copy",
+"Weapons you Animate create # additional copies"
+],
+[
+"Projectiles have #% chance to Return to you",
+"Projectiles Return to you"
+],
+[
+"You gain Onslaught for # second per Endurance Charge when Hit",
+"You gain Onslaught for # seconds per Endurance Charge when Hit"
+],
+[
+"Rhoa Feather Lure",
+"Siren Worm Bait",
+"Totemic Wood Lure",
+"Thaumaturgical Lure"
+],
+[
+"Karui Stone Hook",
+"Ezomyte Shell Hook",
+"Vaal Soul Hook",
+"Eternal Iron Hook"
+],
+[
+"You cannot be Chilled for # second after being Chilled",
+"You cannot be Chilled for # seconds after being Chilled"
+],
+[
+"You cannot be Frozen for # second after being Frozen",
+"You cannot be Frozen for # seconds after being Frozen"
+],
+[
+"You cannot be Ignited for # second after being Ignited",
+"You cannot be Ignited for # seconds after being Ignited"
+],
+[
+"You cannot be Shocked for # second after being Shocked",
+"You cannot be Shocked for # seconds after being Shocked"
+],
+[
+"#% chance to gain a Power Charge if you Knock an Enemy Back with Melee Damage",
+"Gain a Power Charge if you Knock an Enemy Back with Melee Damage"
+],
+[
+"#% chance to Steal Power, Frenzy, and Endurance Charges on Hit with Claws",
+"Steal Power, Frenzy, and Endurance Charges on Hit with Claws"
+],
+[
+"#% chance to Steal Power, Frenzy, and Endurance Charges on Hit with Bows",
+"Steal Power, Frenzy, and Endurance Charges on Hit with Bows"
+],
+[
+"Gain Immunity to Physical Damage for # second on Rampage",
+"Gain Immunity to Physical Damage for # seconds on Rampage"
+],
+[
+"#% Global chance to Blind Enemies on Hit",
+"Blind Enemies on Hit"
+],
+[
+"Gain a Flask Charge when you deal a Critical Hit",
+"Gain # Flask Charges when you deal a Critical Hit"
+],
+[
+"Enemies do not block your movement for # second on Rampage",
+"Enemies do not block your movement for # seconds on Rampage"
+],
+[
+"Enemies you Attack have #% chance to Reflect # to # Chaos Damage to you",
+"Enemies you Attack Reflect # to # Chaos Damage to you"
+],
+[
+"Hits with Empowered Skills have #% chance to treat Enemy Monster Elemental Resistance values as inverted",
+"Hits with Empowered Skills treat Enemy Monster Elemental Resistance values as inverted"
+],
+[
+"Hits have #% chance to treat Enemy Monster Elemental Resistance values as inverted",
+"Hits treat Enemy Monster Elemental Resistance values as inverted"
+],
+[
+"#% chance to Steal Power, Frenzy, and Endurance Charges on Hit",
+"Steal Power, Frenzy, and Endurance Charges on Hit"
+],
+[
+"#% chance to gain Onslaught for 4 seconds on Kill",
+"Gain Onslaught for 4 seconds on Kill"
+],
+[
+"You gain Onslaught for # second on being Ignited",
+"You gain Onslaught for # seconds on being Ignited"
+],
+[
+"#% chance to Blind nearby Enemies on being Ignited",
+"Blind nearby Enemies on being Ignited"
+],
+[
+"You have Unholy Might while not on Low Mana",
+"Allies in your Presence have Unholy Might while you are not on Low Mana",
+"While you are not on Low Mana, you and Allies in your Presence have Unholy Might"
+],
+[
+"Gain Unholy Might for # second when you Block",
+"Gain Unholy Might for # seconds when you Block"
+],
+[
+"Totems fire # additional Projectile",
+"Totems fire # additional Projectiles"
+],
+[
+"Mirror Arrow and Clone Arrow spawn one additional Clone",
+"Mirror Arrow and Clone Arrow spawn # additional Clones"
+],
+[
+"Damage of Enemies Hitting you is Lucky while you are Cursed with Vulnerability",
+"Damage of Enemies Hitting you is Unlucky while you are Cursed with Vulnerability"
+],
+[
+"Curses you with Punishment on Kill",
+"#% chance to Curse you with Punishment on Kill"
+],
+[
+"Chill Enemy for # second when Hit, reducing their Action Speed by 30%",
+"Chill Enemy for # seconds when Hit, reducing their Action Speed by 30%"
+],
+[
+"Split Arrow fires an additional arrow",
+"Split Arrow fires # additional arrows"
+],
+[
+"#% chance to Poison on Hit",
+"Always Poison on Hit"
+],
+[
+"Minions have #% chance to Poison Enemies on Hit",
+"Minions Poison Enemies on Hit"
+],
+[
+"#% chance to Poison on Hit with Attacks",
+"Always Poison on Hit with Attacks"
+],
+[
+"With at least 40 Strength in Radius, Ground Slam has a #% chance\nto grant an Endurance Charge when you Stun an Enemy",
+"With at least 40 Strength in Radius, Ground Slam grants an Endurance Charge on Stun"
+],
+[
+"#% chance to Poison on Hit against Bleeding Enemies",
+"Always Poison on Hit against Bleeding Enemies"
+],
+[
+"#% chance for Attacks to Maim on Hit against Poisoned Enemies",
+"Attacks always Maim on Hit against Poisoned Enemies"
+],
+[
+"#% chance to Poison on Hit during any Flask Effect",
+"Always Poison on Hit during any Flask Effect"
+],
+[
+"Cursed Enemies you kill have a #% chance to explode, dealing a quarter of their maximum Life as Chaos damage",
+"Cursed Enemies killed by Allies in your Presence have a #% chance to explode, dealing a quarter of their maximum Life as Chaos damage",
+"Cursed Enemies killed by you, or by Allies in your Presence, have a #% chance to explode, dealing a quarter of their maximum Life as Chaos damage"
+],
+[
+"#% chance for you and your allies to Avoid being Stunned while you are wielding a Staff",
+"You and your allies cannot be Stunned while you are wielding a Staff"
+],
+[
+"#% chance for Attacks to Maim on Hit against Bleeding Enemies",
+"Attacks Maim on Hit against Bleeding Enemies"
+],
+[
+"#% chance to gain a Frenzy Charge on Kill with Main Hand",
+"Gain a Frenzy Charge on Kill with Main Hand"
+],
+[
+"#% chance to gain an Endurance Charge on Kill with Main Hand",
+"You gain an Endurance Charge on Kill with Main Hand"
+],
+[
+"When you or your Totems Kill a Burning Enemy, #% chance for you\nand your Totems to each gain an Endurance Charge",
+"When you or your Totems Kill a Burning Enemy, you and your Totems each gain an Endurance Charge"
+],
+[
+"#% chance for you and your Totems to gain an Endurance Charge when your Totems Kill a Burning Enemy",
+"You and your Totems gain an Endurance Charge when your Totems Kill a Burning Enemy"
+],
+[
+"With at least 40 Dexterity in Radius, Ethereal Knives fires an additional Projectile",
+"With at least 40 Dexterity in Radius, Ethereal Knives fires # additional Projectiles"
+],
+[
+"With at least 40 Intelligence in Radius, Spark Projectiles chain an additional time",
+"With at least 40 Intelligence in Radius, Spark Projectiles chain # additional times"
+],
+[
+"With at least 40 Intelligence in Radius, 1 additional Spark Projectile",
+"With at least 40 Intelligence in Radius, # additional Spark Projectiles"
+],
+[
+"With at least 40 Intelligence in Radius, Freezing Pulse fires an additional Projectile",
+"With at least 40 Intelligence in Radius, Freezing Pulse fires # additional Projectiles"
+],
+[
+"#% chance to Avoid Physical Damage from Hits",
+"Avoid Physical Damage from Hits"
+],
+[
+"#% chance to Avoid Elemental Damage from Hits per Frenzy Charge",
+"Avoid Elemental Damage from Hits while you have Frenzy Charges"
+],
+[
+"#% chance to Avoid Fire Damage from Hits",
+"Avoid Fire Damage from Hits"
+],
+[
+"#% chance to Avoid Cold Damage from Hits",
+"Avoid Cold Damage from Hits"
+],
+[
+"#% chance to Avoid Lightning Damage from Hits",
+"Avoid Lightning Damage from Hits"
+],
+[
+"#% chance to Avoid Chaos Damage from Hits",
+"Avoid Chaos Damage from Hits"
+],
+[
+"Minions have #% chance to gain Onslaught for 4 seconds on Kill",
+"Minions gain Onslaught for 4 seconds on Kill"
+],
+[
+"#% chance to grant Onslaught to nearby Enemies on Kill",
+"Grant Onslaught to nearby Enemies on Kill"
+],
+[
+"#% chance to grant a Power Charge to nearby Allies on Kill",
+"Grant a Power Charge to nearby Allies on Kill"
+],
+[
+"#% chance to grant a Frenzy Charge to nearby Allies on Hit",
+"Grant a Frenzy Charge to nearby Allies on Hit"
+],
+[
+"#% chance to gain a Power Charge on Non-Critical Hit",
+"Gain a Power Charge on Non-Critical Hit"
+],
+[
+"#% chance to create Chilled Ground when you Freeze an Enemy",
+"Create Chilled Ground when you Freeze an Enemy"
+],
+[
+"#% chance to create Consecrated Ground when you Kill an Enemy",
+"Create Consecrated Ground when you Kill an Enemy"
+],
+[
+"Frost Blades Projectiles chain an additional time",
+"Frost Blades Projectiles chain # additional times"
+],
+[
+"Summon Raging Spirit has #% chance to summon an extra Minion",
+"Summon Raging Spirit summons an additional Raging Spirit"
+],
+[
+"#% chance for Discharge to deal Damage without removing Charges",
+"Discharge deals Damage without removing Charges"
+],
+[
+"1 additional Lightning Trap Projectile",
+"# additional Lightning Trap Projectiles"
+],
+[
+"Minions have #% chance to Taunt on Hit with Attacks",
+"Minions Taunt on Hit with Attacks"
+],
+[
+"Critical Damage Bonus vs full life enemies@#%",
+"#% increased Critical Damage Bonus against Enemies that are on Full Life"
+],
+[
+"#% chance to gain an Endurance Charge on Kill with Off Hand",
+"Gain an Endurance Charge on Kill with Off Hand"
+],
+[
+"#% chance to gain Phasing for 4 seconds on Kill",
+"Gain Phasing for 4 seconds on Kill"
+],
+[
+"Flasks gain a Charge every 3 seconds",
+"Flasks gain # Charges every 3 seconds"
+],
+[
+"#% chance to Trigger Word of Blades on Hit",
+"Trigger Word of Blades on Hit"
+],
+[
+"#% chance to Trigger Edict of Blades on Hit",
+"Trigger Edict of Blades on Hit"
+],
+[
+"#% chance to Trigger Decree of Blades on Hit",
+"Trigger Decree of Blades on Hit"
+],
+[
+"#% chance to Trigger Commandment of Blades on Hit",
+"Trigger Commandment of Blades on Hit"
+],
+[
+"#% chance to Trigger Word of Winter when Hit",
+"Trigger Word of Winter when Hit"
+],
+[
+"#% chance to Trigger Edict of Winter when Hit",
+"Trigger Edict of Winter when Hit"
+],
+[
+"#% chance to Trigger Decree of Winter when Hit",
+"Trigger Decree of Winter when Hit"
+],
+[
+"#% chance to Trigger Commandment of Winter when Hit",
+"Trigger Commandment of Winter when Hit"
+],
+[
+"#% chance to Trigger Word of Inferno on Kill",
+"Trigger Word of Inferno on Kill"
+],
+[
+"#% chance to Trigger Edict of Inferno on Kill",
+"Trigger Edict of Inferno on Kill"
+],
+[
+"#% chance to Trigger Decree of Inferno on Kill",
+"Trigger Decree of Inferno on Kill"
+],
+[
+"#% chance to Trigger Commandment of Inferno on Kill",
+"Trigger Commandment of Inferno on Kill"
+],
+[
+"#% chance to Trigger Word of the Tempest on Hit",
+"Trigger Word of the Tempest on Hit"
+],
+[
+"#% chance to Trigger Edict of the Tempest on Hit",
+"Trigger Edict of the Tempest on Hit"
+],
+[
+"#% chance to Trigger Decree of the Tempest on Hit",
+"Trigger Decree of the Tempest on Hit"
+],
+[
+"#% chance to Trigger Commandment of the Tempest on Hit",
+"Trigger Commandment of the Tempest on Hit"
+],
+[
+"#% chance to Trigger Word of the Grave when your Skills or Minions Kill",
+"Trigger Word of the Grave when your Skills or Minions Kill"
+],
+[
+"#% chance to Trigger Edict of the Grave when your Skills or Minions Kill",
+"Trigger Edict of the Grave when your Skills or Minions Kill"
+],
+[
+"#% chance to Trigger Decree of the Grave when your Skills or Minions Kill",
+"Trigger Decree of the Grave when your Skills or Minions Kill"
+],
+[
+"#% chance to Trigger Commandment of the Grave when your Skills or Minions Kill",
+"Trigger Commandment of the Grave when your Skills or Minions Kill"
+],
+[
+"#% chance to Trigger Word of Reflection when Hit",
+"Trigger Word of Reflection when Hit"
+],
+[
+"#% chance to Trigger Edict of Reflection when Hit",
+"Trigger Edict of Reflection when Hit"
+],
+[
+"#% chance to Trigger Decree of Reflection when Hit",
+"Trigger Decree of Reflection when Hit"
+],
+[
+"#% chance to Trigger Commandment of Reflection when Hit",
+"Trigger Commandment of Reflection when Hit"
+],
+[
+"#% chance to Trigger Word of Force on Hit",
+"Trigger Word of Force on Hit"
+],
+[
+"#% chance to Trigger Edict of Force on Hit",
+"Trigger Edict of Force on Hit"
+],
+[
+"#% chance to Trigger Decree of Force on Hit",
+"Trigger Decree of Force on Hit"
+],
+[
+"#% chance to Trigger Commandment of Force on Hit",
+"Trigger Commandment of Force on Hit"
+],
+[
+"#% chance to Trigger Word of Light when you take a Critical Hit",
+"Trigger Word of Light when you take a Critical Hit"
+],
+[
+"#% chance to Trigger Edict of Light when you take a Critical Hit",
+"Trigger Edict of Light when you take a Critical Hit"
+],
+[
+"#% chance to Trigger Decree of Light when you take a Critical Hit",
+"Trigger Decree of Light when you take a Critical Hit"
+],
+[
+"#% chance to Trigger Commandment of Light when you take a Critical Hit",
+"Trigger Commandment of Light when you take a Critical Hit"
+],
+[
+"#% chance to Trigger Word of War on Kill",
+"Trigger Word of War on Kill"
+],
+[
+"#% chance to Trigger Edict of War on Kill",
+"Trigger Edict of War on Kill"
+],
+[
+"#% chance to Trigger Decree of War on Kill",
+"Trigger Decree of War on Kill"
+],
+[
+"#% chance to Trigger Commandment of War on Kill",
+"Trigger Commandment of War on Kill"
+],
+[
+"#% chance to Trigger Word of Fury on Hit",
+"Trigger Word of Fury on Hit"
+],
+[
+"#% chance to Trigger Edict of Fury on Hit",
+"Trigger Edict of Fury on Hit"
+],
+[
+"#% chance to Trigger Decree of Fury on Hit",
+"Trigger Decree of Fury on Hit"
+],
+[
+"#% chance to Trigger Commandment of Fury on Hit",
+"Trigger Commandment of Fury on Hit"
+],
+[
+"#% chance to Trigger Word of Spite when Hit",
+"Trigger Word of Spite when Hit"
+],
+[
+"#% chance to Trigger Edict of Spite when Hit",
+"Trigger Edict of Spite when Hit"
+],
+[
+"#% chance to Trigger Decree of Spite when Hit",
+"Trigger Decree of Spite when Hit"
+],
+[
+"#% chance to Trigger Commandment of Spite when Hit",
+"Trigger Commandment of Spite when Hit"
+],
+[
+"#% chance to Trigger Word of Flames on Hit",
+"Trigger Word of Flames on Hit"
+],
+[
+"#% chance to Trigger Edict of Flames on Hit",
+"Trigger Edict of Flames on Hit"
+],
+[
+"#% chance to Trigger Decree of Flames on Hit",
+"Trigger Decree of Flames on Hit"
+],
+[
+"#% chance to Trigger Commandment of Flames on Hit",
+"Trigger Commandment of Flames on Hit"
+],
+[
+"#% chance to Trigger Word of Frost on Kill",
+"Trigger Word of Frost on Kill"
+],
+[
+"#% chance to Trigger Edict of Frost on Kill",
+"Trigger Edict of Frost on Kill"
+],
+[
+"#% chance to Trigger Decree of Frost on Kill",
+"Trigger Decree of Frost on Kill"
+],
+[
+"#% chance to Trigger Commandment of Frost on Kill",
+"Trigger Commandment of Frost on Kill"
+],
+[
+"#% chance to Trigger Word of Thunder on Kill",
+"Trigger Word of Thunder on Kill"
+],
+[
+"#% chance to Trigger Edict of Thunder on Kill",
+"Trigger Edict of Thunder on Kill"
+],
+[
+"#% chance to Trigger Decree of Thunder on Kill",
+"Trigger Decree of Thunder on Kill"
+],
+[
+"#% chance to Trigger Commandment of Thunder on Kill",
+"Trigger Commandment of Thunder on Kill"
+],
+[
+"#% chance to create Consecrated Ground when Hit, lasting 8 seconds",
+"Create Consecrated Ground when Hit, lasting 8 seconds"
+],
+[
+"Monsters drop items # Level higher",
+"Monsters drop items # Levels higher"
+],
+[
+"#% chance to gain a Power, Frenzy, or Endurance Charge on kill",
+"Gain a Power, Frenzy, or Endurance Charge on kill"
+],
+[
+"Caustic Arrow has #% chance to inflict Withered on Hit for # second base Duration",
+"Caustic Arrow inflicts Withered on Hit for # second base Duration",
+"Caustic Arrow has #% chance to inflict Withered on Hit for # seconds base Duration",
+"Caustic Arrow inflicts Withered on Hit for # seconds base Duration"
+],
+[
+"Sweep has a #% chance to grant an Endurance Charge on Hit",
+"Sweep grants an Endurance Charge on Hit"
+],
+[
+"Lightning Strike fires an additional Projectile",
+"Lightning Strike fires # additional Projectiles"
+],
+[
+"Molten Strike fires an additional Projectile",
+"Molten Strike fires # additional Projectiles"
+],
+[
+"Spark fires an additional Projectile",
+"Spark fires # additional Projectiles"
+],
+[
+"Split Arrow fires an additional Projectile",
+"Split Arrow fires # additional Projectiles"
+],
+[
+"Tornado Shot fires an additional secondary Projectile",
+"Tornado Shot fires # additional secondary Projectiles"
+],
+[
+"Rolling Magma Chains an additional time",
+"Rolling Magma Chains an additional # times"
+],
+[
+"Arc Chains an additional time",
+"Arc Chains an additional # times"
+],
+[
+"Holy Flame Totem fires an additional Projectile",
+"Holy Flame Totem fires # additional Projectiles"
+],
+[
+"Lightning Strike pierces an additional Target",
+"Lightning Strike pierces # additional Targets"
+],
+[
+"Lightning Trap pierces an additional Target",
+"Lightning Trap pierces # additional Targets"
+],
+[
+"Glacial Hammer Always Freezes",
+"Glacial Hammer has #% chance to Freeze"
+],
+[
+"Ice Nova Always Freezes",
+"Ice Nova has #% chance to Freeze"
+],
+[
+"Arc Always Shocks",
+"Arc has #% chance to Shock"
+],
+[
+"Blast Rain fires an additional Arrow",
+"Blast Rain fires # additional Arrows"
+],
+[
+"Wild Strike's Beam Chains an additional time",
+"Wild Strike's Beam Chains an additional # times"
+],
+[
+"Summon an additional Skeleton with Summon Skeletons",
+"Summon # additional Skeletons with Summon Skeletons"
+],
+[
+"#% chance to Trigger Word of Ire when Hit",
+"Trigger Word of Ire when Hit"
+],
+[
+"#% chance to Trigger Edict of Ire when Hit",
+"Trigger Edict of Ire when Hit"
+],
+[
+"#% chance to Trigger Decree of Ire when Hit",
+"Trigger Decree of Ire when Hit"
+],
+[
+"#% chance to Trigger Commandment of Ire when Hit",
+"Trigger Commandment of Ire when Hit"
+],
+[
+"#% chance for Immortal Call to increase Duration without removing Endurance Charges",
+"Immortal Call increases Duration without removing Endurance Charges"
+],
+[
+"#% chance for Phase Run to increase Duration without removing Frenzy Charges",
+"Phase Run increases Duration without removing Frenzy Charges"
+],
+[
+"Tempest Shield chains an additional time",
+"Tempest Shield chains an additional # times"
+],
+[
+"Blast Rain has a #% chance to fire an additional Arrow",
+"Blast Rain fires an additional Arrow"
+],
+[
+"Kinetic Blast creates # additional explosion",
+"Kinetic Blast creates # additional explosions"
+],
+[
+"Kinetic Blast has a #% chance for an additional explosion",
+"Kinetic Blast has an additional explosion"
+],
+[
+"Desecrate Spawns an additional corpse",
+"Desecrate Spawns # additional corpses"
+],
+[
+"#% chance to create Consecrated Ground when you Shatter an Enemy",
+"Create Consecrated Ground when you Shatter an Enemy"
+],
+[
+"Attacks Chain an additional time",
+"Attacks Chain # additional times"
+],
+[
+"Frostbolt Always Freezes",
+"Frostbolt has #% chance to Freeze"
+],
+[
+"Recover #% of maximum Mana when you Shock an Enemy",
+"Lose #% of maximum Mana when you Shock an Enemy"
+],
+[
+"Attacks Chain an additional time when in Main Hand",
+"Attacks Chain # additional times when in Main Hand"
+],
+[
+"Attacks fire an additional Projectile",
+"Attacks fire # additional Projectiles"
+],
+[
+"Melee Attacks fire an additional Projectile",
+"Melee Attacks fire # additional Projectiles"
+],
+[
+"Attacks fire an additional Projectile when in Off Hand",
+"Attacks fire # additional Projectiles when in Off Hand"
+],
+[
+"#% chance to Poison on Hit against Cursed Enemies",
+"Always Poison on Hit against Cursed Enemies"
+],
+[
+"Melee Attacks have #% chance to Poison on Hit",
+"Melee Attacks Poison on Hit"
+],
+[
+"#% chance to gain Elusive on Critical Hit",
+"Gain Elusive on Critical Hit"
+],
+[
+"#% chance to gain Elusive on Kill",
+"Gain Elusive on Kill"
+],
+[
+"Area contains an additional Shrine guarded by a Pantheon Monster",
+"Areas contain # additional Shrines guarded by Pantheon Monsters"
+],
+[
+"#% Monster Energy Shield Leech Resistance",
+"Cannot Leech Energy Shield from Monsters"
+],
+[
+"Chance to inflict 1 Faerie Fire on Hit@#%",
+"#% chance to inflict 1 Faerie Fire on Hit"
+],
+[
+"Spells fire an additional Projectile",
+"Spells fire # additional Projectiles"
+],
+[
+"Drops Burning Ground while moving, dealing # Fire Damage per second for # second",
+"Drops Burning Ground while moving, dealing # Fire Damage per second for # seconds"
+],
+[
+"#% additional Physical Damage Reduction while stationary",
+"#% Physical Damage taken while stationary"
+],
+[
+"Ambushing Hits with this Weapon are Corrupting",
+"Ambushing Hits with this Weapon inflict Corrupted Blood on\nHit equal to #% of Damage dealt"
+],
+[
+"Critical Hits with this weapon are Corrupting",
+"Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to #% of Damage Dealt"
+],
+[
+"Gain a Spirit Charge every second",
+"Gain a Spirit Charge every # seconds"
+],
+[
+"#% chance to gain a Spirit Charge on Kill",
+"Gain a Spirit Charge on Kill"
+],
+[
+"#% chance to gain a Divine Charge on Hit",
+"Gain a Divine Charge on Hit"
+],
+[
+"#% chance to lose a Frenzy Charge when you use a Travel Skill",
+"Lose a Frenzy Charge when you use a Travel Skill"
+],
+[
+"#% chance to inflict Withered for 2 seconds on Hit",
+"Inflict Withered for 2 seconds on Hit"
+],
+[
+"Arrows fired from the fourth firing points Chain # time",
+"Arrows fired from the fourth firing points Chain # times"
+],
+[
+"#% chance to inflict Withered for 2 seconds on Hit with this Weapon",
+"Inflict Withered for 2 seconds on Hit with this Weapon"
+],
+[
+"You gain a Grasping Vine when you take a Critical Hit",
+"You gain # Grasping Vines when you take a Critical Hit"
+],
+[
+"Nearby stationary Enemies gain a Grasping Vine every second",
+"Nearby stationary Enemies gain a Grasping Vine every # seconds"
+],
+[
+"All Damage inflicts Poison against Enemies affected by at least # Grasping Vine",
+"All Damage inflicts Poison against Enemies affected by at least # Grasping Vines"
+],
+[
+"# metre to Dodge Roll distance if you haven't Dodge Rolled Recently",
+"# metres to Dodge Roll distance if you haven't Dodge Rolled Recently"
+],
+[
+"# metre to Dodge Roll distance if you've Dodge Rolled Recently",
+"# metres to Dodge Roll distance if you've Dodge Rolled Recently"
+],
+[
+"Repeatable Attacks with this Bow Repeat # time if no enemies are in your Presence",
+"Repeatable Attacks with this Bow Repeat # times if no enemies are in your Presence"
+],
+[
+"When you gain Combo, gain an additional Combo",
+"When you gain Combo, gain # additional Combo"
+],
+[
+"# second to current Energy Shield Recharge delay per Combo expended when using Skills",
+"# seconds to current Energy Shield Recharge delay per Combo expended when using Skills"
+],
+[
+"Gain a Primal Owl Feather every 4 seconds, up to a maximum of 3\nExpend an Owl Feather when you Dodge to trigger Primal Bounty",
+"Dodging can expend up to # Owl Feathers, granting Primal Bounty 100% more\nEmpowerment effect per additional Feather expended"
+],
+[
+"Non-Instant Skills with Cooldowns have # Cooldown Use",
+"Non-Instant Skills with Cooldowns have # Cooldown Uses"
+],
+[
+"Gain 1 Frenzy Charge every # second while at maximum Sacrificial Flame",
+"Gain 1 Frenzy Charge every # seconds while at maximum Sacrificial Flame"
+],
+[
+"Cannot Impale",
+"Cannot Extract Impale",
+"Cannot inflict or Extract Impale"
+],
+[
+"Hits Impale",
+"Hits Impale # times"
+],
+[
+"Critical Hits Impale",
+"Critical Hits Impale # times"
+],
+[
+"Hits with Empowered Attacks Impale",
+"Hits with Empowered Attacks Impale # times"
+],
+[
+"Hits Impale Frozen Enemies",
+"Hits Impale Frozen Enemies # times"
+],
+[
+"Hits with this Weapon Impale Frozen Enemies",
+"Hits with this Weapon Impale Frozen Enemies # times"
+],
+[
+"Extracting Impales causes you to recover #% of Extracted damage as life over 4 seconds",
+"Recover #% of damage Extracted from Impales as Life over 4 seconds"
+],
+[
+"Maim targets you Extract Impale from for # second",
+"Maim targets you Extract Impale from for # seconds"
+],
+[
+"Hits inflict # Wind Blade",
+"Hits inflict # Wind Blades"
+],
+[
+"Hits from your Sand Disks inflict # Wind Blade",
+"Hits from your Sand Disks inflict # Wind Blades"
+],
+[
+"Hits which inflict Wind Blades inflict # Wind Blade",
+"Hits which inflict Wind Blades inflict # Wind Blades"
+],
+[
+"Hits which inflict Wind Blades on Unique targets inflict # Wind Blade",
+"Hits which inflict Wind Blades on Unique targets inflict # Wind Blades"
+],
+[
+"Ambushing Hits are Corrupting",
+"Ambushing Hits inflict Corrupted Blood equal to #% of Damage"
+],
+[
+"Adds 1 Passive Skill",
+"Adds # Passive Skills"
+],
+[
+"Attacks gain increased Accuracy Rating equal to their Critical Hit Chance",
+"Attacks gain increased Accuracy Rating equal to #% of their Critical Hit Chance"
+],
+[
+"Adapt to the highest Elemental Damage Type of each Hit you take",
+"Adapt # times to the highest Elemental Damage Type of each Hit you take"
+],
+[
+"#% chance to Gain a Power Charge on Hit while Poisoned",
+"Gain a Power Charge on Hit while Poisoned"
+],
+[
+"Inflict # Grasping Vine on Hit",
+"Inflict # Grasping Vines on Hit"
+],
+[
+"Non-Instant skills with Cooldowns have # Cooldown Use if you have at least 100 Tribute",
+"Non-Instant skills with Cooldowns have # Cooldown Uses if you have at least 100 Tribute"
+],
+[
+"Beams Chain # Time",
+"Beams Chain # Times"
+],
+[
+"#% chance to build an additional Combo on Hit",
+"Build an additional Combo on Hit"
+],
+[
+"#% chance when collecting an Elemental Infusion to gain an\nadditional Elemental Infusion of the same type",
+"When collecting an Elemental Infusion, gain an additional Elemental Infusion of the same type"
+],
+[
+"Dominating Blow can summon an additional Magic Sentinel of Dominance",
+"Dominating Blow can summon # additional Magic Sentinels of Dominance"
+],
+[
+"Dominating Blow can summon an additional Rare Sentinel of Dominance",
+"Dominating Blow can summon # additional Rare Sentinels of Dominance"
+],
+[
+"Skills which create Brands create an additional Brand",
+"Skills which create Brands create # additional Brands"
+],
+[
+"Parried lasts for an additional # second",
+"Parried lasts for an additional # seconds"
+],
+[
+"Attack Hits Aggravate any Bleeding on targets which is older than # second",
+"Attack Hits Aggravate any Bleeding on targets which is older than # seconds"
+],
+[
+"#% chance to Aggravate Bleeding on targets you Critically Hit with Attacks",
+"Aggravate Bleeding on targets you Critically Hit with Attacks"
+],
+[
+"More Elemental Damage while Unbound@#%",
+"#% more Elemental Damage while Unbound"
+],
+[
+"Inflict Elemental Exposure on Hit",
+"Inflict Elemental Exposure on Hit, lowering Total Elemental Resistances by #%"
+],
+[
+"Buffs from Active Ancestor Totems Linger for # second",
+"Buffs from Active Ancestor Totems Linger for # seconds"
+],
+[
+"Ancestral Cry Exerts # additional Attack",
+"Ancestral Cry Exerts # additional Attacks"
+],
+[
+"Your Thorns Hits apply Incision",
+"Your Thorns Hits apply # Incision"
+],
+[
+"Critical Hits with Spells apply # Stack of Critical Weakness",
+"Critical Hits with Spells apply # Stacks of Critical Weakness"
+],
+[
+"Inflicts # Critical Weakness on Hit",
+"Inflicts Critical Weakness on Hit"
+],
+[
+"Inflicts Critical Weakness on Hit against Enemies on Full Life",
+"Inflicts # Critical Weakness on Hit against Enemies on Full Life"
+],
+[
+"Parrying applies # Stack of Critical Weakness",
+"Parrying applies # Stacks of Critical Weakness"
+],
+[
+"#% chance to Cover Rare or Unique Enemies in Ash for 10 Seconds on Hit",
+"Cover Rare or Unique Enemies in Ash for 10 Seconds on Hit"
+],
+[
+"#% chance to cover Enemies in Ash when they Hit you",
+"Cover Enemies in Ash when they Hit you"
+],
+[
+"Inflict Haunted for # second on Blinding an enemy",
+"Inflict Haunted for # seconds on Blinding an enemy"
+],
+[
+"Bleeding Ruptured from Physical damage@#%",
+"Hitting a Bleeding target Ruptures Bleeding equal to #% of Physical Hit damage dealt"
+],
+[
+"Artillery Ballista fires an additional Arrow",
+"Artillery Ballista fires # additional Arrows"
+],
+[
+"Cannot cause Immobilisation buildup",
+"#% more Immobilisation buildup"
+],
+[
+"Gain a Vivid Wisp when Vivid Stampede ends",
+"Gain # Vivid Wisps when Vivid Stampede ends"
+],
+[
+"Aspect of the Spider can inflict Spider's Web on Enemies an additional time",
+"Aspect of the Spider can inflict Spider's Web on Enemies # additional times"
+],
+[
+"Projectiles from Attacks Fork an additional time",
+"Projectiles from Attacks Fork # additional times"
+],
+[
+"Attacks that Fire Projectiles Consume up to # additional Steel Shard",
+"Attacks that Fire Projectiles Consume up to # additional Steel Shards"
+],
+[
+"#% chance to Blind Enemies on Hit with Attacks",
+"Blind Enemies on Hit with Attacks"
+],
+[
+"#% chance to Taunt Enemies on Hit with Attacks",
+"Taunt Enemies on Hit with Attacks"
+],
+[
+"#% chance to Intimidate Enemies for 4 seconds on Hit with Attacks",
+"Intimidate Enemies for 4 seconds on Hit with Attacks"
+],
+[
+"#% chance to avoid Projectiles that have Chained",
+"Avoid Projectiles that have Chained"
+],
+[
+"#% chance to avoid Maim",
+"You cannot be Maimed"
+],
+[
+"Ball Lightning fires an additional Projectile",
+"Ball Lightning fires # additional Projectiles"
+],
+[
+"#% chance to avoid Projectiles",
+"Avoid Projectiles"
+],
+[
+"Chance to Block Damage is Lucky",
+"Chance to Block Attack Damage is Unlucky"
+],
+[
+"Dazes on Hit",
+"#% chance to Daze on Hit"
+],
+[
+"#% chance to deal Triple Damage",
+"Deal Triple Damage"
+],
+[
+"Prevent #% of Damage from Deflected Hits",
+"#% to amount of Damage Prevented by Deflection"
+],
+[
+"Prevent #% of Damage from Deflected Hits if you've\nDeflected no Hits Recently",
+"#% to amount of Damage Prevented by Deflection if you haven't Deflected a Hit Recently"
+],
+[
+"Prevent #% of Damage from Deflected Critical Hits",
+"#% to amount of Damage Prevented from Deflecting Critical Hits"
+],
+[
+"Damage with Hits is Lucky",
+"Damage with Hits is Unlucky"
+],
+[
+"#% chance to inflict Exposure on Hit",
+"Inflict Exposure on Hit"
+],
+[
+"Maximum # Summoned Agony Crawler",
+"Maximum # Summoned Agony Crawlers"
+],
+[
+"Your Skills can have an additional Brand Attached to an Enemy",
+"Your Skills can have # additional Brands Attached to an Enemy"
+],
+[
+"#% of Skill Mana Costs Converted to Life Costs",
+"Skill Mana Costs Converted to Life Costs"
+],
+[
+"# seconds to Detonation Time",
+"Detonation Time is # second",
+"Detonation Time is # seconds"
+],
+[
+"Slam Skills you use yourself cause # additional Aftershock",
+"Slam Skills you use yourself cause # additional Aftershocks"
+],
+[
+"#% increased Spirit Reservation Efficiency",
+"#% increased Spirit Reservation Efficiency of Skills"
+],
+[
+"You can Cast an additional Brand",
+"You can Cast # additional Brands"
+],
+[
+"Battlemage's Cry Exerts # additional Attack",
+"Battlemage's Cry Exerts # additional Attacks"
+],
+[
+"Bladefall has an additional Volley",
+"Bladefall has # additional Volleys"
+],
+[
+"Blazing Salvo fires an additional Projectile",
+"Blazing Salvo fires # additional Projectiles"
+],
+[
+"All Towers in range of your Empowering Towers have #% chance to deal Double Damage",
+"All Towers in range of your Empowering Towers deal Double Damage"
+],
+[
+"Your Fireball Towers fire an additional Projectile",
+"Your Fireball Towers fire an additional # Projectiles"
+],
+[
+"Your Freezebolt Towers fire an additional Projectile",
+"Your Freezebolt Towers fire # additional Projectiles"
+],
+[
+"Your Meteor Towers drop an additional Meteor",
+"Your Meteor Towers drop # additional Meteors"
+],
+[
+"Your Scout Towers summon an additional minion",
+"Your Scout Towers summon an additional # minions"
+],
+[
+"Your Seismic Towers have an additional Cascade",
+"Your Seismic Towers have # additional Cascades"
+],
+[
+"Your Fireball Towers fire an additional Projectile",
+"Your Fireball Towers fire # additional Projectiles"
+],
+[
+"Blind Chilled enemies on Hit",
+"#% chance to Blind Chilled enemies on Hit"
+],
+[
+"#% chance to Blind Enemies which Hit you while affected by Grace",
+"Blind Enemies which Hit you while affected by Grace"
+],
+[
+"Perforate creates # Spike",
+"Perforate creates # Spikes"
+],
+[
+"Rare Breach Monsters drop an additional Catalyst",
+"Rare Breach Monsters drop # additional Catalysts"
+],
+[
+"Rare Breach Monsters drop an additional Divination Card",
+"Rare Breach Monsters drop # additional Divination Cards"
+],
+[
+"Rare Breach Monsters drop an additional Enchanted Item",
+"Rare Breach Monsters drop # additional Enchanted Items"
+],
+[
+"Rare Breach Monsters drop an additional Essence",
+"Rare Breach Monsters drop # additional Essences"
+],
+[
+"Rare Breach Monsters drop an additional Fossil",
+"Rare Breach Monsters drop # additional Fossils"
+],
+[
+"Rare Breach Monsters drop an additional Gem",
+"Rare Breach Monsters drop # additional Gems"
+],
+[
+"Rare Breach Monsters drop an additional Currency Shard",
+"Rare Breach Monsters drop # additional Currency Shards"
+],
+[
+"Rare Breach Monsters drop an additional Incubator",
+"Rare Breach Monsters drop # additional Incubators"
+],
+[
+"Rare Breach Monsters drop an additional Legion Splinter",
+"Rare Breach Monsters drop # additional Legion Splinters"
+],
+[
+"Rare Breach Monsters drop an additional Oil",
+"Rare Breach Monsters drop # additional Oils"
+],
+[
+"Birth 10 additional items of the same type when Birthing Exalted Orbs",
+"#% chance to Birth 10 additional items of the same type when Birthing Exalted Orbs"
+],
+[
+"Birth an 16 to 24 additional Breach Splinters when Birthing Breach Splinters",
+"#% chance to Birth an 16 to 24 additional Breach Splinters when Birthing Breach Splinters"
+],
+[
+"Birth an additional item of the same type when Birthing Quality Currency",
+"#% chance to Birth an item of the same type when Birthing Quality Currency"
+],
+[
+"Birth an additional 3 to 7 items of the same type when Birthing Vaal Orbs or Chaos Orbs",
+"#% chance to Birth an additional 3 to 7 items of the same type when\nBirthing Vaal Orbs or Chaos Orbs"
+],
+[
+"Birth an additional item of the same type when Birthing Orbs of Alchemy",
+"#% chance to Birth an additional item of the same type when Birthing Orbs of Alchemy"
+],
+[
+"Birth an additional item of the same type when Birthing Exalted Orbs",
+"#% chance to Birth an additional item of the same type when Birthing Exalted Orbs"
+],
+[
+"Birth an additional item of the same type when Birthing Regal Orbs",
+"#% chance to Birth an additional item of the same type when Birthing Regal Orbs"
+],
+[
+"Caster Modifiers on Birthed Items roll their values an additional time, keeping the highest value",
+"Caster Modifiers on Birthed Items roll their values an additional # times,\nkeeping the highest value"
+],
+[
+"Birthed Items always have a Caster Modifier",
+"Birthed Items always have two Caster Modifiers"
+],
+[
+"Birthed Items always have a Minion Modifier",
+"Birthed Items always have two Minion Modifiers"
+],
+[
+"Minion Modifiers on Birthed Items roll their values an additional time, keeping the highest value",
+"Minion Modifiers on Birthed Items roll their values an additional # times,\nkeeping the highest value"
+],
+[
+"Modifiers on Birthed Items roll their values an additional time, keeping the highest value",
+"Modifiers on Birthed Items roll their values an additional # times, keeping the highest value"
+],
+[
+"Prefix Modifiers on Birthed Items roll their values an additional time, keeping the highest value",
+"Prefix Modifiers on Birthed Items roll their values an additional # times,\nkeeping the highest value"
+],
+[
+"Suffix Modifiers on Birthed Items roll their values an additional time, keeping the highest value",
+"Suffix Modifiers on Birthed Items roll their values an additional # times,\nkeeping the highest value"
+],
+[
+"Gain a stack of Jade every second",
+"Gain a stack of Jade every # seconds"
+],
+[
+"You cannot be Poisoned if there is at least # Poison on you",
+"You cannot be Poisoned while there are at least # Poisons on you"
+],
+[
+"Hits cannot kill",
+"Cannot kill Enemies with Hits"
+],
+[
+"#% chance on Shocking Enemies to created Shocked Ground",
+"Shocking Enemies creates Shocked Ground"
+],
+[
+"Benefits from consuming Frenzy Charges for your Skills have #% chance to be doubled",
+"Benefits from consuming Frenzy Charges for your Skills are doubled"
+],
+[
+"Heist Chests have a #% chance to Duplicate their contents",
+"Heist Chests Duplicate their contents"
+],
+[
+"#% chance when collecting an Elemental Infusion to gain another different Elemental Infusion",
+"When collecting an Elemental Infusion, gain another different Elemental Infusion"
+],
+[
+"Spell Hits have #% chance to Hinder you",
+"Spell Hits Hinder you"
+],
+[
+"#% chance to Crush on Hit",
+"Crush on Hit"
+],
+[
+"#% chance to deal Double Damage while Focused",
+"Deal Double Damage while Focused"
+],
+[
+"Melee Hits which Stun have #% chance to Fortify",
+"Melee Hits which Stun Fortify"
+],
+[
+"#% chance when you gain a Charge to gain an additional Charge per 10 Tribute",
+"Gain an additional Charge when you gain a Charge per 10 Tribute"
+],
+[
+"#% chance when you gain a Charge to gain an additional Charge",
+"Gain an additional Charge when you gain a Charge"
+],
+[
+"#% chance when you gain an Endurance Charge to gain an additional Endurance Charge",
+"Gain an additional Endurance Charge when you gain an Endurance Charge"
+],
+[
+"#% chance when you gain a Frenzy Charge to gain an additional Frenzy Charge",
+"Gain an additional Frenzy Charge when you gain a Frenzy Charge"
+],
+[
+"#% chance when you gain a Power Charge to gain an additional Power Charge",
+"Gain an additional Power Charge when you gain a Power Charge"
+],
+[
+"#% chance to gain an additional random Charge when you gain a Charge",
+"Gain an additional random Charge when you gain a Charge"
+],
+[
+"#% chance to gain a Frenzy Charge when you Block Attack Damage",
+"Gain a Frenzy Charge when you Block Attack Damage"
+],
+[
+"#% chance to gain a Frenzy Charge when you Block",
+"Gain a Frenzy Charge when you Block"
+],
+[
+"#% chance to gain a Power Charge when you Hit a Rare or Unique Enemy",
+"Gain a Power Charge when you Hit a Rare or Unique Enemy"
+],
+[
+"#% chance to grant a Endurance Charge to Allies in your Presence on Hit",
+"Grant an Endurance Charge to Allies in your Presence on Hit"
+],
+[
+"#% chance to grant a Frenzy Charge to Allies in your Presence on Hit",
+"Grant a Frenzy Charge to Allies in your Presence on Hit"
+],
+[
+"Grant a Frenzy Charge to nearby Allies on Kill",
+"#% chance to grant a Frenzy Charge to nearby Allies on Kill"
+],
+[
+"#% chance to grant a Power Charge to Allies in your Presence on Hit",
+"Grant an Power Charge to Allies in your Presence on Hit"
+],
+[
+"Attack Hits apply ten Incision",
+"#% chance for Attack Hits to apply ten Incision"
+],
+[
+"#% chance to inflict Brittle on Enemies when you Block their Damage",
+"Inflict Brittle on Enemies when you Block their Damage"
+],
+[
+"Attack Hits apply Incision",
+"#% chance for Attack Hits to apply Incision"
+],
+[
+"#% chance to Sap Enemies when you Block their Damage",
+"Sap Enemies when you Block their Damage"
+],
+[
+"#% chance to Scorch Enemies when you Block their Damage",
+"Scorch Enemies when you Block their Damage"
+],
+[
+"#% chance to Intimidate enemies in your Presence on kill",
+"Intimidate enemies in your Presence on kill"
+],
+[
+"#% chance to Intimidate Enemies for 4 seconds on Hit",
+"Intimidate Enemies for 4 seconds on Hit"
+],
+[
+"#% chance for Surges to suffuse your Projectiles without being Consumed",
+"Surges suffuse your Projectiles without being Consumed"
+],
+[
+"#% chance for Skills to retain 40% of Glory on use",
+"Skills to retain 40% of Glory on use"
+],
+[
+"#% chance to Unnerve Enemies for 4 seconds on Hit",
+"Unnerve Enemies for 4 seconds on Hit"
+],
+[
+"#% of Chaos Damage is taken from Mana before Life",
+"Chaos Damage is taken from Mana before Life"
+],
+[
+"#% of Evasion Rating also grants Chaos Damage reduction",
+"Evasion Rating also grants Chaos Damage reduction"
+],
+[
+"+#% to Chaos Resistance while stationary",
+"#% to Chaos Resistance while stationary"
+],
+[
+"Lightning Damage of Enemies Hitting you is Lucky during effect",
+"Lightning Damage of Enemies Hitting you is Unlucky during effect"
+],
+[
+"#% chance to Chill Attackers for 4 seconds on Block",
+"Chill Attackers for 4 seconds on Block"
+],
+[
+"#% chance to create Chilled Ground when Hit with an Attack",
+"Create Chilled Ground when Hit with an Attack"
+],
+[
+"Cobra Lash Chains an additional time",
+"Cobra Lash Chains # additional times"
+],
+[
+"#% more Curse Magnitudes",
+"Magnitudes of Curses you inflict are zero"
+],
+[
+"Inflict Cold Exposure on Hit",
+"Inflict Cold Exposure on Hit, lowering Total Cold Resistance by #%"
+],
+[
+"Companions gain Onslaught for # second on Hitting your Marked targets",
+"Companions gain Onslaught for # seconds on Hitting your Marked targets"
+],
+[
+"#% chance to create Consecrated Ground on Death, lasting 6 seconds",
+"Create Consecrated Ground on Death, lasting 6 seconds"
+],
+[
+"#% chance to create Consecrated Ground on Hit, lasting 6 seconds",
+"Create Consecrated Ground on Hit, lasting 6 seconds"
+],
+[
+"#% chance to Spread when affected Enemy is Hit",
+"Spread when affected Enemy is Hit"
+],
+[
+"Cremation can have up to # additional Geyser at a time",
+"Cremation can have up to # additional Geysers at a time"
+],
+[
+"Counterattacks Debilitate Enemies for 1 second on Hit",
+"Counterattacks have a #% chance to Debilitate on Hit for 1 second"
+],
+[
+"#% chance to Cover Enemies in Ash on Hit",
+"Cover Enemies in Ash on Hit"
+],
+[
+"#% chance to be targeted by a Meteor when you use a Flask",
+"Targeted by a Meteor when you use a Flask"
+],
+[
+"Critical Hit chance is Lucky against Parried enemies",
+"Critical Hit chance is Unlucky against Parried enemies"
+],
+[
+"Bolts Pierce # additional target",
+"Bolts Pierce # additional targets"
+],
+[
+"#% chance to Crush for 2 seconds on Hit",
+"Crush for 2 seconds on Hit"
+],
+[
+"Your current Energy Shield is added to your Armour for\ndetermining your Physical Damage Reduction from Armour",
+"#% of your current Energy Shield is added to your Armour for\ndetermining your Physical Damage Reduction from Armour"
+],
+[
+"#% of Current Energy Shield also grants Elemental Damage reduction",
+"Current Energy Shield also grants Elemental Damage reduction"
+],
+[
+"#% chance to Curse Enemies with Enfeeble on Block",
+"Curse Enemies with Enfeeble on Block"
+],
+[
+"#% chance to Curse Enemies with Punishment on Hit",
+"Curse Enemies with Punishment on Hit"
+],
+[
+"Cursed Enemies grant an Endurance Charge when Hit",
+"Cursed Enemies have a #% chance to grant an Endurance Charge when Hit"
+],
+[
+"Cursed Enemies grant a Frenzy Charge when Hit",
+"Cursed Enemies have a #% chance to grant a Frenzy Charge when Hit"
+],
+[
+"Cursed Enemies grant a Power Charge when Hit",
+"Cursed Enemies have a #% chance to grant a Power Charge when Hit"
+],
+[
+"#% chance to Curse you with Silence when Hit",
+"Curses you with Silence when Hit"
+],
+[
+"Damage Blocked is Recouped as Mana",
+"#% of damage Blocked is Recouped as Mana"
+],
+[
+"Debilitate Enemies for 1 second on Hit",
+"#% chance to Debilitate Enemies for 1 second on Hit"
+],
+[
+"Modifiers to Item Quantity affect the amount of rewards dropped by the boss by #% of their value",
+"Modifiers to Item Quantity affect the amount of rewards dropped by the boss"
+],
+[
+"Modifiers to Item Quantity will affect the number of encounter rewards dropped by #% of their value",
+"Modifiers to Item Quantity will affect the number of encounter rewards dropped"
+],
+[
+"Area contains Einhar",
+"Area contains Alva",
+"Area contains Niko",
+"Area contains Jun",
+"Area contains Zana"
+],
+[
+"#% increased penalty to Accuracy Rating at range",
+"No penalty to Accuracy Rating at range"
+],
+[
+"Divine Ire Damages an additional nearby Enemy when gaining Stages",
+"Divine Ire Damages # additional nearby Enemies when gaining Stages"
+],
+[
+"# metre to Dodge Roll distance",
+"# metres to Dodge Roll distance"
+],
+[
+"# metre to Dodge Roll distance while Surrounded",
+"# metres to Dodge Roll distance while Surrounded"
+],
+[
+"Gain Soul Eater for 20 seconds on Killing Blow against Rare and Unique Enemies with Double Strike or Dual Strike",
+"#% chance to gain Soul Eater for 20 seconds on Killing Blow against Rare and Unique Enemies with Double Strike or Dual Strike"
+],
+[
+"Dual Strike has a #% chance to deal Double Damage with the Main-Hand Weapon",
+"Dual Strike deals Double Damage with the Main-Hand Weapon"
+],
+[
+"#% of Evasion Rating also grants Elemental Damage reduction",
+"Evasion Rating also grants Elemental Damage reduction"
+],
+[
+"#% chance for Elemental Hit and Wild Strike Hits to inflict Scorch, Brittle and Sapped",
+"Always inflict Scorch, Brittle and Sapped with Elemental Hit and Wild Strike Hits"
+],
+[
+"Enduring Cry grants # additional Endurance Charge",
+"Enduring Cry grants # additional Endurance Charges"
+],
+[
+"Enemies are Maimed for # second after becoming Unpinned",
+"Enemies are Maimed for # seconds after becoming Unpinned"
+],
+[
+"Lightning Damage of Enemies Hitting you is Lucky",
+"Lightning Damage of Enemies Hitting you is Unlucky"
+],
+[
+"Lightning Damage of Enemies Hitting you while you're Shocked is Lucky",
+"Lightning Damage of Enemies Hitting you while you're Shocked is Unlucky"
+],
+[
+"Physical Damage of Enemies Hitting you is Lucky",
+"Physical Damage of Enemies Hitting you is Unlucky"
+],
+[
+"#% chance for Enemies to drop Burning Ground when Hitting you, no more than once every 2 seconds",
+"Enemies drop Burning Ground when Hitting you, no more than once every 2 seconds"
+],
+[
+"#% chance for Enemies to drop Chilled Ground when Hitting you, no more than once every 2 seconds",
+"Enemies drop Chilled Ground when Hitting you, no more than once every 2 seconds"
+],
+[
+"#% chance for Enemies to drop Shocked Ground when Hitting you, no more than once every 2 seconds",
+"Enemies drop Shocked Ground when Hitting you, no more than once every 2 seconds"
+],
+[
+"Every second, inflicts Critical Weakness on enemies in your Presence for # second",
+"Every second, inflicts Critical Weakness on enemies in your Presence for # seconds"
+],
+[
+"Enemies on Fungal Ground you Kill have #% chance to Explode, dealing 5% of their Life as Chaos Damage",
+"Enemies on Fungal Ground you Kill Explode, dealing 5% of their Life as Chaos Damage"
+],
+[
+"Enemies Taunted by your Warcries have #% chance to Explode on death, dealing 8% of their maximum Life as Chaos Damage",
+"Enemies Taunted by your Warcries Explode on death, dealing 8% of their maximum Life as Chaos Damage"
+],
+[
+"Damage of Enemies Hitting you is Lucky while you have a Magic Ring Equipped",
+"Damage of Enemies Hitting you is Unlucky while you have a Magic Ring Equipped"
+],
+[
+"Damage of Enemies Hitting you is Lucky while you are on Full Life",
+"Damage of Enemies Hitting you is Unlucky while you are on Full Life"
+],
+[
+"+1 second to Energy Shield Recharge Delay when you enter Stealth",
+"+# seconds to Energy Shield Recharge Delay when you enter Stealth",
+"-# seconds to Energy Shield Recharge Delay when you enter Stealth"
+],
+[
+"# second to Energy Shield Recharge delay if all Equipped Armour Items grant Energy Shield",
+"# seconds to Energy Shield Recharge delay if all Equipped Armour Items grant Energy Shield"
+],
+[
+"Your base Energy Shield Recharge Delay is # second",
+"Your base Energy Shield Recharge Delay is # seconds"
+],
+[
+"Essence Drain and Soulrend fire an additional Projectile",
+"Essence Drain and Soulrend fire # additional Projectiles"
+],
+[
+"Ethereal Knives requires # additional Projectile Fired to leave each Lingering Blade",
+"Ethereal Knives requires # additional Projectiles Fired to leave each Lingering Blade"
+],
+[
+"Ethereal Knives fires an additional Projectile",
+"Ethereal Knives fires # additional Projectiles"
+],
+[
+"Ethereal Knives Pierces an additional Target",
+"Ethereal Knives Pierces # additional Targets"
+],
+[
+"Empowered Attacks Knock Enemies Back on Hit",
+"Empowered Attacks have a #% chance to Knock Enemies Back on Hit"
+],
+[
+"Cursed Enemies you Kill have a #% chance to Explode, dealing a quarter of their maximum Life as Physical Damage",
+"Cursed Enemies Killed by Allies in your Presence have a #% chance to Explode, dealing a quarter of their maximum Life as Physical Damage",
+"Cursed Enemies Killed by you, or by Allies in your Presence, have a #% chance to Explode, dealing a quarter of their maximum Life as Physical Damage"
+],
+[
+"Your Critical Hit Chance is Lucky while Focused",
+"Your Critical Hit Chance is Unlucky while Focused"
+],
+[
+"Your Critical Hit Chance is Lucky while on Low Life",
+"Your Critical Hit Chance is Unlucky while on Low Life"
+],
+[
+"Extract an additional Impale on Hit",
+"Extract up to # additional Impales on Hit"
+],
+[
+"Inflict Fire Exposure on Hit",
+"Inflict Fire Exposure on Hit, lowering Total Fire Resistance by #%"
+],
+[
+"First minion summoned have no base spirit reservation",
+"First # minions summoned have no base spirit reservation"
+],
+[
+"Corrupted Fish have #% chance to be Cleansed",
+"Corrupted Fish are Cleansed"
+],
+[
+"# second to Flameblast and Incinerate Cooldown",
+"# seconds to Flameblast and Incinerate Cooldown"
+],
+[
+"Flamethrower, Seismic and Lightning Spire Trap have +# Cooldown Use",
+"Flamethrower, Seismic and Lightning Spire Trap have +# Cooldown Uses",
+"Flamethrower, Seismic and Lightning Spire Trap have # Cooldown Use",
+"Flamethrower, Seismic and Lightning Spire Trap have # Cooldown Uses"
+],
+[
+"Flamethrower Trap has an additional Flame",
+"Flamethrower Trap has # additional Flames"
+],
+[
+"Forbidden Rite fires an additional Projectile",
+"Forbidden Rite fires # additional Projectiles"
+],
+[
+"Freezing Pulse fires an additional Projectile",
+"Freezing Pulse fires # additional Projectiles"
+],
+[
+"Frost Shield has # Cooldown Use",
+"Frost SHield has # Cooldown Uses"
+],
+[
+"Frozen Legion has # Cooldown Use",
+"Frozen Legion has # Cooldown Uses"
+],
+[
+"Every second, gain a Verisium Infusion",
+"Every # seconds, gain a Verisium Infusion"
+],
+[
+"Gain a Frenzy Charge after Spending a total of 200 Mana",
+"Gain # Frenzy Charges after Spending a total of 200 Mana"
+],
+[
+"Gain a Frenzy Charge after you Consume any Frenzy Charges if you hadn't Consumed a Frenzy Charge Recently",
+"Gain # Frenzy Charges after you Consume any Frenzy Charges if you hadn't Consumed a Frenzy Charge Recently"
+],
+[
+"When you Consume a Charge, Trigger Elemental Surge to gain # Fire Surge",
+"When you Consume a Charge, Trigger Elemental Surge to gain # Fire Surges"
+],
+[
+"When you Consume a Charge, Trigger Elemental Surge to gain # Cold Surge",
+"When you Consume a Charge, Trigger Elemental Surge to gain # Cold Surges"
+],
+[
+"When you Consume a Charge, Trigger Elemental Surge to gain # Lightning Surge",
+"When you Consume a Charge, Trigger Elemental Surge to gain # Lightning Surges"
+],
+[
+"When you Consume a Charge Trigger Chaotic Surge to gain # Chaos Surge",
+"When you Consume a Charge Trigger Chaotic Surge to gain # Chaos Surges"
+],
+[
+"When you Reload, triggers Gemini Surge to alternately\ngain # Cold Surge or # Fire Surge",
+"When you Reload, triggers Gemini Surge to alternately\ngain # Cold Surge or # Fire Surges",
+"When you Reload, triggers Gemini Surge to alternately\ngain # Cold Surges or # Fire Surge",
+"When you Reload, triggers Gemini Surge to alternately\ngain # Cold Surges or # Fire Surges"
+],
+[
+"Gain an Endurance, Frenzy or Power Charge every 6 seconds",
+"Gain # Endurance, Frenzy or Power Charges every 6 seconds"
+],
+[
+"Gain Volatility when an Allied Persistent Reviving Minion is Killed",
+"Gain # Volatility when an Allied Persistent Reviving Minion is Killed"
+],
+[
+"Chance to Hit with Attacks can exceed 100%\nGain additional Critical Hit Chance equal to excess chance to Hit with Attacks",
+"Chance to Hit with Attacks can exceed 100%\nGain additional Critical Hit Chance equal to #% of excess chance to Hit with Attacks"
+],
+[
+"Gain Adrenaline for # second on kill",
+"Gain Adrenaline for # seconds on kill"
+],
+[
+"#% chance to gain Alchemist's Genius when you use a Flask",
+"Gain Alchemist's Genius when you use a Flask"
+],
+[
+"#% chance to Gain Arcane Surge when you deal a Critical Hit",
+"Gain Arcane Surge when you deal a Critical Hit"
+],
+[
+"#% chance to Gain Arcane Surge on Hit with Spells while at maximum Power Charges",
+"Gain Arcane Surge on Hit with Spells while at maximum Power Charges"
+],
+[
+"#% chance to Gain Arcane Surge on Hit with Spells",
+"Gain Arcane Surge on Hit with Spells"
+],
+[
+"#% chance to gain Arcane Surge when you Kill an Enemy",
+"Gain Arcane Surge when you Kill an Enemy"
+],
+[
+"#% chance to gain Elemental Archon when you Ignite an Enemy",
+"Gain Elemental Archon when you Ignite an Enemy"
+],
+[
+"#% chance to gain Flame Archon when you Ignite an Enemy",
+"Gain Flame Archon when you Ignite an Enemy"
+],
+[
+"#% chance to gain a Blitz Charge on Critical Hit",
+"Gain a Blitz Charge on Critical Hit"
+],
+[
+"Gain # Endurance Charge every second if you've been Hit Recently",
+"Gain # Endurance Charges every second if you've been Hit Recently"
+],
+[
+"Gain # Endurance Charge every second if you've used a Warcry Recently",
+"Gain # Endurance Charges every second if you've used a Warcry Recently"
+],
+[
+"#% chance to gain an Endurance Charge when you stop being Fortified",
+"Gain an Endurance Charge when you stop being Fortified"
+],
+[
+"#% chance to gain a Flask Charge when you deal a Critical Hit while at maximum Frenzy Charges",
+"Gain a Flask Charge when you deal a Critical Hit while at maximum Frenzy Charges"
+],
+[
+"Flasks gain # Charge per second if you've Hit a Unique Enemy Recently",
+"Flasks gain # Charges per second if you've Hit a Unique Enemy Recently"
+],
+[
+"#% chance to gain a Frenzy Charge on Critical Hit",
+"Gain a Frenzy Charge on Critical Hit"
+],
+[
+"#% chance to gain a Frenzy Charge when you Hit a Unique Enemy",
+"Gain a Frenzy Charge when you Hit a Unique Enemy"
+],
+[
+"#% chance to gain a Frenzy Charge for each Enemy you hit with a Critical Hit",
+"Gain a Frenzy Charge for each Enemy you hit with a Critical Hit"
+],
+[
+"When you Kill a Magic Monster gain its Modifiers for 60 seconds",
+"#% chance when you Kill a Magic Monster to gain its Modifiers for 60 seconds"
+],
+[
+"Gain up to maximum Endurance Charges when you take a Critical Hit",
+"#% Chance to gain up to maximum Endurance Charges when you take a Critical Hit"
+],
+[
+"#% chance to gain Onslaught for 3 seconds when Hit",
+"Gain Onslaught for 3 seconds when Hit"
+],
+[
+"#% chance to Gain Onslaught for 4 seconds on Hit while at maximum Frenzy Charges",
+"Gain Onslaught for 4 seconds on Hit while at maximum Frenzy Charges"
+],
+[
+"Gain a Power Charge when you Hit a Frozen Enemy",
+"#% chance to gain a Power Charge when you Hit a Frozen Enemy"
+],
+[
+"#% chance to gain a Power Charge when you use a Vaal Skill",
+"Gain a Power Charge when you use a Vaal Skill"
+],
+[
+"#% chance to gain a random Elemental Infusion when you use a Mana Flask",
+"Gain a random Elemental Infusion when you use a Mana Flask"
+],
+[
+"You have Chilling Conflux for 3 seconds every 8 seconds",
+"You have Shocking Conflux for 3 seconds every 8 seconds",
+"You have Igniting Conflux for 3 seconds every 8 seconds"
+],
+[
+"Eat a Soul when you Hit a Unique Enemy, no more than once every second",
+"Eat a Soul when you Hit a Unique Enemy, no more than once every # seconds"
+],
+[
+"Gain 1 Explosive Rhythm every # time you use a Grenade Skill\nRemove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds",
+"Gain 1 Explosive Rhythm every # times you use a Grenade Skill\n Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds"
+],
+[
+"Gain Unholy Might for # second when your Minions Revive",
+"Gain Unholy Might for # seconds when your Minions Revive"
+],
+[
+"Gain # Fanatic Charge every second if you've Attacked in the past second",
+"Gain # Fanatic Charges every second if you've Attacked the past second"
+],
+[
+"Galvanic Field Chains an additional time",
+"Galvanic Field Chains # additional times"
+],
+[
+"Charms gain # charge per Second",
+"Charms gain # charges per Second"
+],
+[
+"Glacial Cascade has an additional Burst",
+"Glacial Cascade has # additional Bursts"
+],
+[
+"#% chance to Blind on Hit against Bleeding Enemies",
+"Blind on Hit against Bleeding Enemies"
+],
+[
+"Your Minions Gain Unholy Might for # second when they Revive",
+"Your Minions Gain Unholy Might for # seconds when they Revive"
+],
+[
+"Gain a Void Charge every second",
+"Gain a Void Charge every # seconds"
+],
+[
+"Grenades have #% chance to activate a second time",
+"Grenades activate a second time"
+],
+[
+"Grenade Skills have +# Cooldown Use",
+"Grenade Skills have +# Cooldown Uses"
+],
+[
+"Grenade Skills Fire an additional Projectile",
+"Grenade Skills Fire # additional Projectiles"
+],
+[
+"Ground Slam has a #% chance to grant an Endurance Charge when\nyou Stun an Enemy",
+"Ground Slam grants an Endurance Charge on Stun"
+],
+[
+"Maximum Mana is replaced by twice as much Maximum Infernal Flame\nGain Infernal Flame instead of spending Mana for Skill costs",
+"DNT-UNUSED BAD VALUE"
+],
+[
+"Hand of Chayula Echoes an additional time for each Curse on you",
+"Hand of Chayula Echoes # additional times for each Curse on you"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Blighted Maps and Catalysts",
+"Heist Chests Duplicate contained Blighted Maps and Catalysts"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Breach Splinters",
+"Heist Chests Duplicate contained Breach Splinters"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Catalysts",
+"Heist Chests Duplicate contained Catalysts"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Basic Currency",
+"Heist Chests Duplicate contained Basic Currency"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Delirium Orbs and Splinters",
+"Heist Chests Duplicate contained Delirium Orbs and Splinters"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Divination Cards",
+"Heist Chests Duplicate contained Divination Cards"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Essences",
+"Heist Chests Duplicate contained Essences"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Jewels",
+"Heist Chests Duplicate contained Jewels"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Legion Splinters",
+"Heist Chests Duplicate contained Legion Splinters"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Map Fragments",
+"Heist Chests Duplicate contained Map Fragments"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Maps",
+"Heist Chests Duplicate contained Maps"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Oils",
+"Heist Chests Duplicate contained Oils"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Scarabs",
+"Heist Chests Duplicate contained Scarabs"
+],
+[
+"Heist Chests have a #% chance to Duplicate contained Sextants",
+"Heist Chests duplicate contained Sextants"
+],
+[
+"Smuggler's Caches have #% chance to Duplicate contained Rogue's Markers",
+"Smuggler's Caches Duplicate contained Rogue's Markers"
+],
+[
+"Monsters have #% chance to Duplicate dropped Rogue's Marker",
+"Monsters Duplicate dropped Rogue's Marker"
+],
+[
+"Can unlock # Mechanical Chest after Lockdown per Wing",
+"Can unlock # Mechanical Chests after Lockdown per Wing"
+],
+[
+"Can unlock # Magical Chest after Lockdown per Wing",
+"Can unlock # Magical Chests after Lockdown per Wing"
+],
+[
+"#% chance in Heists for Orbs of Alchemy to drop as Blessed Orbs instead",
+"In Heists Orbs of Alchemy drop as Blessed Orbs instead"
+],
+[
+"#% chance in Heists for Orbs of Alchemy to drop as Divine Orbs instead",
+"In Heists Orbs of Alchemy drop as Divine Orbs instead"
+],
+[
+"#% chance in Heists for Orbs of Alchemy to drop as Exalted Orbs instead",
+"In Heists Orbs of Alchemy drop as Exalted Orbs instead"
+],
+[
+"#% chance in Heists for Orbs of Alteration to drop as Orbs of Alchemy instead",
+"In Heists Orbs of Alteration drop as Orbs of Alchemy instead"
+],
+[
+"#% chance in Heists for Orbs of Alteration to drop as Chaos Orbs instead",
+"In Heists Orbs of Alteration drop as Chaos Orbs instead"
+],
+[
+"#% chance in Heists for Orbs of Alteration to drop as Regal Orbs instead",
+"In Heists Orbs of Alteration drop as Regal Orbs instead"
+],
+[
+"#% chance in Heists for Orbs of Augmentation to drop as Orbs of Alchemy instead",
+"In Heists Orbs of Augmentation drop as Orbs of Alchemy instead"
+],
+[
+"#% chance in Heists for Orbs of Augmentation to drop as Chaos Orbs instead",
+"In Heists Orbs of Augmentation drop as Chaos Orbs instead"
+],
+[
+"#% chance in Heists for Orbs of Augmentation to drop as Regal Orbs instead",
+"In Heists Orbs of Augmentation drop as Regal Orbs instead"
+],
+[
+"#% chance in Heists for Chaos Orbs to drop as Blessed Orbs instead",
+"In Heists Chaos Orbs drop as Blessed Orbs instead"
+],
+[
+"#% chance in Heists for Chaos Orbs to drop as Divine Orbs instead",
+"In Heists Chaos Orbs drop as Divine Orbs instead"
+],
+[
+"#% chance in Heists for Chaos Orbs to drop as Exalted Orbs instead",
+"In Heists Chaos Orbs drop as Exalted Orbs instead"
+],
+[
+"#% chance in Heists for Chromatic Orbs to drop as Orbs of Fusing instead",
+"In Heists Chromatic Orbs drop as Orbs of Fusing instead"
+],
+[
+"#% chance in Heists for Chromatic Orbs to drop as Jeweller's Orbs instead",
+"In Heists Chromatic Orbs drop as Jeweller's Orbs instead"
+],
+[
+"#% chance in Heists for Jeweller's Orbs to drop as Orbs of Fusing instead",
+"In Heists Jeweller's Orbs drop as Orbs of Fusing instead"
+],
+[
+"#% chance in Heists for Regal Orbs to drop as Blessed Orbs instead",
+"In Heists Regal Orbs drop as Blessed Orbs instead"
+],
+[
+"#% chance in Heists for Regal Orbs to drop as Divine Orbs instead",
+"In Heists Regal Orbs drop as Divine Orbs instead"
+],
+[
+"#% chance in Heists for Regal Orbs to drop as Exalted Orbs instead",
+"In Heists Regal Orbs drop as Exalted Orbs instead"
+],
+[
+"#% chance in Heists for Orbs of Regret to drop as Orbs of Annulment instead",
+"In Heists Orbs of Regret drop as Orbs of Annulment instead"
+],
+[
+"#% chance in Heists for Orbs of Scouring to drop as Orbs of Annulment instead",
+"In Heists Orbs of Scouring drop as Orbs of Annulment instead"
+],
+[
+"#% chance in Heists for Orbs of Scouring to drop as Orbs of Regret instead",
+"In Heists Orbs of Scouring drop as Orbs of Regret instead"
+],
+[
+"#% chance in Heists for Orbs of Transmutation to drop as Orbs of Alchemy instead",
+"In Heists Orbs of Transmutation drop as Orbs of Alchemy instead"
+],
+[
+"#% chance in Heists for Orbs of Transmutation to drop as Chaos Orbs instead",
+"In Heists Orbs of Transmutation drop as Chaos Orbs instead"
+],
+[
+"#% chance in Heists for Orbs of Transmutation to drop as Regal Orbs instead",
+"In Heists Orbs of Transmutation drop as Regal Orbs instead"
+],
+[
+"#% chance in Heists for Basic Currency drops to be Duplicated",
+"Basic Currency drops in Heists are Duplicated"
+],
+[
+"#% chance in Heists for Items to drop fully linked",
+"Items in Heists drop fully linked"
+],
+[
+"#% chance in Heists for Items to drop Corrupted",
+"Items in Heists drop Corrupted"
+],
+[
+"#% chance in Heists for Items to drop Identified",
+"Items in Heists drop Identified"
+],
+[
+"#% chance in Heists for Items to drop with Elder Influence",
+"Items in Heists drop with Elder Influence"
+],
+[
+"#% chance in Heists for Items to drop with an additional Socket",
+"Items in Heists drop with an additional Socket"
+],
+[
+"#% chance in Heists for Items to drop with Shaper Influence",
+"Items in Heists drop with Shaper Influence"
+],
+[
+"Discovers a Blueprint Reveal upon completion of a Heist Contract Mission",
+"Discovers # Blueprint Reveals upon completion of a Heist Contract Mission"
+],
+[
+"# Crucible slot",
+"# Crucible slots"
+],
+[
+"# Dream Furnace slot",
+"# Dream Furnace slots"
+],
+[
+"Summoned Agony Crawler fires # additional Projectile",
+"Summoned Agony Crawler fires # additional Projectiles"
+],
+[
+"Take maximum Life and Energy Shield as Fire Damage when Infernal Flame reaches maximum",
+"Take #% of maximum Life and Energy Shield as Fire Damage when Infernal Flame reaches maximum"
+],
+[
+"Hits have #% chance to ignore Enemy Monster Physical Damage Reduction",
+"Hits ignore Enemy Monster Physical Damage Reduction"
+],
+[
+"Ice Shot Pierces an additional Target",
+"Ice Shot Pierces # additional Targets"
+],
+[
+"Ice Spear fires an additional Projectile",
+"Ice Spear fires # additional Projectiles"
+],
+[
+"Maximum of # Empowered Attack",
+"Maximum of # Empowered Attacks"
+],
+[
+"Inactive Ammunition Skills Overload a bolt every second",
+"Inactive Ammunition Skills Overload a bolt every # seconds"
+],
+[
+"Infernal Blow Explosion applies Uncharged Debuff on Hit",
+"Infernal Blow Explosion has #% chance to apply Uncharged Debuff on Hit"
+],
+[
+"#% chance to inflict Cold Exposure on Hit if you have at least 150 Devotion",
+"Inflict Cold Exposure on Hit if you have at least 150 Devotion"
+],
+[
+"#% chance to inflict Fire Exposure on Hit if you have at least 150 Devotion",
+"Inflict Fire Exposure on Hit if you have at least 150 Devotion"
+],
+[
+"#% chance to inflict Lightning Exposure on Hit if you have at least 150 Devotion",
+"Inflict Lightning Exposure on Hit if you have at least 150 Devotion"
+],
+[
+"Unwithered enemies are Withered for # second when they enter your Presence",
+"Unwithered enemies are Withered for # seconds when they enter your Presence"
+],
+[
+"#% chance to be inflicted with Cold Exposure when you take Cold Damage from a Hit",
+"Inflicted with Cold Exposure when you take Cold Damage from a Hit"
+],
+[
+"#% chance to be inflicted with Fire Exposure when you take Fire Damage from a Hit",
+"Inflicted with Fire Exposure when you take Fire Damage from a Hit"
+],
+[
+"#% chance to be inflicted with Lightning Exposure when you take Lightning Damage from a Hit",
+"Inflicted with Lightning Exposure when you take Lightning Damage from a Hit"
+],
+[
+"#% chance to be inflicted with a random Exposure when you take Elemental Damage from a Hit",
+"Inflicted with a random Exposure when you take Elemental Damage from a Hit"
+],
+[
+"#% chance to be Withered for 2 seconds when you take Chaos Damage from a Hit",
+"Withered for 2 seconds when you take Chaos Damage from a Hit"
+],
+[
+"Gain Volatility on Critical Hit",
+"#% chance to grant Volatility on Critical Hit"
+],
+[
+"When your weapon gains Infusion #% chance to gain an additional Infusion of the same type",
+"When your weapon gains Infusion gain an additional Infusion of the same type"
+],
+[
+"Intimidate enemies when they Hit you",
+"Intimidate enemies for # seconds when they Hit you"
+],
+[
+"Intimidate Enemies on Block for # second",
+"Intimidate Enemies on Block for # seconds"
+],
+[
+"#% chance to Intimidate Enemies for 4 seconds on Hit with Attacks while at maximum Endurance Charges",
+"Intimidate Enemies for 4 seconds on Hit with Attacks while at maximum Endurance Charges"
+],
+[
+"#% chance for Kills to count twice for Rampage",
+"Kills count twice for Rampage"
+],
+[
+"Kinetic Bolt changes direction # additional time",
+"Kinetic Bolt changes direction # additional times"
+],
+[
+"You will receive an additional use of the Divine Font",
+"You will receive # additional uses of the Divine Font"
+],
+[
+"Izaro will drop an additional Unique Item on Death",
+"Izaro will drop # additional Unique Items on Death"
+],
+[
+"Izaro will drop an additional Treasure Key on Death",
+"Izaro will drop # additional Treasure Keys on Death"
+],
+[
+"Players in the Labyrinth will be affected by Acceleration Shrine",
+"Players in the Labyrinth will be affected by Lightning Shrine",
+"Players in the Labyrinth will be affected by Freezing Shrine",
+"Players in the Labyrinth will be affected by Burning Shrine",
+"Players in the Labyrinth will be affected by Static Shrine",
+"Players in the Labyrinth will be affected by Diamond Shrine",
+"Players in the Labyrinth will be affected by Brutal Shrine",
+"Players in the Labyrinth will be affected by Thorned Shrine",
+"Players in the Labyrinth will be affected by Replenishing Shrine",
+"Players in the Labyrinth will be affected by Massive Shrine",
+"Players in the Labyrinth will be affected by Impenetrable Shrine",
+"Players in the Labyrinth will be affected by Resistance Shrine",
+"Players in the Labyrinth will be affected by Divine Shrine",
+"Players in the Labyrinth will be affected by Echoing Shrine",
+"Players in the Labyrinth will be affected by Hexing Shrine",
+"Players in the Labyrinth will be affected by Skeletal Shrine",
+"Players in the Labyrinth will be affected by Shrouded Shrine"
+],
+[
+"Labyrinth owner receives an additional use of the Divine Font",
+"Labyrinth owner receives # additional uses of the Divine Font"
+],
+[
+"Lancing Steel fires an additional Projectile",
+"Lancing Steel fires # additional Projectiles"
+],
+[
+"Lancing Steel's primary Projectile Pierces 1 additional Target",
+"Lancing Steel's primary Projectile Pierces # additional Targets"
+],
+[
+"Totems die # second after their Life is reduced to 0",
+"Totems die # seconds after their Life is reduced to 0"
+],
+[
+"Life Flasks gain # Charge every 3 seconds",
+"Life Flasks gain # Charges every 3 seconds"
+],
+[
+"Life Flasks gain a Charge when you hit your Marked Enemy, no more than once every 0.5 seconds",
+"Life Flasks gain # Charges when you hit your Marked Enemy, no more than once every 0.5 seconds"
+],
+[
+"Lightning Arrow Hits an additional Enemy",
+"Lightning Arrow has #% chance to Hit an additional Enemy"
+],
+[
+"Inflict Exposure on Hit",
+"Inflict Exposure on Hit, lowering Total Elemental Resistances by #%"
+],
+[
+"Lightning Spire Trap strikes an additional area",
+"Lightning Spire Trap strikes # additional areas"
+],
+[
+"You can Socket an additional copy of each Lineage Support Gem, in different Skills",
+"You can Socket # additional copies of each Lineage Support Gem, in different Skills"
+],
+[
+"Link Skills Link to # additional random target",
+"Link Skills Link to # additional random targets"
+],
+[
+"Chain # additional Time",
+"Chain # additional Times"
+],
+[
+"Projectile Attacks have #% chance to Chain",
+"Projectile Attacks Chain an additional time"
+],
+[
+"#% chance to inflict Bleeding on Critical Hit",
+"Inflict Bleeding on Critical Hit"
+],
+[
+"Chill Enemies for # second on Hit with this Weapon when in Off Hand",
+"Chill Enemies for # seconds on Hit with this Weapon when in Off Hand"
+],
+[
+"DNT-UNUSED #% chance when hitting a Rare Monster to disable one of its Modifiers",
+"DNT-UNUSED Hitting a Rare Monster disable one of its Modifiers"
+],
+[
+"#% chance to Curse Enemies with Socketed Hex Curse Gem on Hit",
+"Curse Enemies with Socketed Hex Curse Gem on Hit"
+],
+[
+"Attacks with this Weapon deal Double Damage",
+"Attacks with this Weapon have #% chance to deal Double Damage"
+],
+[
+"Attacks with this Weapon have #% chance to inflict Exposure",
+"Attacks with this Weapon inflict Exposure"
+],
+[
+"Critical Hits have #% chance to inflict Malignant Madness if The Eater of Worlds is dominant",
+"Critical Hits inflict Malignant Madness if The Eater of Worlds is dominant"
+],
+[
+"Upgrades Radius to Medium",
+"Upgrades Radius to Large",
+"Upgrades Radius to Very Large"
+],
+[
+"1 Added Passive Skill is a Jewel Socket",
+"# Added Passive Skills are Jewel Sockets"
+],
+[
+"Adds 1 Jewel Socket Passive Skill",
+"Adds # Jewel Socket Passive Skills"
+],
+[
+"With at least 40 Strength in Radius, Molten Strike Projectiles Chain # time",
+"With at least 40 Strength in Radius, Molten Strike Projectiles Chain # times"
+],
+[
+"#% chance to Maim on Hit",
+"Maim on Hit"
+],
+[
+"#% chance to Cause Poison on Critical Hit",
+"Cause Poison on Critical Hit"
+],
+[
+"#% chance to Poison on Hit with this weapon",
+"Always Poison on Hit with this weapon"
+],
+[
+"Impales # time on Hit with Slam Skills",
+"Impales # times on Hit with Slam Skills"
+],
+[
+"Gain Guard equal to Current Runic Ward for # seconds when Effect ends",
+"Gain Guard equal to #% of Current Runic Ward for # seconds when Effect ends"
+],
+[
+"With at least 40 Dexterity in Radius, Dual Strike has a #% chance\nto deal Double Damage with the Main-Hand Weapon",
+"With at least 40 Dexterity in Radius, Dual Strike deals Double Damage with the Main-Hand Weapon"
+],
+[
+"With at least 40 Intelligence in Radius, Frostbolt fires an additional Projectile",
+"With at least 40 Intelligence in Radius, Frostbolt fires # additional PProjectiles"
+],
+[
+"With 40 Intelligence in Radius, Glacial Cascade has an additional Burst",
+"With 40 Intelligence in Radius, Glacial Cascade has # additional Bursts"
+],
+[
+"Adds 1 Small Passive Skill which grants nothing",
+"Adds # Small Passive Skills which grant nothing"
+],
+[
+"With at least 40 Dexterity in Radius, Ice Shot Pierces an additional Target",
+"With at least 40 Dexterity in Radius, Ice Shot Pierces # additional Targets"
+],
+[
+"With at least 40 Intelligence in Radius, Rolling Magma fires an additional Projectile",
+"With at least 40 Intelligence in Radius, Rolling Magma fires # additional Projectiles"
+],
+[
+"With at least 40 Strength in Radius, Molten Strike fires an additional Projectile",
+"With at least 40 Strength in Radius, Molten Strike fires # additional Projectiles"
+],
+[
+"With at least 40 Intelligence in Radius, Spark fires an additional Projectile",
+"With at least 40 Intelligence in Radius, Spark fires # additional Projectiles"
+],
+[
+"Purifies on Killing Blow",
+"#% chance to Purify on Killing Blow"
+],
+[
+"Lose #% of Infernal Flame on reaching maximum Infernal Flame",
+"Lose all Infernal Flame on reaching maximum Infernal Flame"
+],
+[
+"Lose # Endurance Charge when you take Damage from a Deflected Hit",
+"Lose # Endurance Charges when you take Damage from a Deflected Hit"
+],
+[
+"Lose an Eaten Soul every second while no Unique Enemy is in your Presence",
+"Lose an Eaten Soul every # seconds while no Unique Enemy is in your Presence"
+],
+[
+"Rolling Magma fires an additional Projectile",
+"Rolling Magma fires # additional Projectiles"
+],
+[
+"Attacks have #% chance to Maim on Hit",
+"Attacks always Maim on Hit"
+],
+[
+"Mana Flasks gain # Charge every 3 seconds",
+"Mana Flasks gain # Charges every 3 seconds"
+],
+[
+"Manifest Dancing Dervish also manifests a copy of Dancing Dervish",
+"Manifest Dancing Dervish also manifests # copies of Dancing Dervish"
+],
+[
+"# Red Beast in Area is replaced by a Harvest Beast",
+"# Red Beasts in Area are replaced by Harvest Beasts"
+],
+[
+"Abyss Pits have #% chance to spawn all Monsters as at least Magic",
+"Abyss Pits spawn all Monsters as at least Magic"
+],
+[
+"Abyss Cracks have #% chance to spawn all Monsters as at least Magic",
+"Abyss Cracks spawn all Monsters as at least Magic"
+],
+[
+"Abyss Pits in Area are twice as likely to have Rewards",
+"Abyss Pits in Area always have Rewards",
+"Abyss Pits in Area are #% less likely to have no Rewards"
+],
+[
+"Area contains an additional Abyss",
+"Area contains # additional Abysses"
+],
+[
+"Area contains # additional Red Beast",
+"Area contains # additional Red Beasts"
+],
+[
+"Map has # additional random Modifier",
+"Map has # additional random Modifiers"
+],
+[
+"Map has # additional Synthesis Global Modifier",
+"Map has # additional Synthesis Global Modifiers"
+],
+[
+"Area is influenced by The Shaper",
+"Area is influenced by The Elder"
+],
+[
+"Area has #% chance to contain Ritual Altars",
+"Area contains Ritual Altars"
+],
+[
+"Beyond Portals have a #% chance to spawn an additional Beyond Demon",
+"Beyond Portals spawn an additional Beyond Demon"
+],
+[
+"#% chance for Blight Chests to contain an additional Reward",
+"Blight Chests contain an additional Reward"
+],
+[
+"Lanes of Blight Encounters have an additional Reward Chest",
+"Lanes of Blight Encounters have # additional Reward Chests"
+],
+[
+"Oils found in Area have #% chance to be 1 tier higher",
+"Oils found in Area are 1 tier higher"
+],
+[
+"Blight Encounters contain up to # additional Blight Boss",
+"Blight Encounters contain up to # additional Blight Bosses"
+],
+[
+"When a Bloodline Pack is Slain, it drops a Basic Currency Item",
+"When a Bloodline Pack is Slain, it drops # Basic Currency Items"
+],
+[
+"When a Bloodline Pack is Slain, it drops a Rare Item",
+"When a Bloodline Pack is Slain, it drops # Rare Items"
+],
+[
+"Unique Boss drops # additional Unique Item",
+"Unique Boss drops # additional Unique Items"
+],
+[
+"Unique Boss drops an additional Vaal Item",
+"Unique Boss drops # additional Vaal Items"
+],
+[
+"Areas which contain Breaches have #% chance to contain an additional Breach",
+"Areas which contain Breaches contain an additional Breach"
+],
+[
+"Areas which contain Breaches have #% chance to contain three additional Breaches",
+"Areas which contain Breaches contain three additional Breaches"
+],
+[
+"Breaches in Area spawn an additional Rare Monster",
+"Breaches in Area spawn # additional Rare Monsters"
+],
+[
+"Breaches expand to at least # metre in radius\nBreaches remain open while there are alive Breach Monsters",
+"Breaches expand to at least # metres in radius\nBreaches remain open while there are alive Breach Monsters"
+],
+[
+"Breaches in Area belong to Uul-Netol",
+"Breaches in Area belong to Xoph",
+"Breaches in Area belong to Tul",
+"Breaches in Area belong to Esh",
+"Breaches in Area belong to Chayula"
+],
+[
+"Breaches in Area contain # additional Clasped Hand",
+"Breaches in Area contain # additional Clasped Hands"
+],
+[
+"Area has #% chance to contain four additional Abysses",
+"Area contains four additional Abysses"
+],
+[
+"Area has an additional Revival",
+"Area has # additional Revivals",
+"Area has # fewer Revival",
+"Area has # fewer Revivals"
+],
+[
+"Area contains an additional Breach",
+"Area contains # additional Breaches"
+],
+[
+"Area contains # additional pack of Corrupted Vaal Monsters",
+"Area contains # additional packs of Corrupted Vaal Monsters"
+],
+[
+"Area contains an additional Tormented Betrayer",
+"Area contains # additional Tormented Betrayers"
+],
+[
+"Area contains an additional Tormented Graverobber",
+"Area contains # additional Tormented Graverobbers"
+],
+[
+"Area contains an additional Tormented Heretic",
+"Area contains # additional Tormented Heretics"
+],
+[
+"Map contains Baran's Citadel\nItem Quantity increases amount of Rewards Baran drops by 20% of its value",
+"Map contains Veritania's Citadel\nItem Quantity increases amount of Rewards Veritania drops by 20% of its value",
+"Map contains Al-Hezmin's Citadel\nItem Quantity increases amount of Rewards Al-Hezmin drops by 20% of its value",
+"Map contains Drox's Citadel\nItem Quantity increases amount of Rewards Drox drops by 20% of its value"
+],
+[
+"Area contains Yama the White",
+"Area contains Yama the Generous"
+],
+[
+"Area contains a Rare Monster carrying a Tier 2 Talisman",
+"Area contains a Unique Monster carrying a Tier 3 Talisman"
+],
+[
+"Area contains an additional Magic Monster pack",
+"Area contains # additional Magic Monster packs"
+],
+[
+"Area contains an additional pack with a Rare monster",
+"Area contains # additional packs with a Rare monster"
+],
+[
+"Area contains a Rare Monster with Inner Treasure",
+"Area contains # Rare Monsters with Inner Treasure"
+],
+[
+"Non-Unique Heist Contracts found in Area have #% chance to have an additional Implicit Modifier",
+"Non-Unique Heist Contracts found in Area have an additional Implicit Modifier"
+],
+[
+"Unique Boss drops an additional Currency Item",
+"Unique Boss drops # additional Currency Items"
+],
+[
+"Area is Alluring",
+"Area is always Alluring",
+"Area is Repulsive",
+"Area is always Repulsive",
+"Area is very Alluring",
+"Area is always very Alluring",
+"Area is very Repulsive",
+"Area is always very Repulsive",
+"Area is extremely Alluring",
+"Area is always extremely Alluring",
+"Area is extremely Repulsive",
+"Area is always extremely Repulsive",
+"Area is incredibly Alluring",
+"Area is always incredibly Alluring",
+"Area is incredibly Repulsive",
+"Area is always incredibly Repulsive",
+"Area is alluringly Alluring",
+"Area is always alluringly Alluring",
+"Area is alluringly Repulsive",
+"Area is always alluringly Repulsive"
+],
+[
+"#% chance to create a copy of Beasts Captured in Area",
+"Create a copy of Beasts Captured in Area"
+],
+[
+"Map is occupied by The Enslaver",
+"Map is occupied by The Eradicator",
+"Map is occupied by The Constrictor",
+"Map is occupied by The Purifier"
+],
+[
+"Imprisoned Monsters have an additional Essence",
+"Imprisoned Monsters have # additional Essences"
+],
+[
+"Verisium Remnants in Area are Lucky",
+"Verisium Remnants in Area are rolled # times, keeping the rarest outcome"
+],
+[
+"Area contains # additional Chest Marker",
+"Area contains # additional Chest Markers"
+],
+[
+"Area contains # additional Common Chest Marker",
+"Area contains # additional Common Chest Markers"
+],
+[
+"#% chance to contain an Expedition Encounter",
+"Contains an additional Expedition Encounter"
+],
+[
+"Area contains # additional Rare Chest Marker",
+"Area contains # additional Rare Chest Markers"
+],
+[
+"Area contains Medved, Feller of Heroes",
+"Area contains Vorana, Last to Fall",
+"Area contains Uhtred, Covetous Traitor",
+"Area contains Olroth, Origin of the Fall"
+],
+[
+"Area contains # additional Uncommon Chest Marker",
+"Area contains # additional Uncommon Chest Markers"
+],
+[
+"Remnants have an additional Suffix Modifier",
+"Remnants have # additional Suffix Modifiers"
+],
+[
+"Area contains an additional Essence",
+"Area contains # additional Essences"
+],
+[
+"An additional Basic Currency Item drops when the first Invasion Boss is slain",
+"# additional Basic Currency Items drops when the first Invasion Boss is slain"
+],
+[
+"The first Strongbox Opened in this Area is guarded by an additional Rare Monster",
+"The first Strongbox Opened in this Area is guarded by # additional Rare Monsters"
+],
+[
+"A Beyond Unique drops when the first Unique Monster from Beyond is slain",
+"# Beyond Uniques drop when the first Unique Monster from Beyond is slain"
+],
+[
+"Harvests contain at least one Crop of Purple Plants",
+"Harvests contain at least one Crop of Yellow Plants",
+"Harvests contain at least one Crop of Blue Plants"
+],
+[
+"Completing a Heist generates an additional Reveal",
+"Completing a Heist generates # additional Reveals"
+],
+[
+"Rogue Perks are doubled",
+"Rogue Perks have #% more effect"
+],
+[
+"Invasion Bosses drop an additional Vaal Orb",
+"Invasion Bosses drop # additional Vaal Orbs"
+],
+[
+"Items dropped by Invasion Bosses have an additional Socket",
+"Items dropped by Invasion Bosses have # additional Sockets"
+],
+[
+"Invasion Bosses are guarded by a Magic Pack",
+"Invasion Bosses are guarded by # Magic Packs"
+],
+[
+"Slaying Rare Monsters in Area pauses the Delirium Mirror Timer for 1 second",
+"Slaying Rare Monsters in Area pauses the Delirium Mirror Timer for # seconds"
+],
+[
+"Area contains an additional Leaguestone",
+"Area contains # additional Leaguestones"
+],
+[
+"Area is inhabited by Redblade Warbands",
+"Area is inhabited by Mutewind Warbands",
+"Area is inhabited by Brinerot Warbands",
+"Area is inhabited by Renegade Warbands"
+],
+[
+"Area contains an Essence of Hysteria",
+"Area contains an Essence of Insanity",
+"Area contains an Essence of Horror",
+"Area contains an Essence of Delirium",
+"Area contains a Remnant of Corruption"
+],
+[
+"Area contains an Invasion Boss",
+"Area contains # Invasion Bosses"
+],
+[
+"Area contains up to 1 Monster imprisoned by Essences",
+"Area contains up to # Monsters imprisoned by Essences"
+],
+[
+"Area contains a Perandus Chest",
+"Area contains # Perandus Chests"
+],
+[
+"Area contains a Silver Coin",
+"Area contains # Silver Coins"
+],
+[
+"Area contains a Rogue Exile",
+"Area contains # Rogue Exiles"
+],
+[
+"Area contains up to 1 Shrine",
+"Area contains up to # Shrines"
+],
+[
+"Area contains a Strongbox",
+"Area contains # Strongboxes"
+],
+[
+"Area contains a Monster possessed by an Ancient Talisman",
+"Area contains # Monsters possessed by Ancient Talismans"
+],
+[
+"Area contains a Tormented Spirit",
+"Area contains # Tormented Spirits"
+],
+[
+"Area contains at least 1 Warband Pack",
+"Area contains at least # Warband Packs"
+],
+[
+"Monsters guarding Shrines are Magic",
+"Some Monsters guarding Shrines are Rare"
+],
+[
+"At least one Shine in this Area is an Acceleration Shrine",
+"At least one Shine in this Area is an Echoing Shrine",
+"At least one Shine in this Area is a Divine Shrine"
+],
+[
+"Strongboxes are Magic",
+"Strongboxes are Rare"
+],
+[
+"A Monster in this Area will summon Abaxoth when Slain",
+"# Monsters in this Area will summon Abaxoth when Slain"
+],
+[
+"A Monster in this Area will summon a Unique Monster from Beyond when Slain",
+"# Monsters in this Area will summon a Unique Monster from Beyond when Slain"
+],
+[
+"Area contains an additional Legion Encounter",
+"Area contains # additional Legion Encounters"
+],
+[
+"Area contains # Verisium Remnant",
+"Area contains # Verisium Remnants"
+],
+[
+"Metamorph Bosses which drop an Itemised Sample drop an additional Itemised Sample",
+"Metamorph Bosses which drop an Itemised Sample drop # additional Itemised Samples"
+],
+[
+"Metamorph Boss Organs found in Area always have at least 1 reward",
+"Metamorph Boss Organs found in Area always have at least # rewards"
+],
+[
+"Area contains an additional Incubator Queen",
+"Area contains # additional Incubator Queens"
+],
+[
+"Area contains an additional Unchained Beast",
+"Area contains # additional Unchained Beasts"
+],
+[
+"Area contains an additional Quadrilla Sergeant",
+"Area contains # additional Quadrilla Sergeants"
+],
+[
+"Area contains an additional Corrupted Abomination",
+"Area contains # additional Corrupted Abominations"
+],
+[
+"Area contains an additional Royal Colossus",
+"Area contains # additional Royal Colossi"
+],
+[
+"Area contains an additional Royal Sentinel",
+"Area contains # additional Royal Sentinels"
+],
+[
+"Area contains an additional High Priest",
+"Area contains # additional High Priests"
+],
+[
+"Area contains # additional pack of Cleansed Monsters",
+"Area contains # additional packs of Cleansed Monsters"
+],
+[
+"Monsters inflict # Grasping Vine on Hit",
+"Monsters inflict # Grasping Vines on Hit"
+],
+[
+"Monsters have #% chance to gain an Endurance Charge on Hit",
+"Monsters gain an Endurance Charge on Hit"
+],
+[
+"Monsters have #% chance to gain a Frenzy Charge on Hit",
+"Monsters gain a Frenzy Charge on Hit"
+],
+[
+"Monsters have #% chance to gain a Power Charge on Hit",
+"Monsters gain a Power Charge on Hit"
+],
+[
+"Monsters' Hits have #% chance to Freeze",
+"Monsters' Hits always Freeze"
+],
+[
+"Monsters' Hits have #% chance to Shock",
+"Monsters' Hits always Shock"
+],
+[
+"Monsters have #% chance to Blind on Hit",
+"Monsters Blind on Hit"
+],
+[
+"Monsters have #% chance to inflict Brittle",
+"Monsters inflict Brittle"
+],
+[
+"Monsters have #% chance to inflict Sapped",
+"Monsters inflict Sapped"
+],
+[
+"Monsters have #% chance to inflict Scorch",
+"Monsters inflict Scorch"
+],
+[
+"Monsters have #% chance to Maim on Hit with Attacks",
+"Monsters Maim on Hit with Attacks"
+],
+[
+"Monsters have #% chance to remove Charges on Hit",
+"Monsters remove Charges on Hit"
+],
+[
+"Monsters initially carrying a Talisman drop an additional Rare Item",
+"Monsters initially carrying a Talisman drop # additional Rare Items"
+],
+[
+"Monsters have #% chance to Hinder on Hit with Spells",
+"Monsters Hinder on Hit with Spells"
+],
+[
+"Monsters have #% chance to steal Power, Frenzy and Endurance charges on Hit",
+"Monsters steal Power, Frenzy and Endurance charges on Hit"
+],
+[
+"Monsters with Silver Coins drop an additional Silver Coin",
+"Monsters with Silver Coins drop # additional Silver Coins"
+],
+[
+"Monsters with Silver Coins drop an additional Basic Currency Item",
+"Monsters with Silver Coins drop # additional Basic Currency Items"
+],
+[
+"Monsters with Silver Coins drop an additional Rare Item",
+"Monsters with Silver Coins drop # additional Rare Items"
+],
+[
+"Monsters have #% chance to inflict Withered for 2 seconds on Hit",
+"Monsters Inflict Withered for 2 seconds on Hit"
+],
+[
+"Natural Rare Monsters in Area have # extra Abyssal Modifier",
+"Natural Rare Monsters in Area have # extra Abyssal Modifiers"
+],
+[
+"Nemesis Monsters drop # additional Basic Currency Item",
+"Nemesis Monsters drop # additional Basic Currency Items"
+],
+[
+"Area contains a Bearers of the Guardian Bloodline Pack",
+"Area contains # Bearers of the Guardian Bloodline Packs"
+],
+[
+"Area contains a Voidspawn of Abaxoth Bloodline Pack",
+"Area contains # Voidspawn of Abaxoth Bloodline Packs"
+],
+[
+"Area contains an additional Gloom Shrine",
+"Area contains # additional Gloom Shrines"
+],
+[
+"Area contains an additional Harbinger",
+"Area contains # additional Harbingers"
+],
+[
+"Area contains an additional Resonating Shrine",
+"Area contains # additional Resonating Shrines"
+],
+[
+"Area contains a Summoning Circle",
+"Area contains a Summoning Circle\nArea contains # Reactivation Runes"
+],
+[
+"Map has # additional random Prefix",
+"Map has # additional random Prefixes"
+],
+[
+"Area has a Monster that drops a Silver Coin",
+"Area has # Monsters that drop a Silver Coin"
+],
+[
+"Map has # additional random Suffix",
+"Map has # additional random Suffixes"
+],
+[
+"An additional Map drops on Completing Area",
+"# additional Maps drop on Completing Area"
+],
+[
+"Players gain an additional Vaal Soul on Kill",
+"Players have #% chance to gain an additional Vaal Soul on Kill"
+],
+[
+"Players have #% chance to be targeted by a Meteor when they use a Flask",
+"Players are targeted by a Meteor when they use a Flask"
+],
+[
+"Players are Marked for Death for # seconds\nafter killing a Rare or Unique monster",
+"Players are Marked for Death for # second\nafter killing a Rare or Unique monster"
+],
+[
+"Players have a #% chance to gain Onslaught on Kill For 4 seconds",
+"Players gain Onslaught on Kill for 4 seconds"
+],
+[
+"Players have a #% chance when they Kill a Rare Monster to gain 1 of its Modifiers for 20 seconds",
+"When Players Kill a Rare Monster they will gain 1 of its Modifiers for 20 seconds"
+],
+[
+"The First 3 Possessed Monsters have a #% chance to drop an additional Gilded Scarab",
+"The First 3 Possessed Monsters drop an additional Gilded Scarab"
+],
+[
+"The First 3 Possessed Monsters have a #% chance to drop an additional Map",
+"The First 3 Possessed Monsters drop an additional Map"
+],
+[
+"The First 3 Possessed Monsters have a #% chance to drop an additional Polished Scarab",
+"The First 3 Possessed Monsters drop an additional Polished Scarab"
+],
+[
+"The First 3 Possessed Monsters have a #% chance to drop an additional Rusted Scarab",
+"The First 3 Possessed Monsters drop an additional Rusted Scarab"
+],
+[
+"The First 3 Possessed Monsters have a #% chance to drop an additional Unique Item",
+"The First 3 Possessed Monsters drop an additional Unique Item"
+],
+[
+"The First 3 Possessed Monsters have a #% chance to drop an additional Winged Scarab",
+"The First 3 Possessed Monsters drop an additional Winged Scarab"
+],
+[
+"Rare Breach Monsters drop an additional Splinter",
+"Rare Breach Monsters drop # additional Splinters"
+],
+[
+"Rare Monsters have # additional Modifier",
+"Rare Monsters have # additional Modifiers"
+],
+[
+"Rare Monsters have #% chance to drop a Rare Prismatic Ring",
+"Rare Monsters drop a Rare Prismatic Ring"
+],
+[
+"Rare Monsters drop an additional Rare Item",
+"Rare Monsters drop # additional Rare Items"
+],
+[
+"Chest drops Against the Darkness",
+"Chest drops Sandstorm Visage",
+"Chest drops Blessed Bonds",
+"Chest drops Sekhema's Resolve",
+"Chest drops Temporalis"
+],
+[
+"Ritual Altars in Area allow rerolling Favours an additional time",
+"Ritual Altars in Area allow rerolling Favours # additional times"
+],
+[
+"Foretold Bounty: Chaos Orb",
+"Foretold Bounty: # Chaos Orbs"
+],
+[
+"Foretold Bounty: Divine Orb",
+"Foretold Bounty: # Divine Orbs"
+],
+[
+"Foretold Bounty: Exalted Orb",
+"Foretold Bounty: # Exalted Orbs"
+],
+[
+"Foretold Bounty: Greater Orb of Augmentation",
+"Foretold Bounty: # Greater Orbs of Augmentation"
+],
+[
+"Foretold Bounty: Greater Chaos Orb",
+"Foretold Bounty: # Greater Chaos Orbs"
+],
+[
+"Foretold Bounty: Greater Exalted Orb",
+"Foretold Bounty: # Greater Exalted Orbs"
+],
+[
+"Foretold Bounty: Greater Regal Orb",
+"Foretold Bounty: # Greater Regal Orbs"
+],
+[
+"Foretold Bounty: Greater Orb of Transmutation",
+"Foretold Bounty: # Greater Orbs of Transmutation"
+],
+[
+"Foretold Bounty: Orb of Annulment",
+"Foretold Bounty: # Orbs of Annulment"
+],
+[
+"Foretold Bounty: Orb of Chance",
+"Foretold Bounty: # Orbs of Chance"
+],
+[
+"Foretold Bounty: Perfect Orb of Augmentation",
+"Foretold Bounty: # Perfect Orbs of Augmentation"
+],
+[
+"Foretold Bounty: Perfect Chaos Orb",
+"Foretold Bounty: # Perfect Chaos Orbs"
+],
+[
+"Foretold Bounty: Perfect Exalted Orb",
+"Foretold Bounty: # Perfect Exalted Orbs"
+],
+[
+"Foretold Bounty: Perfect Regal Orb",
+"Foretold Bounty: # Perfect Regal Orbs"
+],
+[
+"Foretold Bounty: Perfect Orb of Transmutation",
+"Foretold Bounty: # Perfect Orbs of Transmutation"
+],
+[
+"Rerolling Favours at Ritual Altars has no Cost the first time",
+"Rerolling Favours at Ritual Altars has no Cost the first # times"
+],
+[
+"Rogue Exiles drop an additional Jewel",
+"Rogue Exiles drop # additional Jewels"
+],
+[
+"Shrines drop a Basic Currency Item when used",
+"Shrines drop # Basic Currency Items when used"
+],
+[
+"Unique Monsters from Beyond have a #% chance to Summon\nanother Unique Monster from Beyond when Slain",
+"Unique Monsters from Beyond will Summon another Unique Monster from Beyond when Slain"
+],
+[
+"Area has a #% chance to contain Cadiro Perandus",
+"Area contains Cadiro Perandus"
+],
+[
+"Area contains an additional Perandus Chest",
+"Area contains # additional Perandus Chests"
+],
+[
+"Area contains an additional Smuggler's Cache",
+"Area contains # additional Smuggler's Caches"
+],
+[
+"Area contains # additional Map Boss",
+"Area contains # additional Map Bosses"
+],
+[
+"Strongboxes each contain an additional random Rare Item",
+"Strongboxes each contain # additional random Rare Items"
+],
+[
+"Strongboxes in Area are at least Magic",
+"Strongboxes in Area are at least Rare",
+"Strongboxes in Area are at least Unique"
+],
+[
+"Area contains # additional Synthesised Chest which contains Magic Monsters",
+"Area contains # additional Synthesised Chests which contain Magic Monsters"
+],
+[
+"Area contains # additional Synthesised Chest which contains Normal Monsters",
+"Area contains # additional Synthesised Chests which contain Normal Monsters"
+],
+[
+"Area contains # additional Synthesised Chest which contains Rare Monsters",
+"Area contains # additional Synthesised Chests which contain Rare Monsters"
+],
+[
+"Synthesised Magic Monsters have #% chance to drop a Breach Splinter",
+"Synthesised Magic Monsters drop a Breach Splinter"
+],
+[
+"Synthesised Magic Monsters have #% chance to drop a Currency Item",
+"Synthesised Magic Monsters drop a Currency Item"
+],
+[
+"Synthesised Magic Monsters have #% chance to drop a Currency Shard",
+"Synthesised Magic Monsters drop a Currency Shard"
+],
+[
+"Synthesised Magic Monsters have #% chance to drop a Divination Card",
+"Synthesised Magic Monsters drop a Divination Card"
+],
+[
+"Synthesised Magic Monsters have #% chance to drop an Elder Item",
+"Synthesised Magic Monsters drop an Elder Item"
+],
+[
+"Synthesised Magic Monsters have #% chance to drop a Fossil",
+"Synthesised Magic Monsters drop a Fossil"
+],
+[
+"Synthesised Magic Monsters have #% chance to drop a Quality Currency Item",
+"Synthesised Magic Monsters drop a Quality Currency Item"
+],
+[
+"Synthesised Magic Monsters have #% chance to drop a Shaper Item",
+"Synthesised Magic Monsters drop a Shaper Item"
+],
+[
+"Synthesised Magic Monsters drop an additional Currency Item",
+"Synthesised Magic Monsters drop # additional Currency Items"
+],
+[
+"Synthesised Magic Monsters drop an additional Currency Shard",
+"Synthesised Magic Monsters drop # additional Currency Shards"
+],
+[
+"Synthesised Magic Monsters drop an additional Quality Currency Item",
+"Synthesised Magic Monsters drop # additional Quality Currency Items"
+],
+[
+"Items dropped by Synthesised Magic Monsters have #% chance to be Corrupted",
+"Items dropped by Synthesised Magic Monsters are Corrupted"
+],
+[
+"Synthesised Monsters have #% chance to drop a Breach Splinter",
+"Synthesised Monsters drop a Breach Splinter"
+],
+[
+"Synthesised Monsters have #% chance to drop a Currency Item",
+"Synthesised Monsters drop a Currency Item"
+],
+[
+"Synthesised Monsters have #% chance to drop a Currency Shard",
+"Synthesised Monsters drop a Currency Shard"
+],
+[
+"Synthesised Monsters have #% chance to drop a Divination Card",
+"Synthesised Monsters drop a Divination Card"
+],
+[
+"Synthesised Monsters have #% chance to drop an Elder Item",
+"Synthesised Monsters drop an Elder Item"
+],
+[
+"Synthesised Monsters have #% chance to drop a Fossil",
+"Synthesised Monsters drop a Fossil"
+],
+[
+"Synthesised Monsters have #% chance to drop a Quality Currency Item",
+"Synthesised Monsters drop a Quality Currency Item"
+],
+[
+"Synthesised Monsters have #% chance to drop a Shaper Item",
+"Synthesised Monsters drop a Shaper Item"
+],
+[
+"Items dropped by Synthesised Monsters have #% chance to be Corrupted",
+"Items dropped by Synthesised Monsters are Corrupted"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop an Abyss Jewel",
+"Synthesised Rare Monsters drop an Abyss Jewel"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Breach Splinter",
+"Synthesised Rare Monsters drop a Breach Splinter"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Currency Item",
+"Synthesised Rare Monsters drop a Currency Item"
+],
+[
+"Synthesised Rare Monsters drop an additional Currency Shard",
+"Synthesised Rare Monsters drop # additional Currency Shards"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Divination Card",
+"Synthesised Rare Monsters drop a Divination Card"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop an Elder Item",
+"Synthesised Rare Monsters drop an Elder Item"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop an Essence",
+"Synthesised Rare Monsters drop an Essence"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Fossil",
+"Synthesised Rare Monsters drop a Fossil"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Jewel",
+"Synthesised Rare Monsters drop a Jewel"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Map",
+"Synthesised Rare Monsters drop a Map"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Quality Currency Item",
+"Synthesised Rare Monsters drop a Quality Currency Item"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Shaper Item",
+"Synthesised Rare Monsters drop a Shaper Item"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Talisman",
+"Synthesised Rare Monsters drop a Talisman"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Vaal Fragment",
+"Synthesised Rare Monsters drop a Vaal Fragment"
+],
+[
+"Synthesised Rare Monsters have #% chance to drop a Veiled Item",
+"Synthesised Rare Monsters drop a Veiled Item"
+],
+[
+"Synthesised Rare Monsters drop an additional Breach Splinter",
+"Synthesised Rare Monsters drop # additional Breach Splinters"
+],
+[
+"Synthesised Rare Monsters drop an additional Currency Item",
+"Synthesised Rare Monsters drop # additional Currency Items"
+],
+[
+"Synthesised Rare Monsters drop an additional Quality Currency Item",
+"Synthesised Rare Monsters drop # additional Quality Currency Items"
+],
+[
+"When a Player Kills a Synthesised Rare Monster, they have #% chance to gain its Modifiers for 20 seconds",
+"When a Player Kills a Synthesised Rare Monster, they gain its Modifiers for 20 seconds"
+],
+[
+"Items dropped by Synthesised Rare Monsters have #% chance to be Corrupted",
+"Items dropped by Synthesised Rare Monsters are Corrupted"
+],
+[
+"Synthesised Rare Monsters have a #% chance to resurrect as an Ally when slain",
+"Synthesised Rare Monsters are resurrected as an Ally when slain"
+],
+[
+"Talismans found in this Area are 1 Tier higher",
+"Talismans found in this Area are # Tiers higher"
+],
+[
+"Area contains Obelisks of Corruption",
+"Area has a #% chance to contain Obelisks of Corruption"
+],
+[
+"Area contains Obelisks of Cleansing",
+"Area has a #% chance to contain Obelisks of Cleansing"
+],
+[
+"Tormented Spirits drop 1 additional Rare Item",
+"Tormented Spirits drop # additional Rare Items"
+],
+[
+"Map Bosses have # additional Modifier",
+"Map Bosses have # additional Modifiers"
+],
+[
+"Unique Monsters have # additional Rare Modifier",
+"Unique Monsters have # additional Rare Modifiers"
+],
+[
+"Items dropped by Corrupted Vaal Monsters have #% chance to be Corrupted",
+"Items dropped by Corrupted Vaal Monsters are Corrupted"
+],
+[
+"Area contains an additional guarded Vaal Vessel",
+"Area contains # additional guarded Vaal Vessels"
+],
+[
+"Vaal Vessel contains an additional Divination Card that give Corrupted Items",
+"Vaal Vessel contains # additional Divination Cards that give Corrupted Items"
+],
+[
+"Vaal Vessel contains an additional Fossil",
+"Vaal Vessel contains # additional Fossils"
+],
+[
+"Vaal Vessel contains an additional Vaal Gem with Experience",
+"Vaal Vessel contains # additional Vaal Gems with Experience"
+],
+[
+"Vaal Vessel contains an additional Mortal Fragment",
+"Vaal Vessel contains # additional Mortal Fragments"
+],
+[
+"Vaal Vessel contains an additional Prophecy",
+"Vaal Vessel contains # additional Prophecies"
+],
+[
+"Vaal Vessel contains an additional Rare Item with an Incursion Modifier",
+"Vaal Vessel contains # additional Rare Items with an Incursion Modifier"
+],
+[
+"Vaal Vessel contains an additional Sacrifice Fragment",
+"Vaal Vessel contains # additional Sacrifice Fragments"
+],
+[
+"Vaal Vessel contains an additional Vaal Orb",
+"Vaal Vessel contains # additional Vaal Orbs"
+],
+[
+"Vaal Vessel contains an additional Corrupted Unique Item with two Implicit Modifiers",
+"Vaal Vessel contains # additional Corrupted Unique Items with two Implicit Modifiers"
+],
+[
+"Vaal Vessel contains an additional Corrupted Unique Item",
+"Vaal Vessel contains # additional Corrupted Unique Items"
+],
+[
+"Warbands in the Area have an additional Elite Member",
+"Warbands in the Area have # additional Elite Members"
+],
+[
+"Warbands in this Area have an additional Member",
+"Warbands in this Area have # additional Members"
+],
+[
+"Warbands in the Area have an additional Support Member",
+"Warbands in the Area have # additional Support Members"
+],
+[
+"Areas with Powerful Map Bosses contain an additional Essence",
+"Areas with Powerful Map Bosses contain # additional Essences"
+],
+[
+"Areas with Map Powerful Map Bosses contain an additional Shrine",
+"Areas with Map Powerful Map Bosses contain # additional Shrines"
+],
+[
+"Areas with Powerful Map Bosses contain an additional Azmeri Spirit",
+"Areas with Powerful Map Bosses contain # additional Azmeri Spirits"
+],
+[
+"Areas with Powerful Map Bosses contain an additional Strongbox",
+"Areas with Powerful Map Bosses contain # additional Strongboxes"
+],
+[
+"+1% to Maximum Cold Resistance per Blue Support Gem Socketed",
+"+1% to Maximum Cold Resistance per # Blue Support Gems Socketed"
+],
+[
+"+1% to Maximum Fire Resistance per Red Support Gem Socketed",
+"+1% to Maximum Fire Resistance per # Red Support Gems Socketed"
+],
+[
+"+1% to Maximum Lightning Resistance per Green Support Gem Socketed",
+"+1% to Maximum Lightning Resistance per # Green Support Gems Socketed"
+],
+[
+"Non-Vaal Strike Skills target # additional nearby Enemy",
+"Non-Vaal Strike Skills target # additional nearby Enemies"
+],
+[
+"Minions have #% chance to Blind on Hit with Attacks",
+"Minions Blind on Hit with Attacks"
+],
+[
+"Demonic Minions have #% chance to gain a Fury Charge when they Hit an Enemy",
+"Demonic Minions gain a Fury Charge when they Hit an Enemy"
+],
+[
+"#% chance to gain a Rampage Kill when Minion hits a Rare or Unique Enemy",
+"Gain a Rampage Kill when Minion hits a Rare or Unique Enemy"
+],
+[
+"Minions have #% chance to Maim Enemies on Hit with Attacks",
+"Minions Maim Enemies on Hit with Attacks"
+],
+[
+"Minions are Created with maximum Frenzy Charges",
+"#% chance for Minions to be Created with maximum Frenzy Charges"
+],
+[
+"Minions have #% chance to Hinder Enemies on Hit with Spells",
+"Minions Hinder Enemies on Hit with Spells"
+],
+[
+"Minions can't be Damaged for # second after being Summoned",
+"Minions can't be Damaged for # seconds after being Summoned"
+],
+[
+"Minions have #% chance to Intimidate Enemies for 4 seconds on Hit",
+"Minions Intimidate Enemies for 4 seconds on Hit"
+],
+[
+"Molten Strike Projectiles Chain # time",
+"Molten Strike Projectiles Chain # times"
+],
+[
+"#% chance to drop Burning Ground on Death, lasting 3 seconds",
+"Drops Burning Ground on Death, lasting 3 seconds"
+],
+[
+"#% chance to drop Chilled Ground on Death, lasting 3 seconds",
+"Drops Chilled Ground on Death, lasting 3 seconds"
+],
+[
+"Nearby Enemies have Fire, Cold and Lightning Exposure while you have Phasing",
+"Nearby Enemies have Fire, Cold and Lightning Exposure while you have Phasing, lowering those Total Resistances by #%"
+],
+[
+"Every second the next Spell you cast yourself ignores upfront Costs",
+"Every # seconds the next Spell you cast yourself ignores upfront Costs"
+],
+[
+"Non-Channelling Spells have #% chance to cost Double Mana and Critically Hit",
+"Non-Channelling Spells cost Double Mana and Critically Hit"
+],
+[
+"DNT-UNUSEDNon-Travel Attack Skills happen # additional Time",
+"DNT-UNUSEDNon-Travel Attack Skills happen # additional Times"
+],
+[
+"Every Third Slam skill that doesn't create Fissures which you use yourself causes # additional Aftershock ahead and to each side of the initial area",
+"Every Third Slam skill that doesn't create Fissures which you use yourself causes # additional Aftershocks ahead and to each side of the initial area"
+],
+[
+"# Charm Slot if you have at least 100 Tribute",
+"# Charm Slots if you have at least 100 Tribute"
+],
+[
+"Bow Attacks fire an additional Arrow while Main Hand Accuracy Rating is at least 3000",
+"Bow Attacks fire # additional Arrows while Main Hand Accuracy Rating is at least 3000"
+],
+[
+"You can apply an additional Curse while affected by Malevolence",
+"You can apply # additional Curses while affected by Malevolence"
+],
+[
+"You can apply an additional Curse while at maximum Power Charges",
+"You can apply # additional Curses while at maximum Power Charges"
+],
+[
+"You can inflict an additional Ignite on an Enemy",
+"You can inflict # additional Ignites on an Enemy"
+],
+[
+"Skills fire # additional Projectiles if the last Movement Skill you Used was Disengage",
+"Skills fire an additional Projectile if the last Movement Skill you Used was Disengage"
+],
+[
+"Skills fire an additional Projectile if you've been Hit Recently",
+"Skills fire # additional Projectiles if you've been Hit Recently"
+],
+[
+"Skills fire an additional Projectile if you've used a Movement Skill Recently",
+"Skills fire # additional Projectiles if you've used a Movement Skill Recently"
+],
+[
+"Fissures branch # additional time",
+"Fissures branch # additional times"
+],
+[
+"Gain an Endurance Charge every 4 seconds while Stationary",
+"Gain # Endurance Charges every 4 seconds while Stationary"
+],
+[
+"Limit # Poison Cloud",
+"Limit # Poison Clouds"
+],
+[
+"Limit # Plant",
+"Limit # Plants"
+],
+[
+"Gain Onslaught for # seconds when you use a Flask",
+"Gain Onslaught when you use a Flask"
+],
+[
+"Foretold Proliferation: Ritual Altars in Area allow rerolling Favours an additional time",
+"Foretold Proliferation: Ritual Altars in Area allow rerolling Favours # additional times"
+],
+[
+"Foretold Proliferation: Rituals contain an additional pack of Wildwood Monsters",
+"Foretold Proliferation: Rituals contain # additional packs of Wildwood Monsters"
+],
+[
+"Foretold Proliferation: Rerolling Favours at Ritual Altars has no Cost the first time",
+"Foretold Proliferation: Rerolling Favours at Ritual Altars has no Cost the first # times"
+],
+[
+"Parried Debuff lasts for an additional # second",
+"Parried Debuff lasts for an additional # seconds"
+],
+[
+"Increases and Reductions to Armour also apply to Energy Shield Recharge Rate",
+"Increases and Reductions to Armour also apply to Energy Shield\nRecharge Rate at #% of their value"
+],
+[
+"Increases and Reductions to Energy Shield Recharge Rate also apply to Deflection Rating",
+"Increases and Reductions to Energy Shield Recharge Rate also apply to Deflection Rating at #% of their value"
+],
+[
+"#% chance to gain an Endurance Charge each second while Channelling",
+"Gain an Endurance Charge each second while Channelling"
+],
+[
+"Summoned Phantasms have #% chance to refresh their Duration when they Hit a Unique Enemy",
+"Summoned Phantasms refresh their Duration when they Hit a Unique Enemy"
+],
+[
+"Phase Run does not replace the Buff when you use a Skill",
+"Phase Run has #% chance not to replace the Buff when you use a Skill"
+],
+[
+"Seismic Trap releases an additional Wave",
+"Seismic Trap releases # additional Waves"
+],
+[
+"Pinned you inflict on Rare or Unique targets can be Consumed # time before being removed",
+"Pinned you inflict on Rare or Unique targets can be Consumed # times before being removed"
+],
+[
+"Power Siphon fires an additional Projectile",
+"Power Siphon fires # additional Projectiles"
+],
+[
+"#% chance to prevent Projectiles Chaining to or from you",
+"Prevent Projectiles Chaining to or from you"
+],
+[
+"Projectile Attacks have a #% chance to fire two additional Projectiles while moving",
+"Projectile Attacks fire two additional Projectiles while moving"
+],
+[
+"Projectiles have #% chance to Fork",
+"Projectiles Fork"
+],
+[
+"Projectiles have #% chance to Fork if you've dealt a Melee Hit in the past eight seconds",
+"Projectiles Fork if you've dealt a Melee Hit in the past eight seconds"
+],
+[
+"Projectiles have a #% chance to Pierce enemies with Fully Broken Armour",
+"Projectiles Pierce enemies with Fully Broken Armour"
+],
+[
+"Projectiles Pierce an additional Target while you have Phasing",
+"Projectiles Pierce # additional Targets while you have Phasing"
+],
+[
+"Purify on Killing Blow",
+"#% chance to Purify on Killing Blow"
+],
+[
+"Purifying Flame also creates Consecrated Ground around you",
+"Puryfing Flame has #% chance to also create Consecrated Ground around you"
+],
+[
+"Quarterstaff Skills that consume Power Charges count as consuming an additional Power Charge",
+"Quarterstaff Skills that consume Power Charges count as consuming # additional Power Charges"
+],
+[
+"Dash has # Cooldown Use",
+"Dash has # Cooldown Uses"
+],
+[
+"#% chance to gain 1 Rage when you Hit a Rare or Unique Enemy",
+"Gain 1 Rage when you Hit a Rare or Unique Enemy"
+],
+[
+"Inherent Rage loss starts 1 second later",
+"Inherent Rage loss starts # seconds later"
+],
+[
+"Summoned Raging Spirits have #% chance to refresh their Duration when they Hit a Unique Enemy",
+"Summoned Raging Spirits refresh their Duration when they Hit a Unique Enemy"
+],
+[
+"Rain Skills fire an additional Projectile",
+"Rain Skills fire # additional Projectiles"
+],
+[
+"Raised Zombies Cover Enemies in Ash on Hit",
+"Raised Zombies have a #% chance to Cover Enemies in Ash on Hit"
+],
+[
+"Rallying Cry Exerts # additional Attack",
+"Rallying Cry Exerts # additional Attacks"
+],
+[
+"#% chance to Curse Enemies which Hit you with a random Hex, ignoring Curse Limit",
+"Curse Enemies which Hit you with a random Hex, ignoring Curse Limit"
+],
+[
+"You are Possessed by random Azmeri Spirits, changing every second",
+"You are Possessed by random Azmeri Spirits, changing every # seconds"
+],
+[
+"Limit # Spearhead stuck in each Target",
+"Limit # Spearheads stuck in each Target"
+],
+[
+"#% chance to remove Elemental Ailments when you Cast a Curse Spell",
+"Remove Elemental Ailments when you Cast a Curse Spell"
+],
+[
+"Remove a Curse after Channelling for 2 seconds",
+"Remove up to # Curses after Channelling for 2 seconds"
+],
+[
+"Life that would be lost by taking Damage is instead Reserved\nuntil you take no Damage to Life for # second",
+"Life that would be lost by taking Damage is instead Reserved\nuntil you take no Damage to Life for # seconds"
+],
+[
+"Mana that would be lost by taking Damage is instead Reserved\nuntil you take no Damage to Mana for # second",
+"Mana that would be lost by taking Damage is instead Reserved\nuntil you take no Damage to Mana for # seconds"
+],
+[
+"Summoned Golems are Resummoned # second after being Killed",
+"Summoned Golems are Resummoned # seconds after being Killed"
+],
+[
+"Hitting a Bleeding target Ruptures # second of Bleeding",
+"Hitting a Bleeding target Ruptures # seconds of Bleeding",
+"Hitting a Bleeding target Ruptures # second of Bleeding, increased by #% while dual wielding",
+"Hitting a Bleeding target Ruptures # seconds of Bleeding, increased by #% while dual wielding"
+],
+[
+"Maximum # summoned Burrowing Viper",
+"Maximum # summoned Burrowing Vipers"
+],
+[
+"Shattering Steel fires an additional Projectile",
+"Shattering Steel fires # additional Projectiles"
+],
+[
+"#% chance to Shock Attackers for 4 seconds on Block",
+"Shock Attackers for 4 seconds on Block"
+],
+[
+"#% chance to create Shocked Ground on Death, lasting 3 seconds",
+"Create Shocked Ground on Death, lasting 3 seconds"
+],
+[
+"Shrapnel Ballista fires an additional Arrow",
+"Shrapnel Ballista fires # additional Arrows"
+],
+[
+"Shrapnel Ballista Pierces an additional Target",
+"Shrapnel Ballista Pierces # additional Targets"
+],
+[
+"Explosive Trap causes an additional smaller explosion",
+"Explosive Trap causes # additional smaller explosions"
+],
+[
+"Detection immunity window@#s",
+"Cannot be detected for # second after entering Stealth",
+"Cannot be detected for # seconds after entering Stealth"
+],
+[
+"Skills that consume Frenzy Charges count as consuming an additional Frenzy Charge",
+"Skills that consume Frenzy Charges count as consuming # additional Frenzy Charges"
+],
+[
+"Skills Fire # additional Projectile for 4 seconds after\nyou consume a total of 12 Steel Shards",
+"Skills Fire # additional Projectiles for 4 seconds after\nyou consume a total of 12 Steel Shards"
+],
+[
+"Skills from Corrupted Gems have #% of Mana Costs Converted to Life Costs",
+"Skills from Corrupted Gems have Mana Costs Converted to Life Costs"
+],
+[
+"Venom Gyre has a #% chance to inflict Withered for 2 seconds on Hit",
+"Venom Gyre inflicts Withered for 2 seconds on Hit"
+],
+[
+"Ground spear pulses every # second, up to # times",
+"Ground spear pulses every # seconds, up to # times"
+],
+[
+"Maximum # Eaten Soul",
+"Maximum # Eaten Souls"
+],
+[
+"Soulrend fires an additional Projectile",
+"Soulrend fires # additional Projectiles"
+],
+[
+"Lightning Tendrils releases # fewer Pulse between Stronger Pulses when Cast by a Totem while you also have a Spark Spell Totem",
+"Lightning Tendrils releases # fewer Pulses between Stronger Pulses when Cast by a Totem while you also have a Spark Spell Totem"
+],
+[
+"Spear Projectile Attacks Consume a Frenzy Charge to fire an additional Projectile",
+"Spear Projectile Attacks Consume a Frenzy Charge to fire # additional Projectiles"
+],
+[
+"Spectral Shield Throw's Shield Projectile Chains an additional time",
+"Spectral Shield Throw's Shield Projectile Chains # additional times"
+],
+[
+"Spectral Shield Throw fires an additional Shard Projectile",
+"Spectral Shield Throw fires # additional Shard Projectiles"
+],
+[
+"Spectral Helix can Bounce up to # time",
+"Spectral Helix can Bounce up to # times"
+],
+[
+"Spells have a #% chance to deal Double Damage",
+"Spells Deal Double Damage"
+],
+[
+"#% chance for Spell Hits against you to inflict Poison",
+"Spell Hits against you to inflict Poison"
+],
+[
+"#% chance to Hinder Enemies on Hit with Spells",
+"Hinder Enemies on Hit with Spells"
+],
+[
+"Spells have a #% chance to inflict Withered for 4 seconds on Hit",
+"Spells inflict Withered for 4 seconds on Hit"
+],
+[
+"Storm Burst fires an additional Projectile",
+"Storm Burst fires # additional Projectiles"
+],
+[
+"Storm Rain fires an additional Arrow",
+"Storm Rain fires # additional Arrows"
+],
+[
+"20% chance to Summon an additional Skeleton with Summon Skeletons",
+"Summon an additional Skeleton with Summon Skeletons"
+],
+[
+"# second to Summon Skeleton Cooldown",
+"# seconds to Summon Skeleton Cooldown"
+],
+[
+"Summoned Skeletons have a #% chance to Cover Enemies in Ash on Hit",
+"Summoned Skeletons Cover Enemies in Ash on Hit"
+],
+[
+"Supported Skills no longer grant a Buff",
+"Supported Skills have #% more Buff effect"
+],
+[
+"Skills which Empower other skills Empower an additional Skill use",
+"Skills which Empower other skills Empower # additional Skill uses"
+],
+[
+"Fissures Branch an additional time",
+"#% Surpassing Chance for Fissures to Branch an additional time"
+],
+[
+"Memories placed on this location can be run an additional time before Decaying",
+"Memories placed on this location can be run # additional times before Decaying"
+],
+[
+"Applies a Memory Modifier to Memories placed on or next to this location",
+"Applies # Memory Modifiers to Memories placed on or next to this location"
+],
+[
+"Memories placed on this location are # Level Higher",
+"Memories placed on this location are # Levels Higher"
+],
+[
+"Take Physical Damage per total unmet Strength Requirement when you Attack",
+"Take Physical Damage equal to #% of your total unmet Strength Requirements when you Attack"
+],
+[
+"Unique Tamed Beasts are Possessed by random Azmeri Spirits, changing every second",
+"Unique Tamed Beasts are Possessed by random Azmeri Spirits, changing every # seconds"
+],
+[
+"Spells have # second to Total Cast Time",
+"Spells have # seconds to Total Cast Time"
+],
+[
+"Totems Taunt Enemies around them for # second when Summoned",
+"Totems Taunt Enemies around them for # seconds when Summoned"
+],
+[
+"Adds Abysses to a Map \n# use remaining",
+"Adds Abysses to a Map \n# uses remaining"
+],
+[
+"Adds an Otherworldy Breach to a Map \n# use remaining",
+"Adds an Otherworldy Breach to a Map \n# uses remaining"
+],
+[
+"Adds a Mirror of Delirium to a Map \n# use remaining",
+"Adds a Mirror of Delirium to a Map \n# uses remaining"
+],
+[
+"Adds a Kalguuran Expedition to a Map \n# use remaining",
+"Adds a Kalguuran Expedition to a Map \n# uses remaining"
+],
+[
+"Adds Vaal Beacons to a Map \n# use remaining",
+"Adds Vaal Beacons to a Map \n# uses remaining"
+],
+[
+"Adds Irradiated to a Map \n# use remaining",
+"Adds Irradiated to a Map \n# uses remaining"
+],
+[
+"Empowers the Map Boss of a Map \n# use remaining",
+"Empowers the Map Boss of a Map \n# uses remaining"
+],
+[
+"Adds Ritual Altars to a Map \n# use remaining",
+"Adds Ritual Altars to a Map \n# uses remaining"
+],
+[
+"Toxic Rain fires # additional Arrow",
+"Toxic Rain fires # additional Arrows"
+],
+[
+"Trap Rearm time is # second",
+"Trap Rearm time is # seconds"
+],
+[
+"Skills which Throw Traps have +# Cooldown Use",
+"Skills which Throw Traps have +# Cooldown Uses"
+],
+[
+"Every 10 seconds, take no Damage over Time for # second",
+"Every 10 seconds, take no Damage over Time for # seconds"
+],
+[
+"#% chance for Trigger skills to refund half of Energy Spent",
+"Trigger skills refund half of Energy spent"
+],
+[
+"More Elemental Ailment chance while Unbound@#%",
+"#% more chance to inflict Elemental Ailments while Unbound"
+],
+[
+"More Elemental Ailment buildup while Unbound@#%",
+"#% more Elemental Ailment Buildup while Unbound"
+],
+[
+"Increases and Reductions to Cast Speed apply to Attack Speed",
+"Increases and Reductions to Cast Speed apply to Attack Speed at #% of their value"
+],
+[
+"Allocates # Sinister Jewel sockets",
+"Allocates # Sinister Jewel socket"
+],
+[
+"+# to Level of all # Skills",
+"# to Level of all # Skills"
+],
+[
+"Gain Redblade Ferocity for # second when your Warcry counts at least # Power",
+"Gain Redblade Ferocity for # seconds when your Warcry counts at least # Power"
+],
+[
+"Utility Flasks gain # Charge every 3 seconds",
+"Utility Flasks gain # Charges every 3 seconds"
+],
+[
+"You take no damage from hits you Block",
+"You take #% of the damage from hits you Block"
+],
+[
+"Scourge Arrow creates an additional spore pod at Maximum Stages",
+"Scourge Arrow creates # additional spore pods at Maximum Stages"
+],
+[
+"More damage per leap@#%",
+"Stags deal #% more damage per leap"
+],
+[
+"Gain a Vivid Wisp for every metre you move, up to a maximum of #\nExpend all Vivid Wisps to trigger Vivid Stampede when you Attack",
+"Gain a Vivid Wisp for every # metres you move, up to a maximum of #\nExpend all Vivid Wisps to trigger Vivid Stampede when you Attack"
+],
+[
+"More Shock Magnitude per leap@#%",
+"Stags have #% more Shock Magnitude per leap"
+],
+[
+"Volatile Dead Consumes up to # additional corpse",
+"Volatile Dead Consumes up to # additional corpses"
+],
+[
+"#% chance to gain Volatility on Kill",
+"gain Volatility on Kill"
+],
+[
+"When Volatility on you explodes, you regain an equivalent amount of Volatility",
+"#% chance that when Volatility on you explodes, you regain an equivalent amount of Volatility"
+],
+[
+"Gain Volatility when you are Stunned",
+"#% chance to gain Volatility when you are Stunned"
+],
+[
+"Volcanic Fissure fires an additional Projectile",
+"Volcanic Fissure fires # additional Projectiles"
+],
+[
+"Warcries Empower an additional Attack",
+"Warcries Empower # additional Attacks"
+],
+[
+"Warcries Empower an additional Attack if you have at least 100 Tribute",
+"Warcries Empower # additional Attacks if you have at least 100 Tribute"
+],
+[
+"Enemies Cursed by you are Hindered if 25% of Curse Duration expired",
+"Enemies Cursed by you are Hindered with #% reduced Movement\nSpeed if 25% of Curse Duration expired"
+],
+[
+"Wind Skills which can be boosted by Elemental Ground Surfaces count\nas being boosted by Chilled Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces count\nas being boosted by Ignited Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces count\nas being boosted by Shocked Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces count\nas being boosted by Ignited and Chilled Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces count\nas being boosted by Shocked and Chilled Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces count\nas being boosted by Ignited and Shocked Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces count\nas being boosted by Ignited, Shocked, and Chilled Ground"
+],
+[
+"Wind Skills which can be boosted by Elemental Ground Surfaces have #% chance\nto count as being boosted by Ignited Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces have #% chance\nto count as being boosted by Shocked Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces have #% chance\nto count as being boosted by Chilled Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces have:\n#% chance to count as being boosted by Ignited Ground,\n#% chance to count as being boosted by Shocked Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces have:\n#% chance to count as being boosted by Ignited Ground,\n#% chance to count as being boosted by Chilled Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces have:\n#% chance to count as being boosted by Shocked Ground,\n#% chance to count as being boosted by Chilled Ground",
+"Wind Skills which can be boosted by Elemental Ground Surfaces have:\n#% chance to count as being boosted by Ignited Ground,\n#% chance to count as being boosted by Shocked Ground,\n#% chance to count as being boosted by Chilled Ground"
+],
+[
+"#% chance to inflict Withered for two seconds on Hit if there are 5 or fewer Withered Debuffs on Enemy",
+"Inflict Withered for two seconds on Hit if there are 5 or fewer Withered Debuffs on Enemy"
+],
+[
+"Effects of Consecrated Ground you create Linger for 1 second",
+"Effects of Consecrated Ground you create Linger for # seconds"
+],
+[
+"Effects of Profane Ground you create Linger for 1 second",
+"Effects of Profane Ground you create Linger for # seconds"
+],
+[
+"Bathed in the blood of # sacrificed in the name of Xibaqua(Ahuana-Xibaqua)\nPassives in radius are Conquered by the Vaal",
+"Bathed in the blood of # sacrificed in the name of Zerphi(Ahuana-Xibaqua)\nPassives in radius are Conquered by the Vaal",
+"Bathed in the blood of # sacrificed in the name of Ahuana(Ahuana-Xibaqua)\nPassives in radius are Conquered by the Vaal",
+"Bathed in the blood of # sacrificed in the name of Doryani(Ahuana-Xibaqua)\nPassives in radius are Conquered by the Vaal",
+"Commanded leadership over # warriors under Kaom(Akoya-Rakiata)\nPassives in radius are Conquered by the Karui",
+"Commanded leadership over # warriors under Rakiata(Akoya-Rakiata)\nPassives in radius are Conquered by the Karui",
+"Commanded leadership over # warriors under Kiloava(Akoya-Rakiata)\nPassives in radius are Conquered by the Karui",
+"Commanded leadership over # warriors under Akoya(Akoya-Rakiata)\nPassives in radius are Conquered by the Karui",
+"Denoted service of # dekhara in the akhara of Deshret(Asenath-Nasima)\nPassives in radius are Conquered by the Maraketh",
+"Denoted service of # dekhara in the akhara of Balbala(Asenath-Nasima)\nPassives in radius are Conquered by the Maraketh",
+"Denoted service of # dekhara in the akhara of Asenath(Asenath-Nasima)\nPassives in radius are Conquered by the Maraketh",
+"Denoted service of # dekhara in the akhara of Nasima(Asenath-Nasima)\nPassives in radius are Conquered by the Maraketh",
+"Carved to glorify # new faithful converted by High Templar Venarius(Avarius-Maxarius)\nPassives in radius are Conquered by the Templars",
+"Carved to glorify # new faithful converted by High Templar Maxarius(Avarius-Maxarius)\nPassives in radius are Conquered by the Templars",
+"Carved to glorify # new faithful converted by High Templar Dominus(Avarius-Maxarius)\nPassives in radius are Conquered by the Templars",
+"Carved to glorify # new faithful converted by High Templar Avarius(Avarius-Maxarius)\nPassives in radius are Conquered by the Templars",
+"Commissioned # coins to commemorate Cadiro(Cadiro-Victario)\nPassives in radius are Conquered by the Eternal Empire",
+"Commissioned # coins to commemorate Victario(Cadiro-Victario)\nPassives in radius are Conquered by the Eternal Empire",
+"Commissioned # coins to commemorate Chitus(Cadiro-Victario)\nPassives in radius are Conquered by the Eternal Empire",
+"Commissioned # coins to commemorate Caspiro(Cadiro-Victario)\nPassives in radius are Conquered by the Eternal Empire",
+"Remembrancing # songworthy deeds by the line of Vorana(Vorana-Olroth)\nPassives in radius are Conquered by the Kalguur",
+"Remembrancing # songworthy deeds by the line of Medved(Vorana-Olroth)\nPassives in radius are Conquered by the Kalguur",
+"Remembrancing # songworthy deeds by the line of Olroth(Vorana-Olroth)\nPassives in radius are Conquered by the Kalguur",
+"Glorifying the defilement of # souls in tribute to Amanamu(Amanamu-Ulaman)\nPassives in radius are Conquered by the Abyssals\nDesecration makes this item unstable",
+"Glorifying the defilement of # souls in tribute to Kulemak(Amanamu-Ulaman)\nPassives in radius are Conquered by the Abyssals\nDesecration makes this item unstable",
+"Glorifying the defilement of # souls in tribute to Kurgal(Amanamu-Ulaman)\nPassives in radius are Conquered by the Abyssals\nDesecration makes this item unstable",
+"Glorifying the defilement of # souls in tribute to Tecrod(Amanamu-Ulaman)\nPassives in radius are Conquered by the Abyssals\nDesecration makes this item unstable",
+"Glorifying the defilement of # souls in tribute to Ulaman(Amanamu-Ulaman)\nPassives in radius are Conquered by the Abyssals\nDesecration makes this item unstable"
+],
+[
+"Only affects Passives in Very Small Ring(Very Small-Massive Ring)",
+"Only affects Passives in Small Ring(Very Small-Massive Ring)",
+"Only affects Passives in Medium-Small Ring(Very Small-Massive Ring)",
+"Only affects Passives in Medium Ring(Very Small-Massive Ring)",
+"Only affects Passives in Medium-Large Ring(Very Small-Massive Ring)",
+"Only affects Passives in Large Ring(Very Small-Massive Ring)",
+"Only affects Passives in Very Large Ring(Very Small-Massive Ring)",
+"Only affects Passives in Massive Ring(Very Small-Massive Ring)"
+]
+]
+}

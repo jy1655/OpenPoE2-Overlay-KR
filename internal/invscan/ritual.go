@@ -128,7 +128,7 @@ func columnsHeld(pic Img, g Grid) bool {
 			s := max(2, cell.Dx()*12/100)
 			tr := image.Rect(cell.Max.X-2*s, cell.Min.Y+s/2, cell.Max.X-s/2, cell.Min.Y+2*s)
 			bl := image.Rect(cell.Min.X+s/2, cell.Max.Y-2*s, cell.Min.X+2*s, cell.Max.Y-s/2)
-			held[r*g.Cols+c] = darkCell(pic.crop(cell)) || blueGround(pic, tr) || blueGround(pic, bl) || groundShare(pic, cell) >= minGroundShare
+			held[r*g.Cols+c] = darkCell(pic.crop(cell)) || blueGround(pic, tr) || blueGround(pic, bl) || groundShare(pic, cell, ground) >= minGroundShare
 		}
 	}
 	for c := 0; c < g.Cols; c++ {

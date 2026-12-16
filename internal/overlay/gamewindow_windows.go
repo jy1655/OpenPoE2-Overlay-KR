@@ -455,3 +455,18 @@ func ShowOver(hwnd uintptr, r image.Rectangle) {
 	procSetWindowPos.Call(hwnd, hwndTopmost, uintptr(r.Min.X), uintptr(r.Min.Y), uintptr(r.Dx()), uintptr(r.Dy()), swpNoActivate|swpShowWindow)
 	KeepSeeThrough(hwnd)
 }
+
+// ShowQuietly shows hwnd where it is, above other windows, and leaves the
+// keyboard with the game. A window already visible is not activated when the
+// framework shows it afterwards.
+func ShowQuietly(hwnd uintptr) {
+	if hwnd != 0 {
+		procSetWindowPos.Call(hwnd, hwndTopmost, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate|swpShowWindow)
+	}
+}
+
+// WindowVisible reports whether hwnd is shown.
+func WindowVisible(hwnd uintptr) bool {
+	r, _, _ := procIsWindowVisible.Call(hwnd)
+	return r != 0
+}

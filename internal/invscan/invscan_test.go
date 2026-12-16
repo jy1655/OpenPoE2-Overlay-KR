@@ -406,6 +406,25 @@ func TestShownTellsAGridFromTheWorld(t *testing.T) {
 	if !Shown(pic, g) {
 		t.Error("a grid with rows of jewels is shown")
 	}
+	// Items not identified yet (and those the character cannot use) lie on
+	// dark red instead: the rest of the grid full of them.
+	for row := 0; row < 3; row++ {
+		for c := 5; c < g.Cols; c++ {
+			r := g.Rect(c, row)
+			for y := r.Min.Y; y < r.Max.Y; y++ {
+				for x := r.Min.X; x < r.Max.X; x++ {
+					px := []float32{42, 2, 1}
+					if x > r.Min.X+r.Dx()/4 && x < r.Max.X-r.Dx()/4 {
+						px = []float32{130, 110, 90}
+					}
+					copy(pic.Pix[(y*pic.W+x)*3:], px)
+				}
+			}
+		}
+	}
+	if !Shown(pic, g) {
+		t.Error("a grid with unidentified items is shown")
+	}
 	if Shown(solid(700, 300, 0, 0, 0), g) {
 		t.Error("a black screen taken for an empty grid")
 	}

@@ -88,4 +88,13 @@ export default {
   'ov.q.h': '{0} sa',
   'ov.q.min': '{0} dk',
   'ov.q.s': '{0} sn',
+  'ov.preset.base': "Craft tabanı",
+  'ov.preset.base.hint': "Taban, item level, implicit ve fractured affix'ler",
+  'ov.preset.quick': "Hızlı fiyat",
+  'ov.preset.quick.hint': "Fiyatı belirleyen en fazla dört affix, herhangi bir tabanda",
+  'ov.preset.exact.hint': "Eşyanın bütün affix'leri",
+  'ov.broad.hint': "İşaretli olanlar, aralıklar %10 aşağıda",
+  'ov.noStat': "Trade sitesinde eşleşen stat yok",
+  'ov.skillFromBase': "Hep dahil: bu tabanın her ilanında var",
+  'ov.implicitFromBase': "Hep dahil: bu tabanın her ilanında var; değeri filtrelenemez",
 }

@@ -207,9 +207,11 @@ func Empty(cell Img) bool {
 // closed, the game world behind): nearly every cell is either empty or
 // holds an item on the game's blue ground, seen in the corners the numbers
 // leave free (top right, bottom left) or, under a picture that covers both
-// (a jewel's ring), around it. Empty cells are nearly black, as is the
-// screen while the game fades between areas, so where two empty cells meet
-// most must show the bright line the panel draws between them.
+// (a jewel's ring), around it; or on the dark red the game gives an item
+// not identified yet or one the character cannot use. Empty cells are
+// nearly black, as is the screen while the game fades between areas, so
+// where two empty cells meet most must show the bright line the panel
+// draws between them.
 func Shown(pic Img, g Grid) bool {
 	ok, n := 0, 0
 	empty := make([]bool, g.Rows*g.Cols)
@@ -225,7 +227,8 @@ func Shown(pic Img, g Grid) bool {
 			s := max(2, cell.Dx()*12/100)
 			tr := image.Rect(cell.Max.X-2*s, cell.Min.Y+s/2, cell.Max.X-s/2, cell.Min.Y+2*s)
 			bl := image.Rect(cell.Min.X+s/2, cell.Max.Y-2*s, cell.Min.X+2*s, cell.Max.Y-s/2)
-			if blueGround(pic, tr) || blueGround(pic, bl) || groundShare(pic, cell) >= minGroundShare {
+			if blueGround(pic, tr) || blueGround(pic, bl) || groundShare(pic, cell, ground) >= minGroundShare ||
+				groundShare(pic, cell, redGround) >= minGroundShare {
 				ok++
 			}
 		}
@@ -300,20 +303,27 @@ func ground(red, green, blue float32) bool {
 	return blue-red > 8 && max(red, green, blue) < 70 && red < 40
 }
 
+// redGround tells a pixel of the dark red under an item not identified yet
+// or one the character cannot use (42, 0, 0 as measured). The world's dark
+// browns have far more green and blue in them.
+func redGround(red, green, blue float32) bool {
+	return red > 24 && red < 70 && max(green, blue)*4 < red
+}
+
 // minGroundShare is how much of a filled cell shows the blue ground at the
 // least: item cells measured 0.12–0.66 (a jewel 0.37–0.45), the game world
 // under the grid 0.08 at most but for the odd cell.
 const minGroundShare = 0.10
 
-// groundShare is the share of a cell's pixels that are the blue ground.
-func groundShare(pic Img, cell image.Rectangle) float64 {
+// groundShare is the share of a cell's pixels that are the given ground.
+func groundShare(pic Img, cell image.Rectangle, is func(red, green, blue float32) bool) float64 {
 	r := cell.Intersect(image.Rect(0, 0, pic.W, pic.H))
 	k, n := 0, 0
 	for y := r.Min.Y; y < r.Max.Y; y++ {
 		for x := r.Min.X; x < r.Max.X; x++ {
 			i := (y*pic.W + x) * 3
 			n++
-			if ground(pic.Pix[i], pic.Pix[i+1], pic.Pix[i+2]) {
+			if is(pic.Pix[i], pic.Pix[i+1], pic.Pix[i+2]) {
 				k++
 			}
 		}

@@ -362,7 +362,7 @@ func (s *SpeedrunService) syncSpeedrunBox() {
 func (s *SpeedrunService) speedrunBoxRect(client image.Rectangle) image.Rectangle {
 	st := s.settings.Get()
 	dpi := s.boxDPI()
-	return s.box("speedrun").rect(client, &st, dpi, speedrunBoxWidth, speedrunBoxHeight)
+	return s.box("speedrun").rect(client, &st, dpi, speedrunBoxWidth, s.boxHeight("speedrun", speedrunBoxHeight))
 }
 
 // PlaceSpeedrunBox starts placing the speedrun box over the game.

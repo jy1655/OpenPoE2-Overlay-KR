@@ -27,18 +27,19 @@ func serveLeagues(t *testing.T, e *Engine, list ...string) {
 
 func TestAutomaticLeagueFollowsANewLeague(t *testing.T) {
 	e := newTestEngine(t)
+	current := filter.DefaultLeagues[0]
 	var notes []string
 	e.opt.Notify = func(title, _ string) { notes = append(notes, title) }
 	if cfg := e.Config(); !cfg.LeagueAuto {
 		t.Fatal("a fresh install should follow the current league")
 	}
 
-	serveLeagues(t, e, "Forbidden Rites", "HC Forbidden Rites", "Runes of Aldur", "Standard")
-	if e.refreshLeagues(context.Background()) || e.Config().LeagueName != "Forbidden Rites" {
+	serveLeagues(t, e, current, "HC "+current, "Runes of Aldur", "Standard")
+	if e.refreshLeagues(context.Background()) || e.Config().LeagueName != current {
 		t.Fatalf("same league should not switch: %q", e.Config().LeagueName)
 	}
 
-	serveLeagues(t, e, "Next League", "HC Next League", "Forbidden Rites", "Runes of Aldur", "Standard")
+	serveLeagues(t, e, "Next League", "HC Next League", current, "Runes of Aldur", "Standard")
 	if !e.refreshLeagues(context.Background()) {
 		t.Fatal("a new league should switch")
 	}
@@ -47,7 +48,7 @@ func TestAutomaticLeagueFollowsANewLeague(t *testing.T) {
 	}
 	// A window still holding the old league must not move it back.
 	stale := e.Config()
-	stale.LeagueName = "Forbidden Rites"
+	stale.LeagueName = current
 	if saved, _ := e.SetConfig(stale); saved.LeagueName != "Next League" {
 		t.Fatalf("stale save moved the league to %q", saved.LeagueName)
 	}

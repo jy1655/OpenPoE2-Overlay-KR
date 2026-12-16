@@ -105,7 +105,7 @@ func serve(in io.Reader, out io.Writer, compare func(Request) (*Result, error)) 
 
 // TestedVersion is the Path of Building release the headless files were
 // checked against; another one gets a warning beside the comparison.
-const TestedVersion = "0.25.0"
+const TestedVersion = "0.26.0"
 
 // slotLayout contains visible, enabled slots from the saved build.
 type slotLayout struct {

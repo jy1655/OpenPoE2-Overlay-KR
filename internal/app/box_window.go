@@ -112,6 +112,8 @@ func (n *nativeBox) display(r image.Rectangle, returnFocus bool) {
 		visible := n.w.IsVisible()
 		overlay.MoveTo(hwnd, r)
 		if !visible {
+			// Already visible when Wails shows it, the window is not made active.
+			overlay.ShowQuietly(hwnd)
 			n.w.Show()
 			overlay.ShowOver(hwnd, r)
 		}

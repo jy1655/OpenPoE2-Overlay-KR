@@ -2,8 +2,7 @@
   // The campaign box: over the game while the player is in a campaign area,
   // it says what to watch for there; in an endgame map, the map's biomes,
   // its boss and the resistances the boss calls for. It lets clicks through and is only as
-  // tall as its notes; while being placed it takes the mouse and shows the
-  // whole room it may need, so it can be dragged clear of the game's panels.
+  // tall as its notes (boxFit); while being placed it takes the mouse.
   // With the layout pictures on (the grip's 지형 button), a campaign area
   // that has them shows one under its title, stepped through from the grip.
   import { onMount } from 'svelte'
@@ -12,6 +11,7 @@
   import type { CampaignProgressView, CampaignStatusView } from '../bindings/poe2filter/internal/app/models'
   import PatchCheck from './lib/PatchCheck.svelte'
   import { boxDrag } from './lib/boxDrag'
+  import { boxFit } from './lib/boxFit'
   import { t } from './lib/i18n.svelte'
   import { followAppLanguage } from './lib/windowLang'
   import { areaLang, areaName, biomes, damageLabel, noteMark, resists, say } from './lib/campaign'
@@ -82,7 +82,7 @@
     </div>
   </div>
 {:else if area}
-  <div class="box" style:--bg={background}>
+  <div class="box" class:pictured={!!picture} style:--bg={background} use:boxFit={'campaign'}>
     <div class="head">
       <span class="name" lang={areaLang(area)}>{areaName(area)}</span>
       {#if view}<span class="act">{say({ en: view.actEn, tr: view.actTr, ko: view.actKo })}{#if progress?.character && progress.total} · <span class="num" title={t('cp.boxHint', progress.character)}>{progress.percent}%</span>{/if}</span>{/if}
@@ -100,7 +100,7 @@
     </ul>
   </div>
 {:else if map}
-  <div class="box" style:--bg={background}>
+  <div class="box" style:--bg={background} use:boxFit={'campaign'}>
     <div class="head">
       <span class="name" lang={areaLang(map)}>{areaName(map)}</span>
       <span class="act">{t('atlas.map')}</span>
@@ -129,7 +129,7 @@
   .box {
     box-sizing: border-box;
     width: 100vw;
-    max-height: 100vh;
+    max-height: 330px;
     padding: 5px 10px 6px;
     border: 1px solid rgba(175, 145, 90, 0.5);
     border-radius: 5px;
@@ -139,6 +139,10 @@
     line-height: 17px;
     text-shadow: 0 1px 2px #000, 0 0 3px #000;
     overflow: hidden;
+  }
+  /* campaignBoxHeight, and campaignLayoutHeight more with a picture */
+  .box.pictured {
+    max-height: 680px;
   }
   .box.placing {
     height: 100vh;

@@ -265,6 +265,14 @@ export function FetchOverlayListings(searchID: string, ids: string[] | null): $C
 }
 
 /**
+ * FitBox sizes box's window to its page's height (window pixels). A window
+ * taller than the box it draws would stop it short of the game's lower edge.
+ */
+export function FitBox(box: string, height: number): $CancellablePromise<void> {
+    return $Call.ByID(235321413, box, height);
+}
+
+/**
  * FitOverlay sets the compact overlay's height to the page's content (in page
  * pixels). A worth card or the hide panel fits within the normal height; a
  * search never gets shorter than it, only taller. The window keeps its top

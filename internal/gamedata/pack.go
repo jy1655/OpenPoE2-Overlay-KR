@@ -36,7 +36,7 @@ const Schema = 1
 // this fork has merged. A pack's min_app names an upstream version, so it is
 // compared with this, never with the fork's own version (0.x): raise it when
 // a newer upstream release is merged.
-const MergedUpstream = "2.28.0"
+const MergedUpstream = "2.30.0"
 
 const (
 	manifestName = "gamedata.json"

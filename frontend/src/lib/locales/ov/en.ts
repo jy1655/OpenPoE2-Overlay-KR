@@ -93,4 +93,13 @@ export default {
   'ov.q.h': '{0} h',
   'ov.q.min': '{0} min',
   'ov.q.s': '{0} s',
+  'ov.preset.base': "Crafting base",
+  'ov.preset.base.hint': "Its type, item level, implicits and fractured modifiers",
+  'ov.preset.quick': "Quick price",
+  'ov.preset.quick.hint': "The modifiers that set the price, up to four, on any base",
+  'ov.preset.exact.hint': "Every modifier of the item",
+  'ov.broad.hint': "What is ticked, with ranges 10% lower",
+  'ov.noStat': "No matching trade site stat",
+  'ov.skillFromBase': "Always included: every listing of this base has it",
+  'ov.implicitFromBase': "Always included: every listing of this base has it; its value can't be filtered",
 }

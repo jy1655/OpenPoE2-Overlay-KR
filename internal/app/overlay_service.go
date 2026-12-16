@@ -558,44 +558,52 @@ func (s *AppService) captureItem(mode string) {
 	if !enabled {
 		return
 	}
-	const sentinel = "__MRW_POE2_OVERLAY_CAPTURE__"
-	s.app.Clipboard.SetText(sentinel)
+	// A second press while the first is still being read adds no copy of its own.
+	if !s.copying.TryLock() {
+		return
+	}
+	defer s.copying.Unlock()
 	// The shortcut is global, so it also fires while our own window has focus;
 	// the copy keys go to the focused window and must reach the game instead.
 	switched, inFront := overlay.FocusGame()
-	if err := overlay.CopyAdvancedItem(switched); err != nil {
-		s.showOverlaySnapshot(overlay.Snapshot{Error: err.Error(), Mode: mode})
-		return
+	before := overlay.ClipboardSequence()
+	raw, withTiers := "", false
+	if !switched && overlay.CopyUnderAlt() {
+		// The game saw the player press Alt, so an item with modifiers gives
+		// its full text right away. Currency gives nothing while Alt is down.
+		raw = s.copiedItem(before, 25*time.Millisecond)
+		withTiers = raw != "" && (overlay.AltDown() || strings.Contains(raw, "\n{"))
 	}
-	copied := func(wait time.Duration) string {
-		text := ""
-		deadline := time.Now().Add(wait)
-		for time.Now().Before(deadline) {
-			time.Sleep(35 * time.Millisecond)
-			if got, ok := s.app.Clipboard.Text(); ok && got != "" && got != sentinel {
-				text = got
-				// Some gems copy without the "Item Class:" line.
-				if strings.Contains(got, "Rarity:") && (strings.Contains(got, "Item Class:") || strings.Contains(got, "Rarity: Gem")) {
-					break
-				}
-				if overlay.DetectLocale(got) != nil {
-					break // copied from a game client in another language
-				}
-			}
-		}
-		return text
-	}
-	raw := copied(450 * time.Millisecond)
 	if raw == "" {
-		// The game copies currency only without Alt.
-		overlay.CopyItem()
-		raw = copied(750 * time.Millisecond)
+		before = overlay.ClipboardSequence()
+		if err := overlay.CopyItem(); err != nil {
+			s.showOverlaySnapshot(overlay.Snapshot{Error: err.Error(), Mode: mode})
+			return
+		}
+		raw = s.copiedItem(before, 300*time.Millisecond)
 	}
 	catalog, err := s.overlayCatalog.Load(context.Background())
+	opts := overlay.ParseOptions{SignedIn: s.overlayClient.SignedIn()}
+	if raw != "" && !withTiers && err == nil {
+		// Tiers and roll ranges are only in the advanced text. When the copy
+		// above went without Alt (the game never saw the player's: our window
+		// was in front, or it was let go) it is asked for now, if the plain
+		// text shows an item with modifiers.
+		if plain, parseErr := overlay.ParseItemWith(raw, catalog, opts); parseErr == nil && plain.HasAdvancedText() {
+			before = overlay.ClipboardSequence()
+			if release, copyErr := overlay.CopyAdvancedItem(); copyErr == nil {
+				if advanced := s.copiedItem(before, 300*time.Millisecond); advanced != "" {
+					raw = advanced
+				}
+				release()
+			}
+		}
+	}
 	shown := ""
-	if raw == "" || raw == sentinel {
+	if raw == "" {
 		// The game copies nothing for a gem socketed in the Skills panel or an
-		// Expedition reward; its text is read off the screen instead, only then.
+		// Expedition reward, and may miss a copy; the tooltip is then read off
+		// the screen instead of pressing the keys again.
 		text, ok := "", false
 		if err == nil {
 			text, shown, ok = s.itemFromScreen(catalog)
@@ -605,13 +613,14 @@ func (s *AppService) captureItem(mode string) {
 			s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
 			return
 		}
+		log.Print("overlay: the game copied no item, its name was read off the screen")
 		raw = text
 	}
 	if err != nil {
 		s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.catalogFailed", err), Mode: mode})
 		return
 	}
-	item, err := overlay.ParseItemWith(raw, catalog, overlay.ParseOptions{SignedIn: s.overlayClient.SignedIn()})
+	item, err := overlay.ParseItemWith(raw, catalog, opts)
 	if err != nil {
 		// Whatever the parser tripped on, the copy was not a game item.
 		s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.notAnItem"), Mode: mode})
@@ -633,6 +642,30 @@ func (s *AppService) captureItem(mode string) {
 		}
 	}
 	s.showOverlaySnapshot(overlay.Snapshot{Item: &item, Mode: mode})
+}
+
+// copiedItem is the item text the game puts on the clipboard after the
+// sequence number before, or "" when none comes within wait.
+func (s *AppService) copiedItem(before uint32, wait time.Duration) string {
+	text := ""
+	for deadline := time.Now().Add(wait); time.Now().Before(deadline); time.Sleep(4 * time.Millisecond) {
+		now := overlay.ClipboardSequence()
+		if now == before {
+			continue
+		}
+		before = now
+		got, ok := s.app.Clipboard.Text()
+		if !ok || got == "" {
+			continue
+		}
+		text = got
+		// Some gems copy without the "Item Class:" line; a game client in
+		// another language writes its own words.
+		if strings.Contains(got, "Rarity:") && (strings.Contains(got, "Item Class:") || strings.Contains(got, "Rarity: Gem")) || overlay.DetectLocale(got) != nil {
+			break
+		}
+	}
+	return text
 }
 
 // itemFromScreen reads the item under the cursor with Windows' text
@@ -708,20 +741,28 @@ func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
 	s.overlayHeight = height
 	s.overlayMu.Unlock()
 	mode := s.priceCloseMode()
+	quiet := opensQuietly(mode, snap.Mode, overlay.IsGameWindow(overlay.ForegroundWindow()))
+	shown := s.quiet.shown.Add(1)
 	application.InvokeSync(func() { overlay.SetPassivePrice(uintptr(s.overlayWindow.NativeWindow()), mode != overlay.CloseOnClick) })
 	s.applyOverlayScale()
 	s.positionOverlayWindow(s.overlayWindow)
 	s.overlayWindow.EmitEvent("overlay-item", snap)
 	application.InvokeSync(func() {
-		if mode != overlay.CloseOnClick {
+		switch {
+		case mode != overlay.CloseOnClick:
 			overlay.ShowPriceInactive(uintptr(s.overlayWindow.NativeWindow()))
+		case quiet:
+			overlay.ShowQuietly(uintptr(s.overlayWindow.NativeWindow()))
 		}
 		s.overlayWindow.Show()
-		if mode == overlay.CloseOnClick {
+		if mode == overlay.CloseOnClick && !quiet {
 			s.overlayWindow.Focus()
 		}
 	})
 	s.syncPriceInput()
+	if quiet {
+		go s.closeQuietOverlay(shown)
+	}
 }
 
 // anchorScreen is the monitor the game runs on, or the cursor's monitor when
@@ -743,7 +784,8 @@ func (s *AppService) positionOverlayWindow(window application.Window) {
 	if screen := s.anchorScreen(); screen != nil {
 		window.SetScreen(screen)
 	}
-	window.Center()
+	// PlaceInGame centres it. Wails' own Center would also make the window
+	// the active one, hidden or not, and take the keyboard from the game.
 	overlay.PlaceInGame(uintptr(window.NativeWindow()), true)
 }
 

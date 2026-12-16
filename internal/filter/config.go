@@ -227,7 +227,7 @@ type Config struct {
 
 // DefaultLeagues is the built-in league list: the fallback for the picker
 // when the live list cannot be fetched, and the source of the default league.
-var DefaultLeagues = []string{"Forbidden Rites", "HC Forbidden Rites", "Standard", "Hardcore"}
+var DefaultLeagues = []string{"Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore"}
 
 // DefaultConfig returns the recommended out-of-the-box settings.
 func DefaultConfig() Config {
@@ -284,7 +284,8 @@ func (c *Config) UnmarshalJSON(data []byte) error {
 	}
 	if _, ok := raw["league_auto"]; !ok {
 		name := strings.TrimSpace(c.LeagueName)
-		c.LeagueAuto = name == "" || strings.EqualFold(name, legacyDefaultLeague)
+		_, named := raw["league_name"]
+		c.LeagueAuto = !named || name == "" || strings.EqualFold(name, legacyDefaultLeague)
 	}
 	return nil
 }

@@ -97,6 +97,8 @@ type AppService struct {
 	// Overlay preferences are application-wide and intentionally separate from
 	// filter profiles. The two windows share the latest captured item.
 	overlayMu      sync.RWMutex
+	copying        sync.Mutex // held while an item is copied from the game
+	quiet          quietPrice
 	pob            *PoBService
 	settings       settingsStore
 	overlayCatalog *overlay.CatalogStore
@@ -936,6 +938,7 @@ func (s *AppService) subscribeSettings() {
 	s.links.subscribeQuickLinks(&s.settings)
 	s.pob.subscribePob(&s.settings)
 	s.subscribeWindows(&s.settings)
+	s.subscribePriceStart(&s.settings)
 	s.subscribeChat(&s.settings)
 	s.subscribeInventory(&s.settings)
 	s.subscribeExpedition(&s.settings)

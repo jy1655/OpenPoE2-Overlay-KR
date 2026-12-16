@@ -15,6 +15,8 @@ func PlaceInGame(uintptr, bool)                  {}
 func Confine(uintptr)                            {}
 func FocusGame() (bool, bool)                    { return false, false }
 func GameLogPath(uintptr) string                 { return "" }
+func ShowQuietly(uintptr)                        {}
+func WindowVisible(uintptr) bool                 { return false }
 func ShowOver(uintptr, image.Rectangle)          {}
 func MoveTo(uintptr, image.Rectangle)            {}
 func KeepSeeThrough(uintptr) bool                { return false }

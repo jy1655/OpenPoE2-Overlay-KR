@@ -142,6 +142,38 @@ func TestFetchListingReadsGrantedSkill(t *testing.T) {
 	}
 }
 
+// Each line names the affix behind it with its roll range; the card can show
+// the range beside each number, as the game's own item text does.
+func TestFetchListingReadsRollRanges(t *testing.T) {
+	raw := []byte(`{"result":[{"id":"a","listing":{"price":{"amount":1,"currency":"exalted"}},"item":{"typeLine":"x","explicitMods":[
+		{"description":"+28% to [Resistances|Chaos Resistance]","mods":[{"magnitudes":[{"min":"23","max":"29"}]}]},
+		{"description":"[Curse|Curses] you inflict have infinite Duration","mods":[{"magnitudes":[{"min":"1","max":"1"}]}]},
+		{"description":"42% reduced Duration of [Bleeding] on You","mods":[{"name":"of Alleviation","tier":"S4","magnitudes":[{"min":"-45","max":"-41"}]}]},
+		{"description":"Adds 5 to 9 [Fire] Damage","mods":[{"magnitudes":[{"min":"3","max":"6"},{"min":"8","max":"12"}]}]},
+		{"description":"+1 to Level of all [Skill|Skills]","mods":[{"magnitudes":[{"min":"1","max":"1"}]}]},
+		{"description":"25% chance to gain 3 Charges","mods":[{"magnitudes":[{"min":"20","max":"30"}]}]},
+		{"description":"Gain 10% of Damage for 4 seconds","mods":[{"magnitudes":[{"min":"8","max":"12"},{"min":"4","max":"4"}]}]},
+		{"description":"1.5 Life Regeneration per second","mods":[{"magnitudes":[{"min":"1","max":"2"}]}]},
+		{"description":"+150 to maximum Life","mods":[{"name":"A","tier":"P1","magnitudes":[{"min":"80","max":"99"}]},{"name":"B","tier":"P3","magnitudes":[{"min":"40","max":"59"}]}]},
+		{"description":"no details"}]}}]}`)
+	var response evaluatedFetchResponse
+	if err := json.Unmarshal(raw, &response); err != nil {
+		t.Fatal(err)
+	}
+	mods := evaluatedListings(response, "")[0].Item.Mods
+	want := []string{"+28(23–29)% to Chaos Resistance", "", "42(41–45)% reduced Duration of Bleeding on You", "Adds 5(3–6) to 9(8–12) Fire Damage",
+		"", "", "Gain 10(8–12)% of Damage for 4 seconds", "1.5(1–2) Life Regeneration per second", "", ""}
+	for i, w := range want {
+		if mods[i].Ranged != w {
+			t.Errorf("%q: ranged %q, want %q", mods[i].Description, mods[i].Ranged, w)
+		}
+	}
+	parts := mods[8].Parts
+	if len(parts) != 2 || parts[0].Ranged != "+91–99(80–99) to maximum Life" || parts[1].Ranged != "+51–59(40–59) to maximum Life" {
+		t.Errorf("summed line parts = %+v", parts)
+	}
+}
+
 // What an item needs to be equipped comes in "requirements": by name on the
 // English site, by the kind's number under another language's names. A 1
 // after the value marks a requirement the item's modifiers have changed.

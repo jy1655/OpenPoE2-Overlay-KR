@@ -152,9 +152,6 @@ func TestTrackerHotkeyDefault(t *testing.T) {
 	}
 }
 
-// The inventory scan comes off, with Alt+I ready for when it is turned on;
-// a player who already gave Alt+I to something else keeps it, and an
-// unknown mode reads as off.
 func TestStashShortcutMigration(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "overlay.json")
 	if fresh := LoadSettings(path); fresh.StashHotkey != "Alt+T" || fresh.DistinctHotkeys() != nil {

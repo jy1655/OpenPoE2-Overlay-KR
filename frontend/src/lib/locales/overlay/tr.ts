@@ -1,5 +1,5 @@
 export default {
-  'ovp.price.1': "Bir eşyanın üstünde Alt+E, affix'leriyle küçük bir pencere açar. Önemli olanları işaretleyip trade sitesinde ara: Exact match ya da değerleri %10 düşük Broad.",
+  'ovp.price.1': "Eşyanın üstünde Alt+E, fiyatını belirleyen affix'leri işaretlenmiş küçük bir pencere açar. İşaretleri değiştirebilir ya da Hızlı fiyat, Birebir ve değerleri %10 aşağı çeken Geniş arasında geçebilirsin.",
   'ovp.price.2': "Currency, uncut gem ve Expedition ödüllerinin fiyatı hemen görünür. Pencere, loot filtrenin bu eşyaya ne yaptığını da söyler.",
   'ovp.price.3': "Alt+M pazarı açar: bütün trade filtreleri, sekmeler, klasörlerde kayıtlı aramalar, canlı arama ve oyunun arama kutusuna yapıştırılacak regex.",
   'ovp.price.4': "Bir eşyanın üstünde Alt+H onu loot filtresinden gizler: her zaman ya da yalnız ucuzken; istersen yalnız belli nadirliklerde ya da küçük yığınlarda.",
