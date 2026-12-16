@@ -562,17 +562,18 @@ func (s *AppService) captureItem(mode string) {
 	if !s.copying.TryLock() {
 		return
 	}
-	defer s.copying.Unlock()
 	// The shortcut is global, so it also fires while our own window has focus;
 	// the copy keys go to the focused window and must reach the game instead.
 	switched, inFront := overlay.FocusGame()
 	if !inFront {
+		s.copying.Unlock()
 		// Nothing is copied into whatever window is in front instead.
 		log.Printf("overlay: the game did not take the focus (moved to it: %t)", switched)
 		s.showOverlaySnapshot(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
 		return
 	}
 	raw := s.copyFromGame(switched)
+	s.copying.Unlock()
 	catalog, err := s.overlayCatalog.Load(context.Background())
 	opts := overlay.ParseOptions{SignedIn: s.overlayClient.SignedIn()}
 	shown := ""
@@ -624,32 +625,29 @@ func (s *AppService) captureItem(mode string) {
 // key press reads the clipboard for one item (GGG's third-party policy): the
 // advanced text, with tiers and roll ranges, is asked for first, and the plain
 // one only when nothing came, as for currency, which the game does not copy
-// with Alt down. Neither is sent once the game has left the foreground.
+// with Alt down. Neither goes out once the game has left the foreground, nor
+// the second once the first has come after all.
 func (s *AppService) copyFromGame(refocused bool) string {
-	inGame := func() bool { return overlay.IsGameWindow(overlay.ForegroundWindow()) }
-	if !inGame() {
-		return ""
-	}
 	before := overlay.ClipboardSequence()
-	underAlt := !refocused && overlay.CopyUnderAlt()
-	release, wait := func() {}, 25*time.Millisecond
-	if !underAlt {
-		var err error
-		if release, err = overlay.CopyAdvancedItem(refocused); err != nil {
-			return ""
-		}
+	ready := func() bool {
+		return overlay.ClipboardSequence() == before && overlay.IsGameWindow(overlay.ForegroundWindow())
+	}
+	wait := 25 * time.Millisecond
+	release, sent := func() {}, !refocused && overlay.CopyUnderAlt(ready)
+	if !sent {
+		release, sent = overlay.CopyAdvancedItem(refocused, ready)
 		wait = 200 * time.Millisecond
 	}
-	raw := s.copiedItem(before, wait)
+	raw := ""
+	if sent {
+		raw = s.copiedItem(before, wait)
+	}
 	release()
-	if raw != "" || !inGame() {
-		return raw
+	if raw == "" {
+		overlay.CopyItem(ready)
+		raw = s.copiedItem(before, 300*time.Millisecond)
 	}
-	// A slow first copy still counts: its text ends this wait too.
-	if overlay.CopyItem() != nil {
-		return ""
-	}
-	return s.copiedItem(before, 300*time.Millisecond)
+	return raw
 }
 
 // copiedItem is the item text the game puts on the clipboard after the
@@ -730,6 +728,8 @@ func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
 	if snap.Item != nil && (snap.Mode == "" || snap.Mode == "info") {
 		snap.Alerts = s.matchItemAlerts(*snap.Item)
 	}
+	s.showing.Lock()
+	defer s.showing.Unlock()
 	s.setOverlaySnapshot(snap)
 	if s.overlayWindow == nil {
 		return
@@ -769,6 +769,10 @@ func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
 		}
 	})
 	s.syncPriceInput()
+	if s.priceCloseMode() != mode {
+		s.HideOverlay() // another way of closing was chosen meanwhile
+		return
+	}
 	if quiet {
 		go s.closeQuietOverlay(shown)
 	}
@@ -1176,8 +1180,10 @@ func (s *AppService) subscribeWindows(store settingsAccess) {
 		}
 		if old.CloseMode != next.CloseMode && s.overlayWindow != nil {
 			// An open price window was shown for the old way of closing.
+			s.showing.Lock()
 			s.HideOverlay()
 			s.syncPriceInput()
+			s.showing.Unlock()
 		}
 	})
 }

@@ -112,6 +112,10 @@ func (s *AppService) sendChatCommand(text string) {
 		}
 		text = strings.ReplaceAll(text, overlay.LastWhisperer, last)
 	}
+	// Until the clipboard is given back: an item copied meanwhile would be
+	// taken for the text put back, or the other way round.
+	s.copying.Lock()
+	defer s.copying.Unlock()
 	previous, hadText := s.app.Clipboard.Text()
 	if !s.app.Clipboard.SetText(text) {
 		return

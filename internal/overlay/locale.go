@@ -75,6 +75,7 @@ type Locale struct {
 	englishBases []string
 	uniques      map[string]localName
 	gems         map[string]localName
+	gemsShared   map[string]bool // names a support and a skill gem have in common
 	// the names as written, by their lowercase key
 	itemNames, gemNames map[string]string
 	itemByEnglish       map[string]string
@@ -162,7 +163,7 @@ func Locales() []*Locale {
 
 func newLocale(f localeFile) *Locale {
 	l := &Locale{Lang: f.Lang, tradeHost: f.TradeHost, ocrTag: f.OCRTag, en: map[string]string{}, local: map[string]string{}, patterns: map[string]*regexp.Regexp{},
-		items: map[string]localName{}, uniques: map[string]localName{}, gems: map[string]localName{},
+		items: map[string]localName{}, uniques: map[string]localName{}, gems: map[string]localName{}, gemsShared: map[string]bool{},
 		itemNames: map[string]string{}, gemNames: map[string]string{}, gemByEnglish: map[string]string{}, itemByEnglish: map[string]string{}}
 	for k, v := range f.Texts {
 		l.en[k], l.local[k] = v[0], v[1]
@@ -212,7 +213,9 @@ func newLocale(f localeFile) *Locale {
 		if l.gemByEnglish[r[1]] == "" {
 			l.gemByEnglish[r[1]] = r[0]
 		}
-		if _, ok := l.gems[strings.ToLower(r[0])]; !ok {
+		if g, ok := l.gems[strings.ToLower(r[0])]; ok && g.category != r[2] {
+			l.gemsShared[strings.ToLower(r[0])] = true
+		} else if !ok {
 			l.gems[strings.ToLower(r[0])] = localName{r[1], r[2]}
 			l.gemNames[strings.ToLower(r[0])] = r[0]
 		}
@@ -708,7 +711,7 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 		class := l.title(lines[titleStart:titleEnd], rarity)
 		if class != "" && classLine >= 0 {
 			lines[classLine] = "Item Class: " + class
-		} else if rarity == "gem" {
+		} else if rarity == "gem" && !l.gemsShared[strings.ToLower(strings.TrimSpace(original[titleStart]))] {
 			// The game leaves the line out for some gems; the tags the class
 			// would else be read from are in the game's language.
 			gemWithoutClass = class

@@ -27,6 +27,11 @@ const (
 	vkReturn     = 0x0D
 	vkA          = 0x41
 	vkV          = 0x56
+	vkLeftShift  = 0xA0
+	vkRightShift = 0xA1
+	vkLeftAlt    = 0xA4
+	vkRightAlt   = 0xA5
+	keyeventfExt = 0x0001
 	keyeventfUp  = 0x0002
 	keyStateDown = 0x8000
 )
@@ -43,6 +48,9 @@ func keyEvent(vk uintptr, up bool) {
 	flags := uintptr(0)
 	if up {
 		flags = keyeventfUp
+	}
+	if vk == vkRightAlt {
+		flags |= keyeventfExt
 	}
 	scan, _, _ := procMapVirtualKey.Call(vk, 0)
 	_, _, _ = procKeybdEvent.Call(vk, scan, flags, 0)
@@ -67,45 +75,49 @@ func EscapeDown() bool { return keyDown(0x1B) }
 // AltDown reports whether Alt is down, the player's or one pressed here.
 func AltDown() bool { return keyDown(vkMenu) }
 
+// The copies below wait for keys and for the game to draw, and much can happen
+// meanwhile: ready is asked right before the copy keys go out, and when it says
+// no they do not.
+
 // CopyUnderAlt asks for the hovered item's advanced text under the Alt the
 // player is holding for the shortcut, so the game sees no second Alt and its
 // tooltip does not flicker. It reports whether the keys were sent: not once
-// that Alt is up.
-//
-// A shortcut with Shift in it does not count: with Shift down the copy keys
-// are another shortcut to the game.
-func CopyUnderAlt() bool {
+// that Alt is up, nor with Shift down, which makes them another shortcut.
+func CopyUnderAlt(ready func() bool) bool {
 	alone := func() bool { return AltDown() && !keyDown(vkShift) }
 	if !alone() {
 		return false
 	}
 	time.Sleep(altJoin)
-	if !alone() {
+	if !alone() || !ready() {
 		return false
 	}
 	pressCopy()
 	return true
 }
 
-// CopyItem asks the game for the hovered item's plain text (Ctrl+C). With Alt
-// down the game copies no currency at all, so the shortcut's own Alt has to
-// be up first. Without it the text is there within a few milliseconds.
-func CopyItem() error {
-	held := keyDown(vkMenu)
-	letGo(vkMenu, vkShift)
+// CopyItem asks the game for the hovered item's plain text (Ctrl+C) and
+// reports whether the keys were sent. With Alt down the game copies no
+// currency at all, so the shortcut's own Alt has to be up first. Without it
+// the text is there within a few milliseconds.
+func CopyItem(ready func() bool) bool {
+	held := AltDown()
+	letGo(vkLeftAlt, vkRightAlt, vkLeftShift, vkRightShift)
 	if held {
 		time.Sleep(altGone)
 	}
+	if !ready() {
+		return false
+	}
 	pressCopy()
-	return nil
+	return true
 }
 
 // letGo waits a moment for the player to let the keys go, then lifts those
-// still down.
+// still down. Left and right are told apart: lifting one leaves the other.
 func letGo(keys ...uintptr) {
-	down := func(vk uintptr) bool { return keyDown(vk) }
 	deadline := time.Now().Add(altRelease)
-	for slices.ContainsFunc(keys, down) && time.Now().Before(deadline) {
+	for slices.ContainsFunc(keys, keyDown) && time.Now().Before(deadline) {
 		time.Sleep(4 * time.Millisecond)
 	}
 	for _, vk := range keys {
@@ -116,23 +128,30 @@ func letGo(keys ...uintptr) {
 }
 
 // CopyAdvancedItem asks the game for the hovered item's text with its
-// modifiers' tiers and ranges (Ctrl+Alt+C). It goes out under the player's own
-// Alt when that is still down; otherwise, and when the game only just got the
-// focus and never saw that Alt (refocused), Alt is pressed here. release lifts
-// an Alt pressed here, once the text has arrived.
-func CopyAdvancedItem(refocused bool) (release func(), err error) {
-	if !refocused && CopyUnderAlt() {
-		return func() {}, nil
+// modifiers' tiers and ranges (Ctrl+Alt+C) and reports whether the keys were
+// sent. They go out under the player's own Alt when that is still down;
+// otherwise, and when the game only just got the focus and never saw that Alt
+// (refocused), the left Alt is pressed here. release lifts an Alt pressed
+// here, once the text has arrived; it is always safe to call.
+func CopyAdvancedItem(refocused bool, ready func() bool) (release func(), sent bool) {
+	if !refocused && CopyUnderAlt(ready) {
+		return func() {}, true
 	}
-	letGo(vkShift)
-	held := AltDown()
-	keyEvent(vkMenu, false)
+	letGo(vkLeftShift, vkRightShift)
+	if !ready() {
+		return func() {}, false
+	}
+	release = func() {}
+	if !keyDown(vkLeftAlt) {
+		release = func() { keyEvent(vkLeftAlt, true) }
+	}
+	keyEvent(vkLeftAlt, false)
 	time.Sleep(altSettle)
-	pressCopy()
-	if held {
-		return func() {}, nil
+	if !ready() {
+		return release, false
 	}
-	return func() { keyEvent(vkMenu, true) }, nil
+	pressCopy()
+	return release, true
 }
 
 func pressCopy() {

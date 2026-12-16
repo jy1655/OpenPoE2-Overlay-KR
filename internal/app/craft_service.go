@@ -196,7 +196,9 @@ func (s *AppService) craftItemUnderCursor() (overlay.Item, bool) {
 	const sentinel = "__MRW_POE2_CRAFT_CAPTURE__"
 	s.app.Clipboard.SetText(sentinel)
 	raw := ""
-	if release, err := overlay.CopyAdvancedItem(false); err == nil {
+	inGame := func() bool { return overlay.IsGameWindow(overlay.ForegroundWindow()) }
+	release, sent := overlay.CopyAdvancedItem(false, inGame)
+	if sent {
 		deadline := time.Now().Add(craftCopyWait)
 		for time.Now().Before(deadline) {
 			time.Sleep(35 * time.Millisecond)
@@ -207,8 +209,8 @@ func (s *AppService) craftItemUnderCursor() (overlay.Item, bool) {
 				}
 			}
 		}
-		release()
 	}
+	release()
 	s.app.Clipboard.SetText(before)
 	if raw == "" {
 		return overlay.Item{}, false

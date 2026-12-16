@@ -28,6 +28,16 @@ class WeightOf(unittest.TestCase):
         self.assertEqual(self.weight(row('Adds 1 to (4\u20146) Lightning Damage', (4, 6)), (1, 1), (4, 6)), 800)
         self.assertEqual(self.weight(row('Warcries Empower an additional Attack'), (1, 1)), 800)
 
+    def test_numbers_that_contradict(self):
+        lush = row('(0.3\\u20140.35) charges', (0.3, 0.35))
+        self.assertIsNone(self.weight(row('+2 to Level of all Melee Skills'), (1, 1)))
+        self.assertIsNone(self.weight(lush, (0.3, 0.3)))
+        self.assertIsNone(self.weight(lush))
+        self.assertIsNone(self.weight(row('+2 to Level of all Melee Skills')))
+
+    def test_wording_is_not_a_number_of_the_source(self):
+        self.assertEqual(self.weight(row('(10\\u201415)% chance to fire 2 additional Projectiles', (10, 15)), (10, 15)), 800)
+
     def test_a_placeholder_weight_is_not_known(self):
         self.assertIsNone(self.weight(row('+2 to Level'), (2, 2), weight=1))
 

@@ -7,15 +7,13 @@ import (
 	"image"
 )
 
-func CopyItem() error           { return errors.New("item copy is only supported on Windows") }
-func EscapeDown() bool          { return false }
-func AltDown() bool             { return false }
-func CopyUnderAlt() bool        { return false }
-func ClipboardSequence() uint32 { return 0 }
-func CopyAdvancedItem(bool) (release func(), err error) {
-	return func() {}, errors.New("advanced item copy is only supported on Windows")
-}
-func CursorPosition() (int, int, bool) { return 0, 0, false }
+func CopyItem(func() bool) bool                                      { return false }
+func EscapeDown() bool                                               { return false }
+func AltDown() bool                                                  { return false }
+func CopyUnderAlt(func() bool) bool                                  { return false }
+func ClipboardSequence() uint32                                      { return 0 }
+func CopyAdvancedItem(bool, func() bool) (release func(), sent bool) { return func() {}, false }
+func CursorPosition() (int, int, bool)                               { return 0, 0, false }
 func CaptureGameClient() (*image.RGBA, image.Rectangle, error) {
 	return nil, image.Rectangle{}, errors.New("screen reading is only supported on Windows")
 }

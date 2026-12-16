@@ -82,19 +82,28 @@ func buildAIPrompt(c AIContext, league, edition string, location CampaignStatusV
 }
 
 func (s *AppService) OpenAIQuestion() {
-	if w := s.overlayWindow; w != nil && w.IsVisible() {
-		// The question is typed in it: no closing on WASD, nor Escape held
-		// for the game.
-		s.overlayMu.Lock()
-		s.asking = true
-		s.overlayMu.Unlock()
-		s.quiet.shown.Add(1)
-		s.syncPriceInput()
-		w.EmitEvent("ai-question")
-		w.Focus()
-		return
+	if !s.askInOverlay() {
+		s.showOverlaySnapshot(overlay.Snapshot{Mode: "ai"})
 	}
-	s.showOverlaySnapshot(overlay.Snapshot{Mode: "ai"})
+}
+
+// askInOverlay turns the open price window into one a question is typed in:
+// no closing on WASD, nor Escape held for the game. False when none is open.
+func (s *AppService) askInOverlay() bool {
+	s.showing.Lock()
+	defer s.showing.Unlock()
+	w := s.overlayWindow
+	if w == nil || !w.IsVisible() {
+		return false
+	}
+	s.overlayMu.Lock()
+	s.asking = true
+	s.overlayMu.Unlock()
+	s.quiet.shown.Add(1)
+	s.syncPriceInput()
+	w.EmitEvent("ai-question")
+	w.Focus()
+	return true
 }
 
 func (s *AppService) SendAIQuestion(c AIContext, copyOnly bool) (string, error) {

@@ -96,8 +96,12 @@ type AppService struct {
 
 	// Overlay preferences are application-wide and intentionally separate from
 	// filter profiles. The two windows share the latest captured item.
-	overlayMu      sync.RWMutex
-	copying        sync.Mutex // held while an item is copied from the game
+	overlayMu sync.RWMutex
+	copying   sync.Mutex // held while the clipboard is lent to the game: an item's copy, a chat line
+	// showing is held while the price window is shown for an item, taken over
+	// by an AI question or closed for a reason that may be out of date. Never
+	// take it on the UI thread: its holders wait for that.
+	showing        sync.Mutex
 	quiet          quietPrice
 	asking         bool // an AI question is typed in the open price window (overlayMu)
 	pob            *PoBService

@@ -107,6 +107,8 @@ func (l *Locale) addTradeGem(en string, e glossary.Entry, items map[string]gloss
 		if now := items[old.en].KO; old.en == en || now == "" || strings.ToLower(now) == key || e.Category == "" {
 			return
 		}
+		l.gemByEnglish[old.en] = items[old.en].KO
+		delete(l.gemsShared, key)
 	}
 	kind := e.Category
 	if old := l.gemByEnglish[en]; kind == "" && old != "" {

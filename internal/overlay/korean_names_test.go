@@ -1,6 +1,7 @@
 package overlay
 
 import (
+	"strings"
 	"testing"
 
 	glossary "poe2filter/docs/ko"
@@ -194,6 +195,29 @@ func TestKoreanQualityAndExceptional(t *testing.T) {
 		item, err := ParseItem("아이템 종류: 장화\n아이템 희귀도: 일반\n"+name+"\n--------\n아이템 레벨: 80", catalog)
 		if err != nil || item.BaseType != "Bound Sandals" || item.Exceptional != exceptional {
 			t.Errorf("%s: %q, exceptional %t, %v", name, item.BaseType, item.Exceptional, err)
+		}
+	}
+}
+
+// A name a support and a skill gem have in common says nothing of the class:
+// without the copied class line it stays what the tags make of it.
+func TestSharedGemNameGivesNoClass(t *testing.T) {
+	l := LocaleByLang("de")
+	if !l.gemsShared["seelenentzug"] {
+		t.Fatal("Seelenentzug is no longer shared; pick another name")
+	}
+	text := l.Translate("Seltenheit: Gemme\nSeelenentzug\n--------\nLevel: 1", Catalog{}, Catalog{})
+	if strings.Contains(text, "Item Class:") {
+		t.Errorf("a class was made up: %q", text)
+	}
+}
+
+// What the app shows for a gem reads back as that gem.
+func TestKoreanGemNamesReadBack(t *testing.T) {
+	l := LocaleByLang("ko")
+	for _, en := range []string{"Elemental Conflux", "Elemental Confluence", "Compound Fracture", "Greatwolf's Bane"} {
+		if got := l.gems[strings.ToLower(l.GemDisplayName(en))].en; got != en {
+			t.Errorf("%s is shown as %q, which reads as %q", en, l.GemDisplayName(en), got)
 		}
 	}
 }

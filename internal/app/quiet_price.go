@@ -58,9 +58,7 @@ func (s *AppService) closeQuietOverlay(shown int64) {
 		held = down
 		away := front != 0 && !overlay.IsGameWindow(front) && !s.overGame(front)
 		if clickedOutside || away || !holdsEscape && overlay.EscapeDown() {
-			if s.quiet.shown.Load() == shown {
-				s.HideOverlay()
-			}
+			s.hideShowing(shown)
 			return
 		}
 	}
@@ -75,10 +73,13 @@ func (s *AppService) holdQuietEscape(shown int64) bool {
 	if s.quiet.shown.Load() != shown {
 		return false
 	}
-	if s.quiet.holder == 0 {
-		if s.app.GlobalShortcut.IsRegistered(quietEscape) || s.app.GlobalShortcut.Register(quietEscape, s.hideQuietOverlay) != nil {
-			return false
-		}
+	if s.quiet.holder != 0 {
+		// Taken anew: a late press of the old one must not answer for this.
+		s.giveEscapeBack()
+	}
+	if s.app.GlobalShortcut.IsRegistered(quietEscape) ||
+		s.app.GlobalShortcut.Register(quietEscape, func() { s.hideShowing(shown) }) != nil {
+		return false
 	}
 	s.quiet.holder = shown
 	return true
@@ -91,19 +92,23 @@ func (s *AppService) releaseQuietEscape(shown int64) {
 	if s.quiet.holder != shown {
 		return
 	}
+	s.giveEscapeBack()
+}
+
+// giveEscapeBack wants quiet.mu held.
+func (s *AppService) giveEscapeBack() {
 	s.quiet.holder = 0
 	if err := s.app.GlobalShortcut.Unregister(quietEscape); err != nil {
 		log.Printf("overlay: Escape was not given back: %v", err)
 	}
 }
 
-// hideQuietOverlay answers the held Escape. A press that arrives late must not
-// close what was opened since.
-func (s *AppService) hideQuietOverlay() {
-	s.quiet.mu.Lock()
-	holder := s.quiet.holder
-	s.quiet.mu.Unlock()
-	if holder != 0 && s.quiet.shown.Load() == holder {
+// hideShowing closes the price window if it still is showing number shown,
+// and not what was opened in it since.
+func (s *AppService) hideShowing(shown int64) {
+	s.showing.Lock()
+	defer s.showing.Unlock()
+	if s.quiet.shown.Load() == shown {
 		s.HideOverlay()
 	}
 }

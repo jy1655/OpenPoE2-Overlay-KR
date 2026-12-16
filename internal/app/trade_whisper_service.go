@@ -298,6 +298,10 @@ func (s *AppService) typeTradeWhisperLine(line string) error {
 	if _, ok := overlay.FocusGame(); !ok {
 		return errors.New("the game is not running")
 	}
+	// Until the clipboard is given back: an item copied meanwhile would be
+	// taken for the text put back, or the other way round.
+	s.copying.Lock()
+	defer s.copying.Unlock()
 	previous, hadText := s.app.Clipboard.Text()
 	if !s.app.Clipboard.SetText(line) {
 		return errors.New("clipboard unavailable")

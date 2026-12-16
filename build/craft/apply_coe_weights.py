@@ -40,15 +40,20 @@ spec.loader.exec_module(extract)
 
 def rolls(pairs):
     """The (min, max) pairs that roll, and the numbers that do not."""
-    pairs = [tuple(sorted(round(abs(n), 1) for n in p)) for p in pairs]
-    return sorted(p for p in pairs if p[0] != p[1]), {p[0] for p in pairs if p[0] == p[1]}
+    pairs = [tuple(sorted(abs(n) for n in p)) for p in pairs]
+    rolling = sorted((round(a, 2), round(b, 2)) for a, b in pairs if a != b)
+    return rolling, sorted(round(a, 2) for a, b in pairs if a == b)
 
 
 def same_numbers(row, source):
     rolling, fixed = rolls((r['min'], r['max']) for r in row['ranges'])
-    stated = {float(n) for n in re.findall(r'\d+(?:\.\d+)?', re.sub(r'\([^)]*\)', '', row['text']))} | fixed
-    # "an additional Attack" is a 1 the text does not write.
-    return rolling == source[0] and source[1] <= stated | {1.0}
+    text = re.sub(r'\([^)]*\)', '', row['text'])
+    fixed = fixed or sorted(float(n) for n in re.findall(r'\d+(?:\.\d+)?', text))
+    if not fixed and re.search(r'\ban additional\b', text):
+        fixed = [1.0]  # written as a word
+    # A number that is only wording ("fire 2 additional Projectiles") is none of
+    # the source's; the ranges then have to tell the row on their own.
+    return rolling == source[0] and (fixed == source[1] or bool(rolling) and not source[1])
 
 
 def coe_weights(data, labels):

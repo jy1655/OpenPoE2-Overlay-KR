@@ -517,7 +517,7 @@
       <button class="ai-button" title={t('links.dbAction')} aria-label={t('links.dbAction')}
         onclick={() => item && QuickLinkService.OpenCardItemDB(item.rarity, item.name, item.baseType).catch(() => { error = t('links.failed') })}>DB</button>
     {/if}
-    <button class="ai-button" onclick={openQuestion}>{t('ai.ask')}</button>
+    <button class="ai-button" onclick={() => AppService.OpenAIQuestion()}>{t('ai.ask')}</button>
     <button title={t('craft.open')} aria-label={t('craft.open')} onclick={() => AppService.ShowCraftFromOverlay()}>⚒</button>
     <button title={t('ov.openMarket')} onclick={openMarket}>▣</button>
     {/if}
@@ -598,7 +598,7 @@
           {propertyFilters}
           onpropertychange={updatePropertyFilter}
         />
-        {#key item}<PoBComparison bind:this={pob} {item} listings={result?.listings} {uniqueIcons} {loadUniqueIcons} onask={openQuestion} />{/key}
+        {#key item}<PoBComparison bind:this={pob} {item} listings={result?.listings} {uniqueIcons} {loadUniqueIcons} onask={() => AppService.OpenAIQuestion()} />{/key}
         {/if}
         {#if explain && !exchangeId}<FilterVerdict {explain} {worthEx} />{/if}
         {#if exoticCandidates.length && !exchangeId}<ExoticAdd candidates={exoticCandidates} />{/if}
