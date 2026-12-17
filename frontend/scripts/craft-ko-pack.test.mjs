@@ -11,7 +11,9 @@ import { setGameText, modText, modName, rolledLocal, localTexts } from '../publi
 const data = async name => JSON.parse(await readFile(new URL('../public/craft/data/' + name, import.meta.url), 'utf8'));
 const ko = await data('i18n-ko.json');
 const manifest = await data('manifest.json');
-const pages = Object.fromEntries(await Promise.all(manifest.scope.map(async page => [page, await data(`${page}.mods.json`)])));
+// The pages the window lists (classes.json), as build_ko.py localizes them.
+const scope = [...new Set([...manifest.scope, ...(await data('classes.json')).classes.flatMap(c => c.variants.map(v => v.page))])];
+const pages = Object.fromEntries(await Promise.all(scope.map(async page => [page, await data(`${page}.mods.json`)])));
 const entry = (page, row) => ko.pageMods?.[page]?.[row.source_id] || ko.mods[row.source_id];
 
 const page = 'Gloves_str';

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createItem, setRarity, applyCurrency, currencyReason } from '../public/craft/engine.mjs';
-import { applicable, essenceRows, specialReason, applySpecial } from '../public/craft/special.mjs';
+import { applicable, essenceRows, essenceTier, specialReason, applySpecial } from '../public/craft/special.mjs';
+import { mergeRules } from '../public/craft/engine.mjs';
 import { craftText } from '../public/craft/trade.mjs';
 import { allKeys, setLang, t } from '../public/craft/i18n.mjs';
 
@@ -63,6 +64,27 @@ test('bones and essences follow the item class', () => {
     assert.equal(specialReason(magic, data, rule), '', page);
     const next = applySpecial(magic, data, rule, seq());
     assert.equal(next.rarity, 'Rare', page);
+  }
+});
+
+// The window offers the essences and alloys with a tier and rows on the page
+// (app.mjs renderSpecials): each of them has to be usable there too.
+test('every essence with rows on a page can be used on it', async () => {
+  const merged = mergeRules(special, (await json('craft-rules.json')).specials);
+  const unusable = [];
+  for (const { page } of pages) {
+    const data = datasets[page];
+    for (const [id, rule] of Object.entries(merged)) {
+      if (rule.operation === 'essence' && essenceTier(id, rule) && essenceRows(data, rule).length && !applicable(rule, data)) unusable.push(`${page} ${id}`);
+    }
+  }
+  assert.deepEqual(unusable, []);
+  const traps = datasets.Traps;
+  const rare = applyCurrency(setRarity(createItem('Traps'), 'Rare'), traps, 'exalted', rules.exalted, seq());
+  for (const id of ['perfect-essence-of-haste', 'transcendent-alloy']) {
+    assert.equal(specialReason(rare, traps, merged[id]), '', id);
+    const rows = essenceRows(traps, merged[id]);
+    assert.ok(applySpecial(rare, traps, merged[id], seq()).mods.some(m => rows.some(r => r.source_id === m.source_id)), id);
   }
 });
 

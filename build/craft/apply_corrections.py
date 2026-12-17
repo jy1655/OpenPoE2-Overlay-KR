@@ -8,6 +8,8 @@ corrections.json lists what differs, each entry with its evidence:
   copy   rows another page has and the page lacks ("from", "names")
   set    fields of one row, found by its text as the upstream table has it
   drop   rows, found by their text
+  allow  an item class ("class") to essences and alloys of
+         special-currencies.json ("rules", their ids)
 
 A row keeps its id, so its Korean text and saved crafts still find it; a saved
 craft with a dropped modifier keeps it as a retired one. Applying twice changes
@@ -67,20 +69,41 @@ def correct(entry, page, tables):
     raise Stale(f"{page}: no single row reads {entry['text']!r}")
 
 
+def allow(entry, rules):
+    """Apply an allow entry to the special currency rules; returns the number of rules changed."""
+    changed = 0
+    for rule_id in entry['rules']:
+        classes = rules.get(rule_id, {}).get('beforeClassIds')
+        if not isinstance(classes, list):
+            raise Stale(f"special-currencies: no rule {rule_id} limited to item classes")
+        if entry['class'] not in classes:
+            classes.append(entry['class'])
+            changed += 1
+    return changed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--apply', action='store_true', help='write the craft tables')
     args = parser.parse_args()
     paths = {p.name.removesuffix('.mods.json'): p for p in DATA.glob('*.mods.json')}
     tables = {name: json.loads(p.read_text(encoding='utf-8')) for name, p in paths.items()}
+    special = json.loads((DATA / 'special-currencies.json').read_text(encoding='utf-8'))
     changed = {}
     for entry in json.loads((HERE / 'corrections.json').read_text(encoding='utf-8'))['corrections']:
+        if entry['do'] == 'allow':
+            n = allow(entry, special['rules'])
+            if n:
+                changed['special-currencies'] = changed.get('special-currencies', 0) + n
+                print(f"special-currencies: allow {entry['class']} {n}")
+            continue
         for page in entry['pages']:
             n = correct(entry, page, tables)
             if n:
                 changed[page] = changed.get(page, 0) + n
                 print(f"{page}: {entry['do']} {n}")
     if args.apply:
+        tables['special-currencies'], paths['special-currencies'] = special, DATA / 'special-currencies.json'
         for page in changed:
             text = json.dumps(tables[page], ensure_ascii=False, separators=(',', ':'))
             paths[page].write_bytes((text + '\n').encode('utf-8'))

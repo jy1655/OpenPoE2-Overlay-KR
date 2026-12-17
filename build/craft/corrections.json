@@ -28,6 +28,25 @@
    "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0c (post 12964): some essences that say they work on martial weapons could not be used on traps; PoE2DB lists these on its Traps page since, with the numbers of Daggers"
   },
   {
+   "do": "allow",
+   "class": "TrapTool",
+   "rules": [
+    "lesser-essence-of-battle",
+    "essence-of-battle",
+    "greater-essence-of-battle",
+    "perfect-essence-of-haste",
+    "lesser-essence-of-seeking",
+    "essence-of-seeking",
+    "greater-essence-of-seeking",
+    "protective-alloy",
+    "prismatic-alloy",
+    "sovereign-alloy",
+    "celestial-alloy",
+    "transcendent-alloy"
+   ],
+   "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0c (post 12964): some essences that say they work on martial weapons could not be used on traps; the essences and alloys of the rows copied above"
+  },
+  {
    "do": "set",
    "pages": [
     "One_Hand_Swords"

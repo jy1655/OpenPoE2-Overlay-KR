@@ -30,9 +30,23 @@ class Corrections(unittest.TestCase):
         with self.assertRaises(ac.Stale):
             ac.correct({'do': 'set', 'pools': ['essence'], 'text': 'gone', 'set': {'text': 'new'}}, 'Traps', self.tables)
 
+    def test_allow_adds_the_class_once(self):
+        rules = {'e': {'beforeClassIds': ['Dagger']}, 'all': {}}
+        entry = {'do': 'allow', 'class': 'TrapTool', 'rules': ['e']}
+        self.assertEqual(ac.allow(entry, rules), 1)
+        self.assertEqual(ac.allow(entry, rules), 0)
+        self.assertEqual(rules['e']['beforeClassIds'], ['Dagger', 'TrapTool'])
+        for gone in ('missing', 'all'):
+            with self.assertRaises(ac.Stale):
+                ac.allow({**entry, 'rules': [gone]}, rules)
+
     def test_the_shipped_tables_are_corrected(self):
         tables = {p.name.removesuffix('.mods.json'): json.loads(p.read_text(encoding='utf-8')) for p in ac.DATA.glob('*.mods.json')}
+        rules = json.loads((ac.DATA / 'special-currencies.json').read_text(encoding='utf-8'))['rules']
         for entry in json.loads((ac.HERE / 'corrections.json').read_text(encoding='utf-8'))['corrections']:
+            if entry['do'] == 'allow':
+                self.assertEqual(ac.allow(entry, rules), 0, entry['evidence'])
+                continue
             for page in entry['pages']:
                 self.assertEqual(ac.correct(entry, page, tables), 0, f"{page}: {entry['evidence']}")
 
