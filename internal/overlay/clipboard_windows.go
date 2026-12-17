@@ -104,7 +104,7 @@ func WriteClipboard(text string) bool {
 }
 
 func (windowsIO) readText() (string, uint32, bool) {
-	done, ok := openClipboard(50 * time.Millisecond)
+	done, ok := openClipboard(200 * time.Millisecond) // clipboard managers read each change too
 	if !ok {
 		return "", 0, false
 	}
@@ -112,18 +112,11 @@ func (windowsIO) readText() (string, uint32, bool) {
 	return clipboardText(), windowsIO{}.sequence(), true
 }
 
-func (windowsIO) replaceText(text string, seq uint32) (before string, now uint32, ok bool) {
+func (windowsIO) putText(text string, seq uint32) bool {
 	done, ok := openClipboard(time.Second)
 	if !ok {
-		return "", 0, false
+		return false
 	}
-	if (windowsIO{}).sequence() != seq {
-		done()
-		return "", 0, false
-	}
-	before = clipboardText()
-	ok = setClipboardText(text)
-	// Closing counts too: Windows adds the other text formats then.
-	done()
-	return before, windowsIO{}.sequence(), ok
+	defer done()
+	return windowsIO{}.sequence() == seq && setClipboardText(text)
 }

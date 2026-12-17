@@ -518,7 +518,16 @@ func shouldClosePrice(mode string, event priceEvent) bool {
 func (s *AppService) priceCloseMode() string {
 	s.overlayMu.RLock()
 	defer s.overlayMu.RUnlock()
-	if s.overlaySnapshot.Mode != "" || s.asking {
+	if s.asking {
+		return overlay.CloseOnClick
+	}
+	return s.closeModeFor(s.overlaySnapshot.Mode)
+}
+
+// closeModeFor is how a window opened in mode closes: the player's choice is
+// for prices, the others are answered or clicked away.
+func (s *AppService) closeModeFor(mode string) string {
+	if mode != "" {
 		return overlay.CloseOnClick
 	}
 	return s.settings.Get().CloseMode
@@ -528,17 +537,25 @@ func (s *AppService) syncPriceInput() {
 	if s.overlayWindow == nil {
 		return
 	}
-	application.InvokeSync(func() {
-		// Read here: this may have waited for another showing.
-		mode := s.priceCloseMode()
-		w := s.overlayWindow
-		visible := w.IsVisible()
-		hwnd := uintptr(w.NativeWindow())
-		overlay.SetPassivePrice(hwnd, visible && mode != overlay.CloseOnClick)
-		if err := overlay.WatchMovement(hwnd, visible && shouldClosePrice(mode, priceMovement)); err != nil {
-			log.Printf("movement shortcut: %v", err)
+	// The mode is read here and not on the UI thread, where nothing may wait
+	// for overlayMu: rebinding the shortcuts holds it and waits for that thread.
+	// Instead it is applied again when it changed meanwhile.
+	for mode := s.priceCloseMode(); ; {
+		application.InvokeSync(func() {
+			w := s.overlayWindow
+			visible := w.IsVisible()
+			hwnd := uintptr(w.NativeWindow())
+			overlay.SetPassivePrice(hwnd, visible && mode != overlay.CloseOnClick)
+			if err := overlay.WatchMovement(hwnd, visible && shouldClosePrice(mode, priceMovement)); err != nil {
+				log.Printf("movement shortcut: %v", err)
+			}
+		})
+		now := s.priceCloseMode()
+		if now == mode {
+			return
 		}
-	})
+		mode = now
+	}
 }
 
 func (s *AppService) captureOverlay() {
@@ -565,21 +582,16 @@ func (s *AppService) captureItem(mode string) {
 	}
 	asked := s.captures.Add(1)
 	game, switched, raw := s.copyFromGame()
-	// Reading the item can take a while (a list to download, the screen). By
-	// then something newer may have been asked for, or the player gone on to
-	// another program, which the window would take the focus from.
-	wanted := func() bool { return !s.comesTooLate(asked, inAnotherProgram(overlay.ForegroundWindow())) }
-	show := func(snap overlay.Snapshot) {
-		if wanted() {
-			s.showAsked(asked, snap)
-		}
-	}
 	if game == 0 {
-		// Nothing is copied into whatever window is in front instead.
+		// Nothing is copied into whatever window is in front instead. The
+		// shortcut was pressed there, so there it is answered.
 		log.Printf("overlay: the game did not take the focus (moved to it: %t)", switched)
-		s.showAsked(asked, overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
+		s.showAsked(asked, false, overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
 		return
 	}
+	// Reading the item can take a while: a list to download, the screen.
+	wanted := func() bool { return !s.comesTooLate(asked, mode, inAnotherProgram(overlay.ForegroundWindow())) }
+	show := func(snap overlay.Snapshot) { s.showAsked(asked, true, snap) }
 	catalog, err := s.overlayCatalog.Load(context.Background())
 	opts := overlay.ParseOptions{SignedIn: s.overlayClient.SignedIn()}
 	shown := ""
@@ -588,8 +600,8 @@ func (s *AppService) captureItem(mode string) {
 		// Expedition reward, and may miss a copy; the tooltip is then read off
 		// the screen instead of pressing the keys again.
 		text, ok := "", false
-		if err == nil && wanted() && overlay.ForegroundWindow() == game {
-			text, shown, ok = s.itemFromScreen(catalog)
+		if err == nil && wanted() {
+			text, shown, ok = s.itemFromScreen(catalog, game)
 		}
 		if !ok {
 			log.Printf("overlay: the game copied no item (focus moved to it: %t)", switched)
@@ -637,7 +649,7 @@ func (s *AppService) captureItem(mode string) {
 // copying, which is let go here.
 func (s *AppService) copyFromGame() (game uintptr, switched bool, raw string) {
 	defer s.copying.Unlock()
-	if game, switched = overlay.FocusGame(); game != 0 {
+	if game, switched = overlay.FocusGame(overlay.ForegroundWindow()); game != 0 {
 		raw = overlay.CopyHoveredItem(game, switched)
 	}
 	return game, switched, raw
@@ -647,7 +659,7 @@ func (s *AppService) copyFromGame() (game uintptr, switched bool, raw string) {
 // recognizer, a gem tooltip or an Expedition reward row, and returns it as
 // copied item text, with the name as the game showed it when that was
 // not English.
-func (s *AppService) itemFromScreen(catalog overlay.Catalog) (text, shown string, ok bool) {
+func (s *AppService) itemFromScreen(catalog overlay.Catalog, game uintptr) (text, shown string, ok bool) {
 	var gems, currencies []string
 	for _, group := range catalog.Items {
 		for _, entry := range group.Entries {
@@ -663,7 +675,7 @@ func (s *AppService) itemFromScreen(catalog overlay.Catalog) (text, shown string
 		return "", "", false
 	}
 	loc := s.screenLocale()
-	lines, x, y, err := overlay.ReadGameText()
+	lines, x, y, err := overlay.ReadGameText(game)
 	if err != nil {
 		log.Printf("overlay: screen text: %v", err)
 		return "", "", false
@@ -694,16 +706,18 @@ func (s *AppService) setOverlaySnapshot(snap overlay.Snapshot) {
 }
 
 func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
-	s.showAsked(s.captures.Add(1), snap)
+	s.showAsked(s.captures.Add(1), false, snap)
 }
 
 // showAsked shows what request number asked of captures came to, unless the
 // window has been asked for something else since. That is settled while
 // showing is held: a newer request waits for it and is shown after this one.
-func (s *AppService) showAsked(asked int64, snap overlay.Snapshot) {
+// captured is for what was read in the game, not shown once the player has
+// gone on to another program (comesTooLate).
+func (s *AppService) showAsked(asked int64, captured bool, snap overlay.Snapshot) {
 	s.showing.Lock()
 	defer s.showing.Unlock()
-	if s.captures.Load() != asked {
+	if s.comesTooLate(asked, snap.Mode, captured && inAnotherProgram(overlay.ForegroundWindow())) {
 		return
 	}
 	if snap.Item != nil && (snap.Mode == "" || snap.Mode == "info") {
@@ -738,7 +752,11 @@ func (s *AppService) showAsked(asked int64, snap overlay.Snapshot) {
 	s.applyOverlayScale()
 	s.positionOverlayWindow(s.overlayWindow)
 	s.overlayWindow.EmitEvent("overlay-item", snap)
+	left := false
 	application.InvokeSync(func() {
+		if left = captured && mode != overlay.CloseManually && inAnotherProgram(overlay.ForegroundWindow()); left {
+			return
+		}
 		switch {
 		case mode != overlay.CloseOnClick:
 			overlay.ShowPriceInactive(uintptr(s.overlayWindow.NativeWindow()))
@@ -750,6 +768,9 @@ func (s *AppService) showAsked(asked int64, snap overlay.Snapshot) {
 			s.overlayWindow.Focus()
 		}
 	})
+	if left {
+		return
+	}
 	s.syncPriceInput()
 	if s.priceCloseMode() != mode {
 		s.HideOverlay() // another way of closing was chosen meanwhile
@@ -818,7 +839,10 @@ func (s *AppService) watchGameFocus() {
 		if overlay.ForegroundWindow() != fg {
 			continue // back already; the next look settles it
 		}
-		s.hideExpedition()
+		s.hideExpedition() // may wait for a read to end
+		if overlay.ForegroundWindow() != fg {
+			continue
+		}
 		for _, w := range []application.Window{s.overlayWindow, s.marketWindow, s.craftWindow} {
 			if w == s.overlayWindow && s.priceCloseMode() == overlay.CloseManually {
 				continue

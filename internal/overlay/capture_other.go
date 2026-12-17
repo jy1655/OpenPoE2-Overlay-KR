@@ -13,16 +13,16 @@ type noIO struct{}
 
 var osIO gameIO = noIO{}
 
-func (noIO) foreground() uintptr                               { return 0 }
-func (noIO) activate(uintptr)                                  {}
-func (noIO) keyDown(uintptr) bool                              { return false }
-func (noIO) key(uintptr, bool)                                 {}
-func (noIO) send([]keyStep) bool                               { return false }
-func (noIO) sequence() uint32                                  { return 0 }
-func (noIO) readText() (string, uint32, bool)                  { return "", 0, false }
-func (noIO) replaceText(string, uint32) (string, uint32, bool) { return "", 0, false }
-func (noIO) now() time.Time                                    { return time.Now() }
-func (noIO) sleep(d time.Duration)                             { time.Sleep(d) }
+func (noIO) foreground() uintptr              { return 0 }
+func (noIO) activate(uintptr)                 {}
+func (noIO) keyDown(uintptr) bool             { return false }
+func (noIO) key(uintptr, bool)                {}
+func (noIO) send([]keyStep) bool              { return false }
+func (noIO) sequence() uint32                 { return 0 }
+func (noIO) readText() (string, uint32, bool) { return "", 0, false }
+func (noIO) putText(string, uint32) bool      { return false }
+func (noIO) now() time.Time                   { return time.Now() }
+func (noIO) sleep(d time.Duration)            { time.Sleep(d) }
 
 func WriteClipboard(string) bool       { return false }
 func EscapeDown() bool                 { return false }
@@ -36,7 +36,7 @@ func CaptureScreenRect(image.Rectangle, bool) (*image.RGBA, error) {
 func MoveCursor(int, int) bool              { return false }
 func MouseButtonDown() bool                 { return false }
 func ExcludeFromCapture(uintptr, bool) bool { return false }
-func ReadGameText() ([]OcrLine, int, int, error) {
+func ReadGameText(uintptr) ([]OcrLine, int, int, error) {
 	return nil, 0, 0, errors.New("screen text reading is only supported on Windows")
 }
 func ReadEnglishImage(*image.RGBA) ([]OcrLine, error) {

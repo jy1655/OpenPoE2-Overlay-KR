@@ -83,16 +83,20 @@ func buildAIPrompt(c AIContext, league, edition string, location CampaignStatusV
 
 func (s *AppService) OpenAIQuestion() {
 	asked := s.captures.Add(1)
-	if !s.askInOverlay() {
-		s.showAsked(asked, overlay.Snapshot{Mode: "ai"})
+	if !s.askInOverlay(asked) {
+		s.showAsked(asked, false, overlay.Snapshot{Mode: "ai"})
 	}
 }
 
 // askInOverlay turns the open price window into one a question is typed in:
 // no closing on WASD, nor Escape held for the game. False when none is open.
-func (s *AppService) askInOverlay() bool {
+// A question overtaken by a newer request (asked, see showAsked) is dropped.
+func (s *AppService) askInOverlay(asked int64) bool {
 	s.showing.Lock()
 	defer s.showing.Unlock()
+	if s.captures.Load() != asked {
+		return true
+	}
 	w := s.overlayWindow
 	if w == nil || !w.IsVisible() {
 		return false
@@ -112,7 +116,7 @@ func (s *AppService) SendAIQuestion(c AIContext, copyOnly bool) (string, error) 
 	prompt := buildAIPrompt(c, s.overlayClient.League(), edition, s.campaignGuide.GetCampaignStatus())
 	mode := s.GetOverlaySettings().AIDelivery
 	if copyOnly || mode == "clipboard" {
-		if !overlay.WriteClipboard(prompt) {
+		if !s.writeClipboard(prompt) {
 			return "", errors.New("clipboard")
 		}
 		return "copied", nil

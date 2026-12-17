@@ -5,6 +5,7 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
@@ -138,4 +139,70 @@ func TestClipboardIsUsedInOnePlace(t *testing.T) {
 			t.Errorf("%s copies an item: check that only a key press reaches it, then list it in itemCopySites", name)
 		}
 	}
+}
+
+// The UI thread must not wait for a lock that is held by something waiting for
+// the UI thread: rebinding the shortcuts holds overlayMu that way, and the
+// price window's showings hold showing.
+func TestUIThreadWaitsForNoLockOfItsCallers(t *testing.T) {
+	calls := appFuncs(t)
+	takes := map[string]bool{"overlayMu": true, "showing": true, "copying": true}
+	for changed := true; changed; {
+		changed = false
+		for name, used := range calls {
+			if !takes[name] && slices.ContainsFunc(used, func(u string) bool { return takes[u] && u != name }) {
+				// Names shared with the framework's windows say nothing.
+				if !slices.Contains([]string{"Show", "Hide", "Focus", "show", "hide", "close"}, name) {
+					takes[name], changed = true, true
+				}
+			}
+		}
+	}
+	for site, used := range onUIThread(t) {
+		for _, name := range used {
+			if takes[name] {
+				t.Errorf("%s: %s can wait for a lock on the UI thread", site, name)
+			}
+		}
+	}
+}
+
+// onUIThread lists what the function literals given to InvokeSync use.
+func onUIThread(t *testing.T) map[string][]string {
+	t.Helper()
+	fset := token.NewFileSet()
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string][]string{}
+	for _, path := range files {
+		if strings.HasSuffix(path, "_test.go") {
+			continue
+		}
+		f, err := parser.ParseFile(fset, path, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ast.Inspect(f, func(n ast.Node) bool {
+			call, ok := n.(*ast.CallExpr)
+			if !ok || len(call.Args) != 1 {
+				return true
+			}
+			fn, ok := call.Fun.(*ast.SelectorExpr)
+			body, literal := call.Args[0].(*ast.FuncLit)
+			if !ok || !literal || fn.Sel.Name != "InvokeSync" {
+				return true
+			}
+			site := fset.Position(call.Pos()).String()
+			ast.Inspect(body, func(n ast.Node) bool {
+				if x, ok := n.(*ast.SelectorExpr); ok {
+					out[site] = append(out[site], x.Sel.Name)
+				}
+				return true
+			})
+			return true
+		})
+	}
+	return out
 }

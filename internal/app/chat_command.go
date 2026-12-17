@@ -121,6 +121,14 @@ func (s *AppService) sendChatCommand(text string) {
 	}
 }
 
+// writeClipboard copies text for the player, once the clipboard is not lent to
+// the game: the game would take it for the line it is about to paste.
+func (s *AppService) writeClipboard(text string) bool {
+	s.copying.Lock()
+	defer s.copying.Unlock()
+	return overlay.WriteClipboard(text)
+}
+
 func (s *AppService) subscribeChat(store settingsAccess) {
 	store.Subscribe(func(old, next overlay.Settings) {
 		if old.ChatEnabled != next.ChatEnabled || old.PanelHotkey != next.PanelHotkey || !slices.Equal(old.Commands, next.Commands) {

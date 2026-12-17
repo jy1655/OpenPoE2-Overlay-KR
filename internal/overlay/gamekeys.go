@@ -49,10 +49,9 @@ type gameIO interface {
 	// readText is the clipboard's text ("" when it holds none) and its number.
 	// It reports false while another program keeps the clipboard.
 	readText() (text string, seq uint32, ok bool)
-	// replaceText puts text on the clipboard, only if its number still is seq,
-	// and returns the text it held and its new number. The comparison and the
-	// writing are one step no other program can get into.
-	replaceText(text string, seq uint32) (before string, now uint32, ok bool)
+	// putText puts text on the clipboard, only if its number still is seq; no
+	// other program can get in between the two. It reads nothing.
+	putText(text string, seq uint32) bool
 	now() time.Time
 	sleep(time.Duration)
 }
@@ -81,28 +80,35 @@ func CopyHoveredItem(game uintptr, refocused bool) string {
 	return copyItem(osIO, game, refocused)
 }
 
-// CopyHoveredItemAside is CopyHoveredItem that gives the clipboard back what
-// it held, unless something else was copied meanwhile.
+// CopyHoveredItemAside asks for the advanced text alone and gives the clipboard
+// back what it held, unless something else was copied meanwhile. A single
+// request, waited out: the answer to a second one could come after that.
 func CopyHoveredItemAside(game uintptr) string {
 	return copyItemAside(osIO, game)
 }
 
 func copyItem(io gameIO, game uintptr, refocused bool) string {
-	c := itemCopy{gameIO: io, game: game, before: io.sequence()}
-	return c.run(refocused)
+	c := newItemCopy(io, game, io.sequence())
+	if !c.advanced(refocused, 25*time.Millisecond, 200*time.Millisecond) {
+		c.plain()
+	}
+	return c.text
 }
 
 func copyItemAside(io gameIO, game uintptr) string {
 	held, seq, ok := io.readText()
 	if !ok {
-		seq = io.sequence()
+		return "" // what it holds would be lost
 	}
-	c := itemCopy{gameIO: io, game: game, before: seq}
-	text := c.run(false)
-	if held != "" && c.seen != seq {
-		io.replaceText(held, c.seen)
+	c := newItemCopy(io, game, seq)
+	const patience = 600 * time.Millisecond
+	if !c.advanced(false, patience, patience) {
+		return "" // what came, if anything, is somebody else's
 	}
-	return text
+	if held != "" {
+		io.putText(held, c.seen)
+	}
+	return c.text
 }
 
 // itemCopy is one key press's copy.
@@ -116,12 +122,8 @@ type itemCopy struct {
 	text   string
 }
 
-func (c *itemCopy) run(refocused bool) string {
-	c.seen = c.before
-	if !c.advanced(refocused) {
-		c.plain()
-	}
-	return c.text
+func newItemCopy(io gameIO, game uintptr, seq uint32) *itemCopy {
+	return &itemCopy{gameIO: io, game: game, before: seq, seen: seq}
 }
 
 // untouched tells whether the game is in front and nothing was copied since
@@ -139,13 +141,15 @@ func (c *itemCopy) ready(alt bool) bool {
 // the player's own while the shortcut is held, so the game sees no second one
 // and its tooltip does not flicker; otherwise the left one is pressed here,
 // and lifted again whatever the player's does meanwhile: one that stayed down
-// would be stuck once the player let go.
-func (c *itemCopy) advanced(refocused bool) bool {
+// would be stuck once the player let go. held and pressed are how long the game
+// is given to answer in either case.
+func (c *itemCopy) advanced(refocused bool, held, pressed time.Duration) bool {
 	if !refocused && c.keyDown(vkMenu) && !c.keyDown(vkShift) {
 		c.sleep(altJoin)
 		if c.ready(true) {
+			c.lifted = true // by the time a plain copy follows
 			c.press()
-			return c.await(25 * time.Millisecond)
+			return c.await(held)
 		}
 	}
 	if !c.letGo(vkLeftShift, vkRightShift) || !c.untouched() {
@@ -159,7 +163,7 @@ func (c *itemCopy) advanced(refocused bool) bool {
 		return false
 	}
 	c.press()
-	return c.await(200 * time.Millisecond)
+	return c.await(pressed)
 }
 
 // plain copies without Alt, or waits on for the advanced text when that has
@@ -271,12 +275,18 @@ func typeChatLine(io gameIO, game uintptr, line string) error {
 	if io.foreground() != game {
 		return ErrGameLeft // before the clipboard is touched at all
 	}
-	before, ours, ok := io.replaceText(line, io.sequence())
-	if !ok {
+	before, seq, ok := io.readText()
+	if !ok || !io.putText(line, seq) {
+		return ErrClipboardBusy
+	}
+	// The number is the line's only when the line is what it stands for:
+	// somebody may have written since.
+	now, ours, ok := io.readText()
+	if !ok || now != line {
 		return ErrClipboardBusy
 	}
 	if before != "" {
-		defer func() { io.replaceText(before, ours) }()
+		defer func() { io.putText(before, ours) }()
 	}
 	switch {
 	case modifiers():
@@ -300,29 +310,29 @@ func typeChatLine(io gameIO, game uintptr, line string) error {
 // FocusGame gives keyboard focus back to the game so the synthesized copy
 // shortcut reaches it and not our own window. game is its window, 0 when it is
 // not the foreground window afterwards; switched reports that focus had to be
-// moved.
-func FocusGame() (game uintptr, switched bool) {
+// moved. from is the window in front when the player asked for it: one the
+// player has gone on to since keeps the focus.
+func FocusGame(from uintptr) (game uintptr, switched bool) {
 	g := gameWindow()
 	if g == 0 {
 		return 0, false
 	}
-	switched, ok := focusWindow(osIO, g)
+	switched, ok := focusWindow(osIO, g, from)
 	if !ok {
 		return 0, switched
 	}
 	return g, switched
 }
 
-func focusWindow(io gameIO, g uintptr) (switched, ok bool) {
-	from := io.foreground()
-	if from == g {
+func focusWindow(io gameIO, g, from uintptr) (switched, ok bool) {
+	if io.foreground() == g {
 		return false, true
 	}
 	for attempt := range 2 {
+		if now := io.foreground(); now != from && now != 0 && from != 0 {
+			return attempt > 0, false // the player went on to another window
+		}
 		if attempt == 1 {
-			if now := io.foreground(); now != from && now != 0 {
-				return true, false // the player went on to another window
-			}
 			// Windows refuses SetForegroundWindow unless the caller received
 			// the last input event; a synthetic Alt tap satisfies that rule.
 			io.key(vkMenu, false)

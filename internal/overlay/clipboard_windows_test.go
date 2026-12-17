@@ -39,35 +39,41 @@ func TestClipboardIsGivenBackOnlyWhileItIsOurs(t *testing.T) {
 
 	io := windowsIO{}
 	const mine, line, other = "내가 복사한 글", "/hideout", "새로 복사한 글"
-	_, first, ok := io.replaceText(mine, io.sequence())
-	if !ok {
+	holds := func(want string) uint32 {
+		t.Helper()
+		text, seq, ok := io.readText()
+		if !ok || text != want || seq != io.sequence() {
+			t.Fatalf("read %q, number %d of %d, want %q", text, seq, io.sequence(), want)
+		}
+		return seq
+	}
+	if !io.putText(mine, io.sequence()) {
 		t.Fatal("not written")
 	}
-	before, ours, ok := io.replaceText(line, first)
-	if !ok || before != mine || ours == first {
-		t.Fatalf("held %q, number %d after %d, %t", before, ours, first, ok)
+	first := holds(mine)
+	if holds(mine) != first {
+		t.Fatal("reading changed the number")
 	}
-	// Reading is no change.
-	if text, seq, ok := io.readText(); !ok || text != line || seq != ours {
-		t.Fatalf("read %q, number %d, want %d", text, seq, ours)
+	if !io.putText(line, first) {
+		t.Fatal("not lent")
 	}
+	ours := holds(line)
 	// Given back while it is ours, and only once.
-	if _, _, ok := io.replaceText(mine, ours); !ok {
-		t.Fatal("not given back")
+	if !io.putText(mine, ours) || io.putText("again", ours) {
+		t.Fatal("not given back, or twice")
 	}
-	if _, _, ok := io.replaceText("again", ours); ok {
-		t.Fatal("given back twice")
-	}
+	holds(mine)
 	// The same text copied anew is a newer clipboard all the same.
-	_, ours, _ = io.replaceText(line, io.sequence())
-	io.replaceText(line, ours)
-	if _, _, ok := io.replaceText(mine, ours); ok {
+	io.putText(line, io.sequence())
+	ours = holds(line)
+	io.putText(line, ours)
+	if io.putText(mine, ours) {
 		t.Fatal("a newer copy of the same text was overwritten")
 	}
-	io.replaceText(other, io.sequence())
-	if text, _, _ := io.readText(); text != other {
-		t.Fatalf("read %q", text)
+	if !WriteClipboard(other) {
+		t.Fatal("not copied")
 	}
+	holds(other)
 	// While another program has it open, neither call waits for ever.
 	done, ok := openClipboard(time.Second)
 	if !ok {

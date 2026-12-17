@@ -119,7 +119,7 @@ func (n *nativeBox) display(r image.Rectangle, returnFocus bool) {
 		}
 	}
 	if returnFocus && overlay.ForegroundWindow() == hwnd {
-		overlay.FocusGame()
+		overlay.FocusGame(hwnd)
 	}
 }
 func (n *nativeBox) hide() {

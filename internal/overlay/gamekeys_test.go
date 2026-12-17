@@ -30,6 +30,7 @@ type scriptedIO struct {
 	seq   uint32
 	busy  bool // another program keeps the clipboard open
 	reads int
+	items int // reads of an item's text
 
 	// What the game copies, by whether Alt is down ("" for nothing), and how
 	// long it takes.
@@ -113,16 +114,18 @@ func (s *scriptedIO) readText() (string, uint32, bool) {
 		return "", 0, false
 	}
 	s.reads++
+	if copiedItem(s.clip) {
+		s.items++
+	}
 	return s.clip, s.seq, true
 }
 
-func (s *scriptedIO) replaceText(text string, seq uint32) (string, uint32, bool) {
+func (s *scriptedIO) putText(text string, seq uint32) bool {
 	if s.busy || s.seq != seq {
-		return "", 0, false
+		return false
 	}
-	before := s.clip
 	s.write(text)
-	return before, s.seq, true
+	return true
 }
 
 func (s *scriptedIO) sleep(d time.Duration) {
@@ -282,7 +285,34 @@ func TestCopyTakesEachContentOnce(t *testing.T) {
 func TestCraftCopyGivesTheClipboardBack(t *testing.T) {
 	io := newIO(t)
 	io.advanced = advancedText
-	if got := copyItemAside(io, gameWin); got != advancedText || io.clip != "mine" {
+	if got := copyItemAside(io, gameWin); got != advancedText || io.clip != "mine" || io.items != 1 {
+		t.Errorf("copied %q in %d reads, the clipboard holds %q", got, io.items, io.clip)
+	}
+
+	// Slow answers: a second request would be answered after the clipboard
+	// has been given back.
+	io = newIO(t)
+	io.advanced, io.plain, io.takes = advancedText, plainText, 60*time.Millisecond
+	io.down[vkLeftAlt] = true
+	io.on(50*time.Millisecond, func(s *scriptedIO) { s.down[vkLeftAlt] = false })
+	got := copyItemAside(io, gameWin)
+	io.sleep(2 * time.Second)
+	if got != advancedText || io.clip != "mine" || len(io.log) != 1 {
+		t.Errorf("copied %q with %v, the clipboard holds %q", got, io.log, io.clip)
+	}
+
+	// Something else is copied where no item is.
+	io = newIO(t)
+	io.on(150*time.Millisecond, func(s *scriptedIO) { s.write("newer") })
+	if got := copyItemAside(io, gameWin); got != "" || io.clip != "newer" {
+		t.Errorf("copied %q, the clipboard holds %q", got, io.clip)
+	}
+
+	// What it holds cannot be read, so it cannot be given back either.
+	io = newIO(t)
+	io.advanced, io.busy = advancedText, true
+	io.on(5*time.Millisecond, func(s *scriptedIO) { s.busy = false })
+	if got := copyItemAside(io, gameWin); got != "" || io.clip != "mine" {
 		t.Errorf("copied %q, the clipboard holds %q", got, io.clip)
 	}
 
@@ -363,14 +393,14 @@ type writeHook struct {
 	do func()
 }
 
-func (h *writeHook) replaceText(text string, seq uint32) (string, uint32, bool) {
-	before, now, ok := h.scriptedIO.replaceText(text, seq)
+func (h *writeHook) putText(text string, seq uint32) bool {
+	ok := h.scriptedIO.putText(text, seq)
 	if h.do != nil {
 		do := h.do
 		h.do = nil
 		do()
 	}
-	return before, now, ok
+	return ok
 }
 
 func TestChatLineIsCheckedAfterTheClipboard(t *testing.T) {
@@ -402,7 +432,7 @@ func TestFocusIsNotTakenFromAnotherWindow(t *testing.T) {
 	io := newIO(t)
 	io.front = ours
 	io.on(30*time.Millisecond, func(s *scriptedIO) { s.front = gameWin })
-	if switched, ok := focusWindow(io, gameWin); !switched || !ok {
+	if switched, ok := focusWindow(io, gameWin, ours); !switched || !ok {
 		t.Errorf("switched %t, in front %t", switched, ok)
 	}
 
@@ -410,7 +440,7 @@ func TestFocusIsNotTakenFromAnotherWindow(t *testing.T) {
 	io = newIO(t)
 	io.front = ours
 	io.on(100*time.Millisecond, leave)
-	if _, ok := focusWindow(io, gameWin); ok || len(io.log) != 1 {
+	if _, ok := focusWindow(io, gameWin, ours); ok || len(io.log) != 1 {
 		t.Errorf("in front %t after %v", ok, io.log)
 	}
 	io.settled()
@@ -420,7 +450,14 @@ func TestFocusIsNotTakenFromAnotherWindow(t *testing.T) {
 	io.front = ours
 	io.on(30*time.Millisecond, func(s *scriptedIO) { s.front = gameWin })
 	io.on(60*time.Millisecond, leave)
-	if _, ok := focusWindow(io, gameWin); ok {
+	if _, ok := focusWindow(io, gameWin, ours); ok {
 		t.Error("the game counts as in front after the player left it")
+	}
+
+	// Left between the click on a whisper's button and its turn.
+	io = newIO(t)
+	io.front = browserWin
+	if _, ok := focusWindow(io, gameWin, ours); ok || len(io.log) != 0 {
+		t.Errorf("in front %t after %v", ok, io.log)
 	}
 }

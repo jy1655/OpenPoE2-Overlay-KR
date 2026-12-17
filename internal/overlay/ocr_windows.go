@@ -150,13 +150,10 @@ func activationFactory(class string, iid *guid) (*comObject, error) {
 	return f, nil
 }
 
-// ReadGameText captures the game window and returns the text lines Windows
-// recognizes on it, in screen pixels, with the cursor position.
-func ReadGameText() ([]OcrLine, int, int, error) {
-	hwnd := gameWindow()
-	if hwnd == 0 {
-		return nil, 0, 0, errors.New("game window not found")
-	}
+// ReadGameText captures the game window hwnd, while it is in front, and returns
+// the text lines Windows recognizes on it, in screen pixels, with the cursor
+// position.
+func ReadGameText(hwnd uintptr) ([]OcrLine, int, int, error) {
 	area, ok := clientRect(hwnd)
 	if !ok || area.width() <= 0 || area.height() <= 0 {
 		return nil, 0, 0, errors.New("game window has no area")
@@ -164,6 +161,9 @@ func ReadGameText() ([]OcrLine, int, int, error) {
 	// Where the cursor is in the picture: recognizing it takes a while, and the
 	// player moves on.
 	cx, cy, _ := CursorPosition()
+	if ForegroundWindow() != hwnd {
+		return nil, 0, 0, errors.New("the game is not in front")
+	}
 	pixels, err := captureScreen(area, srcCopy)
 	if err != nil {
 		return nil, 0, 0, err

@@ -294,11 +294,12 @@ func (s *AppService) typeTradeWhisperLine(line string) error {
 	if s.app == nil {
 		return errors.New("no app")
 	}
+	from := overlay.ForegroundWindow()
 	s.copying.Lock() // as for the chat commands
 	defer s.copying.Unlock()
-	game, _ := overlay.FocusGame()
+	game, _ := overlay.FocusGame(from)
 	if game == 0 {
-		return errors.New("the game is not running")
+		return errors.New("the game did not take the focus")
 	}
 	return overlay.TypeChatLine(game, line)
 }

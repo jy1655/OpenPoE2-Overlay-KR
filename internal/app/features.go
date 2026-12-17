@@ -6,7 +6,6 @@ import (
 
 	"poe2filter/internal/expeditionhistory"
 	"poe2filter/internal/lootlog"
-	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
 	"poe2filter/internal/speedrun"
 )
@@ -44,7 +43,7 @@ func (s *AppService) initFeatures() {
 		meta: s.meta, settings: &s.settings, gameLanguage: s.gameLanguage,
 		editionName: func() string { return s.overlayClient.Edition().DisplayName() },
 		redact:      s.feedbackRedactor, openPage: s.openPage,
-		setClipboard:    overlay.WriteClipboard,
+		setClipboard:    s.writeClipboard,
 		capture:         func() (*screenRead, error) { return s.beginRead(&s.screen.feedback, readOptions{}) },
 		feedbackWindows: s.feedbackWindows,
 	}

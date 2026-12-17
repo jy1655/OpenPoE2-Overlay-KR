@@ -79,15 +79,18 @@ func inAnotherProgram(front uintptr) bool {
 // something newer was asked for, or the player is in another program, which
 // the window would take the focus from. One closed by hand takes none and
 // stays open there (watchGameFocus).
-func (s *AppService) comesTooLate(asked int64, elsewhere bool) bool {
-	return s.captures.Load() != asked || elsewhere && s.settings.Get().CloseMode != overlay.CloseManually
+func (s *AppService) comesTooLate(asked int64, mode string, elsewhere bool) bool {
+	return s.captures.Load() != asked || elsewhere && s.closeModeFor(mode) != overlay.CloseManually
 }
 
-// closesOnBlur tells whether the price window closes for having lost the
-// focus. One that never had it is closed by closeQuietOverlay: the event is
-// then late and meant the window shown before, for another item.
-func (s *AppService) closesOnBlur() bool {
-	return shouldClosePrice(s.priceCloseMode(), priceBlur) && s.quiet.watched.Load() != s.quiet.shown.Load()
+// priceBlurred closes the price window for having lost the focus. One that
+// never had it is closed by closeQuietOverlay: the event is then late and
+// meant the window shown before, for another item.
+func (s *AppService) priceBlurred(focused func() bool) {
+	shown := s.quiet.shown.Load()
+	if shouldClosePrice(s.priceCloseMode(), priceBlur) && s.quiet.watched.Load() != shown && !focused() {
+		s.hideShowing(shown)
+	}
 }
 
 // holdQuietEscape takes Escape for showing number shown. It reports false
