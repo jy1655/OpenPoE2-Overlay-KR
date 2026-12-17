@@ -118,14 +118,21 @@ func (g *GameNames) Gone(base string) bool {
 	return g.baseRenames[k] != "" || g.basesRemoved[k]
 }
 
+// CurrentName is a base's name now: its new name when the game renamed it.
+func (g *GameNames) CurrentName(name string) string {
+	if to := g.baseRenames[strings.ToLower(name)]; to != "" {
+		return to
+	}
+	return name
+}
+
 // AdaptPrices returns the prices with renamed items under their new names.
-// Prices gathered before a patch, here or by the scan servers, still carry
-// the old ones; a price already there under the new name is kept instead.
+// Prices kept by an app from before a patch still carry the old ones; a price
+// already there under the new name is kept instead (prices.RenameCurrency).
 func (g *GameNames) AdaptPrices(snap *prices.Snapshot) *prices.Snapshot {
-	have, old := map[string]bool{}, false
+	old := false
 	for _, c := range snap.Currency {
-		have[strings.ToLower(c.Name)] = true
-		if _, ok := g.baseRenames[strings.ToLower(c.Name)]; ok {
+		if g.CurrentName(c.Name) != c.Name {
 			old = true
 		}
 	}
@@ -133,16 +140,7 @@ func (g *GameNames) AdaptPrices(snap *prices.Snapshot) *prices.Snapshot {
 		return snap
 	}
 	out := *snap
-	out.Currency = make([]prices.CurrencyPrice, 0, len(snap.Currency))
-	for _, c := range snap.Currency {
-		if to, ok := g.baseRenames[strings.ToLower(c.Name)]; ok {
-			if have[strings.ToLower(to)] {
-				continue
-			}
-			c.Name = to
-		}
-		out.Currency = append(out.Currency, c)
-	}
+	out.Currency = prices.RenameCurrency(snap.Currency, g.CurrentName)
 	return &out
 }
 

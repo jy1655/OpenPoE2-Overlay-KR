@@ -32,6 +32,11 @@ type Options struct {
 	// price server sets it, and the app when it collects on its own; it
 	// downloads a few MB per hour.
 	CX *CXSource
+	// Rename, when set, gives an item's current name. Each source's names
+	// and the previous snapshot's are brought up to date with it before they
+	// are merged: a source still on a name a patch took away and one already
+	// on the new name list one item.
+	Rename func(string) string
 }
 
 func (o Options) logf(format string, args ...any) {
@@ -74,6 +79,18 @@ func Collect(ctx context.Context, opt Options, prev *prices.Snapshot) (*prices.S
 		exchange, exRates, exFailed = FetchNinjaExchange(ctx, opt.HTTP, opt.League, NinjaExchangeTypes)
 	}()
 	wg.Wait()
+	if opt.Rename != nil {
+		scout = prices.RenameCurrency(scout, opt.Rename)
+		for i := range exchange {
+			exchange[i].Name = opt.Rename(exchange[i].Name)
+		}
+		cx = cx.renamed(opt.Rename)
+		if prev != nil {
+			p := *prev
+			p.Currency = prices.RenameCurrency(prev.Currency, opt.Rename)
+			prev = &p
+		}
+	}
 
 	snap := &prices.Snapshot{
 		SchemaVersion: prices.SchemaVersion,

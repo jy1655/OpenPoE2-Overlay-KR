@@ -130,6 +130,9 @@ type SharedPrices struct {
 	MaxAge      time.Duration
 	CachePath   string
 	Exceptional ExceptionalSource // may be nil
+	// Rename, when set, gives an item's current name: the scan servers may
+	// still publish one a patch took away.
+	Rename func(string) string
 }
 
 func (p SharedPrices) Name() string { return "paylaşılan sunucular" }
@@ -138,6 +141,9 @@ func (p SharedPrices) Get(ctx context.Context) (*prices.Snapshot, error) {
 	snap, err := p.Store.Prices(p.League, p.MaxAge)
 	if err != nil {
 		return nil, err
+	}
+	if p.Rename != nil {
+		snap.Currency = prices.RenameCurrency(snap.Currency, p.Rename)
 	}
 	prev, _ := prices.Load(p.CachePath)
 	return attachAndSave(snap, prev, p.Exceptional, p.CachePath)

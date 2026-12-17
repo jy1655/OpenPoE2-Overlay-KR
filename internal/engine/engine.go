@@ -832,12 +832,12 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	if cfg.SharedScan {
 		chain = append(chain,
 			provider.SharedPrices{Store: e.shared, League: cfg.LeagueName, MaxAge: recentPrices,
-				CachePath: e.snapshotPath(), Exceptional: exceptional},
+				CachePath: e.snapshotPath(), Exceptional: exceptional, Rename: names.CurrentName},
 			provider.Cache{Path: e.snapshotPath(), MaxAge: recentPrices, League: cfg.LeagueName})
 	}
 	local := provider.Local{
 		Options: collector.Options{League: cfg.LeagueName, Log: func(s string) { e.logf("%s", strings.TrimSpace(s)) },
-			CX: collector.NewAppCXSource(filepath.Join(e.dataDir, "cx"))},
+			CX: collector.NewAppCXSource(filepath.Join(e.dataDir, "cx")), Rename: names.CurrentName},
 		CachePath: e.snapshotPath(),
 	}
 	if exceptional != nil {
@@ -848,7 +848,7 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 		chain = append(chain,
 			provider.Cache{Path: e.snapshotPath(), MaxAge: recentPrices, League: standIn},
 			provider.Named{As: "stand-in league", Provider: provider.Local{
-				Options:   collector.Options{League: standIn, Log: local.Options.Log, CX: local.Options.CX},
+				Options:   collector.Options{League: standIn, Log: local.Options.Log, CX: local.Options.CX, Rename: names.CurrentName},
 				CachePath: e.snapshotPath(),
 			}})
 	}

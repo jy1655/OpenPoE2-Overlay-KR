@@ -136,3 +136,32 @@ func TestStandInLeagueComesBeforeAnotherLeaguesCache(t *testing.T) {
 		t.Fatalf("offline: %v, source %q, snapshot %+v", err, source, snap)
 	}
 }
+
+type sharedStore struct{ snap *prices.Snapshot }
+
+func (s sharedStore) Prices(string, time.Duration) (*prices.Snapshot, error) { return s.snap, nil }
+
+// The scan servers may still publish a name a patch took away: the prices
+// kept on disk carry the current one.
+func TestSharedPricesAreSavedUnderTheCurrentNames(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "prices.json")
+	snap := &prices.Snapshot{SchemaVersion: prices.SchemaVersion, League: "Rites", GeneratedAt: now,
+		Rates: prices.Rates{DivineEx: 700}, Currency: []prices.CurrencyPrice{{Name: "Crimson Silver", APIID: "crimson-silver", ValueEx: 15}}}
+	rename := func(name string) string {
+		if name == "Crimson Silver" {
+			return "Sanguar Oil"
+		}
+		return name
+	}
+	p := SharedPrices{Store: sharedStore{snap}, League: "Rites", MaxAge: time.Hour, CachePath: path, Rename: rename}
+	if _, err := p.Get(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	saved, err := prices.Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c := saved.Currency; len(c) != 1 || c[0].Name != "Sanguar Oil" || c[0].APIID != "crimson-silver" {
+		t.Errorf("saved %+v", c)
+	}
+}

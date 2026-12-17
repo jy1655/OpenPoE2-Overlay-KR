@@ -317,6 +317,14 @@ func TestBuiltInNamesKnowTheLatestRenames(t *testing.T) {
 	if snap.Currency[0].Name != "Crimson Silver" {
 		t.Error("the prices given were changed in place")
 	}
+	// A file with both names keeps what only the old row knew: the trade id
+	// prices are converted with, and the exchange's markets.
+	markets := []prices.MarketPrice{{Base: "exalted", ValueEx: 14, Units: 50, Hours: 1}}
+	both := &prices.Snapshot{Currency: []prices.CurrencyPrice{{Name: "Crimson Silver", APIID: "crimson-silver", ValueEx: 15, Markets: markets}, {Name: "Sanguar Oil", ValueEx: 16}}}
+	if got := g.AdaptPrices(both).Currency; len(got) != 1 || got[0].Name != "Sanguar Oil" || got[0].ValueEx != 16 ||
+		got[0].APIID != "crimson-silver" || len(got[0].Markets) != 1 {
+		t.Errorf("both names: %+v", got)
+	}
 	same := &prices.Snapshot{Currency: []prices.CurrencyPrice{{Name: "Divine Orb"}}}
 	if g.AdaptPrices(same) != same {
 		t.Error("prices without an old name were copied")

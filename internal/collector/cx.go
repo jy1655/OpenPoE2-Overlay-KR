@@ -62,6 +62,32 @@ type CXResult struct {
 	Hours int
 }
 
+// renamed is the result with its items under their current names; an item
+// listed under both keeps the current one.
+func (r CXResult) renamed(rename func(string) string) CXResult {
+	r.Items, r.Classes, r.Weak = renameKeys(r.Items, rename), renameKeys(r.Classes, rename), renameKeys(r.Weak, rename)
+	for name, p := range r.Items {
+		p.Name = name
+		r.Items[name] = p
+	}
+	return r
+}
+
+func renameKeys[V any](m map[string]V, rename func(string) string) map[string]V {
+	if m == nil {
+		return nil
+	}
+	out := make(map[string]V, len(m))
+	for k, v := range m {
+		to := rename(k)
+		if _, both := m[to]; both && to != k {
+			continue
+		}
+		out[to] = v
+	}
+	return out
+}
+
 // NewAppCXSource is the app's own reading of the exchange, for when no
 // recent shared prices are at hand: the price window only.
 func NewAppCXSource(dir string) *CXSource {
