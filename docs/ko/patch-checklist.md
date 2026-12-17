@@ -7,7 +7,7 @@
 | 데이터 | 위치 | 출처 | 다시 만드는 방법 | 비고 |
 | --- | --- | --- | --- | --- |
 | 제작 가중치·옵션 등급 | `frontend/public/craft/data/` | 1.0부터 영어 표는 원본 MrW가 게임 파일로 만든 것을 병합해 받음. 한국어 문구(`i18n-ko.json`)는 PoE2DB 한국어 페이지와 카카오 거래 API | 영어 표: `upstream` 병합. 한국어: `build/craft/build_ko.py`의 설명에 있는 수집 명령 3개와 빌드. PoE2DB 기반 전체 재생성(`build/refresh_data.py`)은 게임 파일 표를 덮어쓰므로 지금은 쓰지 않음 | 영문 페이지의 `ModsView`가 불러오는 `/js/ModsCurrency.js`에서 `currencies2`를 읽음. 화폐 규칙 또는 일반 옵션 풀이 없으면 해당 URL과 함께 중단. 먼저 `python build/refresh_data.py --work <임시 폴더>`로 비교 보고서를 확인 |
-| 제작 표 정정 목록 | `build/craft/corrections.json` | 패치 노트, PoE2DB 영어 페이지, Craft of Exile | `python -I -X utf8 build/craft/apply_corrections.py`(보고서를 본 뒤 `--apply`), 그다음 `build_ko.py` | 원본 표가 게임보다 늦은 행을 고침. **원본을 병합해 제작 표가 바뀔 때마다 다시 실행**. 원본이 따라오면 “no single row reads”로 멈추므로 해당 항목을 확인하고 지움 |
+| 제작 표 정정 목록 | `build/craft/corrections.json` | 패치 노트, PoE2DB 영어 페이지, Craft of Exile | `python -I -X utf8 build/craft/apply_corrections.py`(보고서를 본 뒤 `--apply`), 그다음 `build_ko.py` | 원본 표가 게임보다 늦은 행을 고침. **원본을 병합해 제작 표가 바뀔 때마다 다시 실행**. 원본이 따라오거나 행이 바뀌면 멈추므로(“no single row reads”, “differs from”, “under another text”) 해당 항목을 확인하고 고치거나 지움 |
 | **커뮤니티 측정 가중치** | `build/craft/special-weights.json`, `weight-overrides.json`, 제작 표의 1.0 신규 옵션 가중치 | Craft of Exile(Krakenbul, Prohibited Library 측정) | 룬 옵션 풀: `build/craft/extract_special_weights.py`. 원본 MrW가 추정으로 넣은 신규 옵션: `build/craft/apply_coe_weights.py`(보고서를 본 뒤 `--apply`). **원본을 병합해 제작 표가 바뀔 때마다 다시 실행** | **패치마다 바뀔 수 있음.** 최적 경로 계산·방법 비교는 이 값을 그대로 쓰므로, 측정값이 갱신되기 전에는 결과를 "추정"으로 안내 |
 | 경로석·서판·유물·레벨링 정규식 옵션 | `frontend/src/lib/regex/modifiers.json` | PoE2DB | `build/regex/` 스크립트 | 옵션 문구가 바뀌면 검색식이 안 걸림. 한국어 문구는 카카오 클라이언트로 확인 |
 | 아틀라스 맵 정보 | `internal/atlas/` | PoE2DB 맵·보스 페이지 | `build/atlas/build_atlas.py` | 새 맵·보스 추가, 맵 id 변경 |
@@ -29,6 +29,8 @@
 - 패치노트 게시판 API(`poe2.kakaogames.com/internal-api/community/posts?tags[]=patch-notes`)
 
 빌드를 창 없이 시험할 때는 설정 사본과 출력 파일을 모두 지정합니다: `-data <사본 폴더> -out <임시 파일> -headless`. `-out`이 없으면 실제 게임 필터 폴더에 파일을 만듭니다.
+
+테스트는 외부 서버에 접속하지 않아야 합니다. 거래소 호출 한도는 IP 단위라 게임과 함께 씁니다. `internal/app` 테스트는 `main_test.go`가 외부 접속을 막습니다(2026-12-17 전에는 전체 테스트 한 번에 카카오 거래소를 9번 조회했습니다). 다른 패키지에 테스트를 더한 뒤에는 `HTTPS_PROXY=http://127.0.0.1:9`로 돌려 통과하는지 확인합니다.
 
 ## 데이터 팩 배포
 
