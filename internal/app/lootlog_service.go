@@ -5,6 +5,7 @@ import (
 	"sync"
 	"time"
 
+	"poe2filter/internal/filter"
 	"poe2filter/internal/lootlog"
 	"poe2filter/internal/overlay"
 )
@@ -12,6 +13,13 @@ import (
 // The loot log keeps what each map brought, from the inventory read before
 // it and after it (the inventory scan's shortcut, in a hideout or town).
 // The map comes from the game's log, as for the Expedition history.
+
+// lootLogStore is the loot log, reading items under their current names.
+func lootLogStore(dir string) *lootlog.Store {
+	s := lootlog.New(dir)
+	s.Rename = filter.BuiltInGameNames().CurrentName
+	return s
+}
 
 // LootMap is one map as the tracker window shows it; Name is its name made
 // readable from its id.

@@ -306,3 +306,38 @@ func TestExperienceFromBeforeTheAppStartedIsNotABase(t *testing.T) {
 		t.Fatalf("run from a read on arrival: %v", r.Exp)
 	}
 }
+
+// A patch renamed Crimson Silver to Sanguar Oil. A read from before the
+// update and one after it hold the same item under both names: it is no
+// gain. The maps already finished keep the names they were read with.
+func TestARenamedItemIsNoGain(t *testing.T) {
+	dir := t.TempDir()
+	s := New(dir)
+	c := &clock{time.Date(2026, 10, 19, 20, 0, 0, 0, time.UTC)}
+	s.Place(hideout)
+	s.Scanned("L", scan(c.next(), map[string]int{"Crimson Silver": 10, "Exalted Orb": 1}), worth)
+	s.Entered("L", isle, c.next())
+	s.Entered("L", hideout, c.next())
+	s.Scanned("L", scan(c.next(), map[string]int{"Crimson Silver": 12, "Exalted Orb": 1}), worth)
+	s.Entered("L", crypt, c.next())
+	// The app is updated while the player is in the map.
+	s = New(dir)
+	s.Rename = func(name string) string {
+		if name == "Crimson Silver" {
+			return "Sanguar Oil"
+		}
+		return name
+	}
+	s.Place(crypt)
+	s.Entered("L", hideout, c.next())
+	if base := s.State("L").Base; base == nil || base.Items["Sanguar Oil"] != 12 || base.Items["Crimson Silver"] != 0 {
+		t.Errorf("the map's base %+v", base)
+	}
+	_, r, _ := s.Scanned("L", scan(c.next(), map[string]int{"Sanguar Oil": 12, "Exalted Orb": 3}), worth)
+	if r == nil || len(r.Items) != 1 || r.Items[0].Name != "Exalted Orb" || r.Items[0].Count != 2 {
+		t.Fatalf("run %+v", r)
+	}
+	if list := s.Maps("L"); len(list) != 2 || list[1].Runs[0].Items[0].Name != "Crimson Silver" {
+		t.Errorf("maps %+v", list)
+	}
+}

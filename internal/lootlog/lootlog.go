@@ -149,6 +149,9 @@ type Store struct {
 	known  bool
 	inRest bool
 	visit  int
+	// Rename, when set, gives an item's current name: a read from before a
+	// patch that renamed it and one after it hold the same item.
+	Rename func(string) string
 }
 
 // New opens the store at dataDir/data/loot_log.json; the file is read on
@@ -378,7 +381,7 @@ func (s *Store) closeRun(l *league, after *Scan, at time.Time, worth ...func(str
 		r.Unsure = t.Base.Unsure + after.Unsure
 		r.Doubts = append(append([]Doubt(nil), t.Base.Doubts...), afterDoubts(after.Doubts)...)
 		r.Exp, r.Gold = difference(t.Base.Exp, after.Exp), difference(t.Base.Gold, after.Gold)
-		r.Items = Gain(t.Base.Items, after.Items)
+		r.Items = Gain(s.current(t.Base.Items), s.current(after.Items))
 		for i := range r.Items {
 			if len(worth) > 0 && worth[0] != nil {
 				r.Items[i].EachEx = worth[0](r.Items[i].Name)
@@ -398,6 +401,19 @@ func (s *Store) closeRun(l *league, after *Scan, at time.Time, worth ...func(str
 	}
 	m := l.Maps[0]
 	return &m, &r
+}
+
+// current is a read's items under their current names (Rename), the counts
+// of one item read under both names added up. The read kept stays as it was.
+func (s *Store) current(items map[string]int) map[string]int {
+	if s.Rename == nil {
+		return items
+	}
+	out := make(map[string]int, len(items))
+	for name, n := range items {
+		out[s.Rename(name)] += n
+	}
+	return out
 }
 
 func afterDoubts(d []Doubt) []Doubt {
@@ -475,6 +491,7 @@ func (s *Store) State(leagueName string) State {
 	}
 	if l.Last != nil {
 		last := *l.Last
+		last.Items = s.current(last.Items)
 		st.Last = &last
 		st.Fresh = l.Last.visit == s.visit && s.visit > 0
 	}
@@ -482,6 +499,7 @@ func (s *Store) State(leagueName string) State {
 		st.TripArea, st.Entered, st.TripFresh, st.Back, st.BackAt = t.AreaID, t.Entered, t.Fresh, t.Back, t.BackAt
 		if t.Base != nil {
 			base := *t.Base
+			base.Items = s.current(base.Items)
 			st.Base = &base
 		}
 	}
