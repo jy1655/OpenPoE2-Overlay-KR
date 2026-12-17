@@ -77,3 +77,13 @@ func isGameNameKO(name string) bool {
 	}
 	return false
 }
+
+// The app hands the rename table to what asks and reads the trade site.
+func TestAppSearchesAndListsCurrentNames(t *testing.T) {
+	s := newAppService(Meta{DataDir: t.TempDir()})
+	for name, rename := range map[string]func(string) string{"searches": s.overlayClient.CurrentName, "lists": s.overlayCatalog.Rename} {
+		if rename == nil || rename("Crimson Silver") != "Sanguar Oil" || rename("Exalted Orb") != "Exalted Orb" {
+			t.Errorf("%s do not bring renamed currencies up to date", name)
+		}
+	}
+}
