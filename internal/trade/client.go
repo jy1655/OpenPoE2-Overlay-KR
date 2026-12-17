@@ -33,6 +33,11 @@ type Client struct {
 	// History paces the sales history, whose quota is per account.
 	History *Limiter
 
+	// CurrentName gives a name a patch took away its new one. Saved searches
+	// keep the name they were saved with (an older version of the app may
+	// read them again), so it is searched under the current one.
+	CurrentName func(string) string
+
 	// Only interactive clients load sessions. Each cookie belongs to one edition.
 	sessionMu        sync.RWMutex
 	sessions         map[string]string
@@ -317,6 +322,9 @@ func (c *Client) RunSearch(ctx context.Context, q *Query) (*SearchResult, error)
 }
 
 func (c *Client) searchName(ed edition.Edition, name string) string {
+	if name != "" && c.CurrentName != nil {
+		name = c.CurrentName(name)
+	}
 	if name != "" && ed.TradeLanguage("") == "ko" && c.KakaoSearchName != nil {
 		return c.KakaoSearchName(name)
 	}

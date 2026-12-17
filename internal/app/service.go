@@ -228,6 +228,7 @@ func newAppService(meta Meta) *AppService {
 	// background exceptional scanner stays anonymous.
 	svc.overlayClient.Observe = svc.observeListings
 	svc.overlayClient.KakaoSearchName = overlay.KakaoSearchName
+	svc.overlayClient.CurrentName = filter.BuiltInGameNames().CurrentName
 	svc.overlayClient.SetSession(sessions.Load())
 	svc.overlayClient.SetKakaoSession(svc.kakaoSession.Load())
 	// Before the first load (the language warm-up below starts one): a new
