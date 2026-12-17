@@ -247,9 +247,11 @@ func TestKoreanGemNamesReadBack(t *testing.T) {
 	}
 }
 
-// A copy cut off after its rarity line is no item, and no reason to crash.
+// A copy cut off after its rarity line is no item, and no reason to crash, nor
+// are two of them run together.
 func TestCutOffGemCopy(t *testing.T) {
-	for _, raw := range []string{"아이템 희귀도: 젬", "아이템 희귀도: 젬\n", "Seltenheit: Gemme"} {
+	for _, raw := range []string{"아이템 희귀도: 젬", "아이템 희귀도: 젬\n", "Seltenheit: Gemme",
+		"Seltenheit: Gemme\n--------\nSeltenheit: Gemme", "아이템 희귀도: 젬\n--------\n아이템 희귀도: 젬\n--------"} {
 		if item, err := ParseItem(raw, Catalog{}); err == nil && item.BaseType != "" {
 			t.Errorf("%q read as %q", raw, item.BaseType)
 		}

@@ -651,7 +651,9 @@ func (l *Locale) TranslateKeeping(raw string, local, english Catalog) (string, m
 			}
 			rarity = strings.ToLower(value)
 			lines[i] = "Rarity: " + value
-			titleStart = i + 1
+			if titleStart < 0 { // a second one is no header: two texts run together
+				titleStart = i + 1
+			}
 			continue
 		case strings.HasPrefix(line, "{"):
 			lines[i] = l.header(line)
