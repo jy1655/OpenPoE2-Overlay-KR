@@ -229,6 +229,7 @@ func newAppService(meta Meta) *AppService {
 	svc.overlayClient.Observe = svc.observeListings
 	svc.overlayClient.KakaoSearchName = overlay.KakaoSearchName
 	svc.overlayClient.CurrentName = filter.BuiltInGameNames().CurrentName
+	svc.overlayCatalog.Rename = filter.BuiltInGameNames().CurrentName
 	svc.overlayClient.SetSession(sessions.Load())
 	svc.overlayClient.SetKakaoSession(svc.kakaoSession.Load())
 	// Before the first load (the language warm-up below starts one): a new

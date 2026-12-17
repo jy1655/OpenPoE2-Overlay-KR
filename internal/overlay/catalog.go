@@ -160,6 +160,9 @@ type CatalogStore struct {
 	// holds it off after a fetch that did not bring every list.
 	renewing bool
 	retryAt  time.Time
+
+	// Rename, when set, gives an item's current name (see currentItems).
+	Rename func(string) string
 }
 
 func NewCatalogStore(dataDir string) *CatalogStore {
@@ -421,7 +424,7 @@ func (s *CatalogStore) read(ctx context.Context, maxAge time.Duration, key strin
 	if staticRaw, staticAt, err := s.readOrFetch(ctx, "static", "trade_static.json", maxAge); err == nil {
 		var static response[staticGroup]
 		if json.Unmarshal(staticRaw, &static) == nil {
-			currencies = currenciesFrom(static.Result)
+			currencies = currentCurrencies(currenciesFrom(static.Result), s.Rename)
 		} else {
 			staticAt = time.Time{} // not a list: nothing to settle a key on
 		}
@@ -430,7 +433,7 @@ func (s *CatalogStore) read(ctx context.Context, maxAge time.Duration, key strin
 		}
 	}
 	s.settleKey(key, oldest)
-	return Catalog{Stats: stats.Result, Items: withGameBases(items.Result), Filters: filters.Result, Currencies: currencies, UpdatedAtMs: updated.UnixMilli()}, nil
+	return Catalog{Stats: stats.Result, Items: withGameBases(currentItems(items.Result, s.Rename)), Filters: filters.Result, Currencies: currencies, UpdatedAtMs: updated.UnixMilli()}, nil
 }
 
 // settleKey writes the key down once every list of the load is a fetched one,
@@ -446,6 +449,61 @@ func (s *CatalogStore) settleKey(key string, oldest time.Time) {
 		s.forKey = ""
 		s.mu.Unlock()
 	}
+}
+
+// A stored list stands in when a fetch fails, and one from before a patch
+// still names the currencies the patch renamed: they take the game's current
+// names (the ids stay), an entry already under the new name staying instead.
+// Equipment bases keep the trade site's spelling, which its search knows.
+func currentItems(groups []ItemGroup, rename func(string) string) []ItemGroup {
+	for i, g := range groups {
+		if g.ID != "currency" || rename == nil {
+			continue
+		}
+		have := map[string]bool{}
+		for _, e := range g.Entries {
+			have[strings.ToLower(e.Type)] = true
+		}
+		kept := g.Entries[:0:0]
+		for _, e := range g.Entries {
+			if to := rename(e.Type); to != e.Type {
+				if have[strings.ToLower(to)] {
+					continue
+				}
+				have[strings.ToLower(to)] = true
+				if e.Text == e.Type {
+					e.Text = to
+				}
+				e.Type = to
+			}
+			kept = append(kept, e)
+		}
+		groups[i].Entries = kept
+	}
+	return groups
+}
+
+// currentCurrencies is currentItems for the exchange's items.
+func currentCurrencies(list []CurrencyEntry, rename func(string) string) []CurrencyEntry {
+	if rename == nil {
+		return list
+	}
+	have := map[string]bool{}
+	for _, e := range list {
+		have[strings.ToLower(e.Text)] = true
+	}
+	out := list[:0:0]
+	for _, e := range list {
+		if to := rename(e.Text); to != e.Text {
+			if have[strings.ToLower(to)] {
+				continue
+			}
+			have[strings.ToLower(to)] = true
+			e.Text = to
+		}
+		out = append(out, e)
+	}
+	return out
 }
 
 // withGameBases adds, as a group of their own, the bases of the game's base

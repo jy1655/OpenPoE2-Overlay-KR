@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"poe2filter/internal/filter"
 	"poe2filter/internal/trade"
 )
 
@@ -388,5 +389,63 @@ func TestRenewFetchesTheListsAgain(t *testing.T) {
 	}
 	if !has(unread, "Base four") || hits != before+4 {
 		t.Fatalf("first load after being asked: %d requests", hits-before)
+	}
+}
+
+// A failed fetch leaves the lists of before a patch in use. Their currencies
+// go by the names the game has now, once each; an equipment base keeps the
+// trade site's spelling, which is what its search knows.
+func TestStoredListsGiveCurrenciesTheirCurrentNames(t *testing.T) {
+	dir := t.TempDir()
+	data := filepath.Join(dir, "data")
+	if err := os.Mkdir(data, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{
+		"stats":   `{"result":[]}`,
+		"filters": `{"result":[]}`,
+		"items": `{"result":[{"id":"currency","entries":[{"type":"Crimson Copper","text":"Crimson Copper"},` +
+			`{"type":"Sanguar Resin","text":"Sanguar Resin"},{"type":"Crimson Silver","text":"Crimson Silver"}]},` +
+			`{"id":"armour","entries":[{"type":"Armoured Cap","text":"Armoured Cap"}]}]}`,
+		"static": `{"result":[{"id":"Currency","entries":[{"id":"crimson-silver","text":"Crimson Silver","image":"/s.png"},` +
+			`{"id":"crimson-copper","text":"Crimson Copper","image":"/c.png"},{"id":"sanguar-resin","text":"Sanguar Resin","image":"/r.png"}]}]}`,
+	}
+	for name, content := range files {
+		if err := os.WriteFile(filepath.Join(data, "trade_"+name+".json"), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	store := NewCatalogStore(dir)
+	store.Rename = filter.BuiltInGameNames().CurrentName
+	c, err := store.Load(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var currency, armour []string
+	for _, g := range c.Items {
+		for _, e := range g.Entries {
+			switch g.ID {
+			case "currency":
+				currency = append(currency, e.Type+"/"+e.Text)
+			case "armour":
+				armour = append(armour, e.Type)
+			}
+		}
+	}
+	if got := fmt.Sprint(currency); got != "[Sanguar Resin/Sanguar Resin Sanguar Oil/Sanguar Oil]" {
+		t.Errorf("currency items %s", got)
+	}
+	if got := fmt.Sprint(armour); got != "[Armoured Cap]" {
+		t.Errorf("armour %s", got)
+	}
+	var static []string
+	for _, e := range c.Currencies {
+		static = append(static, e.ID+" "+e.Text)
+	}
+	if got := fmt.Sprint(static); got != "[crimson-silver Sanguar Oil sanguar-resin Sanguar Resin]" {
+		t.Errorf("currencies %s", got)
+	}
+	if id := c.exchangeID(Item{Rarity: "currency", BaseType: "Sanguar Oil"}); id != "crimson-silver" {
+		t.Errorf("Sanguar Oil trades as %q", id)
 	}
 }
