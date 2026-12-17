@@ -23,7 +23,7 @@ func TestALateCaptureLeavesWhatWasAskedForSince(t *testing.T) {
 	s.showing.Lock() // another showing is under way
 	done := make(chan struct{})
 	go func() {
-		s.showAsked(asked, true, overlay.Snapshot{Error: "the item before"})
+		s.showAsked(asked, false, overlay.Snapshot{Error: "the item before"})
 		close(done)
 	}()
 	time.Sleep(20 * time.Millisecond) // it waits by now
@@ -36,7 +36,7 @@ func TestALateCaptureLeavesWhatWasAskedForSince(t *testing.T) {
 		t.Errorf("the question gave way to %+v", got)
 	}
 
-	s.showAsked(s.captures.Add(1), true, overlay.Snapshot{Error: "newest"})
+	s.showAsked(s.captures.Add(1), false, overlay.Snapshot{Error: "newest"})
 	if got := s.GetOverlaySnapshot(); got.Error != "newest" {
 		t.Errorf("shown %+v", got)
 	}

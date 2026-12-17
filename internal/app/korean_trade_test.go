@@ -38,7 +38,7 @@ func TestKakaoPriceCheckUsesLocalBase(t *testing.T) {
 	})
 	t.Cleanup(func() { http.DefaultTransport = original })
 
-	s := newAppService(Meta{DataDir: t.TempDir()})
+	s := newAppService(Meta{DataDir: appDir(t)})
 	item, err := overlay.ParseItem("아이템 종류: 장갑\n아이템 희귀도: 희귀\n지독한 손\n가시 팔보호구\n--------\n아이템 레벨: 83", overlay.Catalog{})
 	if err != nil {
 		t.Fatal(err)

@@ -157,13 +157,18 @@ func (c *itemCopy) advanced(refocused bool, held, pressed time.Duration) bool {
 	}
 	c.lifted = true
 	defer c.key(vkLeftAlt, true)
-	c.key(vkLeftAlt, false)
-	c.sleep(altSettle)
-	if !c.ready(true) {
-		return false
+	for range 2 { // the player's own Alt coming up meanwhile takes this one along
+		c.key(vkLeftAlt, false)
+		c.sleep(altSettle)
+		if c.ready(true) {
+			c.press()
+			return c.await(pressed)
+		}
+		if !c.untouched() {
+			break
+		}
 	}
-	c.press()
-	return c.await(pressed)
+	return false
 }
 
 // plain copies without Alt, or waits on for the advanced text when that has
@@ -234,10 +239,13 @@ func (c *itemCopy) await(wait time.Duration) bool {
 	return false
 }
 
-// copiedItem tells an item's text from anything else on the clipboard. Some
-// gems copy without the "Item Class:" line; a game client in another language
-// writes its own words.
+// copiedItem tells an item's text from anything else on the clipboard: a header
+// the game writes, with a section after it. Some gems copy without the "Item
+// Class:" line; a game client in another language writes its own words.
 func copiedItem(text string) bool {
+	if !strings.Contains(text, "\n--------") {
+		return false
+	}
 	return strings.Contains(text, "Rarity:") && (strings.Contains(text, "Item Class:") || strings.Contains(text, "Rarity: Gem")) ||
 		DetectLocale(text) != nil
 }
@@ -256,6 +264,9 @@ var (
 const (
 	chatRelease = time.Second
 	chatPaste   = 400 * time.Millisecond
+	// clipboardPatience is how long another program may look at the line before
+	// it is given up, and with it what the clipboard held.
+	clipboardPatience = 3 * time.Second
 )
 
 // TypeChatLine types a line into the chat of game, as the trade tools do:
@@ -282,6 +293,9 @@ func typeChatLine(io gameIO, game uintptr, line string) error {
 	// The number is the line's only when the line is what it stands for:
 	// somebody may have written since.
 	now, ours, ok := io.readText()
+	for deadline := io.now().Add(clipboardPatience); !ok && io.now().Before(deadline); now, ours, ok = io.readText() {
+		io.sleep(10 * time.Millisecond)
+	}
 	if !ok || now != line {
 		return ErrClipboardBusy
 	}
@@ -307,21 +321,23 @@ func typeChatLine(io gameIO, game uintptr, line string) error {
 	return nil
 }
 
-// FocusGame gives keyboard focus back to the game so the synthesized copy
-// shortcut reaches it and not our own window. game is its window, 0 when it is
-// not the foreground window afterwards; switched reports that focus had to be
-// moved. from is the window in front when the player asked for it: one the
-// player has gone on to since keeps the focus.
-func FocusGame(from uintptr) (game uintptr, switched bool) {
-	g := gameWindow()
-	if g == 0 {
-		return 0, false
+// A GameTarget is the game a key press or a click is for, and where the player
+// was then. Both are settled at that moment: by the time it is its turn another
+// client may be in front, or a window the player has gone on to.
+type GameTarget struct{ Game, From uintptr }
+
+// AimAtGame is the target of what the player asks for now.
+func AimAtGame() GameTarget { return GameTarget{gameWindow(), ForegroundWindow()} }
+
+// Focus gives keyboard focus back to the game so the synthesized copy
+// shortcut reaches it and not our own window. ok reports that it is in front
+// afterwards, switched that focus had to be moved. A window the player has gone
+// on to since keeps the focus.
+func (t GameTarget) Focus() (switched, ok bool) {
+	if t.Game == 0 {
+		return false, false
 	}
-	switched, ok := focusWindow(osIO, g, from)
-	if !ok {
-		return 0, switched
-	}
-	return g, switched
+	return focusWindow(osIO, t.Game, t.From)
 }
 
 func focusWindow(io gameIO, g, from uintptr) (switched, ok bool) {

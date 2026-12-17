@@ -15,7 +15,7 @@ import (
 func TestMCPToolSurface(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	s := newAppService(Meta{DataDir: t.TempDir(), Version: "test"})
+	s := newAppService(Meta{DataDir: appDir(t), Version: "test"})
 	s.eng = engine.New(engine.Options{Dir: s.meta.DataDir})
 	s.RememberMCPCard(MCPCard{
 		Item:       "Ring",

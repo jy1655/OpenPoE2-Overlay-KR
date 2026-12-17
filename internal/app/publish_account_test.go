@@ -62,7 +62,7 @@ func TestKakaoLinkAndLegacyPublishLookup(t *testing.T) {
 }
 
 func TestPublishAccountFollowsEdition(t *testing.T) {
-	s := newAppService(Meta{DataDir: t.TempDir()})
+	s := newAppService(Meta{DataDir: appDir(t)})
 	s.editions.Update("kakao", "")
 	if err := s.kakaoSession.SaveAccount(fakeSession, "카카오#1234"); err != nil {
 		t.Fatal(err)

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"testing"
+	"time"
 )
 
 // The tests reach servers of their own only. Setting up the app starts loading
@@ -24,4 +25,25 @@ func TestMain(m *testing.M) {
 	}
 	http.DefaultTransport = local
 	os.Exit(m.Run())
+}
+
+// appDir is a data folder for newAppService. Loading the trade lists goes on
+// in the background and may still make a folder while the test cleans up, which
+// t.TempDir takes for a failure.
+func appDir(t *testing.T) string {
+	t.Helper()
+	dir, err := os.MkdirTemp("", "openpoe2-app-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		for range 100 {
+			if err = os.RemoveAll(dir); err == nil {
+				return
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		t.Error(err)
+	})
+	return dir
 }

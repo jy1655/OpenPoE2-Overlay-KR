@@ -581,12 +581,13 @@ func (s *AppService) captureItem(mode string) {
 		return
 	}
 	asked := s.captures.Add(1)
-	game, switched, raw := s.copyFromGame()
-	if game == 0 {
-		// Nothing is copied into whatever window is in front instead. The
-		// shortcut was pressed there, so there it is answered.
+	target := overlay.AimAtGame()
+	switched, ok, raw := s.copyFromGame(target)
+	if !ok {
+		// Nothing is copied into whatever window is in front instead. It is
+		// told where the shortcut was pressed, and nowhere else.
 		log.Printf("overlay: the game did not take the focus (moved to it: %t)", switched)
-		s.showAsked(asked, false, overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
+		s.showAsked(asked, overlay.ForegroundWindow() != target.From, overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
 		return
 	}
 	// Reading the item can take a while: a list to download, the screen.
@@ -601,7 +602,7 @@ func (s *AppService) captureItem(mode string) {
 		// the screen instead of pressing the keys again.
 		text, ok := "", false
 		if err == nil && wanted() {
-			text, shown, ok = s.itemFromScreen(catalog, game)
+			text, shown, ok = s.itemFromScreen(catalog, target.Game)
 		}
 		if !ok {
 			log.Printf("overlay: the game copied no item (focus moved to it: %t)", switched)
@@ -645,14 +646,13 @@ func (s *AppService) captureItem(mode string) {
 // copyFromGame gives the game the focus and copies the hovered item from it
 // (overlay.CopyHoveredItem). The shortcut is global, so it also fires while
 // our own window has focus; the copy keys go to the focused window and must
-// reach the game instead. game is 0 when that failed. The caller holds
-// copying, which is let go here.
-func (s *AppService) copyFromGame() (game uintptr, switched bool, raw string) {
+// reach the game instead. The caller holds copying, which is let go here.
+func (s *AppService) copyFromGame(target overlay.GameTarget) (switched, ok bool, raw string) {
 	defer s.copying.Unlock()
-	if game, switched = overlay.FocusGame(overlay.ForegroundWindow()); game != 0 {
-		raw = overlay.CopyHoveredItem(game, switched)
+	if switched, ok = target.Focus(); ok {
+		raw = overlay.CopyHoveredItem(target.Game, switched)
 	}
-	return game, switched, raw
+	return switched, ok, raw
 }
 
 // itemFromScreen reads the item under the cursor with Windows' text
@@ -717,12 +717,20 @@ func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
 func (s *AppService) showAsked(asked int64, captured bool, snap overlay.Snapshot) {
 	s.showing.Lock()
 	defer s.showing.Unlock()
-	if s.comesTooLate(asked, snap.Mode, captured && inAnotherProgram(overlay.ForegroundWindow())) {
-		return
+	tooLate := func() bool {
+		return s.comesTooLate(asked, snap.Mode, captured && inAnotherProgram(overlay.ForegroundWindow()))
+	}
+	if tooLate() {
+		return // before an alert sounds for it
 	}
 	if snap.Item != nil && (snap.Mode == "" || snap.Mode == "info") {
-		snap.Alerts = s.matchItemAlerts(*snap.Item)
+		snap.Alerts = s.matchItemAlerts(*snap.Item) // may read the rules first
 	}
+	if tooLate() {
+		return
+	}
+	// From here on it is the item shown; placing the window takes a few
+	// milliseconds, and watchGameFocus closes it should the player leave.
 	s.setOverlaySnapshot(snap)
 	if s.overlayWindow == nil {
 		return
@@ -752,11 +760,7 @@ func (s *AppService) showAsked(asked int64, captured bool, snap overlay.Snapshot
 	s.applyOverlayScale()
 	s.positionOverlayWindow(s.overlayWindow)
 	s.overlayWindow.EmitEvent("overlay-item", snap)
-	left := false
 	application.InvokeSync(func() {
-		if left = captured && mode != overlay.CloseManually && inAnotherProgram(overlay.ForegroundWindow()); left {
-			return
-		}
 		switch {
 		case mode != overlay.CloseOnClick:
 			overlay.ShowPriceInactive(uintptr(s.overlayWindow.NativeWindow()))
@@ -764,13 +768,10 @@ func (s *AppService) showAsked(asked int64, captured bool, snap overlay.Snapshot
 			overlay.ShowQuietly(uintptr(s.overlayWindow.NativeWindow()))
 		}
 		s.overlayWindow.Show()
-		if mode == overlay.CloseOnClick && !quiet {
+		if mode == overlay.CloseOnClick && !quiet && !(captured && inAnotherProgram(overlay.ForegroundWindow())) {
 			s.overlayWindow.Focus()
 		}
 	})
-	if left {
-		return
-	}
 	s.syncPriceInput()
 	if s.priceCloseMode() != mode {
 		s.HideOverlay() // another way of closing was chosen meanwhile

@@ -161,7 +161,7 @@ func TestScreenInventoryRegions(t *testing.T) {
 }
 func featureScreen(t *testing.T) (*AppService, *storedScreen) {
 	t.Helper()
-	s := newAppService(Meta{DataDir: t.TempDir()})
+	s := newAppService(Meta{DataDir: appDir(t)})
 	s.eng = &engine.Engine{}
 	s.boxes = testBoxes("stash", "loot").boxes
 	src := syntheticClient(1920, 1080)

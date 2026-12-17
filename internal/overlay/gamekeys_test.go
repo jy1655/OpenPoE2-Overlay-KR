@@ -15,7 +15,7 @@ const (
 
 const (
 	advancedText = "Item Class: Rings\nRarity: Rare\nDoom Loop\nGold Ring\n--------\n{ Prefix Modifier }\n+50 to maximum Life"
-	plainText    = "Item Class: Stackable Currency\nRarity: Currency\nExalted Orb"
+	plainText    = "Item Class: Stackable Currency\nRarity: Currency\nExalted Orb\n--------\nStack Size: 3/20"
 )
 
 // scriptedIO plays the game, the player and the clipboard. Time passes only in
@@ -308,6 +308,25 @@ func TestCraftCopyGivesTheClipboardBack(t *testing.T) {
 		t.Errorf("copied %q, the clipboard holds %q", got, io.clip)
 	}
 
+	// Text that only starts like an item is somebody else's too.
+	io = newIO(t)
+	io.on(150*time.Millisecond, func(s *scriptedIO) { s.write("아이템 희귀도: 젬") })
+	if got := copyItemAside(io, gameWin); got != "" || io.clip != "아이템 희귀도: 젬" {
+		t.Errorf("copied %q, the clipboard holds %q", got, io.clip)
+	}
+
+	// The shortcut's keys come up one after the other, the Alt while the one
+	// pressed here waits for the game.
+	io = newIO(t)
+	io.advanced = advancedText
+	io.down[vkLeftAlt], io.down[vkLeftShift] = true, true
+	io.on(100*time.Millisecond, func(s *scriptedIO) { s.down[vkLeftShift] = false })
+	io.on(150*time.Millisecond, func(s *scriptedIO) { s.down[vkLeftAlt] = false })
+	if got := copyItemAside(io, gameWin); got != advancedText || len(io.log) != 1 {
+		t.Errorf("copied %q with %v", got, io.log)
+	}
+	io.settled()
+
 	// What it holds cannot be read, so it cannot be given back either.
 	io = newIO(t)
 	io.advanced, io.busy = advancedText, true
@@ -412,6 +431,18 @@ func TestChatLineIsCheckedAfterTheClipboard(t *testing.T) {
 
 	io = newIO(t)
 	if err := typeChatLine(&writeHook{io, func() { io.write("a password") }}, gameWin, "/hideout"); err == nil || len(io.chat) > 0 || io.clip != "a password" {
+		t.Errorf("%v, sent %q, the clipboard holds %q", err, io.chat, io.clip)
+	}
+}
+
+// A clipboard manager looks at the line for longer than one read waits.
+func TestChatLineWaitsForAClipboardManager(t *testing.T) {
+	io := newIO(t)
+	hook := &writeHook{io, func() {
+		io.busy = true
+		io.on(io.clock+500*time.Millisecond, func(s *scriptedIO) { s.busy = false })
+	}}
+	if err := typeChatLine(hook, gameWin, "/hideout"); err != nil || len(io.chat) != 1 || io.clip != "mine" {
 		t.Errorf("%v, sent %q, the clipboard holds %q", err, io.chat, io.clip)
 	}
 }
