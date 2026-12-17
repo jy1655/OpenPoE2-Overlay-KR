@@ -8,7 +8,6 @@ import (
 	"strings"
 	"sync"
 	"syscall"
-	"time"
 	"unsafe"
 )
 
@@ -192,38 +191,6 @@ func bounds(hwnd uintptr) rect {
 	mi := monitorInfo{Size: uint32(unsafe.Sizeof(monitorInfo{}))}
 	procGetMonitorInfoW.Call(mon, uintptr(unsafe.Pointer(&mi)))
 	return mi.Work
-}
-
-// FocusGame gives keyboard focus back to the game so the synthesized copy
-// shortcut reaches it and not our own window. switched reports that focus had
-// to be moved; ok that the game is the foreground window afterwards.
-func FocusGame() (switched, ok bool) {
-	g := gameWindow()
-	if g == 0 {
-		return false, false
-	}
-	if ForegroundWindow() == g {
-		return false, true
-	}
-	for attempt := 0; attempt < 2; attempt++ {
-		if attempt == 1 {
-			// Windows refuses SetForegroundWindow unless the caller received
-			// the last input event; a synthetic Alt tap satisfies that rule.
-			keyEvent(vkMenu, false)
-			keyEvent(vkMenu, true)
-		}
-		procSetForegroundWindow.Call(g)
-		deadline := time.Now().Add(250 * time.Millisecond)
-		for time.Now().Before(deadline) {
-			if ForegroundWindow() == g {
-				// Let the client process the activation before keys arrive.
-				time.Sleep(80 * time.Millisecond)
-				return true, true
-			}
-			time.Sleep(10 * time.Millisecond)
-		}
-	}
-	return true, false
 }
 
 // GameCenter returns the physical centre of the game window.

@@ -5,15 +5,28 @@ package overlay
 import (
 	"errors"
 	"image"
+	"time"
 )
 
-func CopyItem(func() bool) bool                                      { return false }
-func EscapeDown() bool                                               { return false }
-func AltDown() bool                                                  { return false }
-func CopyUnderAlt(func() bool) bool                                  { return false }
-func ClipboardSequence() uint32                                      { return 0 }
-func CopyAdvancedItem(bool, func() bool) (release func(), sent bool) { return func() {}, false }
-func CursorPosition() (int, int, bool)                               { return 0, 0, false }
+// noIO has no game to send keys to.
+type noIO struct{}
+
+var osIO gameIO = noIO{}
+
+func (noIO) foreground() uintptr                               { return 0 }
+func (noIO) activate(uintptr)                                  {}
+func (noIO) keyDown(uintptr) bool                              { return false }
+func (noIO) key(uintptr, bool)                                 {}
+func (noIO) send([]keyStep) bool                               { return false }
+func (noIO) sequence() uint32                                  { return 0 }
+func (noIO) readText() (string, uint32, bool)                  { return "", 0, false }
+func (noIO) replaceText(string, uint32) (string, uint32, bool) { return "", 0, false }
+func (noIO) now() time.Time                                    { return time.Now() }
+func (noIO) sleep(d time.Duration)                             { time.Sleep(d) }
+
+func WriteClipboard(string) bool       { return false }
+func EscapeDown() bool                 { return false }
+func CursorPosition() (int, int, bool) { return 0, 0, false }
 func CaptureGameClient() (*image.RGBA, image.Rectangle, error) {
 	return nil, image.Rectangle{}, errors.New("screen reading is only supported on Windows")
 }
@@ -33,7 +46,6 @@ func StashTitle(*image.RGBA, string) bool { return false }
 func recognizeRGBA(*image.RGBA) ([]OcrLine, error) {
 	return nil, errors.New("screen text reading is only supported on Windows")
 }
-func PasteChatLine() {}
 func ReadGamePanels(uintptr, []string) (GamePanels, image.Rectangle, error) {
 	return GamePanels{}, image.Rectangle{}, errors.New("screen text reading is only supported on Windows")
 }

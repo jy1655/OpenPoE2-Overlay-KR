@@ -120,3 +120,22 @@ func TestScreenReadsOnlyFromShortcuts(t *testing.T) {
 		}
 	}
 }
+
+// itemCopySites are the functions that have the game copy an item, each
+// reached from a shortcut. The copy itself reads the clipboard once
+// (overlay.TestCopyReadsOneItemPerKeyPress).
+var itemCopySites = []string{"copyFromGame", "craftItemUnderCursor"}
+
+// The app lends the clipboard to the game and takes it back in one place
+// (internal/overlay/gamekeys.go), which checks at the moment of acting that it
+// still may. Reading or writing it past that place brings the gaps back.
+func TestClipboardIsUsedInOnePlace(t *testing.T) {
+	for name, used := range appFuncs(t) {
+		if slices.Contains(used, "Clipboard") {
+			t.Errorf("%s uses the framework's clipboard: use overlay.CopyHoveredItem, TypeChatLine or WriteClipboard", name)
+		}
+		if (slices.Contains(used, "CopyHoveredItem") || slices.Contains(used, "CopyHoveredItemAside")) && !slices.Contains(itemCopySites, name) {
+			t.Errorf("%s copies an item: check that only a key press reaches it, then list it in itemCopySites", name)
+		}
+	}
+}

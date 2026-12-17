@@ -4,6 +4,7 @@ import (
 	"image"
 	"log"
 	"maps"
+	"os"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -20,9 +21,10 @@ const quietEscape = "Escape"
 
 // quietPrice follows the price window shown beside the game's focus.
 type quietPrice struct {
-	shown  atomic.Int64 // counts the showings of the price window
-	mu     sync.Mutex   // guards holder and the Escape shortcut
-	holder int64        // the showing that holds Escape, 0 when none does
+	shown   atomic.Int64 // counts the showings of the price window
+	watched atomic.Int64 // the showing closeQuietOverlay closes, 0 when none
+	mu      sync.Mutex   // guards holder and the Escape shortcut
+	holder  int64        // the showing that holds Escape, 0 when none does
 }
 
 // opensQuietly tells whether the price window leaves the focus to the game.
@@ -37,10 +39,11 @@ func opensQuietly(closeMode, snapMode string, inGame bool) bool {
 // Escape, or another program coming to the front. Escape is held as a
 // shortcut meanwhile, so it closes this window and not the game's panels.
 func (s *AppService) closeQuietOverlay(shown int64) {
+	defer s.quiet.watched.CompareAndSwap(shown, 0)
 	hwnd := uintptr(s.overlayWindow.NativeWindow())
 	holdsEscape := s.holdQuietEscape(shown)
 	defer s.releaseQuietEscape(shown)
-	held := overlay.MouseButtonDown()
+	held, escapeHeld := overlay.MouseButtonDown(), overlay.EscapeDown()
 	tick := time.NewTicker(10 * time.Millisecond)
 	defer tick.Stop()
 	for range tick.C {
@@ -56,12 +59,35 @@ func (s *AppService) closeQuietOverlay(shown int64) {
 			clickedOutside = ok && known && !image.Pt(x, y).In(r)
 		}
 		held = down
+		escape := overlay.EscapeDown()
+		escaped := !holdsEscape && escape && !escapeHeld
+		escapeHeld = escape
 		away := front != 0 && !overlay.IsGameWindow(front) && !s.overGame(front)
-		if clickedOutside || away || !holdsEscape && overlay.EscapeDown() {
+		if clickedOutside || away || escaped {
 			s.hideShowing(shown)
 			return
 		}
 	}
+}
+
+// inAnotherProgram tells whether window front is neither the game's nor ours.
+func inAnotherProgram(front uintptr) bool {
+	return front != 0 && !overlay.IsGameWindow(front) && overlay.WindowPID(front) != uint32(os.Getpid())
+}
+
+// comesTooLate tells whether what a capture read is no longer to be shown:
+// something newer was asked for, or the player is in another program, which
+// the window would take the focus from. One closed by hand takes none and
+// stays open there (watchGameFocus).
+func (s *AppService) comesTooLate(asked int64, elsewhere bool) bool {
+	return s.captures.Load() != asked || elsewhere && s.settings.Get().CloseMode != overlay.CloseManually
+}
+
+// closesOnBlur tells whether the price window closes for having lost the
+// focus. One that never had it is closed by closeQuietOverlay: the event is
+// then late and meant the window shown before, for another item.
+func (s *AppService) closesOnBlur() bool {
+	return shouldClosePrice(s.priceCloseMode(), priceBlur) && s.quiet.watched.Load() != s.quiet.shown.Load()
 }
 
 // holdQuietEscape takes Escape for showing number shown. It reports false

@@ -289,32 +289,18 @@ func (s *TradeService) TradeWhisperAction(id int, action string) error {
 }
 
 // typeTradeWhisperLine types line into the game's chat as the chat
-// commands do (through the clipboard, given back afterwards), after giving
-// the game the focus should it not have it.
+// commands do, after giving the game the focus should it not have it.
 func (s *AppService) typeTradeWhisperLine(line string) error {
 	if s.app == nil {
 		return errors.New("no app")
 	}
-	if _, ok := overlay.FocusGame(); !ok {
+	s.copying.Lock() // as for the chat commands
+	defer s.copying.Unlock()
+	game, _ := overlay.FocusGame()
+	if game == 0 {
 		return errors.New("the game is not running")
 	}
-	// Until the clipboard is given back: an item copied meanwhile would be
-	// taken for the text put back, or the other way round.
-	s.copying.Lock()
-	defer s.copying.Unlock()
-	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
-		return errors.New("the game lost the focus")
-	}
-	previous, hadText := s.app.Clipboard.Text()
-	if !s.app.Clipboard.SetText(line) {
-		return errors.New("clipboard unavailable")
-	}
-	overlay.PasteChatLine()
-	time.Sleep(400 * time.Millisecond)
-	if now, ok := s.app.Clipboard.Text(); ok && now == line && hadText {
-		s.app.Clipboard.SetText(previous)
-	}
-	return nil
+	return overlay.TypeChatLine(game, line)
 }
 
 func (s *TradeService) tradeWhispersChanged() {

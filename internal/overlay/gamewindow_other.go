@@ -13,7 +13,7 @@ func GameClient() (image.Rectangle, bool)        { return image.Rectangle{}, fal
 func WindowRect(uintptr) (image.Rectangle, bool) { return image.Rectangle{}, false }
 func PlaceInGame(uintptr, bool)                  {}
 func Confine(uintptr)                            {}
-func FocusGame() (bool, bool)                    { return false, false }
+func gameWindow() uintptr                        { return 0 }
 func GameLogPath(uintptr) string                 { return "" }
 func ShowQuietly(uintptr)                        {}
 func WindowVisible(uintptr) bool                 { return false }

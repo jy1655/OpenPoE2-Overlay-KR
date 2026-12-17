@@ -4,7 +4,6 @@ import (
 	"log"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -97,11 +96,12 @@ func (s *AppService) setGameActive(active bool, hwnd uintptr) {
 	s.followBoxFocus(active, hwnd)
 }
 
-// sendChatCommand types a line into the game's chat through the clipboard,
-// as the trade tools do, and puts the player's clipboard back afterwards.
-// A line naming the last whisperer is not sent while nobody has whispered.
+// sendChatCommand types a line into the game's chat. A line naming the last
+// whisperer is not sent while nobody has whispered; who that is counts from
+// the key press, not from when the game takes the line.
 func (s *AppService) sendChatCommand(text string) {
-	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
+	game := overlay.ForegroundWindow()
+	if !overlay.IsGameWindow(game) {
 		return
 	}
 	if strings.Contains(text, overlay.LastWhisperer) {
@@ -112,21 +112,12 @@ func (s *AppService) sendChatCommand(text string) {
 		}
 		text = strings.ReplaceAll(text, overlay.LastWhisperer, last)
 	}
-	// Until the clipboard is given back: an item copied meanwhile would be
-	// taken for the text put back, or the other way round.
+	// An item copied while the clipboard is lent would be taken for the line,
+	// or the other way round.
 	s.copying.Lock()
 	defer s.copying.Unlock()
-	if !overlay.IsGameWindow(overlay.ForegroundWindow()) {
-		return // left while waiting for the clipboard
-	}
-	previous, hadText := s.app.Clipboard.Text()
-	if !s.app.Clipboard.SetText(text) {
-		return
-	}
-	overlay.PasteChatLine()
-	time.Sleep(400 * time.Millisecond)
-	if now, ok := s.app.Clipboard.Text(); ok && now == text && hadText {
-		s.app.Clipboard.SetText(previous)
+	if err := overlay.TypeChatLine(game, text); err != nil {
+		log.Printf("chat command not sent: %v", err)
 	}
 }
 

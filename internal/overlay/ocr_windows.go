@@ -161,6 +161,9 @@ func ReadGameText() ([]OcrLine, int, int, error) {
 	if !ok || area.width() <= 0 || area.height() <= 0 {
 		return nil, 0, 0, errors.New("game window has no area")
 	}
+	// Where the cursor is in the picture: recognizing it takes a while, and the
+	// player moves on.
+	cx, cy, _ := CursorPosition()
 	pixels, err := captureScreen(area, srcCopy)
 	if err != nil {
 		return nil, 0, 0, err
@@ -173,7 +176,6 @@ func ReadGameText() ([]OcrLine, int, int, error) {
 		lines[i].X += float64(area.Left)
 		lines[i].Y += float64(area.Top)
 	}
-	cx, cy, _ := CursorPosition()
 	return lines, cx, cy, nil
 }
 

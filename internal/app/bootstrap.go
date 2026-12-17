@@ -247,7 +247,7 @@ func Run(opt Options) {
 		URL:              "/?view=overlay",
 	})
 	overlayWindow.OnWindowEvent(events.Common.WindowLostFocus, func(*application.WindowEvent) {
-		if !opt.Show && shouldClosePrice(svc.priceCloseMode(), priceBlur) && !overlayWindow.IsFocused() {
+		if !opt.Show && svc.closesOnBlur() && !overlayWindow.IsFocused() {
 			svc.HideOverlay()
 		}
 	})

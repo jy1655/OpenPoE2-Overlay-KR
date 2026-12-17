@@ -82,9 +82,9 @@ func buildAIPrompt(c AIContext, league, edition string, location CampaignStatusV
 }
 
 func (s *AppService) OpenAIQuestion() {
-	s.captures.Add(1)
+	asked := s.captures.Add(1)
 	if !s.askInOverlay() {
-		s.showOverlaySnapshot(overlay.Snapshot{Mode: "ai"})
+		s.showAsked(asked, overlay.Snapshot{Mode: "ai"})
 	}
 }
 
@@ -112,7 +112,7 @@ func (s *AppService) SendAIQuestion(c AIContext, copyOnly bool) (string, error) 
 	prompt := buildAIPrompt(c, s.overlayClient.League(), edition, s.campaignGuide.GetCampaignStatus())
 	mode := s.GetOverlaySettings().AIDelivery
 	if copyOnly || mode == "clipboard" {
-		if !s.app.Clipboard.SetText(prompt) {
+		if !overlay.WriteClipboard(prompt) {
 			return "", errors.New("clipboard")
 		}
 		return "copied", nil

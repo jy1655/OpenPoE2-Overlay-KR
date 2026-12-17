@@ -528,8 +528,9 @@ func (s *AppService) syncPriceInput() {
 	if s.overlayWindow == nil {
 		return
 	}
-	mode := s.priceCloseMode()
 	application.InvokeSync(func() {
+		// Read here: this may have waited for another showing.
+		mode := s.priceCloseMode()
 		w := s.overlayWindow
 		visible := w.IsVisible()
 		hwnd := uintptr(w.NativeWindow())
@@ -562,26 +563,23 @@ func (s *AppService) captureItem(mode string) {
 	if !s.copying.TryLock() {
 		return
 	}
-	// Reading the item can take a while (a list to download, the screen); what
-	// was asked for since then is not covered by it.
 	asked := s.captures.Add(1)
+	game, switched, raw := s.copyFromGame()
+	// Reading the item can take a while (a list to download, the screen). By
+	// then something newer may have been asked for, or the player gone on to
+	// another program, which the window would take the focus from.
+	wanted := func() bool { return !s.comesTooLate(asked, inAnotherProgram(overlay.ForegroundWindow())) }
 	show := func(snap overlay.Snapshot) {
-		if s.captures.Load() == asked {
-			s.showOverlaySnapshot(snap)
+		if wanted() {
+			s.showAsked(asked, snap)
 		}
 	}
-	// The shortcut is global, so it also fires while our own window has focus;
-	// the copy keys go to the focused window and must reach the game instead.
-	switched, inFront := overlay.FocusGame()
-	if !inFront {
-		s.copying.Unlock()
+	if game == 0 {
 		// Nothing is copied into whatever window is in front instead.
 		log.Printf("overlay: the game did not take the focus (moved to it: %t)", switched)
-		show(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
+		s.showAsked(asked, overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
 		return
 	}
-	raw := s.copyFromGame(switched)
-	s.copying.Unlock()
 	catalog, err := s.overlayCatalog.Load(context.Background())
 	opts := overlay.ParseOptions{SignedIn: s.overlayClient.SignedIn()}
 	shown := ""
@@ -590,11 +588,11 @@ func (s *AppService) captureItem(mode string) {
 		// Expedition reward, and may miss a copy; the tooltip is then read off
 		// the screen instead of pressing the keys again.
 		text, ok := "", false
-		if err == nil {
+		if err == nil && wanted() && overlay.ForegroundWindow() == game {
 			text, shown, ok = s.itemFromScreen(catalog)
 		}
 		if !ok {
-			log.Printf("overlay: the game copied no item (focus moved to it: %t, in front: %t)", switched, inFront)
+			log.Printf("overlay: the game copied no item (focus moved to it: %t)", switched)
 			show(overlay.Snapshot{Error: i18n.T("overlay.noCopy"), Mode: mode})
 			return
 		}
@@ -612,6 +610,9 @@ func (s *AppService) captureItem(mode string) {
 		return
 	}
 	if mode == "db" {
+		if !wanted() {
+			return
+		}
 		if err := s.openItemDB(item); err != nil {
 			show(overlay.Snapshot{Error: err.Error()})
 		}
@@ -629,59 +630,17 @@ func (s *AppService) captureItem(mode string) {
 	show(overlay.Snapshot{Item: &item, Mode: mode})
 }
 
-// copyFromGame is the hovered item's text, "" when the game copies none. One
-// key press reads the clipboard for one item (GGG's third-party policy): the
-// advanced text, with tiers and roll ranges, is asked for first, and the plain
-// one only when nothing came, as for currency, which the game does not copy
-// with Alt down. Neither goes out once the game has left the foreground, nor
-// the second once the first has come after all.
-func (s *AppService) copyFromGame(refocused bool) string {
-	before := overlay.ClipboardSequence()
-	ready := func() bool {
-		return overlay.ClipboardSequence() == before && overlay.IsGameWindow(overlay.ForegroundWindow())
+// copyFromGame gives the game the focus and copies the hovered item from it
+// (overlay.CopyHoveredItem). The shortcut is global, so it also fires while
+// our own window has focus; the copy keys go to the focused window and must
+// reach the game instead. game is 0 when that failed. The caller holds
+// copying, which is let go here.
+func (s *AppService) copyFromGame() (game uintptr, switched bool, raw string) {
+	defer s.copying.Unlock()
+	if game, switched = overlay.FocusGame(); game != 0 {
+		raw = overlay.CopyHoveredItem(game, switched)
 	}
-	wait := 25 * time.Millisecond
-	release, sent := func() {}, !refocused && overlay.CopyUnderAlt(ready)
-	if !sent {
-		release, sent = overlay.CopyAdvancedItem(refocused, ready)
-		wait = 200 * time.Millisecond
-	}
-	raw := ""
-	if sent {
-		raw = s.copiedItem(before, wait)
-	}
-	release()
-	if raw == "" {
-		// What came without any copy of ours is not the item.
-		if overlay.CopyItem(ready) || sent {
-			raw = s.copiedItem(before, 300*time.Millisecond)
-		}
-	}
-	return raw
-}
-
-// copiedItem is the item text the game puts on the clipboard after the
-// sequence number before, or "" when none comes within wait.
-func (s *AppService) copiedItem(before uint32, wait time.Duration) string {
-	text := ""
-	for deadline := time.Now().Add(wait); time.Now().Before(deadline); time.Sleep(4 * time.Millisecond) {
-		now := overlay.ClipboardSequence()
-		if now == before {
-			continue
-		}
-		before = now
-		got, ok := s.app.Clipboard.Text()
-		if !ok || got == "" {
-			continue
-		}
-		text = got
-		// Some gems copy without the "Item Class:" line; a game client in
-		// another language writes its own words.
-		if strings.Contains(got, "Rarity:") && (strings.Contains(got, "Item Class:") || strings.Contains(got, "Rarity: Gem")) || overlay.DetectLocale(got) != nil {
-			break
-		}
-	}
-	return text
+	return game, switched, raw
 }
 
 // itemFromScreen reads the item under the cursor with Windows' text
@@ -735,11 +694,21 @@ func (s *AppService) setOverlaySnapshot(snap overlay.Snapshot) {
 }
 
 func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
+	s.showAsked(s.captures.Add(1), snap)
+}
+
+// showAsked shows what request number asked of captures came to, unless the
+// window has been asked for something else since. That is settled while
+// showing is held: a newer request waits for it and is shown after this one.
+func (s *AppService) showAsked(asked int64, snap overlay.Snapshot) {
+	s.showing.Lock()
+	defer s.showing.Unlock()
+	if s.captures.Load() != asked {
+		return
+	}
 	if snap.Item != nil && (snap.Mode == "" || snap.Mode == "info") {
 		snap.Alerts = s.matchItemAlerts(*snap.Item)
 	}
-	s.showing.Lock()
-	defer s.showing.Unlock()
 	s.setOverlaySnapshot(snap)
 	if s.overlayWindow == nil {
 		return
@@ -762,6 +731,9 @@ func (s *AppService) showOverlaySnapshot(snap overlay.Snapshot) {
 	mode := s.priceCloseMode()
 	quiet := opensQuietly(mode, snap.Mode, overlay.IsGameWindow(overlay.ForegroundWindow()))
 	shown := s.quiet.shown.Add(1)
+	if quiet {
+		s.quiet.watched.Store(shown)
+	}
 	application.InvokeSync(func() { overlay.SetPassivePrice(uintptr(s.overlayWindow.NativeWindow()), mode != overlay.CloseOnClick) })
 	s.applyOverlayScale()
 	s.positionOverlayWindow(s.overlayWindow)
@@ -842,6 +814,9 @@ func (s *AppService) watchGameFocus() {
 		s.setGameActive(game, fg)
 		if game || overlay.WindowPID(fg) == own {
 			continue
+		}
+		if overlay.ForegroundWindow() != fg {
+			continue // back already; the next look settles it
 		}
 		s.hideExpedition()
 		for _, w := range []application.Window{s.overlayWindow, s.marketWindow, s.craftWindow} {
