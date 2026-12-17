@@ -1,5 +1,5 @@
 {
- "note": "Names the game-language table lacks, paired by their position in the two trade sites' lists and then checked by hand: each Korean name was read on PoE2DB's Korean page of the item ('checked', 2026-12-14 and 2026-12-16). build_glossary.py keeps a pair made by position only when it is listed here with the same Korean name, and reports the others for review; a name listed here is also used where position is not (gems). 'was' are names the Korean site gave the item before, still read in copied items. 'category' is the item kind the table would give a base (the kind of its neighbours in the trade list).",
+ "note": "Names the game-language table lacks, paired by their position in the two trade sites' lists and then checked by hand: each Korean name was read on PoE2DB's Korean page of the item ('checked', 2026-12-14 to 2026-12-17). build_glossary.py keeps a pair made by position only when it is listed here with the same Korean name, and reports the others for review; a name listed here is also used where position is not (gems). 'was' are names the Korean site gave the item before, still read in copied items. 'category' is the item kind the table would give a base (the kind of its neighbours in the trade list).",
  "pairs": {
   "Anemic Flask": {
    "ko": "빈혈 플라스크",
@@ -21,7 +21,10 @@
   "Compound Fracture": {
    "ko": "복합 분열",
    "checked": "https://poe2db.tw/kr/Compound_Fracture (2026-12-16: the page still has the old name 파열 as its title; the only gem left on both trade sites)",
-   "category": "Support Skill Gem"
+   "category": "Support Skill Gem",
+   "was": [
+    "파열"
+   ]
   },
   "Covetous Blade": {
    "ko": "갈망의 칼날",
@@ -130,6 +133,11 @@
    "checked": "https://poe2db.tw/kr/Runeforged_Assassin_Garb",
    "category": "Body Armour"
   },
+  "Runeforged Aureate Targe": {
+   "ko": "룬벼림 금빛 타지",
+   "checked": "https://poe2db.tw/kr/Runeforged_Aureate_Targe",
+   "category": "Targe"
+  },
   "Runeforged Grand Targe": {
    "ko": "룬벼림 우수한 타지",
    "checked": "https://poe2db.tw/kr/Runeforged_Grand_Targe"
@@ -160,6 +168,11 @@
    "ko": "룬숙련 버클 싸개",
    "checked": "https://poe2db.tw/kr/Runemastered_Buckled_Wraps"
   },
+  "Runemastered Studded Boots": {
+   "ko": "룬숙련 징 박힌 장화",
+   "checked": "https://poe2db.tw/kr/Runemastered_Studded_Boots",
+   "category": "Boots"
+  },
   "Runemastered Torment Jacket": {
    "ko": "룬숙련 고통 재킷",
    "checked": "https://poe2db.tw/kr/Runemastered_Torment_Jacket"
@@ -176,6 +189,21 @@
    "ko": "모래와 죽음",
    "checked": "https://poe2db.tw/kr/Sand_and_Death",
    "category": "Support Skill Gem"
+  },
+  "Sanguar Oil": {
+   "ko": "진홍 은",
+   "checked": "static id on both trade sites, 2026-12-17; the game calls it 혈귀 성유 since 1.0.0c (build/locale/renames.json) and the Korean site still 진홍 은",
+   "category": "Currency"
+  },
+  "Sanguar Resin": {
+   "ko": "진홍 구리",
+   "checked": "static id on both trade sites, 2026-12-17; the game calls it 혈귀 수지 since 1.0.0c (build/locale/renames.json) and the Korean site still 진홍 구리",
+   "category": "Currency"
+  },
+  "Sanguar Thread": {
+   "ko": "진홍 가죽",
+   "checked": "static id on both trade sites, 2026-12-17; the game calls it 혈귀 실낱 since 1.0.0c (build/locale/renames.json) and the Korean site still 진홍 가죽",
+   "category": "Currency"
   },
   "Sevira's Devotion": {
    "ko": "세비라의 헌신",

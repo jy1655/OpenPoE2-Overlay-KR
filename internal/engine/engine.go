@@ -663,7 +663,7 @@ func (e *Engine) readBase(ctx context.Context, cfg filter.Config, createFilter b
 			return "", nil, fmt.Errorf(i18n.T("err.originalFilterMissing"), filepath.Base(path))
 		}
 	}
-	path, err := neversink.Ensure(ctx, cfg.Strictness, filepath.Join(e.dataDir, "neversink"), 12*time.Hour, useragent.Value())
+	path, err := neversink.Ensure(ctx, cfg.Strictness, filepath.Join(e.dataDir, "neversink"), 20*time.Minute, useragent.Value())
 	var data []byte
 	if err == nil {
 		data, err = os.ReadFile(path)
@@ -858,6 +858,7 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 	if err != nil {
 		return err
 	}
+	snap = names.AdaptPrices(snap)
 	if snap.League != "" && !strings.EqualFold(strings.TrimSpace(snap.League), strings.TrimSpace(cfg.LeagueName)) {
 		e.logf("%s", i18n.T("log.otherLeaguePrices", cfg.LeagueName, snap.League))
 	}
@@ -942,7 +943,7 @@ func (e *Engine) runLocked(ctx context.Context, createFilter bool) (err error) {
 
 	if createFilter {
 		e.setStep(0.85, i18n.T("step.writing"))
-		if err := filter.WriteFilterSnapshot(basePath, []byte(baseContent), block, dest); err != nil {
+		if err := filter.WriteFilterSnapshot(basePath, []byte(filter.RestyleBase(baseContent, cfg, ns)), block, dest); err != nil {
 			return err
 		}
 		key := cfg.FilterKey()
@@ -1022,6 +1023,17 @@ func (e *Engine) State() State {
 	return s
 }
 
+// storedPrices reads the last prices kept on disk, or nil without any. A file
+// from before a patch that renamed items is read under the new names, as a run
+// does (see filter.GameNames.AdaptPrices).
+func (e *Engine) storedPrices() *prices.Snapshot {
+	snap, err := prices.Load(e.snapshotPath())
+	if err != nil || snap == nil {
+		return nil
+	}
+	return filter.BuiltInGameNames().AdaptPrices(snap)
+}
+
 // Prices returns the latest price snapshot (from disk before the first update
 // of this session), or nil when none has been written yet.
 func (e *Engine) Prices() *prices.Snapshot {
@@ -1029,7 +1041,7 @@ func (e *Engine) Prices() *prices.Snapshot {
 	snap := e.snap
 	e.snapMu.Unlock()
 	if snap == nil {
-		snap, _ = prices.Load(e.snapshotPath())
+		snap = e.storedPrices()
 	}
 	return snap
 }
@@ -1044,7 +1056,7 @@ func (e *Engine) SearchItems(query string, limit int) []insights.SearchItem {
 	snap, valid := e.snap, e.validBases
 	e.snapMu.Unlock()
 	if snap == nil {
-		snap, _ = prices.Load(e.snapshotPath())
+		snap = e.storedPrices()
 	}
 	var out []insights.SearchItem
 	for _, it := range insights.SearchItems(snap, valid) {

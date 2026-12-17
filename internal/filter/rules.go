@@ -55,6 +55,40 @@ type style struct {
 	volume           int    // 0 for MaxSoundVolume
 }
 
+// lines are the filter lines that draw and play the style, without indent.
+func (st *style) lines() []string {
+	var out []string
+	if st.font > 0 {
+		out = append(out, fmt.Sprintf("SetFontSize %d", ClampFontSize(st.font)))
+	}
+	if st.text != "" {
+		out = append(out, "SetTextColor "+st.text)
+	}
+	if st.border != "" {
+		out = append(out, "SetBorderColor "+st.border)
+	}
+	if st.bg != "" {
+		out = append(out, "SetBackgroundColor "+st.bg)
+	}
+	if st.beam != "" {
+		out = append(out, "PlayEffect "+st.beam)
+	}
+	if st.icon != "" {
+		out = append(out, "MinimapIcon "+st.icon)
+	}
+	vol := st.volume
+	if vol <= 0 {
+		vol = MaxSoundVolume
+	}
+	if st.sound != "" {
+		out = append(out, fmt.Sprintf("PlayAlertSound %s %d", st.sound, vol))
+	}
+	if st.custom != "" {
+		out = append(out, fmt.Sprintf(`CustomAlertSound "%s" %d`, st.custom, vol))
+	}
+	return out
+}
+
 type builder struct {
 	lines []string
 }
@@ -86,33 +120,8 @@ func (b *builder) rule(action string, conds []string, listKey string, list []str
 			b.add("    " + extra)
 		}
 		if st != nil {
-			if st.font > 0 {
-				b.add(fmt.Sprintf("    SetFontSize %d", ClampFontSize(st.font)))
-			}
-			if st.text != "" {
-				b.add("    SetTextColor " + st.text)
-			}
-			if st.border != "" {
-				b.add("    SetBorderColor " + st.border)
-			}
-			if st.bg != "" {
-				b.add("    SetBackgroundColor " + st.bg)
-			}
-			if st.beam != "" {
-				b.add("    PlayEffect " + st.beam)
-			}
-			if st.icon != "" {
-				b.add("    MinimapIcon " + st.icon)
-			}
-			vol := st.volume
-			if vol <= 0 {
-				vol = MaxSoundVolume
-			}
-			if st.sound != "" {
-				b.add(fmt.Sprintf("    PlayAlertSound %s %d", st.sound, vol))
-			}
-			if st.custom != "" {
-				b.add(fmt.Sprintf(`    CustomAlertSound "%s" %d`, st.custom, vol))
+			for _, l := range st.lines() {
+				b.add("    " + l)
 			}
 		}
 		b.add("")

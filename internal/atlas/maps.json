@@ -1,12 +1,12 @@
 {
  "source": "https://poe2db.tw/us/Waystones (EndGame Maps), https://poe2db.tw/us/<Map>, https://poe2db.tw/kr/<Map>, https://poe2db.tw/us/<Boss>",
  "license": "CC BY-NC-SA 3.0 (poe2db.tw); game data (c) Grinding Gear Games, Korean text (c) Kakao Games",
- "built": "2026-12-12",
+ "built": "2026-12-17",
  "maps": [
   {
    "id": "MapAcademy",
-   "name": "Academy",
-   "ko": "학술원",
+   "name": "Epitaph",
+   "ko": "비문",
    "biomes": [
     "Island",
     "Forest",
@@ -21,14 +21,15 @@
    ],
    "bosses": [
     {
-     "name": "Mortin, the Sworn Guardian",
-     "ko": "Mortin, the Sworn Guardian",
+     "name": "Saphira, The Dread Consort",
+     "ko": "공포의 배우자 사피라",
      "damage": [
-      "physical"
+      "physical",
+      "fire"
      ]
     }
    ],
-   "page": "Academy"
+   "page": "Epitaph"
   },
   {
    "id": "MapAlpineRidge",
@@ -296,6 +297,35 @@
    "page": "Backwash"
   },
   {
+   "id": "MapBastille",
+   "name": "Bastille",
+   "ko": "방어탑",
+   "biomes": [
+    "Island",
+    "Forest",
+    "Grass",
+    "Breach Stronghold"
+   ],
+   "biomesKo": [
+    "섬",
+    "숲",
+    "풀",
+    "균열 요새"
+   ],
+   "bosses": [
+    {
+     "name": "Veynar, the Frostbane",
+     "ko": "서리의 파멸 베이나",
+     "damage": [
+      "physical",
+      "fire",
+      "cold"
+     ]
+    }
+   ],
+   "page": "Bastille"
+  },
+  {
    "id": "MapBazaar",
    "name": "Bazaar",
    "ko": "장터",
@@ -370,6 +400,31 @@
    "page": "Bloodwood"
   },
   {
+   "id": "MapBloomingField",
+   "name": "Blooming Field",
+   "ko": "꽃피는 들판",
+   "biomes": [
+    "Island",
+    "Forest",
+    "Grass"
+   ],
+   "biomesKo": [
+    "섬",
+    "숲",
+    "풀"
+   ],
+   "bosses": [
+    {
+     "name": "The Black Crow",
+     "ko": "검은 까마귀",
+     "damage": [
+      "physical"
+     ]
+    }
+   ],
+   "page": "Blooming_Field"
+  },
+  {
    "id": "MapBluff",
    "name": "Bluff",
    "ko": "절벽",
@@ -422,8 +477,8 @@
   },
   {
    "id": "MapCabaret",
-   "name": "Seepage",
-   "ko": "누수",
+   "name": "Cabaret",
+   "ko": "카바레",
    "biomes": [
     "Forest",
     "Desert",
@@ -436,14 +491,15 @@
    ],
    "bosses": [
     {
-     "name": "The Fungus Behemoth",
-     "ko": "곰팡이 거대괴수",
+     "name": "Valentino, the Bohemian",
+     "ko": "Valentino, the Bohemian",
      "damage": [
+      "fire",
       "physical"
      ]
     }
    ],
-   "page": "Seepage"
+   "page": "Cabaret"
   },
   {
    "id": "MapCaldera",
@@ -699,8 +755,8 @@
   },
   {
    "id": "MapCloister",
-   "name": "Hidden Grotto",
-   "ko": "숨겨진 석굴",
+   "name": "Cloister",
+   "ko": "회랑",
    "biomes": [
     "Forest",
     "Swamp",
@@ -715,15 +771,15 @@
    ],
    "bosses": [
     {
-     "name": "Zar Wali, the Bone Tyrant",
-     "ko": "뼈 폭군 자르 왈리",
+     "name": "Remius, Auria's Chosen Son",
+     "ko": "Remius, Auria's Chosen Son",
      "damage": [
       "fire",
       "physical"
      ]
     }
    ],
-   "page": "Hidden_Grotto"
+   "page": "Cloister"
   },
   {
    "id": "MapCreek",
@@ -823,6 +879,35 @@
    "page": "Crypt"
   },
   {
+   "id": "MapDecay",
+   "name": "Decay",
+   "ko": "부패",
+   "biomes": [
+    "Island",
+    "Forest",
+    "Swamp",
+    "Grass",
+    "Breach Stronghold"
+   ],
+   "biomesKo": [
+    "섬",
+    "숲",
+    "늪",
+    "풀",
+    "균열 요새"
+   ],
+   "bosses": [
+    {
+     "name": "The Fungus Behemoth",
+     "ko": "곰팡이 거대괴수",
+     "damage": [
+      "physical"
+     ]
+    }
+   ],
+   "page": "Decay"
+  },
+  {
    "id": "MapDeforestation",
    "name": "Deforestation",
    "ko": "벌채지",
@@ -911,8 +996,8 @@
   },
   {
    "id": "MapDivineHeights",
-   "name": "Divine Heights",
-   "ko": "신성한 고원",
+   "name": "Lofty Summit",
+   "ko": "높은 정상",
    "biomes": [
     "Mountain"
    ],
@@ -921,14 +1006,15 @@
    ],
    "bosses": [
     {
-     "name": "Mortin, the Sworn Guardian",
-     "ko": "Mortin, the Sworn Guardian",
+     "name": "Oloton, the Remorseless",
+     "ko": "가차 없는 자 올로톤",
      "damage": [
-      "physical"
+      "physical",
+      "fire"
      ]
     }
    ],
-   "page": "Divine_Heights"
+   "page": "Lofty_Summit"
   },
   {
    "id": "MapDocks",
@@ -984,8 +1070,8 @@
   },
   {
    "id": "MapDomicile",
-   "name": "Bastille",
-   "ko": "방어탑",
+   "name": "Domicile",
+   "ko": "주거지",
    "biomes": [
     "Island",
     "Forest"
@@ -996,16 +1082,40 @@
    ],
    "bosses": [
     {
-     "name": "Veynar, the Frostbane",
-     "ko": "서리의 파멸 베이나",
+     "name": "Netor, the Gem-Crusted",
+     "ko": "마석으로 뒤덮인 네토르",
      "damage": [
-      "physical",
-      "fire",
-      "cold"
+      "physical"
      ]
     }
    ],
-   "page": "Bastille"
+   "page": "Domicile"
+  },
+  {
+   "id": "MapEpitaph",
+   "name": "Epitaph",
+   "ko": "비문",
+   "biomes": [
+    "Forest",
+    "Mountain",
+    "Grass"
+   ],
+   "biomesKo": [
+    "숲",
+    "산",
+    "풀"
+   ],
+   "bosses": [
+    {
+     "name": "Saphira, The Dread Consort",
+     "ko": "공포의 배우자 사피라",
+     "damage": [
+      "physical",
+      "fire"
+     ]
+    }
+   ],
+   "page": "Epitaph"
   },
   {
    "id": "MapExcavation",
@@ -1145,8 +1255,8 @@
   },
   {
    "id": "MapGhetto",
-   "name": "Blooming Field",
-   "ko": "꽃피는 들판",
+   "name": "Ghetto",
+   "ko": "게토",
    "biomes": [
     "Island",
     "Grass",
@@ -1159,14 +1269,14 @@
    ],
    "bosses": [
     {
-     "name": "The Black Crow",
-     "ko": "검은 까마귀",
+     "name": "Margot, the Castrator",
+     "ko": "거세하는 자 마르고",
      "damage": [
       "physical"
      ]
     }
    ],
-   "page": "Blooming_Field"
+   "page": "Ghetto"
   },
   {
    "id": "MapGreenhouse",
@@ -1248,6 +1358,34 @@
    "page": "Headland"
   },
   {
+   "id": "MapHiddenGrotto",
+   "name": "Hidden Grotto",
+   "ko": "숨겨진 석굴",
+   "biomes": [
+    "Island",
+    "Forest",
+    "Swamp",
+    "Grass"
+   ],
+   "biomesKo": [
+    "섬",
+    "숲",
+    "늪",
+    "풀"
+   ],
+   "bosses": [
+    {
+     "name": "Zar Wali, the Bone Tyrant",
+     "ko": "뼈 폭군 자르 왈리",
+     "damage": [
+      "fire",
+      "physical"
+     ]
+    }
+   ],
+   "page": "Hidden_Grotto"
+  },
+  {
    "id": "MapHive",
    "name": "Hive",
    "ko": "벌레집",
@@ -1308,8 +1446,8 @@
   },
   {
    "id": "MapKingdomsEdge",
-   "name": "Kingdom's Edge",
-   "ko": "왕국의 가장자리",
+   "name": "Deserted",
+   "ko": "인적 없는",
    "biomes": [
     "Desert"
    ],
@@ -1318,15 +1456,16 @@
    ],
    "bosses": [
     {
-     "name": "Raynor, the Subjugator",
-     "ko": "토벌자 레이너",
+     "name": "Lord of the Pit",
+     "ko": "구덩이의 군주",
      "damage": [
-      "physical",
-      "fire"
+      "lightning",
+      "fire",
+      "physical"
      ]
     }
    ],
-   "page": "Kingdoms_Edge"
+   "page": "Deserted"
   },
   {
    "id": "MapLoftySummit",
@@ -1377,8 +1516,8 @@
   },
   {
    "id": "MapMarooned",
-   "name": "Marooned",
-   "ko": "조난지",
+   "name": "Sandspit",
+   "ko": "모래 구덩이",
    "biomes": [
     "Water",
     "Ocean"
@@ -1389,16 +1528,12 @@
    ],
    "bosses": [
     {
-     "name": "Serath, the Scaled One",
-     "ko": "비늘 덮힌 자 세라스",
-     "damage": [
-      "physical",
-      "fire",
-      "lightning"
-     ]
+     "name": "The Sandstrider",
+     "ko": "모래질주자",
+     "damage": []
     }
    ],
-   "page": "Marooned"
+   "page": "Sandspit"
   },
   {
    "id": "MapMarrow",
@@ -1426,8 +1561,8 @@
   },
   {
    "id": "MapMausoleum",
-   "name": "Steaming Springs",
-   "ko": "증기 뿜는 샘",
+   "name": "Mausoleum",
+   "ko": "능묘",
    "biomes": [
     "Island",
     "Mountain",
@@ -1442,14 +1577,12 @@
    ],
    "bosses": [
     {
-     "name": "Manassa, the Serpent Queen",
-     "ko": "독사의 여왕 마나사",
-     "damage": [
-      "physical"
-     ]
+     "name": "Core of the Blight",
+     "ko": "Core of the Blight",
+     "damage": []
     }
    ],
-   "page": "Steaming_Springs"
+   "page": "Mausoleum"
   },
   {
    "id": "MapMesa",
@@ -1473,6 +1606,33 @@
     }
    ],
    "page": "Mesa"
+  },
+  {
+   "id": "MapMezzanine",
+   "name": "Mezzanine",
+   "ko": "중층",
+   "biomes": [
+    "Island",
+    "Mountain",
+    "Grass"
+   ],
+   "biomesKo": [
+    "섬",
+    "산",
+    "풀"
+   ],
+   "bosses": [
+    {
+     "name": "Acheron, Priest of the Damned",
+     "ko": "Acheron, Priest of the Damned",
+     "damage": [
+      "physical",
+      "fire",
+      "lightning"
+     ]
+    }
+   ],
+   "page": "Mezzanine"
   },
   {
    "id": "MapMineshaft",
@@ -1568,6 +1728,34 @@
    "page": "Mortuary"
   },
   {
+   "id": "MapMothersoul_Female",
+   "name": "The Matriarch Halls",
+   "ko": "가모장의 전당",
+   "biomes": [
+    "Forest",
+    "Swamp",
+    "Desert",
+    "Grass"
+   ],
+   "biomesKo": [
+    "숲",
+    "늪",
+    "사막",
+    "풀"
+   ],
+   "bosses": [
+    {
+     "name": "Phya, Sentinel of the Cradle",
+     "ko": "요람의 파수꾼 피아",
+     "damage": [
+      "physical",
+      "cold"
+     ]
+    }
+   ],
+   "page": "The_Matriarch_Halls"
+  },
+  {
    "id": "MapMothersoul_Female_Quest",
    "name": "The Matriarch Halls",
    "ko": "가모장의 전당",
@@ -1594,6 +1782,34 @@
     }
    ],
    "page": "The_Matriarch_Halls"
+  },
+  {
+   "id": "MapMothersoul_Male",
+   "name": "The Patriarch Halls",
+   "ko": "가부장의 전당",
+   "biomes": [
+    "Forest",
+    "Swamp",
+    "Desert",
+    "Grass"
+   ],
+   "biomesKo": [
+    "숲",
+    "늪",
+    "사막",
+    "풀"
+   ],
+   "bosses": [
+    {
+     "name": "Phyx, Sentinel of the Spark",
+     "ko": "전기불꽃의 파수꾼 픽스",
+     "damage": [
+      "physical",
+      "chaos"
+     ]
+    }
+   ],
+   "page": "The_Patriarch_Halls"
   },
   {
    "id": "MapMothersoul_Male_Quest",
@@ -1765,8 +1981,8 @@
   },
   {
    "id": "MapOverlook",
-   "name": "Overlook",
-   "ko": "조망지",
+   "name": "Vaal City",
+   "ko": "바알 도시",
    "biomes": [
     "Island",
     "Forest",
@@ -1781,15 +1997,17 @@
    ],
    "bosses": [
     {
-     "name": "Ultor, Reckoning's Hammer",
-     "ko": "심판의 망치 울토르",
+     "name": "Viper Napuatzi",
+     "ko": "바이퍼 나푸앗지",
      "damage": [
-      "cold",
-      "physical"
+      "physical",
+      "fire",
+      "chaos",
+      "lightning"
      ]
     }
    ],
-   "page": "Overlook"
+   "page": "Vaal_City"
   },
   {
    "id": "MapPenitentiary",
@@ -1875,8 +2093,8 @@
   },
   {
    "id": "MapPlaza",
-   "name": "Decay",
-   "ko": "부패",
+   "name": "Plaza",
+   "ko": "대광장",
    "biomes": [
     "Island",
     "Swamp",
@@ -1891,19 +2109,48 @@
    ],
    "bosses": [
     {
-     "name": "The Fungus Behemoth",
-     "ko": "곰팡이 거대괴수",
+     "name": "The Heinous Violation",
+     "ko": "The Heinous Violation",
      "damage": [
       "physical"
      ]
     }
    ],
-   "page": "Decay"
+   "page": "Plaza"
+  },
+  {
+   "id": "MapPort",
+   "name": "Port",
+   "ko": "항만",
+   "biomes": [
+    "Water",
+    "Ocean",
+    "Island",
+    "Grass"
+   ],
+   "biomesKo": [
+    "물",
+    "해양",
+    "섬",
+    "풀"
+   ],
+   "bosses": [
+    {
+     "name": "Malgor, the Nautilord",
+     "ko": "항해군주 말고르",
+     "damage": [
+      "physical",
+      "fire",
+      "cold"
+     ]
+    }
+   ],
+   "page": "Port"
   },
   {
    "id": "MapPrecipice",
-   "name": "Precipice",
-   "ko": "벼랑",
+   "name": "Forge",
+   "ko": "대장간",
    "biomes": [
     "Island",
     "Forest",
@@ -1918,15 +2165,190 @@
    ],
    "bosses": [
     {
-     "name": "Morvak, the Infernal",
-     "ko": "지옥불 모박",
+     "name": "Vastweld, the Colossal Guardian",
+     "ko": "초대형 수호자 바스트웰드",
      "damage": [
       "physical",
-      "fire"
+      "fire",
+      "lightning"
      ]
     }
    ],
-   "page": "Precipice"
+   "page": "Forge"
+  },
+  {
+   "id": "MapPrecursorTower",
+   "name": "Precursor Tower",
+   "ko": "선도자 탑",
+   "bosses": [
+    {
+     "name": "Precursor Displacer",
+     "ko": "선도자 치환자",
+     "damage": [
+      "physical",
+      "chaos"
+     ]
+    },
+    {
+     "name": "Precursor Extractor",
+     "ko": "선도자 추출자",
+     "damage": [
+      "lightning",
+      "physical"
+     ]
+    }
+   ],
+   "page": "Precursor_Tower"
+  },
+  {
+   "id": "MapPrecursorTowerDesert",
+   "name": "Precursor Tower",
+   "ko": "선도자 탑",
+   "biomes": [
+    "Desert"
+   ],
+   "biomesKo": [
+    "사막"
+   ],
+   "bosses": [
+    {
+     "name": "Precursor Displacer",
+     "ko": "선도자 치환자",
+     "damage": [
+      "physical",
+      "chaos"
+     ]
+    },
+    {
+     "name": "Precursor Extractor",
+     "ko": "선도자 추출자",
+     "damage": [
+      "lightning",
+      "physical"
+     ]
+    }
+   ],
+   "page": "Precursor_Tower"
+  },
+  {
+   "id": "MapPrecursorTowerForest",
+   "name": "Precursor Tower",
+   "ko": "선도자 탑",
+   "biomes": [
+    "Forest"
+   ],
+   "biomesKo": [
+    "숲"
+   ],
+   "bosses": [
+    {
+     "name": "Precursor Displacer",
+     "ko": "선도자 치환자",
+     "damage": [
+      "physical",
+      "chaos"
+     ]
+    },
+    {
+     "name": "Precursor Extractor",
+     "ko": "선도자 추출자",
+     "damage": [
+      "lightning",
+      "physical"
+     ]
+    }
+   ],
+   "page": "Precursor_Tower"
+  },
+  {
+   "id": "MapPrecursorTowerGrass",
+   "name": "Precursor Tower",
+   "ko": "선도자 탑",
+   "biomes": [
+    "Grass"
+   ],
+   "biomesKo": [
+    "풀"
+   ],
+   "bosses": [
+    {
+     "name": "Precursor Displacer",
+     "ko": "선도자 치환자",
+     "damage": [
+      "physical",
+      "chaos"
+     ]
+    },
+    {
+     "name": "Precursor Extractor",
+     "ko": "선도자 추출자",
+     "damage": [
+      "lightning",
+      "physical"
+     ]
+    }
+   ],
+   "page": "Precursor_Tower"
+  },
+  {
+   "id": "MapPrecursorTowerMountain",
+   "name": "Precursor Tower",
+   "ko": "선도자 탑",
+   "biomes": [
+    "Mountain"
+   ],
+   "biomesKo": [
+    "산"
+   ],
+   "bosses": [
+    {
+     "name": "Precursor Displacer",
+     "ko": "선도자 치환자",
+     "damage": [
+      "physical",
+      "chaos"
+     ]
+    },
+    {
+     "name": "Precursor Extractor",
+     "ko": "선도자 추출자",
+     "damage": [
+      "lightning",
+      "physical"
+     ]
+    }
+   ],
+   "page": "Precursor_Tower"
+  },
+  {
+   "id": "MapPrecursorTowerSwamp",
+   "name": "Precursor Tower",
+   "ko": "선도자 탑",
+   "biomes": [
+    "Swamp"
+   ],
+   "biomesKo": [
+    "늪"
+   ],
+   "bosses": [
+    {
+     "name": "Precursor Displacer",
+     "ko": "선도자 치환자",
+     "damage": [
+      "physical",
+      "chaos"
+     ]
+    },
+    {
+     "name": "Precursor Extractor",
+     "ko": "선도자 추출자",
+     "damage": [
+      "lightning",
+      "physical"
+     ]
+    }
+   ],
+   "page": "Precursor_Tower"
   },
   {
    "id": "MapRavine",
@@ -2234,9 +2656,34 @@
    "page": "Savannah"
   },
   {
+   "id": "MapSeepage",
+   "name": "Seepage",
+   "ko": "누수",
+   "biomes": [
+    "Forest",
+    "Swamp",
+    "Grass"
+   ],
+   "biomesKo": [
+    "숲",
+    "늪",
+    "풀"
+   ],
+   "bosses": [
+    {
+     "name": "The Fungus Behemoth",
+     "ko": "곰팡이 거대괴수",
+     "damage": [
+      "physical"
+     ]
+    }
+   ],
+   "page": "Seepage"
+  },
+  {
    "id": "MapSeptic",
-   "name": "Epitaph",
-   "ko": "비문",
+   "name": "Septic",
+   "ko": "감염지",
    "biomes": [
     "Swamp",
     "Grass"
@@ -2247,15 +2694,14 @@
    ],
    "bosses": [
     {
-     "name": "Saphira, The Dread Consort",
-     "ko": "공포의 배우자 사피라",
+     "name": "The Rabid King",
+     "ko": "광포한 왕",
      "damage": [
-      "physical",
-      "fire"
+      "physical"
      ]
     }
    ],
-   "page": "Epitaph"
+   "page": "Septic"
   },
   {
    "id": "MapSevenWaters",
@@ -2457,6 +2903,33 @@
    "page": "Spring"
   },
   {
+   "id": "MapSteamingSprings",
+   "name": "Steaming Springs",
+   "ko": "증기 뿜는 샘",
+   "biomes": [
+    "Island",
+    "Forest",
+    "Grass",
+    "Breach Stronghold"
+   ],
+   "biomesKo": [
+    "섬",
+    "숲",
+    "풀",
+    "균열 요새"
+   ],
+   "bosses": [
+    {
+     "name": "Manassa, the Serpent Queen",
+     "ko": "독사의 여왕 마나사",
+     "damage": [
+      "physical"
+     ]
+    }
+   ],
+   "page": "Steaming_Springs"
+  },
+  {
    "id": "MapSteppe",
    "name": "Steppe",
    "ko": "아열대 초원",
@@ -2508,8 +2981,8 @@
   },
   {
    "id": "MapSuburb",
-   "name": "Suburb",
-   "ko": "지구",
+   "name": "Necropolis",
+   "ko": "매장지",
    "biomes": [
     "Island",
     "Forest",
@@ -2524,14 +2997,15 @@
    ],
    "bosses": [
     {
-     "name": "Netor, the Gem-Crusted",
-     "ko": "마석으로 뒤덮인 네토르",
+     "name": "Tycho, the Black Praetor",
+     "ko": "검은 집정관 타이초",
      "damage": [
-      "physical"
+      "physical",
+      "fire"
      ]
     }
    ],
-   "page": "Suburb"
+   "page": "Necropolis"
   },
   {
    "id": "MapSulphuricCaverns",
@@ -2668,8 +3142,8 @@
   },
   {
    "id": "MapTrail",
-   "name": "Trail",
-   "ko": "오솔길",
+   "name": "Creek",
+   "ko": "개울",
    "biomes": [
     "Island",
     "Forest"
@@ -2680,15 +3154,14 @@
    ],
    "bosses": [
     {
-     "name": "Yama The White",
-     "ko": "하얀 야마",
+     "name": "Tierney, the Hateful",
+     "ko": "증오에 찬 자 티어니",
      "damage": [
-      "chaos",
       "physical"
      ]
     }
    ],
-   "page": "Trail"
+   "page": "Creek"
   },
   {
    "id": "MapTrenches",
@@ -2714,6 +3187,28 @@
     }
    ],
    "page": "Trenches"
+  },
+  {
+   "id": "MapUberBoss_CopperCitadel",
+   "name": "The Copper Citadel",
+   "ko": "구리의 성채",
+   "biomes": [
+    "Faridun City"
+   ],
+   "biomesKo": [
+    "파리둔 도시"
+   ],
+   "bosses": [
+    {
+     "name": "Jamanra, the Abomination",
+     "ko": "흉물 자만라",
+     "damage": [
+      "lightning",
+      "physical"
+     ]
+    }
+   ],
+   "page": "The_Copper_Citadel"
   },
   {
    "id": "MapUberBoss_CopperCitadel_Quest",
@@ -3016,12 +3511,6 @@
    "id": "MapUniqueInitialTower",
    "name": "Precursor Tower",
    "ko": "선도자 탑",
-   "biomes": [
-    "Swamp"
-   ],
-   "biomesKo": [
-    "늪"
-   ],
    "bosses": [
     {
      "name": "Karash, The Dune Dweller",
@@ -3064,6 +3553,20 @@
    "page": "The_Ezomyte_Megaliths"
   },
   {
+   "id": "MapUniqueMerchant01_Chimeral",
+   "name": "Merchant's Campsite",
+   "ko": "상인의 야영지",
+   "biomes": [
+    "Forest",
+    "Swamp"
+   ],
+   "biomesKo": [
+    "숲",
+    "늪"
+   ],
+   "page": "Merchants_Campsite"
+  },
+  {
    "id": "MapUniqueMerchant01_Oasis",
    "name": "Jado's Campsite",
    "ko": "자도의 야영지",
@@ -3074,6 +3577,30 @@
     "사막"
    ],
    "page": "Jados_Campsite"
+  },
+  {
+   "id": "MapUniqueMerchant01_Sandswept",
+   "name": "Merchant's Campsite",
+   "ko": "상인의 야영지",
+   "biomes": [
+    "Swamp"
+   ],
+   "biomesKo": [
+    "늪"
+   ],
+   "page": "Merchants_Campsite"
+  },
+  {
+   "id": "MapUniqueMerchant02_Crimson",
+   "name": "Merchant's Campsite",
+   "ko": "상인의 야영지",
+   "biomes": [
+    "Desert"
+   ],
+   "biomesKo": [
+    "사막"
+   ],
+   "page": "Merchants_Campsite"
   },
   {
    "id": "MapUniqueMerchant02_Farmland",
@@ -3088,6 +3615,18 @@
    "page": "Merchants_Campsite"
   },
   {
+   "id": "MapUniqueMerchant03_Beach",
+   "name": "Moment of Zen",
+   "ko": "한 순간의 선",
+   "biomes": [
+    "Island"
+   ],
+   "biomesKo": [
+    "섬"
+   ],
+   "page": "Moment_of_Zen"
+  },
+  {
    "id": "MapUniqueMerchant03_Raft",
    "name": "Moment of Zen",
    "ko": "한 순간의 선",
@@ -3098,6 +3637,20 @@
    "biomesKo": [
     "물",
     "해양"
+   ],
+   "page": "Moment_of_Zen"
+  },
+  {
+   "id": "MapUniqueMerchant03_Tropical",
+   "name": "Moment of Zen",
+   "ko": "한 순간의 선",
+   "biomes": [
+    "Forest",
+    "Swamp"
+   ],
+   "biomesKo": [
+    "숲",
+    "늪"
    ],
    "page": "Moment_of_Zen"
   },
@@ -3229,8 +3782,8 @@
   },
   {
    "id": "MapUrbanPark",
-   "name": "Urban Park",
-   "ko": "도시 공원",
+   "name": "Riverhold",
+   "ko": "강요새",
    "biomes": [
     "Forest",
     "Grass",
@@ -3243,14 +3796,16 @@
    ],
    "bosses": [
     {
-     "name": "The Heinous Violation",
-     "ko": "The Heinous Violation",
+     "name": "Thariel, the Umbral Wraith",
+     "ko": "그늘진 악령 사리엘",
      "damage": [
-      "physical"
+      "physical",
+      "lightning",
+      "chaos"
      ]
     }
    ],
-   "page": "Urban_Park"
+   "page": "Riverhold"
   },
   {
    "id": "MapVaalCity",
@@ -3432,8 +3987,8 @@
   },
   {
    "id": "MapWharf",
-   "name": "Port",
-   "ko": "항만",
+   "name": "Wharf",
+   "ko": "부두",
    "biomes": [
     "Water",
     "Ocean",
@@ -3448,16 +4003,15 @@
    ],
    "bosses": [
     {
-     "name": "Malgor, the Nautilord",
-     "ko": "항해군주 말고르",
+     "name": "Raynor, the Subjugator",
+     "ko": "토벌자 레이너",
      "damage": [
       "physical",
-      "fire",
-      "cold"
+      "fire"
      ]
     }
    ],
-   "page": "Port"
+   "page": "Wharf"
   },
   {
    "id": "MapWillow",

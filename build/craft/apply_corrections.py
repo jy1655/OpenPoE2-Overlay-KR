@@ -1,0 +1,91 @@
+"""Bring the craft tables up to the running game version where the upstream
+tables are behind it (Python stdlib only).
+
+The tables come from the upstream merge. Between its rebuilds a patch can
+change a row, and rows of 0.5 that the game no longer rolls were carried over.
+corrections.json lists what differs, each entry with its evidence:
+
+  copy   rows another page has and the page lacks ("from", "names")
+  set    fields of one row, found by its text as the upstream table has it
+  drop   rows, found by their text
+
+A row keeps its id, so its Korean text and saved crafts still find it; a saved
+craft with a dropped modifier keeps it as a retired one. Applying twice changes
+nothing. An entry that finds neither the old nor the new state stops the run:
+the upstream table changed, and the entry has to be checked again.
+
+    python -I -X utf8 build/craft/apply_corrections.py            # report
+    python -I -X utf8 build/craft/apply_corrections.py --apply
+
+Run it after every upstream merge that rebuilds the craft tables, before
+build_ko.py.
+"""
+import argparse
+import copy
+import json
+import pathlib
+
+HERE = pathlib.Path(__file__).resolve().parent
+DATA = HERE.parents[1] / 'frontend' / 'public' / 'craft' / 'data'
+
+
+class Stale(Exception):
+    """An entry that fits neither the uncorrected nor the corrected table."""
+
+
+def rows_of(table, entry, text):
+    return [r for r in table['mods'] if r['pool'] in entry['pools'] and r['text'] == text
+            and entry.get('name', r['name']) == r['name']]
+
+
+def correct(entry, page, tables):
+    """Apply one entry to one page's table; returns the number of rows changed."""
+    table, kind = tables[page], entry['do']
+    if kind == 'copy':
+        source, changed = tables[entry['from']]['mods'], 0
+        for name in entry['names']:
+            if any(r['name'] == name and r['pool'] in entry['pools'] for r in table['mods']):
+                continue
+            rows = [r for r in source if r['name'] == name and r['pool'] in entry['pools']]
+            if not rows:
+                raise Stale(f"{page}: {entry['from']} has no {name}")
+            last = max(i for i, r in enumerate(table['mods']) if r['pool'] in entry['pools'])
+            table['mods'][last + 1:last + 1] = copy.deepcopy(rows)
+            changed += len(rows)
+        return changed
+    if kind == 'drop':
+        gone = [r for text in entry['texts'] for r in rows_of(table, entry, text)]
+        table['mods'] = [r for r in table['mods'] if not any(r is g for g in gone)]
+        return len(gone)
+    old, new = rows_of(table, entry, entry['text']), {**entry['set']}
+    if len(old) == 1 and any(old[0].get(k) != v for k, v in new.items()):
+        old[0].update(new)
+        return 1
+    now = rows_of(table, {'pools': entry['pools']}, new.get('text', entry['text']))
+    if len(now) == 1 and all(now[0].get(k) == v for k, v in new.items()):
+        return 0
+    raise Stale(f"{page}: no single row reads {entry['text']!r}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--apply', action='store_true', help='write the craft tables')
+    args = parser.parse_args()
+    paths = {p.name.removesuffix('.mods.json'): p for p in DATA.glob('*.mods.json')}
+    tables = {name: json.loads(p.read_text(encoding='utf-8')) for name, p in paths.items()}
+    changed = {}
+    for entry in json.loads((HERE / 'corrections.json').read_text(encoding='utf-8'))['corrections']:
+        for page in entry['pages']:
+            n = correct(entry, page, tables)
+            if n:
+                changed[page] = changed.get(page, 0) + n
+                print(f"{page}: {entry['do']} {n}")
+    if args.apply:
+        for page in changed:
+            text = json.dumps(tables[page], ensure_ascii=False, separators=(',', ':'))
+            paths[page].write_bytes((text + '\n').encode('utf-8'))
+    print(f"{sum(changed.values())} rows on {len(changed)} pages" + ('' if args.apply or not changed else '; --apply writes them'))
+
+
+if __name__ == '__main__':
+    main()

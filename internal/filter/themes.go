@@ -128,6 +128,9 @@ type StyleGroup struct {
 	FontSize     int    `json:"fontSize"`
 	HasBeam      bool   `json:"hasBeam"`
 	IconShape    string `json:"iconShape"` // "" when the group has no minimap icon
+	// Base marks rules of the base filter itself (see RestyleBase): their
+	// default look is the one the base filter gives them (WithBaseLooks).
+	Base bool `json:"base"`
 }
 
 // Style group ids.
@@ -203,6 +206,18 @@ var StyleGroups = []StyleGroup{
 	{ID: GroupChance, Sample: "Heavy Belt", AllowDefault: true,
 		FontSize: 38, IconShape: "Circle",
 		Default: Theme{BgColor: "10 30 50 240", TextColor: "0 240 255 255", Border: "0 200 255 255", Beam: "Cyan"}},
+	{ID: GroupNSUniqueT1, Sample: "Fierce Greathelm", Base: true, AllowDefault: true,
+		DefaultSound: "6", FontSize: 45, HasBeam: true, IconShape: "Star",
+		Default: Theme{Full: true, BgColor: "255 255 255 255", TextColor: "255 0 0 255", Border: "255 0 0 255", Beam: "Red", Icon: "Red", Shape: "Star"}},
+	{ID: GroupNSUniqueT2, Sample: "Felt Cap", Base: true, AllowDefault: true,
+		DefaultSound: "1", FontSize: 45, HasBeam: true, IconShape: "Star",
+		Default: Theme{Full: true, BgColor: "188 96 37 255", TextColor: "255 255 255 255", Border: "255 255 255 255", Beam: "Red", Icon: "Yellow", Shape: "Star"}},
+	{ID: GroupNSUniqueLow, Sample: "Champion Cuirass", Base: true, AllowDefault: true,
+		DefaultSound: "3", FontSize: 42, HasBeam: true, IconShape: "Star",
+		Default: Theme{Full: true, BgColor: "53 13 13 255", TextColor: "188 96 37 255", Border: "188 96 37 255", Beam: "Brown", Icon: "Brown", Shape: "Star"}},
+	{ID: GroupNSUniqueUnknown, Sample: "Chieftain Cuirass", Base: true, AllowDefault: true,
+		DefaultSound: "3", FontSize: 45, HasBeam: true, IconShape: "Pentagon",
+		Default: Theme{Full: true, BgColor: "255 0 255 255", TextColor: "0 255 255 255", Border: "0 255 255 255", Beam: "Pink", Icon: "Pink", Shape: "Pentagon"}},
 }
 
 // UserGroupPrefix marks the Styles/Sounds keys of a user-made item group, so
@@ -568,6 +583,10 @@ var groupLabelKeys = map[string][2]string{
 	GroupUncutSupport:       {"group.uncutSupport", "groupDefault.uncutGem"},
 	GroupPinnacle:           {"group.pinnacle", "groupDefault.pinnacle"},
 	GroupChance:             {"group.chance", "groupDefault.chance"},
+	GroupNSUniqueT1:         {"group.nsUniqueT1", "groupDefault.neverSink"},
+	GroupNSUniqueT2:         {"group.nsUniqueT2", "groupDefault.neverSink"},
+	GroupNSUniqueLow:        {"group.nsUniqueLow", "groupDefault.neverSink"},
+	GroupNSUniqueUnknown:    {"group.nsUniqueUnknown", "groupDefault.neverSink"},
 }
 
 // LocalizedThemes returns the selectable palettes with their names in the

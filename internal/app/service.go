@@ -839,7 +839,7 @@ func (s *AppService) StyleOptions() StyleOptions {
 func (s *AppService) UserGroupTemplate() filter.StyleGroup { return filter.UserGroupTemplate() }
 
 // StyleGroups lists the drop groups whose colours can be changed.
-func (s *AppService) StyleGroups() []filter.StyleGroup { return filter.LocalizedStyleGroups() }
+func (s *AppService) StyleGroups() []filter.StyleGroup { return s.eng.StyleGroups() }
 
 // ExportScan asks where to put the scan results and writes them there. It
 // returns the chosen path, or an empty string when the user cancels.

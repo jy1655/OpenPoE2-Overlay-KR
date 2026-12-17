@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"poe2filter/internal/filter"
 )
 
 // localItemName is the German name of an English base, from the tables.
@@ -215,6 +217,23 @@ func TestKoreanGemDisplayName(t *testing.T) {
 	for en, want := range map[string]string{"Frostbolt": "서리 구체", "Spark": "전기불꽃", "Unknown skill": "Unknown skill"} {
 		if got := ko.GemDisplayName(en); got != want {
 			t.Errorf("%s: got %q, want %q", en, got, want)
+		}
+	}
+}
+
+// A currency is looked up in the price list by its English name, and the list
+// carries the game's current names: a table made before a patch must not lead
+// to a name the patch took away.
+func TestTablesUseTheCurrentCurrencyNames(t *testing.T) {
+	renamed := filter.BuiltInGameNames().BaseRenames
+	if len(renamed) == 0 {
+		t.Fatal("no renames known")
+	}
+	for lang, f := range embeddedLocaleFiles() {
+		for _, n := range f.Names.Item {
+			if to, ok := renamed[n[1]]; ok && n[2] == "Currency" {
+				t.Errorf("%s: %q is read as %q, now %q", lang, n[0], n[1], to)
+			}
 		}
 	}
 }

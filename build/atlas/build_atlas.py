@@ -105,8 +105,34 @@ def map_links(waystones):
     return out
 
 
-def map_page(page):
-    """Id, name, biomes, bosses (slug, name) and tags of a map's page."""
+def map_blocks(page):
+    """The areas a map's page describes, one block each from its own heading:
+    one page can hold several area ids (1.0.0c pointed the ids of maps it took
+    out at other maps: "Creek" is MapCreek and MapTrail)."""
+    starts = [m.start() for m in re.finditer(r'<h4>', page)]
+    blocks = [map_block(page[a:b]) for a, b in zip(starts, starts[1:] + [len(page)])]
+    blocks = [b for b in blocks if b['id'].startswith('Map')]
+    for b in blocks:  # a map's quest version ("<id>_Quest") names no biomes
+        base = next((o for o in blocks if b['id'].startswith(o['id'] + '_')), None)
+        if base and not b['biomes']:
+            b['biomes'] = base['biomes']
+    return blocks
+
+
+def korean_block(area, blocks):
+    """The Korean block for an English one: the same area's, unless PoE2DB's
+    Korean data is from before a patch that gave the area another map's name
+    and boss; then the block on the page that has that boss."""
+    own = [b for b in blocks if b['id'] == area['id']]
+    slugs = {slug for slug, _ in area['bosses']}
+    for b in own + blocks:
+        if {slug for slug, _ in b['bosses']} == slugs:
+            return b
+    return own[0] if own else {'name': '', 'biomes': [], 'bosses': []}
+
+
+def map_block(page):
+    """Id, name, biomes, bosses (slug, name) and tags of one area."""
     props = {k.strip(): v for k, v in PROP_RE.findall(page)}
     h4 = re.search(r'<h4>(.*?)</h4>', page, re.S)
     bosses = []
@@ -172,47 +198,53 @@ def main():
     links = map_links(waystones)
     print(f'{len(links)} endgame map pages')
 
-    maps, bosses = {}, {}
+    maps, bosses, ko_boss = {}, {}, {}
     for i, (page, name) in enumerate(links):
         us, kr = f.get('us', page), f.get('kr', page)
         if not us:
             continue
-        m = map_page(us)
-        if not m['id'].startswith('Map'):
-            continue
-        k = map_page(kr) if kr else {'name': '', 'biomes': [], 'bosses': []}
-        ko_boss = {slug: n for slug, n in k['bosses']}
-        entry = {
-            'id': m['id'],
-            'name': m['name'] or name,
-            'ko': k['name'] if k['name'] != m['name'] else '',
-            'biomes': m['biomes'],
-            'biomesKo': k['biomes'] if k['biomes'] != m['biomes'] else [],
-            'bosses': [],
-            'page': page,
-        }
-        for slug, bname in m['bosses']:
-            if bname.startswith('[DNT'):  # not in the game
+        kr_blocks = map_blocks(kr) if kr else []
+        for b in kr_blocks:
+            ko_boss.update(b['bosses'])
+        for m in map_blocks(us):
+            if m['id'] in maps:
                 continue
-            entry['bosses'].append({'slug': slug, 'name': bname, 'ko': ko_boss.get(slug, '')})
-            bosses[slug] = None
-        if m['id'] in maps:
-            continue
-        maps[m['id']] = entry
+            k = korean_block(m, kr_blocks)
+            # The biomes are the area's own, whatever map it now is.
+            own = next((b for b in kr_blocks if b['id'] == m['id']), k)
+            entry = {
+                'id': m['id'],
+                'name': m['name'] or name,
+                'ko': k['name'] if k['name'] != m['name'] else '',
+                'biomes': m['biomes'],
+                'biomesKo': own['biomes'] if own['biomes'] != m['biomes'] else [],
+                'bosses': [],
+                'page': page,
+            }
+            for slug, bname in m['bosses']:
+                if bname.startswith('[DNT'):  # not in the game
+                    continue
+                entry['bosses'].append({'slug': slug, 'name': bname})
+                bosses[slug] = None
+            maps[m['id']] = entry
         if (i + 1) % 20 == 0:
             print(f'  {i + 1}/{len(links)} map pages')
 
     for j, slug in enumerate(sorted(bosses)):
         page = f.get('us', slug)
         bosses[slug] = boss_damage(page) if page else None
+        if slug not in ko_boss:  # no Korean map page names it yet
+            title = re.search(r'<title>(.*?) - PoE2DB', f.get('kr', slug) or '', re.S)
+            ko_boss[slug] = text(title.group(1)) if title else ''
         if (j + 1) % 20 == 0:
             print(f'  {j + 1}/{len(bosses)} boss pages')
 
     out_maps = []
     for m in sorted(maps.values(), key=lambda m: m['id']):
         for b in m['bosses']:
-            dmg = bosses.get(b.pop('slug'))
-            b['damage'] = dmg or []
+            slug = b.pop('slug')
+            b['ko'] = ko_boss.get(slug, '')
+            b['damage'] = bosses.get(slug) or []
         out_maps.append({k: v for k, v in m.items() if v not in ('', [], None)})
     if len(out_maps) < 80:
         raise SystemExit(f'only {len(out_maps)} maps parsed; did the pages change?')

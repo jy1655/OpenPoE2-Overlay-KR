@@ -8,18 +8,8 @@
   ],
   [
    "Bows",
-   "2b556d40057e61902486333e9edfc49dfe0991a25fb9b574c691297664dc0a13",
-   "(5—10)% chance to Blind Enemies on hit"
-  ],
-  [
-   "Bows",
    "b4c24314d36d03670edf392a85354c5a7ab10e62e065ff6a39b1ef25a72a5fc3",
    "+(40—60)% Surpassing chance to Pierce a target"
-  ],
-  [
-   "Crossbows",
-   "2b556d40057e61902486333e9edfc49dfe0991a25fb9b574c691297664dc0a13",
-   "(5—10)% chance to Blind Enemies on hit"
   ],
   [
    "Daggers",
@@ -57,11 +47,6 @@
    "+(51—100)% Surpassing chance to Pierce a target"
   ],
   [
-   "Gloves_dex_int",
-   "c65af046cdfdd8c0828a4a8925d82e8a5b76027ed264f2640bcb6b469dbc2a93",
-   "(15—25)% chance for Attack Hits to apply Incision"
-  ],
-  [
    "Gloves_int",
    "MarksmanInfluenceChanceToPierce1",
    "+(25—50)% Surpassing chance to Pierce a target"
@@ -70,11 +55,6 @@
    "Gloves_int",
    "MarksmanInfluenceChanceToPierce2",
    "+(51—100)% Surpassing chance to Pierce a target"
-  ],
-  [
-   "Gloves_int",
-   "c65af046cdfdd8c0828a4a8925d82e8a5b76027ed264f2640bcb6b469dbc2a93",
-   "(15—25)% chance for Attack Hits to apply Incision"
   ],
   [
    "Gloves_str",
@@ -105,11 +85,6 @@
    "Gloves_str_int",
    "MarksmanInfluenceChanceToPierce2",
    "+(51—100)% Surpassing chance to Pierce a target"
-  ],
-  [
-   "Gloves_str_int",
-   "c65af046cdfdd8c0828a4a8925d82e8a5b76027ed264f2640bcb6b469dbc2a93",
-   "(15—25)% chance for Attack Hits to apply Incision"
   ],
   [
    "One_Hand_Swords",

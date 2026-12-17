@@ -123,6 +123,10 @@ var en = map[string]string{
 	"group.uncutSupport":       "Uncut support gems",
 	"group.pinnacle":           "Pinnacle keys",
 	"group.chance":             "Chance bases",
+	"group.nsUniqueT1":         "Uniques: T1",
+	"group.nsUniqueT2":         "Uniques: T2",
+	"group.nsUniqueLow":        "Uniques: low tier",
+	"group.nsUniqueUnknown":    "Uniques: unlisted",
 
 	// Style group defaults
 	"groupDefault.currency":           "Default (category colours)",
@@ -140,6 +144,7 @@ var en = map[string]string{
 	"groupDefault.uncutGem":           "Default (dark green, green text)",
 	"groupDefault.pinnacle":           "Default (purple, gold border)",
 	"groupDefault.chance":             "Default (grey)",
+	"groupDefault.neverSink":          "NeverSink's own look",
 
 	// Comments in the generated filter
 	"filter.header":          "[[DYNAMIC LOOT FILTER]] - poe2-filter (poe.ninja, poe2scout, trade exceptional scan)",

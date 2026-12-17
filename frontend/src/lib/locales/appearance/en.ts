@@ -7,6 +7,8 @@ export default {
     "Pick a colour and a sound per group: the app's own themes, NeverSink's styles or your own colours.",
   'look.applyNeverSink': 'Use NeverSink colours everywhere',
   'look.reset': 'Reset to default',
+  'look.baseHint':
+    "These rules are NeverSink's own, and only their look changes here. An item one of your groups or rules catches first keeps that look, and what your base filter hides stays hidden. A base filter not made from NeverSink's has no such rules and stays as it is.",
   'look.customised': 'Customised',
   'look.fontSize': 'Label size',
   'look.fontDefault': 'Default ({0})',

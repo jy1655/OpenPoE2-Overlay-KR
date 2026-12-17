@@ -22,6 +22,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'internal' / 'overlay' / 'data' / 'locale'
+RENAMES = ROOT / 'build' / 'locale' / 'renames.json'
 REPO = 'Kvan7/Exiled-Exchange-2'
 BASE = f'https://raw.githubusercontent.com/{REPO}/master/renderer/public/data'
 UA = 'MrW-Overlay-Locale/0.1 (+https://github.com/kadircelebi/mrw-overlay-poe2)'
@@ -66,6 +67,17 @@ def js_strings(source):
     return out
 
 
+def renamed(rows, lang, renames):
+    """The rows with what a patch renamed under its new names (renames.json)."""
+    out = []
+    for local, english, kind in rows:
+        new = renames.get(english)
+        if new:
+            local, english = new.get('names', {}).get(lang, local), new['to']
+        out.append([local, english, kind])
+    return out
+
+
 def build(lang):
     folder = FOLDERS[lang]
     en, local = js_strings(get(f'{BASE}/en/client_strings.js')), js_strings(get(f'{BASE}/{folder}/client_strings.js'))
@@ -86,9 +98,10 @@ def build(lang):
             names['unique'].append([r['name'], r['refName'], (r.get('unique') or {}).get('base', '')])
         elif r['namespace'] == 'GEM':
             names['gem'].append([r['name'], r['refName'], cat])
+    renames = json.loads(RENAMES.read_text(encoding='utf-8'))['renames']
     for key in names:
         seen, kept = set(), []
-        for row in names[key]:
+        for row in renamed(names[key], lang, renames):
             if tuple(row) not in seen:
                 seen.add(tuple(row))
                 kept.append(row)

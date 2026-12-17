@@ -12,6 +12,18 @@ OUT = ROOT / "internal/guides"
 VERSION = "1.0"
 UA = "OpenPoE2-Overlay-KR/dev (contact: https://github.com/jy1655/OpenPoE2-Overlay-KR)"
 
+# Atlas lines a patch changed that PoE2DB still has as they were, in the words
+# of the official notes (English and Korean, 1.0.0c: "Desert Adept"). A line
+# PoE2DB has updated is no longer found here and stays PoE2DB's.
+CORRECTIONS = {
+    "Rare Monsters in Desert Areas have doubled Effectiveness": [
+        "Rare Monster Packs in Desert Areas have a 15% increased chance to have an Additional Rare Monster",
+        "사막 지역 내 희귀 몬스터 무리가 추가 희귀 몬스터를 1마리 보유할 확률 15% 증가"],
+    "20% increased Toughness of Monsters in Desert Areas": [
+        "Rare Monsters in Desert Areas have a 20% increased chance of Monster Modifiers",
+        "사막 지역 내 희귀 몬스터가 몬스터 속성을 보유할 확률 20% 증가"],
+}
+
 
 def nodes(tree, lang):
     url = f"https://poe2db.tw/data/{tree}-skill-tree/{VERSION}/data_{lang}.json"
@@ -55,7 +67,7 @@ def main():
                 term = glossary.get(template, {}).get("ko", "")
                 if len(numbers) == term.count("#") == 1:
                     korean = term.replace("#", numbers[0])
-                lines.append([english, korean])
+                lines.append(CORRECTIONS.get(english, [english, korean]))
             effects[key] = lines
     save("atlas_nodes.json", effects)
     save("passive_names.json", names)

@@ -121,6 +121,10 @@ var ru = map[string]string{
 	"group.uncutSupport":       "Uncut Support Gem",
 	"group.pinnacle":           "Ключи Pinnacle",
 	"group.chance":             "Базы для Chance",
+	"group.nsUniqueT1":         "Уникальные: T1",
+	"group.nsUniqueT2":         "Уникальные: T2",
+	"group.nsUniqueLow":        "Уникальные: низкий тир",
+	"group.nsUniqueUnknown":    "Уникальные: вне списков",
 
 	// Style group defaults
 	"groupDefault.currency":           "По умолчанию (цвета категорий)",
@@ -138,6 +142,7 @@ var ru = map[string]string{
 	"groupDefault.uncutGem":           "По умолчанию (тёмно-зелёный, зелёный текст)",
 	"groupDefault.pinnacle":           "По умолчанию (фиолетовый, золотая рамка)",
 	"groupDefault.chance":             "По умолчанию (серый)",
+	"groupDefault.neverSink":          "Собственный вид NeverSink",
 
 	// Comments in the generated filter
 	"filter.header":          "[[DYNAMIC LOOT FILTER]] - poe2-filter (poe.ninja, poe2scout, скан exceptional через трейд)",

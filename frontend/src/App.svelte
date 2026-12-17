@@ -305,6 +305,8 @@
       st = ev.data
       if (prevRunning && !st.running && !st.lastError) {
         AppService.NeverSinkThemes().then((t) => (nsThemes = t ?? []))
+        // The strictness may have changed, and NeverSink's own looks with it.
+        AppService.StyleGroups().then((g) => (groups = g ?? groups))
       }
     })
     const offAppUpdate = Events.On('app-update', (ev) => (appUpdate = ev.data))
@@ -1027,6 +1029,8 @@
     if (!cfg) return
     const next = { ...(cfg.styles ?? {}) }
     for (const g of allGroups) {
+      // NeverSink's own rules go back to their own colours.
+      if (g.base) delete next[g.id]
       const id = 'ns:' + (styleOptions.preset?.[g.id] ?? '')
       if (nsThemes.some((t) => t.id === id)) next[g.id] = id
     }
@@ -1889,6 +1893,9 @@
                 </div>
                 <div class="list-head">{t('look.builtIn')}</div>
                 {#each allGroups as g (g.id)}
+                  {#if g.base && g.id === allGroups.find((x) => x.base)?.id}
+                    <div class="list-head" lang="en">NeverSink</div>
+                  {/if}
                   {#if g.id.startsWith('user:') && g.id === allGroups.find((x) => x.id.startsWith('user:'))?.id}
                     <div class="list-head">{t('groups.title')}</div>
                   {/if}
@@ -1912,6 +1919,7 @@
               <div class="ld-detail page">
                 {#if selGroup}
                   <StylePreview group={{ ...selGroup, fontSize: fontSizeOf(selGroup) }} look={lookOf(selGroup, paletteOf(selGroup))} sound={soundLabel(selGroup)} />
+                  {#if selGroup.base}<p class="desc hint">{t('look.baseHint')}</p>{/if}
                   <section class="card">
                     <div class="picker">
                       <ThemePicker

@@ -112,6 +112,10 @@ var zh = map[string]string{
 	"group.uncutSupport":       "Uncut support gem",
 	"group.pinnacle":           "Pinnacle 鑰匙",
 	"group.chance":             "Chance 基底",
+	"group.nsUniqueT1":         "傳奇：T1",
+	"group.nsUniqueT2":         "傳奇：T2",
+	"group.nsUniqueLow":        "傳奇：低階",
+	"group.nsUniqueUnknown":    "傳奇：未收錄",
 
 	"groupDefault.currency":           "預設（分類顏色）",
 	"groupDefault.whitelist":          "預設（樸素、灰色外框）",
@@ -128,6 +132,7 @@ var zh = map[string]string{
 	"groupDefault.uncutGem":           "預設（深綠底、綠色文字）",
 	"groupDefault.pinnacle":           "預設（紫底、金色邊框）",
 	"groupDefault.chance":             "預設（灰色）",
+	"groupDefault.neverSink":          "NeverSink 原本的外觀",
 
 	"filter.header":          "[[DYNAMIC LOOT FILTER]] - poe2-filter（poe.ninja、poe2scout、trade exceptional 掃描）",
 	"filter.threshold":       "門檻：%.2f %s（= %.1f Exalted）",

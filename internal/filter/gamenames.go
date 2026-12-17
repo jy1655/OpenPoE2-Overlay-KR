@@ -7,6 +7,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+
+	"poe2filter/internal/prices"
 )
 
 // The game refuses a whole filter when one Class or BaseType value names
@@ -114,6 +116,34 @@ func (g *GameNames) DropGone(bases map[string]string) int {
 func (g *GameNames) Gone(base string) bool {
 	k := strings.ToLower(strings.TrimSpace(base))
 	return g.baseRenames[k] != "" || g.basesRemoved[k]
+}
+
+// AdaptPrices returns the prices with renamed items under their new names.
+// Prices gathered before a patch, here or by the scan servers, still carry
+// the old ones; a price already there under the new name is kept instead.
+func (g *GameNames) AdaptPrices(snap *prices.Snapshot) *prices.Snapshot {
+	have, old := map[string]bool{}, false
+	for _, c := range snap.Currency {
+		have[strings.ToLower(c.Name)] = true
+		if _, ok := g.baseRenames[strings.ToLower(c.Name)]; ok {
+			old = true
+		}
+	}
+	if !old {
+		return snap
+	}
+	out := *snap
+	out.Currency = make([]prices.CurrencyPrice, 0, len(snap.Currency))
+	for _, c := range snap.Currency {
+		if to, ok := g.baseRenames[strings.ToLower(c.Name)]; ok {
+			if have[strings.ToLower(to)] {
+				continue
+			}
+			c.Name = to
+		}
+		out.Currency = append(out.Currency, c)
+	}
+	return &out
 }
 
 // AdaptResult says what AdaptBase changed.

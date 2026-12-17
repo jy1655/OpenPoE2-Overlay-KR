@@ -1,5 +1,5 @@
 {
- "built_at_utc": "2026-12-16T07:00:24+00:00",
+ "built_at_utc": "2026-12-17T08:30:36+00:00",
  "currency": {
   "Adaptive Alloy": {
    "group": "Verisium",
@@ -501,25 +501,10 @@
    "id": "craiceanns-rune-of-warding",
    "ko": "크라칸의 수호의 룬"
   },
-  "Crimson Copper": {
-   "group": "Forgemarks",
-   "id": "crimson-copper",
-   "ko": "진홍 구리"
-  },
   "Crimson Iron": {
    "group": "Forgemarks",
    "id": "crimson-iron",
    "ko": "진홍철"
-  },
-  "Crimson Leather": {
-   "group": "Forgemarks",
-   "id": "crimson-leather",
-   "ko": "진홍 가죽"
-  },
-  "Crimson Silver": {
-   "group": "Forgemarks",
-   "id": "crimson-silver",
-   "ko": "진홍 은"
   },
   "Cryptic Key": {
    "group": "Currency",
@@ -2335,6 +2320,21 @@
    "group": "Ritual",
    "id": "sacred-bloom",
    "ko": "신성한 꽃"
+  },
+  "Sanguar Oil": {
+   "group": "Forgemarks",
+   "id": "crimson-silver",
+   "ko": "진홍 은"
+  },
+  "Sanguar Resin": {
+   "group": "Forgemarks",
+   "id": "crimson-copper",
+   "ko": "진홍 구리"
+  },
+  "Sanguar Thread": {
+   "group": "Forgemarks",
+   "id": "crimson-leather",
+   "ko": "진홍 가죽"
   },
   "Sanguine Iron": {
    "group": "Forgemarks",
@@ -6325,7 +6325,10 @@
    "category": "Support Skill Gem",
    "group": "gem",
    "kind": "base",
-   "ko": "복합 분열"
+   "ko": "복합 분열",
+   "was": [
+    "파열"
+   ]
   },
   "Compressed Duration I": {
    "group": "gem",
@@ -6713,25 +6716,10 @@
    "kind": "base",
    "ko": "진홍색 목걸이"
   },
-  "Crimson Copper": {
-   "group": "currency",
-   "kind": "base",
-   "ko": "진홍 구리"
-  },
   "Crimson Iron": {
    "group": "currency",
    "kind": "base",
    "ko": "진홍철"
-  },
-  "Crimson Leather": {
-   "group": "currency",
-   "kind": "base",
-   "ko": "진홍 가죽"
-  },
-  "Crimson Silver": {
-   "group": "currency",
-   "kind": "base",
-   "ko": "진홍 은"
   },
   "Crone Knife": {
    "group": "weapon",
@@ -15577,6 +15565,12 @@
    "kind": "base",
    "ko": "룬벼림 조율된 집중구"
   },
+  "Runeforged Aureate Targe": {
+   "category": "Targe",
+   "group": "armour",
+   "kind": "base",
+   "ko": "룬벼림 금빛 타지"
+  },
   "Runeforged Austere Garb": {
    "group": "armour",
    "kind": "base",
@@ -18892,6 +18886,12 @@
    "kind": "base",
    "ko": "룬숙련 질주자 조끼"
   },
+  "Runemastered Studded Boots": {
+   "category": "Boots",
+   "group": "armour",
+   "kind": "base",
+   "ko": "룬숙련 징 박힌 장화"
+  },
   "Runemastered Studded Greatclub": {
    "group": "weapon",
    "kind": "base",
@@ -19347,6 +19347,24 @@
    "group": "armour",
    "kind": "base",
    "ko": "모래맹세 티아라"
+  },
+  "Sanguar Oil": {
+   "category": "Currency",
+   "group": "currency",
+   "kind": "base",
+   "ko": "진홍 은"
+  },
+  "Sanguar Resin": {
+   "category": "Currency",
+   "group": "currency",
+   "kind": "base",
+   "ko": "진홍 구리"
+  },
+  "Sanguar Thread": {
+   "category": "Currency",
+   "group": "currency",
+   "kind": "base",
+   "ko": "진홍 가죽"
   },
   "Sanguine Diviner": {
    "group": "weapon",
@@ -24626,6 +24644,11 @@
    "id": "pseudo.pseudo_number_of_uses_remaining",
    "ko": "사용 횟수 #회 남음(서판)"
   },
+  "#% Chance to Block": {
+   "group": "rune",
+   "id": "rune.stat_4253454700",
+   "ko": "막아낼 확률 #%"
+  },
   "#% Chance to Block per Undead Minion": {
    "group": "explicit",
    "id": "explicit.stat_931878318",
@@ -25870,6 +25893,11 @@
    "group": "explicit",
    "id": "explicit.stat_3841138199",
    "ko": "최근 4초 이내 격분 충전 소모 시 플레이어가 유발하는 중독의 지속시간 #% 증가"
+  },
+  "#% increased Effect of Arcane Surge on you per ten percent missing Mana": {
+   "group": "explicit",
+   "id": "explicit.stat_4075649078",
+   "ko": "잃은 마나 10%당 플레이어에게 적용되는 비전 쇄도 효과 #% 증가"
   },
   "#% increased Effect of Expedition Remnants in Map": {
    "group": "explicit",
@@ -27688,7 +27716,7 @@
   },
   "#% more Spell Damage": {
    "group": "explicit",
-   "id": "explicit.stat_586295982",
+   "id": "explicit.stat_2886964002",
    "ko": "주문 피해 #% 증폭"
   },
   "#% more Spell Damage while wielding a Melee Weapon": {
@@ -27880,6 +27908,11 @@
    "group": "explicit",
    "id": "explicit.stat_289540902",
    "ko": "원소 피해의 #%를 번개 피해로 전환"
+  },
+  "#% of Elemental Damage is taken from Mana before Life": {
+   "group": "explicit",
+   "id": "explicit.stat_2776884566",
+   "ko": "받는 원소 피해의 #%를 생명력 대신 마나로 소모"
   },
   "#% of Elemental Damage taken Recouped as Energy Shield": {
    "group": "explicit",
@@ -30762,8 +30795,8 @@
    "ko": "할당 권위"
   },
   "Allocates Autumn Forest": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|28272",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|28272",
    "ko": "할당 가을 숲"
   },
   "Allocates Avalanche": {
@@ -30917,8 +30950,8 @@
    "ko": "할당 달의 축복"
   },
   "Allocates Blighted Barbs": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|57538",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|57538",
    "ko": "할당 역병 걸린 가시"
   },
   "Allocates Blighted Blade": {
@@ -31967,8 +32000,8 @@
    "ko": "할당 설계된 불길"
   },
   "Allocates Engineering Enigma": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|53287",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|53287",
    "ko": "할당 공학의 수수께끼"
   },
   "Allocates Enhanced Barrier": {
@@ -33777,8 +33810,8 @@
    "ko": "할당 지속되는 광분"
   },
   "Allocates Prospero's Due": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|14559",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|14559",
    "ko": "할당 프로스페로의 대가"
   },
   "Allocates Prospero's Pact": {
@@ -34472,8 +34505,8 @@
    "ko": "할당 봄 숲"
   },
   "Allocates Spring Well": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|50362",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|50362",
    "ko": "할당 샘 우물"
   },
   "Allocates Stacking Toxins": {
@@ -34872,8 +34905,8 @@
    "ko": "할당 숨통 노리기"
   },
   "Allocates Throne of Blades": {
-   "group": "enchant",
-   "id": "enchant.stat_2954116742|53600",
+   "group": "explicit",
+   "id": "explicit.stat_2954116742|53600",
    "ko": "할당 칼날의 왕좌"
   },
   "Allocates Thunderstruck": {
@@ -35335,6 +35368,11 @@
    "group": "explicit",
    "id": "explicit.stat_2530234429",
    "ko": "매복 명중이 타락시킴"
+  },
+  "Ambushing Hits inflict Poison": {
+   "group": "explicit",
+   "id": "explicit.stat_2540310085",
+   "ko": "Ambushing Hits inflict Poison"
   },
   "Ambushing Hits with this Weapon are Corrupting": {
    "group": "implicit",
@@ -36271,6 +36309,11 @@
    "id": "rune.stat_4129869957",
    "ko": "결속됨: 인내, 격분, 권능 충전 지속시간 #% 증가"
   },
+  "Bonded: #% increased Energy Shield Recharge Rate": {
+   "group": "rune",
+   "id": "rune.stat_2863421619",
+   "ko": "결속됨: 에너지 보호막 재충전 속도 #% 증가"
+  },
   "Bonded: #% increased Evasion Rating": {
    "group": "rune",
    "id": "rune.stat_2855182251",
@@ -36870,6 +36913,11 @@
    "group": "rune",
    "id": "rune.stat_1584590139",
    "ko": "결속됨: 주문 시전 시 최대 생명력의 #% 흡수"
+  },
+  "Bonded: Loads an additional bolt": {
+   "group": "rune",
+   "id": "rune.stat_770512872",
+   "ko": "결속됨: 볼트 1개 추가 장전"
   },
   "Bonded: Meta Skills have #% increased Reservation Efficiency": {
    "group": "rune",
@@ -38476,6 +38524,11 @@
    "id": "explicit.stat_2051332707",
    "ko": "심연의 소진의 영향을 받는 적 처치 시\n플라스크 충전량 #% 증가"
   },
+  "Enemy Critical Hit Chance against you is Unlucky": {
+   "group": "explicit",
+   "id": "explicit.stat_1994321115",
+   "ko": "플레이어에 대한 적의 치명타 명중 확률에 불운 적용"
+  },
   "Energy Generation is doubled": {
    "group": "explicit",
    "id": "explicit.stat_793801176",
@@ -38561,10 +38614,10 @@
    "id": "explicit.stat_3764198549",
    "ko": "3초마다 주변의 시체 1구를 소모해 생명력의 #% 회복"
   },
-  "Every 4 seconds, Recover 4 Life for every # Life Recovery per second from Regeneration": {
+  "Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration": {
    "group": "explicit",
-   "id": "explicit.stat_175767143",
-   "ko": "4초마다 재생으로 인한 초당 생명력 회복 #당 생명력 4 회복"
+   "id": "explicit.stat_2262081212",
+   "ko": "Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration"
   },
   "Every 4 seconds, gain Guard equal to #% of maximum Runic Ward for 2 seconds": {
    "group": "rune",
@@ -45996,6 +46049,11 @@
    "id": "explicit.stat_1088082880",
    "ko": "생명력을 소모하는 주문이 피해의 #%를 추가 물리 피해로 획득"
   },
+  "Spells which do not already consume Power Charges consume a Power Charge if able to deal #% more Damage": {
+   "group": "explicit",
+   "id": "explicit.stat_582172718",
+   "ko": "원래 권능 충전을 소모하지 않던 주문이 가능하면 권능 충전을 소모하여 주는 피해 #% 증폭"
+  },
   "Spells you cast remove #% of your maximum Life from a nearby \nMinion to deal #% more Damage": {
    "group": "explicit",
    "id": "explicit.stat_1350284505",
@@ -46718,7 +46776,7 @@
   },
   "Whispers of Doom": {
    "group": "explicit",
-   "id": "explicit.stat_3831171903|11",
+   "id": "explicit.stat_3849554033",
    "ko": "멸망의 속삭임"
   },
   "Wildsurge Incantation": {

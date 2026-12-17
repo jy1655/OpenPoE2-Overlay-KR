@@ -60,10 +60,15 @@ func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
 				l.uniques[key] = localName{en: en}
 			}
 		case "base":
-			if _, ok := l.items[key]; ok {
-				continue
-			}
 			kind := e.Category
+			if known, ok := l.items[key]; ok {
+				// The table has caught up with the trade site's name; the
+				// ones before it are still read, as this item only.
+				if known.en != en || len(e.Was) == 0 {
+					continue
+				}
+				kind = known.category
+			}
 			if kind == "" {
 				kind = l.items[strings.ToLower(l.itemByEnglish[en])].category
 			}
@@ -101,8 +106,19 @@ func (l *Locale) addTradeNames(items map[string]glossary.Entry) {
 //
 // Two gems the table calls the same are told apart once the trade site does:
 // the name is then the gem's the site still gives it to.
+//
+// A name the gem had before (Entry.Was) is read too, unless another gem has it.
 func (l *Locale) addTradeGem(en string, e glossary.Entry, items map[string]glossary.Entry) {
 	key := strings.ToLower(e.KO)
+	defer func() {
+		now, ok := l.gems[key]
+		for _, name := range e.Was {
+			was := strings.ToLower(name)
+			if _, taken := l.gems[was]; ok && now.en == en && !taken {
+				l.gems[was], l.gemNames[was] = now, name
+			}
+		}
+	}()
 	if old, ok := l.gems[key]; ok {
 		if now := items[old.en].KO; old.en == en || now == "" || strings.ToLower(now) == key || e.Category == "" {
 			return

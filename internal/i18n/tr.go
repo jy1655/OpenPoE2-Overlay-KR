@@ -109,6 +109,10 @@ var tr = map[string]string{
 	"group.uncutSupport":       "Uncut support gem'ler",
 	"group.pinnacle":           "Pinnacle anahtarları",
 	"group.chance":             "Chance tabanları",
+	"group.nsUniqueT1":         "Unique'ler: T1",
+	"group.nsUniqueT2":         "Unique'ler: T2",
+	"group.nsUniqueLow":        "Unique'ler: low tier",
+	"group.nsUniqueUnknown":    "Unique'ler: listede olmayan",
 
 	"groupDefault.currency":           "Varsayılan (kategori renkleri)",
 	"groupDefault.whitelist":          "Varsayılan (sade, gri çerçeve)",
@@ -125,6 +129,7 @@ var tr = map[string]string{
 	"groupDefault.uncutGem":           "Varsayılan (koyu yeşil, yeşil yazı)",
 	"groupDefault.pinnacle":           "Varsayılan (mor, altın çerçeve)",
 	"groupDefault.chance":             "Varsayılan (gri)",
+	"groupDefault.neverSink":          "NeverSink'in kendi görünümü",
 
 	"filter.header":          "[[DYNAMIC LOOT FILTER]] - poe2-filter (poe.ninja, poe2scout, trade exceptional taraması)",
 	"filter.threshold":       "Eşik: %.2f %s (= %.1f Exalted)",

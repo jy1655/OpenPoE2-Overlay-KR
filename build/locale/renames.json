@@ -1,0 +1,47 @@
+{
+ "note": "Items a patch renamed, in English or in one language ('to' is then the same name), that Exiled Exchange 2's data still has under the old name. build_locale.py puts the new English name ('to') in every language's table, and the new local name where 'names' gives one (the name a game client shows, from the official patch notes). The old local name of such a row leaves the table: the trade site's name stays readable through docs/ko/glossary.json (build/glossary/position-pairs.json, 'ko' and 'was'). An entry does nothing once the source has the new name; remove it then.",
+ "renames": {
+  "Crimson Copper": {
+   "to": "Sanguar Resin",
+   "names": {
+    "ko": "혈귀 수지"
+   },
+   "source": "1.0.0c patch notes, https://poe2.kakaogames.com (post 12964), 2026-12-17"
+  },
+  "Crimson Leather": {
+   "to": "Sanguar Thread",
+   "names": {
+    "ko": "혈귀 실낱"
+   },
+   "source": "1.0.0c patch notes, https://poe2.kakaogames.com (post 12964), 2026-12-17"
+  },
+  "Crimson Silver": {
+   "to": "Sanguar Oil",
+   "names": {
+    "ko": "혈귀 성유"
+   },
+   "source": "1.0.0c patch notes, https://poe2.kakaogames.com (post 12964), 2026-12-17"
+  },
+  "Runeforged Reckoner Jacket": {
+   "to": "Runeforged Reckoner Jacket",
+   "names": {
+    "ko": "룬벼림 청산인 재킷"
+   },
+   "source": "upstream MrW v2.30.1's table, built from the game files of 1.0.0.5.2; Korean trade site the same"
+  },
+  "Runeforged Umbral Garb": {
+   "to": "Runeforged Umbral Garb",
+   "names": {
+    "ko": "룬벼림 그늘진 의복"
+   },
+   "source": "upstream MrW v2.30.1's table, built from the game files of 1.0.0.5.2; Korean trade site the same"
+  },
+  "Compound Fracture": {
+   "to": "Compound Fracture",
+   "names": {
+    "ko": "복합 분열"
+   },
+   "source": "upstream MrW v2.30.1's table, built from the game files of 1.0.0.5.2; Korean trade site the same"
+  }
+ }
+}

@@ -189,3 +189,23 @@ func TestStandInLeague(t *testing.T) {
 		}
 	}
 }
+
+// Prices kept on disk from before a patch that renamed items are shown under
+// the new names until the first update of the session, as after it.
+func TestStoredPricesUseTheCurrentNames(t *testing.T) {
+	dir := t.TempDir()
+	e := New(Options{Dir: dir, GameDir: dir})
+	if err := prices.Save(e.snapshotPath(), &prices.Snapshot{
+		SchemaVersion: prices.SchemaVersion, League: e.cfg.LeagueName, GeneratedAt: time.Now(), Rates: prices.Rates{DivineEx: 100},
+		Currency: []prices.CurrencyPrice{{Name: "Crimson Silver", ValueEx: 15}, {Name: "Divine Orb", ValueEx: 100}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	got := e.Prices()
+	if got == nil || len(got.Currency) != 2 || got.Currency[0].Name != "Sanguar Oil" || got.Currency[1].Name != "Divine Orb" {
+		t.Fatalf("stored prices: %+v", got)
+	}
+	if found := e.SearchItems("sanguar", 5); len(found) != 1 || found[0].Name != "Sanguar Oil" {
+		t.Errorf("search: %+v", found)
+	}
+}

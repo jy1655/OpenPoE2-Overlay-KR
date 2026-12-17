@@ -3,8 +3,8 @@
   "sets": [
     {
       "id": "craft",
-      "built": "2026-12-16",
-      "game": "1.0.0b",
+      "built": "2026-12-17",
+      "game": "1.0.0c",
       "files": [
         "frontend/public/craft/data/*.json",
         "frontend/public/craft/data/LICENSE.txt",
@@ -13,8 +13,8 @@
     },
     {
       "id": "community",
-      "built": "2026-12-16",
-      "game": "1.0.0b",
+      "built": "2026-12-17",
+      "game": "1.0.0c",
       "files": [
         "build/craft/special-weights.json",
         "build/craft/weight-overrides.json"
@@ -22,24 +22,24 @@
     },
     {
       "id": "regex",
-      "built": "2026-12-16",
-      "game": "1.0.0b",
+      "built": "2026-12-17",
+      "game": "1.0.0c",
       "files": [
         "frontend/src/lib/regex/modifiers.json"
       ]
     },
     {
       "id": "atlas",
-      "built": "2026-12-16",
-      "game": "1.0.0b",
+      "built": "2026-12-17",
+      "game": "1.0.0c",
       "files": [
         "internal/atlas/maps.json"
       ]
     },
     {
       "id": "passives",
-      "built": "2026-12-16",
-      "game": "1.0.0b",
+      "built": "2026-12-17",
+      "game": "1.0.0c",
       "files": [
         "internal/guides/atlas_nodes.json",
         "internal/guides/passive_names.json"
@@ -47,16 +47,16 @@
     },
     {
       "id": "glossary",
-      "built": "2026-12-16",
-      "game": "1.0.0b",
+      "built": "2026-12-17",
+      "game": "1.0.0c",
       "files": [
         "docs/ko/glossary.json"
       ]
     },
     {
       "id": "locale",
-      "built": "2026-12-16",
-      "game": "1.0.0b",
+      "built": "2026-12-17",
+      "game": "1.0.0c",
       "files": [
         "internal/overlay/data/locale/*.json"
       ]
@@ -74,8 +74,8 @@
     },
     {
       "id": "campaign",
-      "built": "2026-12-16",
-      "game": "1.0.0b",
+      "built": "2026-12-17",
+      "game": "1.0.0c",
       "files": [
         "internal/campaign/guide.json",
         "internal/campaign/LICENSE.path-of-levelling-2"
@@ -83,16 +83,16 @@
     },
     {
       "id": "pob",
-      "built": "2026-12-16",
-      "game": "1.0.0b",
+      "built": "2026-12-17",
+      "game": "1.0.0c",
       "files": [
         "internal/pob/lua/*.lua"
       ]
     },
     {
       "id": "expedition",
-      "built": "2026-12-16",
-      "game": "1.0.0b",
+      "built": "2026-12-17",
+      "game": "1.0.0c",
       "files": [
         "internal/overlay/data/runeshape.json"
       ]

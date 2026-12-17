@@ -167,6 +167,42 @@ def trade_text(text, lines):
     return '\n'.join(out)
 
 
+RANGE = re.compile(r'\((\d+(?:\.\d+)?)([\u2014\u2013])(\d+(?:\.\d+)?)\)')
+
+
+def ascending(text):
+    """The text with every range from its smaller number: since 1.0.0c PoE2DB's
+    English pages print "(40-36)% reduced", its Korean pages and the craft
+    tables "(36-40)%"."""
+    return RANGE.sub(lambda m: m[0] if float(m[1]) <= float(m[3]) else f'({m[3]}{m[2]}{m[1]})', text)
+
+
+def outdated(en, ko):
+    """A Korean text from before its English one changed: PoE2DB's Korean page
+    has none of its own yet, or the two go in opposite directions."""
+    words = set(re.findall('[a-z]+', en.lower()))
+    return (not all(HANGUL.search(line) for line in ko.split('\n'))
+            or ('reduced' in words and 'increased' not in words and '증가' in ko and '감소' not in ko)
+            or ('increased' in words and 'reduced' not in words and '감소' in ko and '증가' not in ko))
+
+
+def same_pools(page, us, kr):
+    """The two editions' rows of the pools both list alike, position by
+    position. PoE2DB updates the English pages first after a patch: a pool
+    with new rows there (1.0.0c's essences for traps) has no Korean twin yet,
+    and its rows take the wording of the same rows on other pages."""
+    us, kr = ([{**r, 'text': ascending(r['text'])} for r in rows] for rows in (us, kr))
+    out = [], []
+    for pool in dict.fromkeys(r['pool'] for r in us + kr):
+        a, b = ([r for r in rows if r['pool'] == pool] for rows in (us, kr))
+        if [row_key(r) for r in a] == [row_key(r) for r in b]:
+            out[0].extend(a)
+            out[1].extend(b)
+        else:
+            print(f'{page}: the {pool} rows differ between the English and Korean pages ({len(a)} and {len(b)})')
+    return out
+
+
 def mod_texts(out_dir, pages, us_dir, kr_dir, lines):
     """source_id -> (text, name) per page, the rows left English, and the rows
     whose Korean text came from another row with the same English wording or
@@ -195,9 +231,7 @@ def mod_texts(out_dir, pages, us_dir, kr_dir, lines):
             loaded[page] = [], []
             continue
         us, kr = read(us_dir / f'{page}.mods.json')['mods'], read(kr_dir / f'{page}.mods.json')['mods']
-        loaded[page] = us, kr
-        if len(us) != len(kr):
-            continue
+        us, kr = loaded[page] = same_pools(page, us, kr)
         for a, b in zip(us, kr):
             if row_key(a) != row_key(b):
                 continue
@@ -209,11 +243,8 @@ def mod_texts(out_dir, pages, us_dir, kr_dir, lines):
     for page in pages:
         built = read(out_dir / f'{page}.mods.json')
         us, kr = loaded[page]
-        # Each pair must have the same pool, family and level. A pair whose
-        # numbers differ is caught below.
-        aligned = len(us) == len(kr) and all(row_key(a) == row_key(b) for a, b in zip(us, kr))
-        if not aligned:
-            raise SystemExit(f'{page}: the English and Korean pages list different rows; fetch them again together')
+        # Each pair has the same pool, family and level (same_pools). A pair
+        # whose numbers differ is caught below.
         pairs = collections.defaultdict(list)
         for a, b in zip(us, kr):
             pairs[row_key(a)].append((a, b))
@@ -258,6 +289,13 @@ def mod_texts(out_dir, pages, us_dir, kr_dir, lines):
                 gaps.append((page, row['source_id'], text, 'ambiguous' if texts else 'missing'))
                 continue
             ko = texts.pop()
+            if outdated(text, ko):
+                newer = trade_text(text, lines)
+                # "#% increased" and "#% reduced" differ in one Korean word.
+                if not newer and 'reduced' in text.lower() and ko.count('증가') == 1:
+                    newer = ko.replace('증가', '감소')
+                print(f'{page}: {text!r} reads {ko!r} on PoE2DB, written as {newer or ko!r}')
+                ko = newer or ko
             if not same_numbers(text, ko):
                 gaps.append((page, row['source_id'], text, 'numbers differ: ' + ko))
                 continue

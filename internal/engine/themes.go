@@ -81,6 +81,26 @@ func (e *Engine) NeverSinkThemes() []filter.Theme {
 	return e.ns.list
 }
 
+// StyleGroups lists the groups whose look can be changed, the base filter's
+// own ones with the look the file on disk gives them; nothing is downloaded.
+func (e *Engine) StyleGroups() []filter.StyleGroup {
+	groups := filter.LocalizedStyleGroups()
+	cfg := e.Config()
+	path := e.localBase()
+	if path == "" {
+		name, err := neversink.FileName(cfg.Strictness)
+		if err != nil {
+			return groups
+		}
+		path = filepath.Join(e.dataDir, "neversink", name)
+	}
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return groups
+	}
+	return filter.WithBaseLooks(groups, string(content))
+}
+
 // NeverSinkExotics returns the base filter's exotic rules (see
 // neversink.ExoticBlocks) from the file on disk; nothing is downloaded.
 func (e *Engine) NeverSinkExotics() []string {

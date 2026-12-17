@@ -1,6 +1,6 @@
 {
- "source": "Path of Exile 2 game files (1.0.0.1 against 0.5.5.10)",
- "generated_at": "2026-12-11T09:55:57+00:00",
+ "source": "Path of Exile 2 game files (1.0.0.1 against 0.5.5.10, then 1.0.0.5.2 against 1.0.0.2)",
+ "generated_at": "2026-12-17T06:50:00+00:00",
  "classes": [
   "Abyss Jewels",
   "Amulets",
@@ -124,6 +124,9 @@
   "Coiled Trap": "Snare Trap",
   "Cold Penetration": "Elemental Penetration",
   "Crescendo III": "Ancestral Crescendo",
+  "Crimson Copper": "Sanguar Resin",
+  "Crimson Leather": "Sanguar Thread",
+  "Crimson Silver": "Sanguar Oil",
   "Dart Trap": "Spike Trap",
   "Devout Garb": "Umbral Garb",
   "Durability": "Durability I",

@@ -94,21 +94,21 @@ func TestResists(t *testing.T) {
 	}
 }
 
-// A run saved before 1.0 names its map by the id the 0.5 table had.
-func TestEarlierMapIDsKeepTheirMap(t *testing.T) {
-	names := map[string]string{
-		"MapBastille": "Bastille", "MapBloomingField": "Blooming Field", "MapDecay": "Decay", "MapEpitaph": "Epitaph",
-		"MapHiddenGrotto": "Hidden Grotto", "MapPort": "Port", "MapSeepage": "Seepage", "MapSteamingSprings": "Steaming Springs",
-	}
-	if len(names) != len(earlierIDs) {
-		t.Fatalf("%d earlier ids, %d names here", len(earlierIDs), len(names))
-	}
-	for id, name := range names {
-		if m, ok := Find(id); !ok || m.Name != name || m.KO == "" {
-			t.Errorf("%s: %+v, want %s", id, m, name)
+// One PoE2DB page can hold several areas, and the game logs each under its own
+// id: the maps 1.0.0c put back have their own names, the ids it pointed at
+// another map have that map's, and the maps both belong to stay in the table.
+func TestMapsOf100c(t *testing.T) {
+	for id, want := range map[string][2]string{
+		"MapCabaret": {"Cabaret", "카바레"}, "MapCloister": {"Cloister", "회랑"}, "MapBirdColony": {"Colony", "군락지"},
+		"MapDomicile": {"Domicile", "주거지"}, "MapGhetto": {"Ghetto", "게토"}, "MapMausoleum": {"Mausoleum", "능묘"},
+		"MapMezzanine": {"Mezzanine", "중층"}, "MapPlaza": {"Plaza", "대광장"}, "MapSeptic": {"Septic", "감염지"},
+		"MapWharf": {"Wharf", "부두"},
+		"MapTrail": {"Creek", "개울"}, "MapCreek": {"Creek", "개울"}, "MapOverlook": {"Vaal City", "바알 도시"}, "MapVaalCity": {"Vaal City", "바알 도시"},
+		"MapPort": {"Port", "항만"}, "MapSeepage": {"Seepage", "누수"}, "MapBastille_NoBoss": {"Bastille", "방어탑"}, "MapEpitaph": {"Epitaph", "비문"},
+	} {
+		m, ok := Find(id)
+		if !ok || m.Name != want[0] || m.KO != want[1] || len(m.Bosses) == 0 {
+			t.Errorf("%s: %+v, want %v with a boss", id, m, want)
 		}
-	}
-	if m, ok := Find("MapBastille_NoBoss"); !ok || m.Name != "Bastille" {
-		t.Errorf("MapBastille_NoBoss: %+v", m)
 	}
 }

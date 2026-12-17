@@ -5,6 +5,8 @@ export default {
     "Her grubun rengini ve sesini ayrı seç: uygulama temaları, NeverSink'in kendi stilleri ya da kendi renklerin.",
   'look.applyNeverSink': 'Tümünü NeverSink renklerine çevir',
   'look.reset': 'Varsayılana döndür',
+  'look.baseHint':
+    "Bu kurallar NeverSink'in kendi kuralları; burada yalnız görünümleri değişir. Önce sizin bir grubunuza ya da kuralınıza takılan eşya onun görünümünü alır, temel filtrenin gizledikleri gizli kalır. NeverSink'ten yapılmamış bir filtre değişmez.",
   'look.customised': 'Özelleştirildi',
   'look.fontSize': 'Yazı boyutu',
   'look.fontDefault': 'Varsayılan ({0})',

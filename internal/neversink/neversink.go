@@ -36,39 +36,63 @@ func FileName(strictness int) (string, error) {
 	return fmt.Sprintf("NeverSink's filter 2 - %s.filter", Presets[strictness]), nil
 }
 
-// Ensure returns a local copy of the preset, downloading it when the cached
-// copy is missing or older than maxAge. A stale copy is used if GitHub fails.
+// Ensure returns a local copy of the preset, asking GitHub for it when the
+// cached copy is missing or was last compared longer than maxAge ago. An
+// unchanged file is not sent again, so asking often costs next to nothing;
+// after a game patch that renames an item, a copy made before NeverSink's
+// correction is a filter the game refuses. A stale copy is used if GitHub
+// fails.
 func Ensure(ctx context.Context, strictness int, dir string, maxAge time.Duration, userAgent string) (string, error) {
+	return ensure(ctx, rawBaseURL, strictness, dir, maxAge, userAgent)
+}
+
+func ensure(ctx context.Context, baseURL string, strictness int, dir string, maxAge time.Duration, userAgent string) (string, error) {
 	name, err := FileName(strictness)
 	if err != nil {
 		return "", err
 	}
 	path := filepath.Join(dir, name)
-	if fi, err := os.Stat(path); err == nil && time.Since(fi.ModTime()) < maxAge {
+	fi, statErr := os.Stat(path)
+	if statErr == nil && time.Since(fi.ModTime()) < maxAge {
 		return path, nil
 	}
 
-	dlErr := download(ctx, rawBaseURL+url.PathEscape(name), path, userAgent)
-	if dlErr == nil {
-		return path, nil
+	// With a copy at hand a slow GitHub must not hold the update up.
+	timeout, etag := 60*time.Second, ""
+	if statErr == nil {
+		timeout = 20 * time.Second
+		if b, err := os.ReadFile(etagPath(path)); err == nil {
+			etag = strings.TrimSpace(string(b))
+		}
 	}
-	if _, err := os.Stat(path); err == nil {
-		return path, nil // stale but usable
+	dlErr := download(ctx, baseURL+url.PathEscape(name), path, etag, timeout, userAgent)
+	if dlErr == nil || statErr == nil {
+		return path, nil // a stale copy is still usable
 	}
 	return "", fmt.Errorf(i18n.T("err.neversinkDownload"), dlErr)
 }
 
-func download(ctx context.Context, u, dest, userAgent string) error {
+// etagPath keeps the version tag GitHub gave the copy at path.
+func etagPath(path string) string { return path + ".etag" }
+
+func download(ctx context.Context, u, dest, etag string, timeout time.Duration, userAgent string) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
 		return err
 	}
 	req.Header.Set("User-Agent", userAgent)
-	resp, err := (&http.Client{Timeout: 60 * time.Second}).Do(req)
+	if etag != "" {
+		req.Header.Set("If-None-Match", etag)
+	}
+	resp, err := (&http.Client{Timeout: timeout}).Do(req)
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotModified && etag != "" {
+		now := time.Now()
+		return os.Chtimes(dest, now, now)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
@@ -79,7 +103,15 @@ func download(ctx context.Context, u, dest, userAgent string) error {
 	if !strings.Contains(string(data), "NeverSink") || len(data) < 10000 {
 		return fmt.Errorf("unexpected content")
 	}
-	return prices.WriteFileAtomic(dest, data)
+	// The old tag goes first: a tag must never speak for another file.
+	_ = os.Remove(etagPath(dest))
+	if err := prices.WriteFileAtomic(dest, data); err != nil {
+		return err
+	}
+	if tag := resp.Header.Get("ETag"); tag != "" {
+		_ = prices.WriteFileAtomic(etagPath(dest), []byte(tag))
+	}
+	return nil
 }
 
 var quoted = regexp.MustCompile(`"([^"]+)"`)

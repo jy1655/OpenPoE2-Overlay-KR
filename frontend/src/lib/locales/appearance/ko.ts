@@ -7,6 +7,8 @@ export default {
     "그룹별로 색상과 소리를 선택하세요. 앱 기본 테마, NeverSink 스타일 또는 직접 정한 색상을 쓸 수 있어요.",
   'look.applyNeverSink': "모든 그룹에 NeverSink 색상 적용",
   'look.reset': "기본값으로 복원",
+  'look.baseHint':
+    "NeverSink 필터에 원래 들어 있는 규칙이며, 여기서는 모양과 소리만 바뀌어요. 내 그룹이나 규칙에 먼저 해당하는 아이템은 그쪽 모양을 따르고, 원본 필터가 숨기는 아이템은 계속 숨겨져요. NeverSink로 만들지 않은 필터에는 적용되지 않아요.",
   'look.customised': "사용자 설정 적용됨",
   'look.fontSize': "이름표 크기",
   'look.fontDefault': "기본값({0})",

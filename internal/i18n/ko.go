@@ -119,6 +119,10 @@ var ko = map[string]string{
 	"group.uncutSupport":       "미가공 보조 젬",
 	"group.pinnacle":           "최종 열쇠",
 	"group.chance":             "기회의 오브용 기본 유형",
+	"group.nsUniqueT1":         "고유 아이템: T1",
+	"group.nsUniqueT2":         "고유 아이템: T2",
+	"group.nsUniqueLow":        "고유 아이템: 저가",
+	"group.nsUniqueUnknown":    "고유 아이템: 목록에 없음",
 
 	// Style group defaults
 	"groupDefault.currency":           "기본값 (분류별 색상)",
@@ -136,6 +140,7 @@ var ko = map[string]string{
 	"groupDefault.uncutGem":           "기본값 (어두운 초록색, 초록색 글자)",
 	"groupDefault.pinnacle":           "기본값 (보라색, 금색 테두리)",
 	"groupDefault.chance":             "기본값 (회색)",
+	"groupDefault.neverSink":          "NeverSink 원본 모양",
 
 	// Comments in the generated filter
 	"filter.header":          "[[DYNAMIC LOOT FILTER]] - poe2-filter (poe.ninja, poe2scout, 거래소 특출난 아이템 시세 조사)",

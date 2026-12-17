@@ -1,0 +1,366 @@
+{
+ "note": "Rows of the craft tables that are behind the game; applied by apply_corrections.py. Remove an entry once the upstream tables have it.",
+ "corrections": [
+  {
+   "do": "copy",
+   "pages": [
+    "Traps"
+   ],
+   "from": "Daggers",
+   "pools": [
+    "essence",
+    "perfect_essence"
+   ],
+   "names": [
+    "Lesser Essence of Battle",
+    "Essence of Battle",
+    "Greater Essence of Battle",
+    "Perfect Essence of Haste",
+    "Lesser Essence of Seeking",
+    "Essence of Seeking",
+    "Greater Essence of Seeking",
+    "Protective Alloy",
+    "Prismatic Alloy",
+    "Sovereign Alloy",
+    "Celestial Alloy",
+    "Transcendent Alloy"
+   ],
+   "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0c (post 12964): some essences that say they work on martial weapons could not be used on traps; PoE2DB lists these on its Traps page since, with the numbers of Daggers"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "One_Hand_Swords"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "name": "of Ulaman",
+   "text": "(14—22)% increased Movement Speed Penalty while Readied",
+   "set": {
+    "text": "(14—22)% reduced Movement Speed Penalty while Readied"
+   },
+   "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0c (post 12964): desecrated modifiers meant to reduce the movement speed penalty increased it; PoE2DB has the new text"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Two_Hand_Swords"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "name": "of Ulaman",
+   "text": "(20—30)% increased Movement Speed Penalty while Readied",
+   "set": {
+    "text": "(20—30)% reduced Movement Speed Penalty while Readied"
+   },
+   "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0c (post 12964): desecrated modifiers meant to reduce the movement speed penalty increased it; PoE2DB has the new text"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Wands"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "name": "Amanamu's",
+   "text": "(74—89)% increased Spell Damage with Spells that cost Life",
+   "set": {
+    "text": "(43—49)% more Spell Damage with Spells that cost Life",
+    "ranges": [
+     {
+      "min": 43.0,
+      "max": 49.0
+     }
+    ]
+   },
+   "evidence": "PoE2DB (English pages, 2026-12-17) and Craft of Exile 1.0.0.1 both list it so"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Wands"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "name": "Amanamu's",
+   "text": "(55—64)% increased Spell Damage\nMinions deal (55—64)% increased Damage",
+   "set": {
+    "text": "(33—37)% more Spell Damage\nMinions deal (55—64)% increased Damage",
+    "ranges": [
+     {
+      "min": 33.0,
+      "max": 37.0
+     },
+     {
+      "min": 55.0,
+      "max": 64.0
+     }
+    ]
+   },
+   "evidence": "PoE2DB (English pages, 2026-12-17) and Craft of Exile 1.0.0.1 both list it so"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Wands"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "name": "Kurgal's",
+   "text": "Invocated Spells deal (75—89)% increased Damage",
+   "set": {
+    "text": "Invocated Spells deal (45—55)% more Damage",
+    "ranges": [
+     {
+      "min": 45.0,
+      "max": 55.0
+     }
+    ]
+   },
+   "evidence": "PoE2DB (English pages, 2026-12-17) and Craft of Exile 1.0.0.1 both list it so"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Staves"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "name": "Amanamu's",
+   "text": "(148—178)% increased Spell Damage with Spells that cost Life",
+   "set": {
+    "text": "(71—81)% more Spell Damage with Spells that cost Life",
+    "ranges": [
+     {
+      "min": 71.0,
+      "max": 81.0
+     }
+    ]
+   },
+   "evidence": "PoE2DB (English pages, 2026-12-17) and Craft of Exile 1.0.0.1 both list it so"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Foci"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "name": "Kurgal's",
+   "text": "Invocated Spells deal (61—79)% increased Damage",
+   "set": {
+    "text": "Invocated Spells deal (17—25)% more Damage",
+    "ranges": [
+     {
+      "min": 17.0,
+      "max": 25.0
+     }
+    ]
+   },
+   "evidence": "PoE2DB (English pages, 2026-12-17) and Craft of Exile 1.0.0.1 both list it so"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Foci"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "name": "Ulaman's",
+   "text": "(61—79)% increased Spell Damage while wielding a Melee Weapon",
+   "set": {
+    "text": "(20—25)% more Spell Damage while wielding a Melee Weapon",
+    "ranges": [
+     {
+      "min": 20.0,
+      "max": 25.0
+     }
+    ]
+   },
+   "evidence": "PoE2DB (English pages, 2026-12-17) and Craft of Exile 1.0.0.1 both list it so"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Foci"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "text": "+1 to Level of all Minion Skills",
+   "set": {
+    "affix": "Prefix",
+    "name": "Amanamu's"
+   },
+   "evidence": "PoE2DB (English pages, 2026-12-17) and Craft of Exile 1.0.0.1 both list it so (a prefix since 1.0, as the spell levels)"
+  },
+  {
+   "do": "drop",
+   "pages": [
+    "Gloves_dex",
+    "Gloves_dex_int",
+    "Gloves_int",
+    "Gloves_str",
+    "Gloves_str_dex",
+    "Gloves_str_int"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "texts": [
+    "(10—20)% chance to Daze on Hit",
+    "(15—25)% chance for Attack Hits to apply Incision",
+    "(20—30)% chance to Aggravate Bleeding on targets you Hit with Attacks",
+    "(20—30)% increased chance to Poison"
+   ],
+   "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0 (post 1278) for Daze and Incision; PoE2DB and Craft of Exile 1.0.0.1 list none of the four"
+  },
+  {
+   "do": "drop",
+   "pages": [
+    "Diamond",
+    "Emerald",
+    "Ruby",
+    "Sapphire"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "texts": [
+    "15% increased chance to Poison\n(5—10)% increased Magnitude of Poison you inflict",
+    "(5—10)% increased Magnitude of Bleeding you inflict\n15% increased chance to inflict Bleeding"
+   ],
+   "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0 (post 1278): no chance to bleed or poison on jewels; PoE2DB lists neither"
+  },
+  {
+   "do": "drop",
+   "pages": [
+    "One_Hand_Maces",
+    "Two_Hand_Maces",
+    "Quarterstaves",
+    "Spears",
+    "Bows",
+    "Crossbows"
+   ],
+   "pools": [
+    "corrupted"
+   ],
+   "texts": [
+    "(10—15)% chance to inflict Bleeding on Hit",
+    "(10—15)% chance to Poison on Hit with this weapon",
+    "(5—10)% chance to Blind Enemies on hit"
+   ],
+   "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0 (post 1278) for bleeding on maces and for poison; PoE2DB and Craft of Exile 1.0.0.1 have none of the three on any class"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Time-Lost_Diamond",
+    "Time-Lost_Emerald",
+    "Time-Lost_Ruby",
+    "Time-Lost_Sapphire"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "text": "Notable Passive Skills in Radius also grant Charms gain 0.1 charges per Second",
+   "set": {
+    "name": "of the Lightless"
+   },
+   "evidence": "PoE2DB (2026-12-17): the suffix form of the name"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Time-Lost_Diamond",
+    "Time-Lost_Emerald",
+    "Time-Lost_Ruby",
+    "Time-Lost_Sapphire"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "text": "Notable Passive Skills in Radius also grant Life Flasks gain 0.1 charges per Second",
+   "set": {
+    "name": "of the Lightless"
+   },
+   "evidence": "PoE2DB (2026-12-17): the suffix form of the name"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Time-Lost_Diamond",
+    "Time-Lost_Emerald",
+    "Time-Lost_Ruby",
+    "Time-Lost_Sapphire"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "text": "Notable Passive Skills in Radius also grant (2—3)% increased Mana Cost Efficiency",
+   "set": {
+    "name": "of the Lightless"
+   },
+   "evidence": "PoE2DB (2026-12-17): the suffix form of the name"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Time-Lost_Diamond",
+    "Time-Lost_Emerald",
+    "Time-Lost_Ruby",
+    "Time-Lost_Sapphire"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "text": "Notable Passive Skills in Radius also grant Mana Flasks gain 0.1 charges per Second",
+   "set": {
+    "name": "of the Lightless"
+   },
+   "evidence": "PoE2DB (2026-12-17): the suffix form of the name"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Time-Lost_Diamond",
+    "Time-Lost_Emerald",
+    "Time-Lost_Ruby",
+    "Time-Lost_Sapphire"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "text": "Notable Passive Skills in Radius also grant Hits have (3—5)% reduced Critical Hit Chance against you",
+   "set": {
+    "name": "of the Lightless"
+   },
+   "evidence": "PoE2DB (2026-12-17): the suffix form of the name"
+  },
+  {
+   "do": "set",
+   "pages": [
+    "Time-Lost_Diamond",
+    "Time-Lost_Emerald",
+    "Time-Lost_Ruby",
+    "Time-Lost_Sapphire"
+   ],
+   "pools": [
+    "desecrated"
+   ],
+   "text": "Notable Passive Skills in Radius also grant Regenerate (0.1—0.15)% of maximum Life per second",
+   "set": {
+    "name": "of the Lightless"
+   },
+   "evidence": "PoE2DB (2026-12-17): the suffix form of the name"
+  }
+ ]
+}

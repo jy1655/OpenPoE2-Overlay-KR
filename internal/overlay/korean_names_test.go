@@ -170,6 +170,31 @@ func TestRenamedAndNewTradeNames(t *testing.T) {
 	}
 }
 
+// Patch 1.0.0c renamed three currencies. The Kakao trade site still lists them
+// under the old names (2026-12-17): the game's new name and the old one are
+// the same item, the app shows the game's, the search sends the site's.
+func TestCurrenciesRenamedByThePatch(t *testing.T) {
+	ko := LocaleByLang("ko")
+	for en, names := range map[string][2]string{
+		"Sanguar Resin":  {"혈귀 수지", "진홍 구리"},
+		"Sanguar Thread": {"혈귀 실낱", "진홍 가죽"},
+		"Sanguar Oil":    {"혈귀 성유", "진홍 은"},
+	} {
+		for _, name := range names {
+			item, err := ParseItem("아이템 종류: 중첩 가능 화폐\n아이템 희귀도: 화폐\n"+name+"\n--------\n중첩 개수: 3/20", Catalog{})
+			if err != nil || item.BaseType != en {
+				t.Errorf("%s: base %q, want %q, %v", name, item.BaseType, en, err)
+			}
+		}
+		if got := ko.ItemDisplayName(en); got != names[0] {
+			t.Errorf("%s is shown as %q, want %q", en, got, names[0])
+		}
+		if got := KakaoSearchName(en); got != names[1] {
+			t.Errorf("%s is searched as %q, want %q", en, got, names[1])
+		}
+	}
+}
+
 // The table has two gems named 원소 융합; the trade site now keeps the name for
 // the active one. A gem copied without its class line is told by its name.
 func TestKoreanGemClasses(t *testing.T) {

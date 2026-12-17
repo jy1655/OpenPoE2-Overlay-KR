@@ -431,6 +431,12 @@ export interface StyleGroup {
      * "" when the group has no minimap icon
      */
     "iconShape": string;
+
+    /**
+     * Base marks rules of the base filter itself (see RestyleBase): their
+     * default look is the one the base filter gives them (WithBaseLooks).
+     */
+    "base": boolean;
 }
 
 /**
