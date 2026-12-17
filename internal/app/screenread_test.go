@@ -208,7 +208,7 @@ func TestScreenSpecialStash(t *testing.T) {
 	}
 	s.stashFeature.scanStash()
 	v := s.stashFeature.GetStashView()
-	if v.Kind != "orbs" || src.calls != 2 {
+	if v.Kind != "orbs" || src.calls != 1 { // one key press, one read
 		t.Fatalf("view %+v captures %d", v, src.calls)
 	}
 }

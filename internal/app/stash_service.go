@@ -226,8 +226,13 @@ func (s *StashService) scanStash() {
 		return
 	}
 	height := client.Dy()
-	area := invscan.StashArea(height).Add(client.Min)
-	if !area.In(client) {
+	// One picture for both kinds of tab: a key press reads the screen once.
+	panel := invscan.StashArea(height)
+	area := panel
+	if settings.Enabled && atHome {
+		area = area.Union(invscan.SpecialArea(client.Dx(), client.Dy()))
+	}
+	if area = area.Add(client.Min); !area.In(client) {
 		return
 	}
 	img, err := frame.picture(area, nil)
@@ -237,7 +242,7 @@ func (s *StashService) scanStash() {
 		}
 		return
 	}
-	pic := invscan.FromImage(img, img.Bounds())
+	pic := invscan.FromImage(img, panel)
 	g, ok := invscan.DetectStash(pic, height)
 	if highlight {
 		target := card.Whisper
@@ -265,7 +270,7 @@ func (s *StashService) scanStash() {
 	}
 	if !ok {
 		// A special tab (currency, essences, ...) has fixed slots, no grid.
-		if v, found, loading := s.captureSpecialTab(frame); found {
+		if v, found, loading := s.specialTabIn(img, client); found {
 			publish(v)
 			return
 		} else if loading {
@@ -329,20 +334,13 @@ func (s *StashService) stashHeaderVisible(pic invscan.Img, img *image.RGBA, heig
 	return st.headingKnown
 }
 
-// captureSpecialTab reads the stash panel's part of the client for a
-// special tab, the overlay's own windows kept out of the picture.
-func (s *StashService) captureSpecialTab(frame *screenRead) (StashView, bool, bool) {
-	client := frame.client
+// specialTabIn looks for a special tab in img, the client's top left corner.
+func (s *StashService) specialTabIn(img *image.RGBA, client image.Rectangle) (StashView, bool, bool) {
 	area := invscan.SpecialArea(client.Dx(), client.Dy())
 	if area.Empty() {
 		return StashView{}, false, false
 	}
-	area = area.Add(client.Min)
-	img, err := frame.picture(area, nil)
-	if err != nil {
-		return StashView{}, false, false
-	}
-	view, ok, loading := s.readSpecialTab(img, client, s.valueUnit())
+	view, ok, loading := s.readSpecialTab(img.SubImage(area).(*image.RGBA), client, s.valueUnit())
 	if !ok {
 		return view, false, loading
 	}
