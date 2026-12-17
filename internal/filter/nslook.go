@@ -34,7 +34,7 @@ var nsUniqueTiers = []struct{ tier, group string }{
 	{"restex", GroupNSUniqueUnknown},
 }
 
-var nsUniqueRule = regexp.MustCompile(`^Show\s+#.*\$type->uniques\s+\$tier->([a-z0-9]+)(?:\s|$)`)
+var nsUniqueRule = regexp.MustCompile(`^\s*Show\s+#.*\$type->uniques\s+\$tier->([a-z0-9]+)(?:\s|$)`)
 
 // nsGroupOf is the group of a base filter rule, from its "Show # …" line, and
 // its place in nsUniqueTiers; "" for every other line.
@@ -61,10 +61,11 @@ func (c Config) restyled(group string, ns map[string]Theme) bool {
 // as they were.
 func readStyle(lines []string) (st *style, rest []string) {
 	st = &style{}
-	for _, line := range lines {
+	for i, line := range lines {
+		line := line[:commentStart(line, 0)]
 		f := strings.Fields(line)
 		if len(f) == 0 {
-			rest = append(rest, line)
+			rest = append(rest, lines[i])
 			continue
 		}
 		args := strings.Join(f[1:], " ")
@@ -96,24 +97,63 @@ func readStyle(lines []string) (st *style, rest []string) {
 				st.volume = v
 			}
 		default:
-			rest = append(rest, line)
+			rest = append(rest, lines[i])
 		}
 	}
 	return st, rest
 }
 
-// ruleEnd is the index after the rule starting at lines[start]: it ends at a
-// blank line, a comment or the next rule.
+// ruleEnd is the index after the rule starting at lines[start], as AdaptBase
+// finds it: the blank lines and comments just above the next rule are that
+// rule's.
 func ruleEnd(lines []string, start int) int {
 	end := start + 1
-	for end < len(lines) {
-		f := strings.Fields(lines[end])
-		if len(f) == 0 || f[0][0] == '#' || f[0] == "Show" || f[0] == "Hide" || f[0] == "Minimal" {
-			break
-		}
+	for end < len(lines) && !blockEnd.MatchString(lines[end]) {
 		end++
 	}
+	for end > start+1 {
+		if s := strings.TrimSpace(lines[end-1]); s != "" && !strings.HasPrefix(s, "#") {
+			break
+		}
+		end--
+	}
 	return end
+}
+
+// restyle gives a rule's lines the style st. A style line keeps its place and
+// stays as it was while its value does not change; a property the rule did
+// not have goes last.
+func restyle(body []string, st *style) []string {
+	want, done := map[string]string{}, map[string]bool{}
+	var order []string
+	for _, l := range st.lines() {
+		k, _, _ := strings.Cut(l, " ")
+		want[k] = l
+		order = append(order, k)
+	}
+	var out []string
+	for _, line := range body {
+		own, rest := readStyle([]string{line})
+		if len(rest) > 0 {
+			out = append(out, line)
+			continue
+		}
+		k := strings.Fields(line)[0]
+		switch now := own.lines(); {
+		case done[k] || want[k] == "":
+		case len(now) == 1 && now[0] == want[k]:
+			out = append(out, line)
+		default:
+			out = append(out, line[:len(line)-len(strings.TrimLeft(line, " \t"))]+want[k])
+		}
+		done[k] = true
+	}
+	for _, k := range order {
+		if !done[k] {
+			out = append(out, "\t"+want[k])
+		}
+	}
+	return out
 }
 
 // RestyleBase gives the base filter's own rules the looks chosen for them.
@@ -142,16 +182,13 @@ func RestyleBase(content string, cfg Config, ns map[string]Theme) string {
 			continue
 		}
 		end := ruleEnd(lines, i)
-		st, rest := readStyle(lines[i+1 : end])
+		st, _ := readStyle(lines[i+1 : end])
 		if p, themed := cfg.Palette(group, ns); themed {
 			st = st.with(p)
 		}
 		st = st.withSound(cfg.Sound(group)).withVolume(cfg.Volume(group)).withFont(cfg.FontSize(group))
 		out = append(out, lines[i])
-		out = append(out, rest...)
-		for _, l := range st.lines() {
-			out = append(out, "\t"+l)
-		}
+		out = append(out, restyle(lines[i+1:end], st)...)
 		i = end
 	}
 	return strings.Join(out, eol)

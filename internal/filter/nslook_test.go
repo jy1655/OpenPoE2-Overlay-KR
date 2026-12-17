@@ -131,3 +131,40 @@ func TestWithBaseLooks(t *testing.T) {
 		t.Errorf("divine changed: %+v", g)
 	}
 }
+
+// A player's own copy of the base filter may have comments and blank lines in
+// a rule, comments behind values and indented rules.
+const nsEditedRule = `Show # $type->uniques $tier->t1 !apex_stier
+	Rarity Unique
+
+	# my own note
+	SetFontSize 42 # preferred size
+    SetTextColor 255 0 0
+	PlayAlertSound 6 300
+
+# the next rule
+Show # $type->uniques $tier->restex !utility_unknownitem
+	Rarity Unique
+	SetFontSize 45
+`
+
+func TestRestyleBaseReadsAnEditedFilter(t *testing.T) {
+	compact := strings.Replace(nsEditedRule, "\n\n\t# my own note\n", "\n", 1)
+	for _, content := range []string{compact, nsEditedRule, "  " + nsEditedRule} {
+		cfg := DefaultConfig()
+		cfg.Sounds = map[string]string{GroupNSUniqueT1: SoundNone}
+		cfg.Normalize()
+		want := strings.Replace(content, "\tPlayAlertSound 6 300\n", "", 1)
+		if got := RestyleBase(content, cfg, nil); got != want {
+			t.Errorf("no sound; got:\n%s\nwant:\n%s", got, want)
+		}
+
+		cfg = DefaultConfig()
+		cfg.FontSizes = map[string]int{GroupNSUniqueT1: 36}
+		cfg.Normalize()
+		want = strings.Replace(content, "\tSetFontSize 42 # preferred size\n", "\tSetFontSize 36\n", 1)
+		if got := RestyleBase(content, cfg, nil); got != want {
+			t.Errorf("font size; got:\n%s\nwant:\n%s", got, want)
+		}
+	}
+}
