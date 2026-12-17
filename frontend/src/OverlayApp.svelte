@@ -230,8 +230,12 @@
   })
 
   let revision = $state(0)
+  // Counts the items shown. The hide panel is made anew for each: a question
+  // still open, or an answer on its way, was about the item before.
+  let showing = $state(0)
 
   function accept(snap: Snapshot) {
+    showing++
     asking = snap.mode === 'ai'
     question = ''
     feedback = ''
@@ -539,7 +543,7 @@
         <div bind:this={compactEl}>{#key item}<QuickRules {item} {catalog} />{/key}</div>
       {:else if mode === 'hide'}
         <div bind:this={compactEl}>
-          <HidePanel {item} {quote} {explain} {catalog} />
+          {#key showing}<HidePanel {item} {quote} {explain} {catalog} />{/key}
         </div>
       {:else if mode === 'info'}
         <div bind:this={compactEl}>

@@ -5,6 +5,7 @@
   import type { HiddenItem } from '../../bindings/poe2filter/internal/filter/models'
   import FilterVerdict from './FilterVerdict.svelte'
   import ConfirmDialog from './ConfirmDialog.svelte'
+  import { settled } from './hideRequest'
   import { t } from './i18n.svelte'
 
   // Alt+H: what to hide of the item under the cursor. The choices depend on
@@ -71,11 +72,11 @@
 
   async function hide() {
     if (busy || askValuable) return
-    if (valuable && !whileCheap && !(await new Promise<boolean>((resolve) => (askValuable = resolve)))) return
+    const e = await settled(entry, valuable && !whileCheap, () => new Promise<boolean>((resolve) => (askValuable = resolve)))
+    if (!e) return
     busy = true
     error = ''
     try {
-      const e = entry()
       const res = await AppService.HideItem(e)
       done = e
       updating = res.updating
