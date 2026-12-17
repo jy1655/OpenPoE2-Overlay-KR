@@ -81,9 +81,7 @@ func Collect(ctx context.Context, opt Options, prev *prices.Snapshot) (*prices.S
 	wg.Wait()
 	if opt.Rename != nil {
 		scout = prices.RenameCurrency(scout, opt.Rename)
-		for i := range exchange {
-			exchange[i].Name = opt.Rename(exchange[i].Name)
-		}
+		exchange = renamedExchange(exchange, opt.Rename)
 		cx = cx.renamed(opt.Rename)
 		if prev != nil {
 			p := *prev

@@ -172,7 +172,9 @@ func RestyleBase(content string, cfg Config, ns map[string]Theme) string {
 	if strings.Contains(content, "\r\n") {
 		eol = "\r\n"
 	}
-	lines := strings.Split(strings.ReplaceAll(content, "\r\n", "\n"), "\n")
+	body := strings.TrimPrefix(content, "\uFEFF") // before the first rule it hides it
+	mark := content[:len(content)-len(body)]
+	lines := strings.Split(strings.ReplaceAll(body, "\r\n", "\n"), "\n")
 	out := make([]string, 0, len(lines))
 	for i := 0; i < len(lines); {
 		group, _ := nsGroupOf(lines[i])
@@ -191,14 +193,14 @@ func RestyleBase(content string, cfg Config, ns map[string]Theme) string {
 		out = append(out, restyle(lines[i+1:end], st)...)
 		i = end
 	}
-	return strings.Join(out, eol)
+	return mark + strings.Join(out, eol)
 }
 
 // WithBaseLooks fills in what the base filter's own rules look and sound like,
 // the default of their groups. A group with no active rule in it (hidden at
 // this strictness) keeps the built-in copy of NeverSink's look.
 func WithBaseLooks(groups []StyleGroup, content string) []StyleGroup {
-	lines := strings.Split(strings.ReplaceAll(content, "\r\n", "\n"), "\n")
+	lines := strings.Split(strings.ReplaceAll(strings.TrimPrefix(content, "\uFEFF"), "\r\n", "\n"), "\n")
 	found := map[string]*style{}
 	best := map[string]int{}
 	for i, line := range lines {

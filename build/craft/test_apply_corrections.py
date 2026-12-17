@@ -47,6 +47,31 @@ class Corrections(unittest.TestCase):
         with self.assertRaises(ac.Stale):
             ac.correct(entry, 'Traps', self.tables)
 
+    def test_a_copied_row_renamed_since_stops_the_run(self):
+        entry = {'do': 'copy', 'from': 'Daggers', 'pools': ['essence'], 'names': ['B']}
+        self.assertEqual(ac.correct(entry, 'Traps', self.tables), 1)
+        next(r for r in self.tables['Traps']['mods'] if r['name'] == 'B')['name'] = 'another'
+        with self.assertRaises(ac.Stale):
+            ac.correct(entry, 'Traps', self.tables)
+
+    def test_a_row_renamed_upstream_is_not_renamed_again(self):
+        entry = {'do': 'set', 'pools': ['essence'], 'name': 'A', 'text': 'a', 'set': {'name': 'A2'}}
+        self.assertEqual(ac.correct(entry, 'Traps', self.tables), 1)
+        self.assertEqual(ac.correct(entry, 'Traps', self.tables), 0)
+        self.tables['Traps']['mods'][1]['name'] = 'another'
+        with self.assertRaises(ac.Stale):
+            ac.correct(entry, 'Traps', self.tables)
+
+    def test_every_set_entry_names_the_row_it_expects(self):
+        for entry in json.loads((ac.HERE / 'corrections.json').read_text(encoding='utf-8'))['corrections']:
+            self.assertTrue(entry['do'] != 'set' or entry.get('name'), entry)
+
+    def test_traps_take_the_essences_and_alloys_of_1_0_0c(self):
+        rules = json.loads((ac.DATA / 'special-currencies.json').read_text(encoding='utf-8'))['rules']
+        for rule in ('greater-essence-of-battle', 'perfect-essence-of-haste', 'greater-essence-of-seeking', 'protective-alloy',
+                     'prismatic-alloy', 'sovereign-alloy', 'celestial-alloy', 'transcendent-alloy'):
+            self.assertIn('TrapTool', rules[rule]['beforeClassIds'], rule)
+
     def test_allow_adds_the_class_once(self):
         rules = {'e': {'beforeClassIds': ['Dagger']}, 'all': {}}
         entry = {'do': 'allow', 'class': 'TrapTool', 'rules': ['e']}

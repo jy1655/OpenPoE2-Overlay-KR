@@ -214,6 +214,7 @@
    "pools": [
     "desecrated"
    ],
+   "name": "of Amanamu",
    "text": "+1 to Level of all Minion Skills",
    "set": {
     "affix": "Prefix",
@@ -305,6 +306,7 @@
    "pools": [
     "desecrated"
    ],
+   "name": "Lightless",
    "text": "Notable Passive Skills in Radius also grant Charms gain 0.1 charges per Second",
    "set": {
     "name": "of the Lightless"
@@ -322,6 +324,7 @@
    "pools": [
     "desecrated"
    ],
+   "name": "Lightless",
    "text": "Notable Passive Skills in Radius also grant Life Flasks gain 0.1 charges per Second",
    "set": {
     "name": "of the Lightless"
@@ -339,6 +342,7 @@
    "pools": [
     "desecrated"
    ],
+   "name": "Lightless",
    "text": "Notable Passive Skills in Radius also grant (2—3)% increased Mana Cost Efficiency",
    "set": {
     "name": "of the Lightless"
@@ -356,6 +360,7 @@
    "pools": [
     "desecrated"
    ],
+   "name": "Lightless",
    "text": "Notable Passive Skills in Radius also grant Mana Flasks gain 0.1 charges per Second",
    "set": {
     "name": "of the Lightless"
@@ -373,6 +378,7 @@
    "pools": [
     "desecrated"
    ],
+   "name": "Lightless",
    "text": "Notable Passive Skills in Radius also grant Hits have (3—5)% reduced Critical Hit Chance against you",
    "set": {
     "name": "of the Lightless"
@@ -390,6 +396,7 @@
    "pools": [
     "desecrated"
    ],
+   "name": "Lightless",
    "text": "Notable Passive Skills in Radius also grant Regenerate (0.1—0.15)% of maximum Life per second",
    "set": {
     "name": "of the Lightless"

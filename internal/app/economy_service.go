@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"poe2filter/internal/collector"
+	"poe2filter/internal/filter"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/prices"
 )
@@ -35,35 +36,25 @@ type EconomyResult[T any] struct {
 }
 
 func (s *EconomyService) EconomyCatalog(league string) (EconomyResult[[]collector.EconomyItem], error) {
-	return cachedEconomy(s, league, "catalog", func(now time.Time) ([]collector.EconomyItem, error) {
-		items, err := collector.EconomyItems(context.Background(), collector.NewHTTPClient(), league)
-		if err != nil {
-			return nil, err
-		}
-		names := make([]string, len(items))
-		for i, item := range items {
-			names[i] = item.Name
-		}
-		local := koreanNames(names)
-		for i := range items {
-			items[i].Korean = local[items[i].Name]
-		}
-		return items, nil
+	result, err := cachedEconomy(s, league, "catalog", func(now time.Time) ([]collector.EconomyItem, error) {
+		return collector.EconomyItems(context.Background(), collector.NewHTTPClient(), league)
 	})
+	for i := range result.Data {
+		item := &result.Data[i]
+		item.Name, item.Korean = shownNames(item.Name)
+	}
+	return result, err
 }
 
-// koreanNames maps English item names to the Korean client's names, where
-// the Korean locale knows them.
-func koreanNames(names []string) map[string]string {
-	local := map[string]string{}
-	if ko := overlay.LocaleByLang("ko"); ko != nil {
-		for _, en := range names {
-			if name := ko.ItemDisplayName(en); name != en {
-				local[en] = name
-			}
-		}
+// shownNames are an item's name now and the Korean client's, "" where the
+// Korean locale has none. The source and what is kept of it may still use a
+// name from before a patch, so they are looked up for every answer.
+func shownNames(name string) (english, korean string) {
+	english = filter.BuiltInGameNames().CurrentName(name)
+	if ko := overlay.LocaleByLang("ko").ItemDisplayName(english); ko != english {
+		korean = ko
 	}
-	return local
+	return english, korean
 }
 
 func (s *EconomyService) EconomyHistory(league string, id int, unit string) (EconomyResult[collector.EconomySeries], error) {

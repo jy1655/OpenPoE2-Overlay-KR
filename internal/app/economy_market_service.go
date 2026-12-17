@@ -28,21 +28,14 @@ func (s *EconomyService) economyPause() {
 }
 
 func (s *EconomyService) economyMarket(league, category string) (EconomyResult[collector.MarketSnapshot], error) {
-	return cachedEconomy(s, league, "market-"+category, func(time.Time) (collector.MarketSnapshot, error) {
-		snap, err := collector.FetchMarket(context.Background(), collector.NewHTTPClient(), league, category, s.economyPause)
-		if err != nil {
-			return snap, err
-		}
-		names := make([]string, len(snap.Items))
-		for i, it := range snap.Items {
-			names[i] = it.Name
-		}
-		local := koreanNames(names)
-		for i := range snap.Items {
-			snap.Items[i].Korean = local[snap.Items[i].Name]
-		}
-		return snap, nil
+	result, err := cachedEconomy(s, league, "market-"+category, func(time.Time) (collector.MarketSnapshot, error) {
+		return collector.FetchMarket(context.Background(), collector.NewHTTPClient(), league, category, s.economyPause)
 	})
+	for i := range result.Data.Items {
+		item := &result.Data.Items[i]
+		item.Name, item.Korean = shownNames(item.Name)
+	}
+	return result, err
 }
 
 // EconomyMarket returns a category's last eight days on the Currency

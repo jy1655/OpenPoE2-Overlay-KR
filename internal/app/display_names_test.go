@@ -3,7 +3,9 @@ package app
 import (
 	"context"
 	"testing"
+	"time"
 
+	"poe2filter/internal/collector"
 	"poe2filter/internal/edition"
 	"poe2filter/internal/overlay"
 	"poe2filter/internal/trade"
@@ -52,19 +54,45 @@ func TestShownNamesAreTheGamesCurrentNames(t *testing.T) {
 		}
 	}
 
-	names := []string{"Divine Orb"}
-	for en := range gameNamesKO {
-		names = append(names, en)
-	}
-	for i := 0; i < 20; i++ { // map order once decided which name won
-		local := koreanNames(names)
-		for en, want := range gameNamesKO {
-			if local[en] != want {
-				t.Fatalf("economy: %s is %q, want %q", en, local[en], want)
-			}
+}
+
+// poe2scout still lists the renamed currencies under their old names, and the
+// lists kept on disk have the old Korean ones beside them.
+func TestEconomyShowsCurrentNamesOfAnOldList(t *testing.T) {
+	s := newEconomyService(t.TempDir(), nil)
+	old := []string{"Crimson Copper", "Crimson Leather", "Crimson Silver", "Divine Orb"}
+	want := [][2]string{{"Sanguar Resin", "혈귀 수지"}, {"Sanguar Thread", "혈귀 실낱"}, {"Sanguar Oil", "혈귀 성유"}, {"Divine Orb", "신성한 오브"}}
+	if _, err := cachedEconomy(s, "Standard", "catalog", func(time.Time) (items []collector.EconomyItem, err error) {
+		for _, name := range old {
+			items = append(items, collector.EconomyItem{Name: name, Korean: "진홍 은"})
 		}
-		if local["Divine Orb"] != "신성한 오브" {
-			t.Fatalf("economy: Divine Orb is %q", local["Divine Orb"])
+		return items, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	s.economyNext = time.Time{}
+	if _, err := cachedEconomy(s, "Standard", "market-currency", func(time.Time) (snap collector.MarketSnapshot, err error) {
+		for _, name := range old {
+			snap.Items = append(snap.Items, collector.MarketItem{Name: name, Korean: "진홍 은"})
+		}
+		return snap, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	items, err := s.EconomyCatalog("Standard")
+	if err != nil || len(items.Data) != len(want) {
+		t.Fatal(items, err)
+	}
+	market, err := s.economyMarket("Standard", "currency")
+	if err != nil || len(market.Data.Items) != len(want) {
+		t.Fatal(market, err)
+	}
+	for i, w := range want {
+		if it := items.Data[i]; it.Name != w[0] || it.Korean != w[1] {
+			t.Errorf("list shows %q %q, want %q", it.Name, it.Korean, w)
+		}
+		if it := market.Data.Items[i]; it.Name != w[0] || it.Korean != w[1] {
+			t.Errorf("market shows %q %q, want %q", it.Name, it.Korean, w)
 		}
 	}
 }
@@ -80,7 +108,7 @@ func isGameNameKO(name string) bool {
 
 // The app hands the rename table to what asks and reads the trade site.
 func TestAppSearchesAndListsCurrentNames(t *testing.T) {
-	s := newAppService(Meta{DataDir: t.TempDir()})
+	s := newAppService(Meta{DataDir: appDir(t)})
 	for name, rename := range map[string]func(string) string{"searches": s.overlayClient.CurrentName, "lists": s.overlayCatalog.Rename} {
 		if rename == nil || rename("Crimson Silver") != "Sanguar Oil" || rename("Exalted Orb") != "Exalted Orb" {
 			t.Errorf("%s do not bring renamed currencies up to date", name)

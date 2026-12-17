@@ -100,3 +100,23 @@ func TestCXResultRenamed(t *testing.T) {
 		t.Error("the result given was changed")
 	}
 }
+
+// A source that lists an item under both names: the price and how sure it is
+// come from the same row, the one under the current name.
+func TestRenamedKeepsTheCurrentQuote(t *testing.T) {
+	rename := func(name string) string {
+		if name == "Crimson Silver" {
+			return "Sanguar Oil"
+		}
+		return name
+	}
+	res := CXResult{Items: map[string]prices.CurrencyPrice{"Crimson Silver": {ValueEx: 99}, "Sanguar Oil": {ValueEx: 16}},
+		Weak: map[string]bool{"Crimson Silver": true}}
+	if got := res.renamed(rename); got.Weak["Sanguar Oil"] || got.Items["Sanguar Oil"].ValueEx != 16 {
+		t.Errorf("exchange: %+v", got)
+	}
+	list := renamedExchange([]NinjaExchangePrice{{Name: "Crimson Silver", Value: 99}, {Name: "Sanguar Oil", Value: 16}}, rename)
+	if len(list) != 1 || list[0].Value != 16 {
+		t.Errorf("poe.ninja: %+v", list)
+	}
+}

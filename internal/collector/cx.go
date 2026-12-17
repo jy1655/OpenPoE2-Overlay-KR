@@ -62,28 +62,46 @@ type CXResult struct {
 	Hours int
 }
 
-// renamed is the result with its items under their current names; an item
-// listed under both keeps the current one.
+// renamed is the result with its items under their current names. Of an item
+// listed under both, the current one's price stands, with how sure it is.
 func (r CXResult) renamed(rename func(string) string) CXResult {
-	r.Items, r.Classes, r.Weak = renameKeys(r.Items, rename), renameKeys(r.Classes, rename), renameKeys(r.Weak, rename)
+	out := r
+	out.Items, out.Classes, out.Weak = map[string]prices.CurrencyPrice{}, map[string]string{}, map[string]bool{}
 	for name, p := range r.Items {
-		p.Name = name
-		r.Items[name] = p
-	}
-	return r
-}
-
-func renameKeys[V any](m map[string]V, rename func(string) string) map[string]V {
-	if m == nil {
-		return nil
-	}
-	out := make(map[string]V, len(m))
-	for k, v := range m {
-		to := rename(k)
-		if _, both := m[to]; both && to != k {
+		to := rename(name)
+		if _, both := r.Items[to]; both && to != name {
+			if _, ok := r.Classes[to]; !ok && r.Classes[name] != "" {
+				out.Classes[to] = r.Classes[name]
+			}
 			continue
 		}
-		out[to] = v
+		p.Name = to
+		out.Items[to] = p
+		if class, ok := r.Classes[name]; ok {
+			out.Classes[to] = class
+		}
+		if r.Weak[name] {
+			out.Weak[to] = true
+		}
+	}
+	return out
+}
+
+// renamedExchange is renamed for poe.ninja's list.
+func renamedExchange(list []NinjaExchangePrice, rename func(string) string) []NinjaExchangePrice {
+	have := map[string]bool{}
+	for _, p := range list {
+		have[strings.ToLower(p.Name)] = true
+	}
+	out := list[:0:0]
+	for _, p := range list {
+		if to := rename(p.Name); to != p.Name {
+			if have[strings.ToLower(to)] {
+				continue
+			}
+			p.Name = to
+		}
+		out = append(out, p)
 	}
 	return out
 }

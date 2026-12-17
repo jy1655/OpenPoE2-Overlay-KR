@@ -6,7 +6,8 @@ change a row, and rows of 0.5 that the game no longer rolls were carried over.
 corrections.json lists what differs, each entry with its evidence:
 
   copy   rows another page has and the page lacks ("from", "names")
-  set    fields of one row, found by its text as the upstream table has it
+  set    fields of one row, found by its text and name as the upstream table
+         has them
   drop   rows, found by their text; "ids" are their source_ids
   allow  an item class ("class") to essences and alloys of
          special-currencies.json ("rules", their ids)
@@ -54,7 +55,8 @@ def correct(entry, page, tables):
             have = [r for r in table['mods'] if r['name'] == name and r['pool'] in entry['pools']]
             if have == rows:
                 continue
-            if have:
+            ids = {r['source_id'] for r in rows}
+            if have or any(r['source_id'] in ids and r['pool'] in entry['pools'] for r in table['mods']):
                 raise Stale(f"{page}: {name} differs from {entry['from']}'s")
             last = max(i for i, r in enumerate(table['mods']) if r['pool'] in entry['pools'])
             table['mods'][last + 1:last + 1] = copy.deepcopy(rows)

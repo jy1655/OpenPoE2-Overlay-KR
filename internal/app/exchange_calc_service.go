@@ -42,14 +42,9 @@ func (s *EconomyService) ExchangeArbitrage(minGainPct float64) ArbitrageView {
 			v.Paired++
 		}
 	}
-	cycles := prices.Cycles(snap.Currency, max(minGainPct, 0)/100, arbitrageMinUnits)
-	names := make([]string, len(cycles))
-	for i, c := range cycles {
-		names[i] = c.Item
-	}
-	local := koreanNames(names)
-	for _, c := range cycles {
-		v.Cycles = append(v.Cycles, ArbitrageCycle{Cycle: c, Korean: local[c.Item]})
+	for _, c := range prices.Cycles(snap.Currency, max(minGainPct, 0)/100, arbitrageMinUnits) {
+		_, korean := shownNames(c.Item)
+		v.Cycles = append(v.Cycles, ArbitrageCycle{Cycle: c, Korean: korean})
 	}
 	return v
 }

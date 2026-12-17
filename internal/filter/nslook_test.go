@@ -168,3 +168,19 @@ func TestRestyleBaseReadsAnEditedFilter(t *testing.T) {
 		}
 	}
 }
+
+// A filter saved with a byte order mark may begin with the rule itself.
+func TestRestyleBaseFindsTheFirstRuleBehindAMark(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.FontSizes = map[string]int{GroupNSUniqueT1: 36}
+	cfg.Normalize()
+	content := "\uFEFFShow # $type->uniques $tier->t1\n\tRarity Unique\n\tSetFontSize 45\n"
+	if got, want := RestyleBase(content, cfg, nil), strings.Replace(content, "45", "36", 1); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	for _, g := range WithBaseLooks([]StyleGroup{{ID: GroupNSUniqueT1, Base: true}}, content) {
+		if g.FontSize != 45 {
+			t.Errorf("the settings show size %d", g.FontSize)
+		}
+	}
+}
