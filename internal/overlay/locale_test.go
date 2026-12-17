@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -225,9 +226,17 @@ func TestKoreanGemDisplayName(t *testing.T) {
 // carries the game's current names: a table made before a patch must not lead
 // to a name the patch took away.
 func TestTablesUseTheCurrentCurrencyNames(t *testing.T) {
-	renamed := filter.BuiltInGameNames().BaseRenames
+	renamed := maps.Clone(filter.BuiltInGameNames().BaseRenames)
 	if len(renamed) == 0 {
 		t.Fatal("no renames known")
+	}
+	// 1.0.0c's renames, named here: the check above would not see a table
+	// and a rename list that both went back to before it.
+	for old, now := range map[string]string{"Crimson Copper": "Sanguar Resin", "Crimson Leather": "Sanguar Thread", "Crimson Silver": "Sanguar Oil"} {
+		if renamed[old] != now {
+			t.Errorf("%s became %q, want %q", old, renamed[old], now)
+		}
+		renamed[old] = now
 	}
 	for lang, f := range embeddedLocaleFiles() {
 		for _, n := range f.Names.Item {
