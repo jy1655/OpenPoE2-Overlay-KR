@@ -23,12 +23,29 @@ class Corrections(unittest.TestCase):
 
     def test_set_and_drop(self):
         self.both({'do': 'set', 'pools': ['essence'], 'text': 'a', 'set': {'text': 'a2', 'affix': 'Prefix'}}, 1)
-        self.both({'do': 'drop', 'pools': ['corrupted'], 'texts': ['c', 'never there']}, 1)
+        self.both({'do': 'drop', 'pools': ['corrupted'], 'texts': ['c', 'never there'], 'ids': ['C']}, 1)
         self.assertEqual([r['text'] for r in self.tables['Traps']['mods']], ['n', 'a2'])
 
     def test_a_changed_upstream_row_stops_the_run(self):
         with self.assertRaises(ac.Stale):
             ac.correct({'do': 'set', 'pools': ['essence'], 'text': 'gone', 'set': {'text': 'new'}}, 'Traps', self.tables)
+
+    def test_a_copied_row_that_changed_stops_the_run(self):
+        self.tables['Traps']['mods'][1]['text'] = 'a, since changed'
+        with self.assertRaises(ac.Stale):
+            ac.correct({'do': 'copy', 'from': 'Daggers', 'pools': ['essence'], 'names': ['A']}, 'Traps', self.tables)
+
+    def test_a_dropped_row_whose_text_changed_stops_the_run(self):
+        self.tables['Traps']['mods'][2]['text'] = 'c, since changed'
+        with self.assertRaises(ac.Stale):
+            ac.correct({'do': 'drop', 'pools': ['corrupted'], 'texts': ['c'], 'ids': ['C']}, 'Traps', self.tables)
+
+    def test_a_corrected_row_under_another_name_stops_the_run(self):
+        entry = {'do': 'set', 'pools': ['essence'], 'name': 'A', 'text': 'a', 'set': {'text': 'a2'}}
+        self.assertEqual(ac.correct(entry, 'Traps', self.tables), 1)
+        self.tables['Traps']['mods'][1]['name'] = 'another'
+        with self.assertRaises(ac.Stale):
+            ac.correct(entry, 'Traps', self.tables)
 
     def test_allow_adds_the_class_once(self):
         rules = {'e': {'beforeClassIds': ['Dagger']}, 'all': {}}

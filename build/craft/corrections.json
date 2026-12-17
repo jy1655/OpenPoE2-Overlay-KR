@@ -240,6 +240,12 @@
     "(20—30)% chance to Aggravate Bleeding on targets you Hit with Attacks",
     "(20—30)% increased chance to Poison"
    ],
+   "ids": [
+    "402b8fe36983e0c8af68ec08edb5030e1376b00daa14817d6ac3fbb2f9c90622",
+    "b45410c9019a545de257c2117be9f67845f250986000d5a2d898c03fe29f3950",
+    "c142b7eee7a60c7084197185a46993ed19d6b513dcd53ae88a8a5df94e234404",
+    "c65af046cdfdd8c0828a4a8925d82e8a5b76027ed264f2640bcb6b469dbc2a93"
+   ],
    "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0 (post 1278) for Daze and Incision; PoE2DB and Craft of Exile 1.0.0.1 list none of the four"
   },
   {
@@ -256,6 +262,10 @@
    "texts": [
     "15% increased chance to Poison\n(5—10)% increased Magnitude of Poison you inflict",
     "(5—10)% increased Magnitude of Bleeding you inflict\n15% increased chance to inflict Bleeding"
+   ],
+   "ids": [
+    "49c2011eacc73f015cdac229edc954ebcec960cb24b81f78e430eb76ad207ab1",
+    "8e43568e5f87564afde8d26f5c90ada2146a47a190b51e7aa9166da4d5f3de33"
    ],
    "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0 (post 1278): no chance to bleed or poison on jewels; PoE2DB lists neither"
   },
@@ -276,6 +286,11 @@
     "(10—15)% chance to inflict Bleeding on Hit",
     "(10—15)% chance to Poison on Hit with this weapon",
     "(5—10)% chance to Blind Enemies on hit"
+   ],
+   "ids": [
+    "002f2c617c875edb56f1b1c205097555c4710e1c2e5cb8d43e250fcbf47bf9f6",
+    "258af6ea28cee55dd8855d2cec41c4e2d537c18538edc18f469a7fd3983168f8",
+    "2b556d40057e61902486333e9edfc49dfe0991a25fb9b574c691297664dc0a13"
    ],
    "evidence": "https://poe2.kakaogames.com patch notes, 1.0.0 (post 1278) for bleeding on maces and for poison; PoE2DB and Craft of Exile 1.0.0.1 have none of the three on any class"
   },

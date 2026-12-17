@@ -7,14 +7,16 @@ corrections.json lists what differs, each entry with its evidence:
 
   copy   rows another page has and the page lacks ("from", "names")
   set    fields of one row, found by its text as the upstream table has it
-  drop   rows, found by their text
+  drop   rows, found by their text; "ids" are their source_ids
   allow  an item class ("class") to essences and alloys of
          special-currencies.json ("rules", their ids)
 
 A row keeps its id, so its Korean text and saved crafts still find it; a saved
 craft with a dropped modifier keeps it as a retired one. Applying twice changes
 nothing. An entry that finds neither the old nor the new state stops the run:
-the upstream table changed, and the entry has to be checked again.
+the upstream table changed, and the entry has to be checked again. So does a
+copied row that no longer equals its source, and a dropped row that is still
+there under another text.
 
     python -I -X utf8 build/craft/apply_corrections.py            # report
     python -I -X utf8 build/craft/apply_corrections.py --apply
@@ -46,11 +48,14 @@ def correct(entry, page, tables):
     if kind == 'copy':
         source, changed = tables[entry['from']]['mods'], 0
         for name in entry['names']:
-            if any(r['name'] == name and r['pool'] in entry['pools'] for r in table['mods']):
-                continue
             rows = [r for r in source if r['name'] == name and r['pool'] in entry['pools']]
             if not rows:
                 raise Stale(f"{page}: {entry['from']} has no {name}")
+            have = [r for r in table['mods'] if r['name'] == name and r['pool'] in entry['pools']]
+            if have == rows:
+                continue
+            if have:
+                raise Stale(f"{page}: {name} differs from {entry['from']}'s")
             last = max(i for i, r in enumerate(table['mods']) if r['pool'] in entry['pools'])
             table['mods'][last + 1:last + 1] = copy.deepcopy(rows)
             changed += len(rows)
@@ -58,12 +63,16 @@ def correct(entry, page, tables):
     if kind == 'drop':
         gone = [r for text in entry['texts'] for r in rows_of(table, entry, text)]
         table['mods'] = [r for r in table['mods'] if not any(r is g for g in gone)]
+        for r in table['mods']:
+            if r['pool'] in entry['pools'] and r['source_id'] in entry['ids']:
+                raise Stale(f"{page}: {r['text']!r} is a row to drop under another text")
         return len(gone)
     old, new = rows_of(table, entry, entry['text']), {**entry['set']}
     if len(old) == 1 and any(old[0].get(k) != v for k, v in new.items()):
         old[0].update(new)
         return 1
-    now = rows_of(table, {'pools': entry['pools']}, new.get('text', entry['text']))
+    named = {'name': new.get('name', entry.get('name'))} if 'name' in new or 'name' in entry else {}
+    now = rows_of(table, {'pools': entry['pools'], **named}, new.get('text', entry['text']))
     if len(now) == 1 and all(now[0].get(k) == v for k, v in new.items()):
         return 0
     raise Stale(f"{page}: no single row reads {entry['text']!r}")
