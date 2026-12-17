@@ -2,6 +2,7 @@
   import { EconomyService } from '../../bindings/poe2filter/internal/app'
   import { onMount } from 'svelte'
   import { names } from './economyMarket'
+  import { marketName } from './marketName'
   import { currentLang, locale, t } from './i18n.svelte'
   import Segmented from './Segmented.svelte'
   import EconomyMarket from './EconomyMarket.svelte'
@@ -43,13 +44,13 @@
   })
 
   function name(item: Item) {
-    return currentLang() === 'ko' ? names.get(item.key) || item.korean || item.name : item.name
+    return marketName(item, currentLang(), names)
   }
   const filtered = $derived.by(() => {
     const needle = query.trim().toLowerCase()
     const list = (catalog?.data ?? []).filter(i =>
       (category === 'all' || (category === 'major' ? major.includes(i.key) : i.category === category)) &&
-      [i.name, i.key, names.get(i.key) || i.korean || ''].some(s => s.toLowerCase().includes(needle)))
+      [i.name, i.key, names.get(i.key) || '', i.korean || ''].some(s => s.toLowerCase().includes(needle)))
     return list.sort((a,b) => category === 'major' ? major.indexOf(a.key) - major.indexOf(b.key) : name(a).localeCompare(name(b), locale()))
   })
   const visible = $derived(filtered.slice(page * 10, page * 10 + 10))

@@ -136,14 +136,7 @@ func (s *StashService) GetStashCurrencies() ([]StashCurrencyOption, error) {
 	loc := overlay.LocaleByLang(lang)
 	var options []StashCurrencyOption
 	for _, e := range catalog.Currencies {
-		name := e.Text
-		if loc != nil {
-			if names := loc.NamesFor([]string{name}); len(names) > 0 {
-				slices.Sort(names)
-				name = names[0]
-			}
-		}
-		options = append(options, StashCurrencyOption{e.ID, name})
+		options = append(options, StashCurrencyOption{e.ID, loc.ItemDisplayName(e.Text)})
 	}
 	return options, nil
 }
@@ -386,10 +379,7 @@ func (s *StashService) collectPublic(ctx context.Context, c *trade.Client, scope
 			}
 		}
 		if display != nil {
-			if names := display.NamesFor([]string{item.Name}); len(names) > 0 {
-				slices.Sort(names)
-				item.Name = names[0]
-			}
+			item.Name = display.ItemDisplayName(item.Name)
 		}
 		items = append(items, item)
 	}

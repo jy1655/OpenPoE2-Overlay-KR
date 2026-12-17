@@ -246,3 +246,15 @@ func TestTablesUseTheCurrentCurrencyNames(t *testing.T) {
 		}
 	}
 }
+
+// A name is read in every spelling the game or the Kakao trade site gave it,
+// and shown in the game's.
+func TestDisplayNamesAreTheGames(t *testing.T) {
+	ko := LocaleByLang("ko")
+	if got := ko.NamesFor([]string{"Sanguar Oil"}); len(got) != 2 {
+		t.Errorf("read as %q", got)
+	}
+	if got := ko.DisplayNames("Sanguar Oil", "", "No Such Item", "Divine Orb"); strings.Join(got, ",") != "혈귀 성유,신성한 오브" {
+		t.Errorf("shown as %q", got)
+	}
+}

@@ -70,7 +70,7 @@ func buildAIPrompt(c AIContext, league, edition string, location CampaignStatusV
 	add("아이템", c.ItemName, c.BaseName)
 	if c.ItemName != "" || c.BaseName != "" {
 		if ko := overlay.LocaleByLang("ko"); ko != nil {
-			add("한국어 이름", ko.NamesFor([]string{c.BaseName, c.ItemName})...)
+			add("한국어 이름", ko.DisplayNames(c.BaseName, c.ItemName)...)
 		}
 	}
 	add("아이템 설명", c.Item...)

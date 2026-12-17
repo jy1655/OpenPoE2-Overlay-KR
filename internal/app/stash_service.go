@@ -307,10 +307,7 @@ func (s *StashService) scanStash() {
 	}
 	if loc := overlay.LocaleByLang(s.gameLanguage()); loc != nil {
 		for i, item := range view.Items {
-			if names := loc.NamesFor([]string{item.Name}); len(names) > 0 {
-				sort.Strings(names)
-				view.Items[i].Name = names[0]
-			}
+			view.Items[i].Name = loc.ItemDisplayName(item.Name)
 		}
 	}
 	key := stashKey{s.overlayClient.League(), g.Cols, invscan.StashTabHash(pic, height)}
@@ -354,19 +351,12 @@ func (s *StashService) localizeStashItems(view *StashView) {
 	if loc == nil {
 		return
 	}
-	local := func(name string) string {
-		if names := loc.NamesFor([]string{name}); len(names) > 0 {
-			sort.Strings(names)
-			return names[0]
-		}
-		return name
-	}
 	for i := range view.Items {
-		view.Items[i].Name = local(view.Items[i].Name)
+		view.Items[i].Name = loc.ItemDisplayName(view.Items[i].Name)
 	}
 	for i := range view.Slots {
 		if view.Slots[i].Name != "" {
-			view.Slots[i].Name = local(view.Slots[i].Name)
+			view.Slots[i].Name = loc.ItemDisplayName(view.Slots[i].Name)
 		}
 	}
 }

@@ -57,8 +57,8 @@ func (s *EconomyService) EconomyCatalog(league string) (EconomyResult[[]collecto
 func koreanNames(names []string) map[string]string {
 	local := map[string]string{}
 	if ko := overlay.LocaleByLang("ko"); ko != nil {
-		for _, name := range ko.NamesFor(names) {
-			if en, ok := ko.EnglishName(name); ok {
+		for _, en := range names {
+			if name := ko.ItemDisplayName(en); name != en {
 				local[en] = name
 			}
 		}

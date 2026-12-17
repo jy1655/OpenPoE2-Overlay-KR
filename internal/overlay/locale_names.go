@@ -156,6 +156,18 @@ func (l *Locale) ItemDisplayName(english string) string {
 	return english
 }
 
+// DisplayNames are this language's names of the given English names that it
+// has, as the game shows them. NamesFor gives every name a name is read as.
+func (l *Locale) DisplayNames(english ...string) []string {
+	var out []string
+	for _, en := range english {
+		if name := l.ItemDisplayName(en); en != "" && name != en {
+			out = append(out, name)
+		}
+	}
+	return out
+}
+
 // KakaoSearchName uses the trade site's Korean spelling, then the game's tables
 // for names absent from the paired trade catalogs.
 func KakaoSearchName(name string) string {

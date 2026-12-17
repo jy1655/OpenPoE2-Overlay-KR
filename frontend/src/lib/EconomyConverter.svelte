@@ -9,6 +9,7 @@
   import type { ArbitrageView } from '../../bindings/poe2filter/internal/app/models'
   import { currentLang, locale, t } from './i18n.svelte'
   import { convert, pairRates, rounded } from './exchangeCalc'
+  import { marketName } from './marketName'
 
   let { league }: { league: string } = $props()
   type Item = { id: number; key: string; name: string; korean?: string; category: string; price: number }
@@ -40,8 +41,7 @@
   }
   $effect(() => { loadArbitrage() })
 
-  const label = (i: { key: string; name: string; korean?: string }) =>
-    currentLang() === 'ko' ? names.get(i.key) || i.korean || i.name : i.name
+  const label = (i: { key: string; name: string; korean?: string }) => marketName(i, currentLang(), names)
   const choices = $derived(items.filter((i) => major.includes(i.key) || i.category === 'currency')
     .sort((a, b) => {
       const ma = major.indexOf(a.key), mb = major.indexOf(b.key)

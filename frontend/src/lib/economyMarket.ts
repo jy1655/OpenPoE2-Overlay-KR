@@ -3,6 +3,7 @@
 // (internal/collector/economy_market.go); this file only presents them.
 import { currency } from '../../../docs/ko/glossary.json'
 import { currentLang, locale } from './i18n.svelte'
+import { marketName } from './marketName'
 
 export type Result<T> = { data: T; updated: string; attempt: string }
 export type Rect = { x: number; y: number; w: number; h: number }
@@ -92,7 +93,7 @@ export async function loadPackCurrency() {
 
 export function itemName(item: MarketItem | undefined): string {
   if (!item) return ''
-  return currentLang() === 'ko' ? names.get(item.key) || item.korean || item.name : item.name
+  return marketName(item, currentLang(), names)
 }
 
 export function pct(value: number | null | undefined, digits = 1): string {
